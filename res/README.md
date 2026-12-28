@@ -1,5 +1,9 @@
 # Game files
 
-Your own copy of the original goes into `res/orig/`. Git ignores everything in this folder except this page.
+Put your own copy of the original here. Git ignores everything in this folder except this page.
 
-The one exception is the template's sample, `res/orig/hello.exe`. [docs/sample.md](../docs/sample.md) says how it was built.
+| File | Bytes | SHA-1 |
+|---|---:|---|
+| `res/orig/LEGOIndy2.exe` | 16,814,080 | `cf4b2d278e0a4bcc4a0cd2c0fc8e49dfa5600acf` |
+
+`make verify` compares it with [config/checksum.sha1](../config/checksum.sha1).
