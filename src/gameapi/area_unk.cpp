@@ -57,3 +57,313 @@ void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
         NuVecScale(out, out, AreaPickupScale);
     }
 }
+
+static f32 NuCosApprox(i32 angle);
+
+struct PART_s {
+    u8 pad00[0x100 - 0x0];
+    f32 f100;
+    u8 pad104[0x22e - 0x104];
+    u8 b21a;
+    u8 pad22f[0x230 - 0x22f];
+    f32 f22c;
+};
+
+struct nupad_s;
+
+struct AreaCharInfoView {
+    u8 pad000[0x13c];
+    u32 flags13c; // 0x13c
+    u8 pad140[0x236 - 0x140];
+    i8 b236; // 0x236
+};
+
+struct AreaCharDataView {
+    u8 pad00[4];
+    u32 model_flags; // 0x04
+    u8 pad08[0x24 - 8];
+    AreaCharInfoView *p24; // 0x24
+};
+
+struct AreaPadView {
+    nupad_s *pad0;
+};
+
+struct AreaDeflectView {
+    u8 pad00[0x14];
+    u8 b14; // 0x14
+};
+
+struct GameObject_s { // size 0x1648
+    u8 pad000[0x54];
+    AreaCharDataView *p54; // 0x54
+    u8 pad058[0x80 - 0x58];
+    nuvec_s v80; // 0x80
+    u8 pad08c[0x178 - 0x8c];
+    nuvec_s collision_min; // 0x178
+    nuvec_s collision_max; // 0x184
+    u8 pad190[0x1dc - 0x190];
+    f32 radius; // 0x1dc
+    f32 height; // 0x1e0
+    u8 pad1e4[4];
+    unsigned __int64 collide_mask; // 0x1e8
+    u8 pad1f0[8];
+    u32 flags1f8; // 0x1f8
+
+    union {
+        u32 flags1fc; // 0x1fc
+        u8 b1fc;
+    };
+
+    f32 f200; // 0x200
+    u8 pad204[4];
+    f32 f208; // 0x208
+    u8 pad20c[0x24c - 0x20c];
+    char b24c; // 0x24c
+    u8 pad24d[0x257 - 0x24d];
+    u8 b257; // 0x257
+    u8 pad258[0x9db - 0x258];
+    i8 b9db; // 0x9db
+    u8 pad9dc[0x112c - 0x9dc];
+    AreaPadView *p112c; // 0x112c
+    u8 pad1130[0x1144 - 0x1130];
+    AreaDeflectView *p1144; // 0x1144
+    u8 pad1148[0x11cc - 0x1148];
+    f32 f11cc; // 0x11cc
+    u8 pad11d0[0x1321 - 0x11d0];
+    u8 shield_hitpoints; // 0x1321
+    u8 pad1322[0x140c - 0x1322];
+    u32 flags140c; // 0x140c
+    u32 flags1410; // 0x1410
+    u8 pad1414[0x142c - 0x1414];
+    u32 invulnerable_except; // 0x142c
+    u8 pad1430[0x1534 - 0x1430];
+    f32 f1534; // 0x1534
+    u8 pad1538[0x154c - 0x1538];
+    f32 flicker_time; // 0x154c
+    u8 pad1550[0x15c7 - 0x1550];
+    i8 current_hp; // 0x15c7
+    u8 pad15c8[0x1648 - 0x15c8];
+};
+
+struct WORLDINFO_s {
+    u8 pad0[0x80];
+    char config_file[0x84]; // 0x80
+    variptr_u giz_buffer;   // 0x104
+    variptr_u giz_end;      // 0x108
+    u8 pad10c[0x12c - 0x10c];
+    LEVELDATA *current_level; // 0x12c
+    u8 pad130[0x13c - 0x130];
+    void *part_debris_sys; // 0x13c
+    void *current_gscn;    // 0x140
+    u8 pad144[0x2adc - 0x144];
+    i32 page_pp;   // 0x2adc
+    i32 page_part; // 0x2ae0
+};
+
+extern i32 part_debris_count;
+
+struct BoltTypeKw_s;
+
+struct BTWorld_s;
+
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+
+extern WORLDINFO_s *WORLD;
+
+i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
+
+// from saga-pc legoapi/parts.c
+void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
+    i32 effect;
+
+    if (sys == NULL || index < 0 || index >= part_debris_count) {
+        return;
+    }
+    effect = sys->entries[index].id;
+    if (effect == -1) {
+        return;
+    }
+    AddFiniteShotPART(effect, position, 1);
+}
+
+void PartStop_Flickerer(PART_s *part) {
+    part->f100 = 5.0f;
+    if ((part->b21a & 1) != 0) {
+        part->f100 = 2.5f;
+    } else if ((part->b21a & 2) != 0) {
+        part->f100 = 10.0f;
+    }
+}
+
+extern i32 MAXPARTS;
+
+struct Part8380 {
+    u8 pad00[0x30 - 0x0];
+    nuvec_s position;
+    u8 pad3c[0x80 - 0x3c];
+    nuvec_s velocity;
+    u8 pad8c[0xd4 - 0x8c];
+    void *owner;
+    u8 padd8[0x11c - 0xd8];
+    u32 flags10c;
+    u8 pad120[0x15c - 0x120];
+    u8 flags148;
+    u8 pad15d[0x160 - 0x15d];
+    char special150[0x250 - 0x150];
+    u8 pad_end[0x20];
+};
+
+extern PART_s *Part;
+
+i32 PartDraw_Flickerer(PART_s *part) {
+    i32 result = 1;
+    if (part->f100 > 0.0f && GameTimer.update_count % 6 >= 3) {
+        u8 b = part->b21a;
+        if (b & 0x8) {
+            if (((Part8380 *)part)->flags148 & 2) {
+                result = 0;
+            }
+        } else {
+            f32 limit = 2.0f;
+            if (b & 1) {
+                limit = 1.0f;
+            } else if (b & 2) {
+                limit = 4.0f;
+            }
+            if (part->f100 < limit) {
+                result = 0;
+            }
+        }
+    }
+    return result;
+}
+
+i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
+
+Part8380 *FUN_008fa330(void *owner, nuvec_s *position, f32 radius, u32 flags, f32 range) {
+    f32 radius_squared = radius * radius;
+    Part8380 *nearest = 0;
+    Part8380 *part = (Part8380 *)Part;
+    f32 nearest_distance = range > 0.0f ? range : 100.0f;
+    f32 distance;
+    i32 i;
+    for (i = 0; i < MAXPARTS; ++i, ++part) {
+        if ((part->flags148 & 1) == 0 || part->owner == owner || (part->flags10c & flags) != flags) {
+            continue;
+        }
+        if (range > 0.0f) {
+            distance = NuVecDistSqr(&part->position, position, 0);
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest = part;
+            }
+        } else {
+            f32 speed = NuVecMag(&part->velocity);
+            if (speed != 0.0f) {
+                nuvec_s direction;
+                f32 reciprocal = 1.0f / speed;
+                f32 half_speed;
+                f32 limit;
+                NuVecScale(&direction, &part->velocity, reciprocal);
+                half_speed = speed * 0.5;
+                distance = NuVecDistSqr(&part->position, position, 0);
+                limit = half_speed * half_speed;
+                if (distance < limit && LineIntersectSphere(&part->position, &direction, position, radius_squared, 0)) {
+                    nearest_distance = distance;
+                    nearest = part;
+                }
+            }
+        }
+    }
+    return nearest;
+}
+
+extern nuvec_s v001;
+
+struct BoltTypeTargetView {
+    u8 pad0[0x58];
+    u64 flags58; // 0x58
+    u8 pad60[4];
+    f32 near_dist;  // 0x64
+    f32 mid_dist;   // 0x68
+    u16 near_angle; // 0x6c
+    u16 mid_angle;  // 0x6e
+    u16 far_angle;  // 0x70
+};
+
+struct TargeterView {
+    u8 pad00[0x1758 - 0x0];
+    Part8380 *collision_target; // 0x1150
+};
+
+Part8380 *FUN_008fafb0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, i32 directional,
+                       i32 bolt_id) {
+    TargeterView *object = (TargeterView *)object_;
+    Part8380 *previous = 0;
+    nuvec_s aim = *direction;
+    nuvec_s delta;
+    nuvec_s minimum;
+    nuvec_s maximum;
+    BoltTypeTargetView *bolt = (BoltTypeTargetView *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+    Part8380 *part = (Part8380 *)Part;
+    Part8380 *best = 0;
+    f32 nearest_distance = range_squared;
+    f32 distance;
+    f32 dot;
+    u16 angle;
+    i32 i;
+    minimum.x = position->x - radius;
+    minimum.z = position->z - radius;
+    maximum.x = position->x + radius;
+    maximum.z = position->z + radius;
+    if (directional != 0) {
+        aim = *direction;
+        if ((bolt->flags58 & 0x20000) != 0) {
+            aim.y = 0.0f;
+            NuVecNorm(&aim, &aim);
+        }
+    }
+    for (i = 0; i < MAXPARTS; ++i, ++part) {
+        if ((part->flags148 & 1) == 0 || ((part->flags10c & 0x8000000) == 0 && (part->flags10c & 0xa) != 0xa)) {
+            continue;
+        }
+        if (part->position.x < minimum.x || part->position.x > maximum.x || part->position.z < minimum.z || part->position.z > maximum.z) {
+            continue;
+        }
+        distance = NuVecDistSqr(&part->position, position, &delta);
+        if (!(distance < range_squared)) {
+            continue;
+        }
+        if (directional == 0) {
+            NuVecRotateY(&aim, &v001, NuAtan2D(part->position.x - position->x, part->position.z - position->z));
+        }
+        if ((bolt->flags58 & 0x20000) != 0) {
+            delta.y = 0.0f;
+        }
+        NuVecNorm(&delta, &delta);
+        dot = NuVecDot(&delta, &aim);
+        if (distance < bolt->near_dist && directional != 0) {
+            angle = bolt->near_angle;
+        } else if (bolt->mid_dist > distance) {
+            angle = bolt->mid_angle;
+        } else {
+            angle = bolt->far_angle;
+        }
+        if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance)) {
+            continue;
+        }
+        if (part == object->collision_target) {
+            previous = part;
+        } else {
+            nearest_distance = distance;
+            best = part;
+        }
+    }
+    if (best == 0 && previous != 0) {
+        best = previous;
+    }
+    return best;
+}
+
+extern WORLDINFO_s *WORLD;

@@ -253,9 +253,9 @@ void Unk_UpdateAllRumble();
 void NextStatusStage(StatusPacket64 *packet);
 
 __declspec(noinline) void Unk_PushPair(char *obj, i32 a, i32 b) {
-    *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xd6) = a;
-    *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xfe) = b;
-    *(u8 *)(obj + 0xc5) += 1;
+    *(u8 *)(obj + *(u8 *)(obj + 0xf1) + 0x102) = a;
+    *(u8 *)(obj + *(u8 *)(obj + 0xf1) + 0x12a) = b;
+    *(u8 *)(obj + 0xf1) += 1;
 }
 
 struct Unk0064d220Obj {
@@ -804,3 +804,164 @@ struct StatusStage650df0 {
     void (*update)(StatusStage650df0 *stage, void *packet, f32 elapsed);
     void (*skip)(StatusStage650df0 *stage, void *packet);
 };
+
+Unk0064cdd0Entry *Unk_0064cdd0(i32 id);
+
+void NextStatusStage(StatusPacket64 *packet) {
+    if (packet->stage != 0 && packet->stage->step == -1 && packet->stage->step_time < packet->stage_delay) {
+        packet->flags |= 2;
+        return;
+    }
+    if (packet->stage != 0) {
+        packet->stage->shown = 1;
+    }
+    packet->previous2 = packet->previous;
+    packet->current++;
+    packet->previous = packet->stage;
+    packet->stage = packet->next;
+    packet->next = (StatusStage64 *)Unk_0064cdd0(packet->stage_types[packet->current + 1]);
+    while (packet->stage == 0 || packet->next == 0) {
+        if (packet->stage == 0 && packet->next != 0) {
+            packet->stage = packet->next;
+            packet->next = 0;
+        }
+        if (packet->current + 1 >= packet->stage_count) {
+            packet->next = (StatusStage64 *)Unk_0064cdd0(10);
+        } else {
+            packet->current++;
+            packet->next = (StatusStage64 *)Unk_0064cdd0(packet->stage_types[packet->current + 1]);
+        }
+    }
+    StatusStage_Reset64(packet->stage);
+    packet->flags &= ~2;
+    g_unk00ad1884 = 0;
+    if ((packet->stage != 0 && packet->stage->type == 11) || packet->stage->type == 10) {
+        ResetRumble((RUMBLE_PACKET_RESOURCE *)packet->rumble0);
+        ResetRumble((RUMBLE_PACKET_RESOURCE *)packet->rumble1);
+    }
+    if (packet->stage != 0 && packet->stage->type == 11) {
+        ReCalculateCompletionPoints();
+    }
+}
+
+i32 Unk_AddBrickEntry(char *obj, i16 val) {
+    i32 n = g_unk00ad12a8;
+    if (n < 16) {
+        *(i16 *)(obj + n * 2 + 0x16c) = val;
+        g_unk00ad12a8 = n + 1;
+    }
+    AddToGoldBricks();
+    return 1;
+}
+
+void Unk_ResetObj(Unk0064d220Obj *o) {
+    int f0 = o->f0;
+    int f4 = o->f4;
+    int f8 = o->f8;
+
+    struct {
+        int f10, f14, f18, f1c;
+        f32 f74;
+    } s;
+
+    s.f74 = o->f74;
+    s.f10 = o->f10;
+    s.f14 = o->f14;
+    s.f18 = o->f18;
+    s.f1c = o->f1c;
+    void (*cb)(Unk0064d220Obj *) = o->cb;
+    if (cb != 0) {
+        cb(o);
+    }
+    memset(o, 0, 0x190);
+    o->f74 = s.f74;
+    o->f8 = f8;
+    o->f10 = s.f10;
+    o->cb = cb;
+    o->f0 = f0;
+    o->f4 = f4;
+    o->f14 = s.f14;
+    o->f18 = s.f18;
+    o->f1c = s.f1c;
+}
+
+int FUN_008ef820(u8 *p) {
+    int n = 0;
+    if (Area_PlayerIDList[0] != -1) {
+        i16 *src = Area_PlayerIDList;
+        for (; *src != -1; src++) {
+            if (n >= 7) {
+                break;
+            }
+            i32 id = *src;
+            int k = 0;
+            if (n > 0) {
+                for (; k < n; k++) {
+                    if (g_unk00ad1260[k] == id) {
+                        break;
+                    }
+                }
+            }
+            if (k == n) {
+                if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
+                    EpisodeObjMatchesFirst((struct EpisodeCheckObj *)p) != 0) {
+                    i32 idx = InCollectList_Index(id, (CollectEntry_s *)(*(Unk0064f380Entry **)&g_unk00ad0bd8), ((u16 *)&g_unk00ad0bd8)[3]);
+                    if (idx != -1) {
+                        u8 *fl = (u8 *)(*(Unk0064f380Entry **)&g_unk00ad0bd8) + idx * 28 + 8;
+                        if ((*fl & 4) == 0) {
+                            g_unk00ad1260[n++] = (i16)id;
+                            if (*fl & 8) {
+                                AddToCompletionPoints(g_unk00ab08d0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    g_unk00ad1260[n] = -1;
+    if (n != 0) {
+        p[p[0xf1] + 0x102] = 0x23;
+        p[p[0xf1] + 0x12a] = 0;
+        p[0xf1] += 1;
+    }
+    return n;
+}
+
+void FUN_008efe30(StatusPacket64 *packet, f32 position, i32 alpha) {
+    f32 y = g_unk00966b84 * position;
+    char time[256];
+    char previous[256];
+    char *title;
+    i32 red;
+    i32 green;
+    if (packet->new_best != 0.0f) {
+        title = g_unk00a95848 ? TTab[*g_unk00a95848] : TTab[-1];
+        red = 0;
+        green = 255;
+    } else {
+        title = g_unk00a95850 ? TTab[*g_unk00a95850] : TTab[-1];
+        red = 255;
+        green = 0;
+    }
+    {
+        f32 title_y = (f64)y + (f64)0.15f;
+        SmartTextEx(title, 0.0f, title_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, 0, 1.7f, 1, 0, 0, (u8)alpha);
+    }
+    {
+        f32 value = packet->new_best != 0.0f ? packet->new_best : packet->elapsed;
+        Text_MakeTime(value, 1, 1, 1, time);
+    }
+    {
+        f32 time_y = (f64)y + 0.0;
+        Text3DEx(time, 0.0f, time_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, alpha);
+    }
+    Text_MakeTime(packet->previous_best, 1, 1, 1, time);
+    NuStrCpy(previous, "(");
+    NuStrCat(previous, time);
+    NuStrCat(previous, ")");
+    {
+        f32 previous_y = (f64)y - (f64)0.15f;
+        Text3DEx(previous, 0.0f, previous_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, (u8)alpha >> 1);
+    }
+}

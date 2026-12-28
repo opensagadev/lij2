@@ -119,7 +119,7 @@ static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char **
 }
 
 struct LEVELDATA_s483510 {
-    char pad0[0x62];
+    u8 pad00[0xa8 - 0x0];
     i16 idx;
 };
 
@@ -456,17 +456,17 @@ static void GizActions_GetNextSignalSuit(void *flow, void *box, char **params, i
         char *pp[2];
         pp[0] = ((Unk00487280Player *)Player[0]) ? *(char **)((char *)((Unk00487280Player *)Player[0]) + 0x1144) : 0;
         pp[1] = ((Unk00487280Player *)Player[1]) ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x1144) : 0;
-        *(char **)(obj + 0x8c) = Unk_NextItem(*(char **)(obj + 0x8c));
+        *(char **)(obj + 0xf8) = Unk_NextItem(*(char **)(obj + 0xf8));
         i32 n = ((Unk483f20ItemTable *)g_itemTable)->count;
         for (i32 k = 1; k < n; k++) {
-            i32 mask = Unk_ItemMaskTest(*(char **)(obj + 0x8c));
-            char *item = *(char **)(obj + 0x8c);
+            i32 mask = Unk_ItemMaskTest(*(char **)(obj + 0xf8));
+            char *item = *(char **)(obj + 0xf8);
             i32 isp = item && (item == pp[0] || item == pp[1]);
-            u16 w = *(u16 *)(obj + 0xae);
-            if ((w == *(u16 *)(item + 0x48) || w == *(u16 *)(item + 0x4a)) && mask && !isp) {
+            u16 w = *(u16 *)(obj + 0x11a);
+            if ((w == *(u16 *)(item + 0x4c) || w == *(u16 *)(item + 0x4e)) && mask && !isp) {
                 break;
             }
-            *(char **)(obj + 0x8c) = Unk_NextItem(item);
+            *(char **)(obj + 0xf8) = Unk_NextItem(item);
         }
     }
 }
@@ -694,8 +694,9 @@ static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char *
 }
 
 struct GRABBERSYS_s {
-    u8 pad0[0x692];
-    u8 active;  // 0x692
+    u8 pad00[0x1ac2 - 0x0];
+    u8 active;
+    // 0x692
     u8 visible; // 0x693
 };
 
@@ -816,7 +817,7 @@ static void GizActions_PlaySfxInit(GIZFLOW_s *flow, FLOWBOX_s *box, char **param
         }
     }
     if (name != 0) {
-        i32 id = GetSfxId(name);
+        i32 id = g_unk01096610->GetSfxId(name);
         if (id != -1) {
             ((u16 *)(world + 0x2b20))[id / 16] |= 1 << (id % 16);
         }
@@ -833,7 +834,7 @@ static void GizActions_PlaySfx(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, i
         }
     }
     if (name != 0) {
-        i32 id = GetSfxId(name);
+        i32 id = g_unk01096610->GetSfxId(name);
         if (id != -1) {
             GameAudio_PlaySfxById(id, 0, 0, 0);
         }
@@ -1035,19 +1036,19 @@ static void GizForceSFX_forcename(NUFPAR *parser) {
 
 static void GizForceSFX_processsfx(NUFPAR *parser) {
     if (GizForceSFX_force != 0 && NuFParGetWord(parser) && GizForceSFX_force->sfx_process == -1) {
-        GizForceSFX_force->sfx_process = GetSfxId(parser->word_buf);
+        GizForceSFX_force->sfx_process = g_unk01096610->GetSfxId(parser->word_buf);
     }
 }
 
 static void GizForceSFX_completesfx(NUFPAR *parser) {
     if (GizForceSFX_force != 0 && NuFParGetWord(parser) && GizForceSFX_force->sfx_complete == -1) {
-        GizForceSFX_force->sfx_complete = GetSfxId(parser->word_buf);
+        GizForceSFX_force->sfx_complete = g_unk01096610->GetSfxId(parser->word_buf);
     }
 }
 
 static void GizForceSFX_returnsfx(NUFPAR *parser) {
     if (GizForceSFX_force != 0 && NuFParGetWord(parser) && GizForceSFX_force->sfx_return == -1) {
-        GizForceSFX_force->sfx_return = GetSfxId(parser->word_buf);
+        GizForceSFX_force->sfx_return = g_unk01096610->GetSfxId(parser->word_buf);
     }
 }
 
@@ -1233,13 +1234,13 @@ static i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
         force->sfx_return = -1;
         if (version >= 14) {
             if (GizmoFileReadName(sfx_name)) {
-                force->sfx_process = GetSfxId(sfx_name);
+                force->sfx_process = g_unk01096610->GetSfxId(sfx_name);
             }
             if (GizmoFileReadName(sfx_name)) {
-                force->sfx_complete = GetSfxId(sfx_name);
+                force->sfx_complete = g_unk01096610->GetSfxId(sfx_name);
             }
             if (GizmoFileReadName(sfx_name)) {
-                force->sfx_return = GetSfxId(sfx_name);
+                force->sfx_return = g_unk01096610->GetSfxId(sfx_name);
             }
         }
         if (version <= 14) {
@@ -1912,3 +1913,176 @@ GIZFORCE_s *GizForceSFX_force = 0;
 WORLDINFO_s *GizForceSFX_worldinfo = 0;
 Unk489c60Target g_unk009c71c0[461] = {0};
 f32 g_unk009c8f24[2] = {0};
+
+void FUN_007c8f50(GameObject_s *p_) {
+    Unk486120View *p = (Unk486120View *)p_;
+    if (p->buf != 0) {
+        memset(p->buf, 0, 0x630);
+    }
+}
+
+// No Mac symbol; strncpy order (dst, src, size) is the one whose caller
+// matches (src before dst loads the argument registers the other way round).
+static char *GizForceUnk007c9180(char *dst, char *src, i32 size) {
+    i32 i = 0;
+    char *ret = dst;
+    if (dst == NULL || src == NULL) {
+        return NULL;
+    }
+    do {
+        if (i++ >= size - 1) {
+            break;
+        }
+        char c = *src;
+        *dst++ = c;
+        src++;
+        if (c == '_') {
+            break;
+        }
+    } while (*src != 0);
+    return ret;
+}
+
+static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
+    f32 target = 1.0f;
+    if (force != NULL) {
+        target = 1.0f;
+        if (object != NULL && (Cheats_CheckFlags(0x400000) != 0 || *(f32 *)((u8 *)object + 0x1278) > 0.0f)) {
+            target = 3.0f;
+        }
+    }
+    return SeekValF(force->animation_speed, target, g_unk0093e24c);
+}
+
+static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {
+    f32 speed;
+    if (force != NULL) {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            speed = force->end_frame * force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        } else {
+            speed = force->start_frame * force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        }
+    }
+}
+
+static void GizForce_PlayBackwardsFn(GIZFORCE_s *force) {
+    f32 speed;
+    if (force != NULL) {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            speed = force->start_frame * -force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        } else {
+            speed = force->end_frame * -force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        }
+    }
+}
+
+// The real 0x487050 is saga's GizForce_PlayForwards, but it cannot be named
+// that here: GizActions_PlayForce (0x483c90, matched, same TU) calls
+// GizForce_PlayForwards, and a same-TU definition under that name gets inlined
+// into the caller (see brain/fn/00487050.md). Kept as GizForce_PlayForwards so
+// the call stays an external reference; the bytes still match 0x487050 exactly.
+void GizForce_PlayForwards(GIZFORCE_s *force) {
+    if (force != 0) {
+        if (force->flags & 0x40) {
+            GizForce_PlayBackwardsFn(force);
+        } else {
+            GizForce_PlayForwardsFn(force);
+        }
+    }
+}
+
+// Saga's GizForce_PlayBackwards; named FUN_ for the same reason as 0x487050.
+void GizForce_PlayBackwards(GIZFORCE_s *force) {
+    if (force != 0) {
+        if (force->flags & 0x40) {
+            GizForce_PlayForwardsFn(force);
+        } else {
+            GizForce_PlayBackwardsFn(force);
+        }
+    }
+}
+
+i32 Unk_HasMatchingListId(UnkIdObj *obj, UnkIdSrc *src) {
+    if ((obj->flags & 0x100) != 0) {
+        u16 id = src->id;
+        if ((i16)id != -1) {
+            UnkIdNode *node = obj->owner->head;
+            while (node != NULL) {
+                if (node->data->id == id) {
+                    return 1;
+                }
+                node = node->next;
+            }
+        }
+    }
+    return 0;
+}
+
+i32 GizForce_AnimComplete(GIZFORCE_s *force) {
+    char *o = (char *)force;
+    if (o && *(char **)(o + 0x28)) {
+        char *p = *(char **)(o + 0x28);
+        if (*(u8 *)(o + 0xa0) & 0x40) {
+            if (*(i32 *)(p + 0x18) != 0) {
+                return 0;
+            }
+        } else if (*(i32 *)(p + 0x18) != 2) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+struct Sub007c96a0 {
+    char pad0[0x18];
+    i32 state;
+};
+
+struct Giz007c96a0 {
+    char pad0[0x28];
+    Sub007c96a0 *sub;
+    char pad1[0x4c - 0x2c];
+    f32 f4c;
+    char pad2[0x74 - 0x50];
+    u32 f74;
+    char pad3[0xa0 - 0x78];
+    u32 fa0;
+};
+
+i32 GizForce_Complete(GIZFORCE_s *force) {
+    Giz007c96a0 *g = (Giz007c96a0 *)force;
+    if (g->f74 & 2) {
+        return 0;
+    }
+    if (g->f4c > 0.0f && !(g->fa0 & 0x2000)) {
+        return 0;
+    }
+    if ((g->f74 & 0x40) && !(g->fa0 & 0x800)) {
+        return 0;
+    }
+    if (g->sub == NULL) {
+        return 1;
+    }
+    if (g->fa0 & 0x40) {
+        if (g->sub->state != 0) {
+            return 0;
+        }
+    } else if (g->sub->state != 2) {
+        return 0;
+    }
+    return 1;
+}
+
+GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
+    GIZMO_s *gizmo = GizmoFindByName(world->gizmoSys2b0c, force_gizmotype_id, name);
+    if (gizmo != NULL) {
+        return (GIZFORCE_s *)gizmo->object;
+    }
+    return NULL;
+}

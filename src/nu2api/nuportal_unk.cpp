@@ -1100,3 +1100,35 @@ __declspec(align(16)) NUMTX debris_box_camera_cache = {0};
 __declspec(align(16)) NUMTX g_unk02a10b60 = {0};
 __declspec(align(16)) numtx_s NuPortalProjectionInverse = {0};
 __declspec(align(16)) numtx_s NuPortalProjectionScratch = {0};
+
+void NuTimeBarSlotReset(i32 set, i32 slot) {
+    TimeBarSet *timebar;
+    if (g_nuTimeBarEnabled == 0) {
+        return;
+    }
+
+    if (set == -1 && slot == 0) {
+        i32 index;
+        timebar = (TimeBarSet *)g_timeBarTable[0];
+        for (index = 0; index < timebar->slot_count; ++index) {
+            timebar->toggle_flags[index] ^= 1;
+            timebar->accumulators[timebar->toggle_flags[index] == 0][index] = 0;
+        }
+        return;
+    }
+
+    timebar = (TimeBarSet *)g_timeBarTable[set + 1];
+    timebar->toggle_flags[slot] ^= 1;
+    timebar->accumulators[timebar->toggle_flags[slot] == 0][slot] = 0;
+}
+
+i32 NuGScnNumSpecials(NUGSCN_s *scene_) {
+    RiaScene *scene = (RiaScene *)scene_;
+    if (scene != NULL) {
+        if (scene->display_list != NULL) {
+            return scene->display_list->special_count;
+        }
+        return *(i32 *)((char *)scene + 0x24);
+    }
+    return 0;
+}

@@ -1795,7 +1795,7 @@ static void FUN_009b4af0(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *v
     data->specular_value = 0.0f;
     if (set != NULL) {
         light = set->lights;
-        dbg_rtlindex = (RtlGridView *)((char *)set + 0x4f84);
+        dbg_rtlindex = (RtlGridView *)((char *)set + 0x7190);
         RtlGridView *grid = dbg_rtlindex;
         if (grid->enabled != 0 && position != NULL) {
             i32 x = (i32)((position->x + grid->offset_x) * grid->scale);
@@ -2215,6 +2215,7 @@ struct RtlUpdItem {
     char pad2[0x81 - 0x7b];
     char f81;
     char pad3[0x8c - 0x82];
+    u8 pad_end[0x44];
 };
 
 f32 NuRandFloat(void);
@@ -2328,7 +2329,7 @@ RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos) {
     }
 
     struct S {
-        char pad[0x4604];
+        char pad[0x6810];
         RtlLightView lights[32];
     };
 
@@ -2601,4 +2602,144 @@ static inline void Unk58f250_Add(Unk58f250V4 *dst, Unk58f250V4 *a, Unk58f250V4 *
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
     dst->z = a->z + b->z;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+RTL_LIGHT *rtlAlloc(void) {
+    i32 i;
+    if (curr_set != NULL) {
+        for (i = 0; i < 128; ++i) {
+            if (curr_set->lights[i].type == 0) {
+                return &curr_set->lights[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+void rtlFree(RTL_LIGHT *light);
+
+void Unk_009b3810(i32 type) {
+    i32 i = 0;
+    while (i < 128) {
+        if (curr_set->lights[i].type == type) {
+            rtlFree(&curr_set->lights[i]);
+            i = 0;
+        } else {
+            i++;
+        }
+    }
+}
+
+void FUN_009b6390(RtlUpdView *view, f32 v) {
+    g_unk00a37484 = v;
+    if (rtl_dynamic_pool != 0 && g_unk_00ed5d24 != 0) {
+        NULNKHDR *n = (NULNKHDR *)NuLstGetNext((nulst_s *)rtl_dynamic_pool, NULL);
+        while (n != NULL) {
+            RtlProcessLightPrivate((RTL_LIGHT *)n, v);
+            n = (NULNKHDR *)NuLstGetNext((nulst_s *)rtl_dynamic_pool, (nulstnode_s *)n);
+        }
+    }
+    if (view != NULL) {
+        RtlUpdItem *it = view->items;
+        i32 i;
+        for (i = 0; i < 0x80; i++, it++) {
+            if (it->f58 == 0) {
+                break;
+            }
+            if (it->f7a == 0xff) {
+                char m = it->f81;
+                if (m == 0 || rtl_light_mask == 0 || (rtl_light_mask & m) != 0) {
+                    RtlProcessLightPrivate((RTL_LIGHT *)it, v);
+                }
+            }
+        }
+    }
+}
+
+// from saga-pc gameapi/rtl.cpp (edrtlBurnoutLoadSet)
+i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
+    i32 i;
+    i32 max_version;
+    i32 version;
+    i32 count;
+    i32 slot;
+    max_version = 5;
+    if (!set) {
+        return 0;
+    }
+    EdFileSetMedia(1);
+    if (EdFileOpen(filename, 0)) {
+        EdFileSetReadWrongEndianess(1);
+        version = EdFileReadInt();
+        if (version > max_version) {
+            EdFileSetReadWrongEndianess(0);
+            EdFileClose();
+            return 0;
+        }
+        count = EdFileReadInt();
+        set->parameters.threshold = EdFileReadFloat();
+        set->parameters.intensity = EdFileReadFloat();
+        set->parameters.dispersion = EdFileReadFloat();
+        if (version >= 2) {
+            set->normal_rate = EdFileReadFloat();
+            set->overshoot_rate = EdFileReadFloat();
+            set->overshoot_cutin = EdFileReadFloat();
+            set->overshoot_amount = EdFileReadFloat();
+            if (version == 2) {
+                set->overshoot_amount = set->overshoot_amount - 1.0;
+            }
+            set->overbright_cap = EdFileReadFloat();
+            set->overdark_cap = EdFileReadFloat();
+        } else {
+            set->normal_rate = 1.0f;
+            set->overshoot_rate = 4.0f;
+            set->overshoot_cutin = 0.2f;
+            set->overshoot_amount = 0.5f;
+            set->overbright_cap = 1.9f;
+            set->overdark_cap = 0.0f;
+        }
+        if (set->active_count + count > 32) {
+            count = 32 - set->active_count;
+        }
+        slot = 0;
+        for (i = 0; i < count; ++i) {
+            while (set->burnouts[slot].active && slot < 32) {
+                ++slot;
+            }
+            if (slot < 32) {
+                set->burnouts[slot].active = 1;
+                EdFileReadNuVec((nuvec_s *)&set->burnouts[slot].position);
+                set->burnouts[slot].threshold = EdFileReadFloat();
+                set->burnouts[slot].intensity = EdFileReadFloat();
+                set->burnouts[slot].flare = EdFileReadFloat();
+                set->burnouts[slot].radius = EdFileReadFloat();
+                set->burnouts[slot].falloff = EdFileReadFloat();
+                set->active_count = set->active_count + 1;
+            }
+        }
+        if (version >= 5) {
+            set->parameters.start_angle = EdFileReadFloat();
+            set->parameters.min_intensity = EdFileReadFloat();
+            set->parameters.end_angle = EdFileReadFloat();
+            set->parameters.max_intensity = EdFileReadFloat();
+            set->parameters.fragment_glow = EdFileReadFloat();
+            set->parameters.source_available = EdFileReadInt();
+            set->parameters.source_direction_x = EdFileReadFloat();
+            set->parameters.source_direction_y = EdFileReadFloat();
+            set->parameters.source_direction_z = EdFileReadFloat();
+            set->parameters.source_inner_radius = EdFileReadFloat();
+            set->parameters.source_inner_intensity = EdFileReadFloat();
+            set->parameters.source_outer_radius = EdFileReadFloat();
+            set->parameters.source_outer_intensity = EdFileReadFloat();
+            set->parameters.source_falloff_power = EdFileReadFloat();
+        }
+        EdFileSetReadWrongEndianess(0);
+        EdFileClose();
+        set->snap_next = 1;
+        set->selected_index = -1;
+        return 1;
+    }
+    return 0;
 }

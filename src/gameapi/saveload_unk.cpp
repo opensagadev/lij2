@@ -1054,3 +1054,43 @@ i32 buttonmapfn = 0;
 i32 g_unk00ad7470 = 0;
 i32 MessageMtlInit = 0;
 i32 MenuMemCardFade = 0;
+
+// from saga gameapi/gamemenuall.cpp
+void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
+    char label[32];
+    i32 red;
+    i32 green;
+    i32 blue;
+    if (highlight != 0) {
+        if (menu_flash != 0) {
+            red = MENUFLASH0R;
+            green = MENUFLASH0G;
+            blue = MENUFLASH0B;
+        } else {
+            red = MENUFLASH1R;
+            green = MENUFLASH1G;
+            blue = MENUFLASH1B;
+        }
+        if (menu_pulsate > 0.0f) {
+            red = (i32)(MENUFLASH0R * (f64)menu_pulsate + MENUFLASH1R * (1.0 - menu_pulsate));
+            green = (i32)(MENUFLASH0G * (f64)menu_pulsate + MENUFLASH1G * (1.0 - menu_pulsate));
+            blue = (i32)(MENUFLASH0B * (f64)menu_pulsate + MENUFLASH1B * (1.0 - menu_pulsate));
+        }
+    } else {
+        red = MENUFLASH1R;
+        green = MENUFLASH1G;
+        blue = MENUFLASH1B;
+    }
+    sprintf(label, "%s %i", (char *)g_txt_GEN_SLOT, slot + 1);
+    MenuText3DShadow(label, x, y, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, (u8)MenuA);
+    if (saveload_slotused[slot] != 0) {
+        MenuSmartTextEx((char *)g_txt_GEN_PRESENT, x, (f32)(y + MenuTextScale * 0.5), 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0,
+                        MENUNORMALR, MENUNORMALG, MENUNORMALB, 0.4f, 2, NULL, 0, MenuA);
+    } else if (saveload_freespace >= SAVESIZE_ADDITIONAL) {
+        MenuSmartTextEx((char *)g_txt_GEN_EMPTY, x, (f32)(y + MenuTextScale * 0.5), 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0,
+                        MENUNORMALR, MENUNORMALG, MENUNORMALB, 0.4f, 2, NULL, 0, MenuA);
+    } else {
+        MenuSmartTextEx((char *)g_txt_GEN_NOSPACE, x, (f32)(y + MenuTextScale * 0.5), 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0,
+                        MENUWARNR, MENUWARNG, MENUWARNB, 0.4f, 2, NULL, 0, MenuA);
+    }
+}

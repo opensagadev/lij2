@@ -1203,11 +1203,11 @@ static f32 NuCosApprox(i32 angle);
 GameObject_s *Player_FindByID(i32 id);
 
 struct CHARACTERDATA_s {
-    u8 pad0[4];
-    u32 model_flags; // 0x04
-    u8 pad8[0x16 - 8];
-    i16 icon_special; // 0x16
-    u8 pad18[0x48 - 0x18];
+    u8 pad00[0x4 - 0x0];
+    u32 model_flags;
+    u8 pad08[0x1e - 0x8];
+    i16 icon_special;
+    u8 pad20[0x48 - 0x20];
 };
 
 struct CHARACTERDATA;
@@ -1835,7 +1835,7 @@ void IDProj::Unk0095b1f0(f32 *screen, f32 x, f32 y, f32 z) {
     in[2] = z;
     in[3] = 1.0f;
     Unk0095ad50(out, in);
-    NuCameraTransformScreenClip((nuvec_s *)screen, (nuvec_s *)out, 1, 0);
+    NuCameraTransformScreenClip((nuvec_s *)screen, (nuvec_s *)out, 0, 0);
 }
 
 void InteractiveDisplay::Unk0095b240(f32 x, f32 y, f32 z) const {

@@ -263,3 +263,117 @@ extern u8 MENUWARNG;
 extern u8 MENUWARNB;
 extern u8 MENUFLASH0R;
 extern u8 MENUFLASH1G;
+
+struct MenuFlagsView {
+    char pad0[0x471];
+    char a;
+    char b;
+    int Check();
+};
+
+struct MenuFlagsView2 {
+    char pad0[0x477];
+    char a;
+    char b;
+    int Check();
+};
+
+struct Unk6befa0 {
+    i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
+    void Fill();
+    void Apply();
+    bool Differs();
+};
+
+struct Unk_005329c0 {
+    i32 FUN_005329c0();
+};
+
+bool Unk6befa0::Differs() {
+    i32 both97;
+    i32 both9a;
+    if (f0 != g_PCSettings.widescreen) {
+        return true;
+    }
+    if ((f4 == 1) != g_PCSettings.shadows_enabled) {
+        return true;
+    }
+    if (f8 != g_PCSettings.f468) {
+        return true;
+    }
+    if ((fc == 1) != (u8)(both97 = g_PCSettings.bloom_enabled && g_PCSettings.f456)) {
+        return true;
+    }
+    if ((f10 == 1) != (u8)(both9a = g_PCSettings.dof_enabled && g_PCSettings.f459)) {
+        return true;
+    }
+    if ((f14 == 1) != (u8)((MenuFlagsView *)((char *)&g_PCSettings))->Check()) {
+        return true;
+    }
+    if ((f18 == 1) != g_PCSettings.use_hires_pending) {
+        return true;
+    }
+    if (f1c != g_PCSettings.texture_quality) {
+        return true;
+    }
+    if ((f20 == 1) != (u8)((Unk_005329c0 *)((char *)&g_PCSettings))->FUN_005329c0()) {
+        return true;
+    }
+    if ((f24 == 1) != (u8)((MenuFlagsView2 *)((char *)&g_PCSettings))->Check()) {
+        return true;
+    }
+    return false;
+}
+
+void Unk6befa0::Fill() {
+    f0 = g_PCSettings.widescreen;
+    f4 = g_PCSettings.shadows_enabled != 0;
+    f8 = g_PCSettings.f468;
+    i32 v = g_PCSettings.bloom_enabled && g_PCSettings.f456;
+    fc = (u8)v != 0;
+    v = g_PCSettings.dof_enabled && g_PCSettings.f459;
+    f10 = (u8)v != 0;
+    v = g_PCSettings.speed_blur_enabled && g_PCSettings.f471;
+    f14 = (u8)v != 0;
+    f18 = g_PCSettings.use_hires_pending != 0;
+    f1c = g_PCSettings.texture_quality;
+    v = g_PCSettings.edge_aaenabled && g_PCSettings.f475;
+    f20 = (u8)v;
+    v = g_PCSettings.ssaoenabled && g_PCSettings.f477;
+    f24 = (u8)v;
+}
+
+i32 MenuCanChangeMultisample(void) {
+    i32 i;
+    for (i = 0; i != 5; i++) {
+        if (i != 0 && g_d3dCoreGrab.multisample_tested != 0 && g_d3dCoreGrab.quality[i] != -1) {
+            if (g_d3dCoreGrab.multisample_index == 6) {
+                break;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 MenuCanChangeShadows(void) {
+    return g_d3dCoreGrab.next_multisample == 0 || g_PCSettings.f45c == 1;
+}
+
+void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_info_fn)(f32, f32, i32, i32),
+                      i32 is_fade_enabled, i32 is_shadow_enabled);
+
+// from saga-pc gameapi/gamemenuall.cpp
+struct menu_s;
+
+extern void (*drawslotsfn)(struct menu_s *, f32);
+
+void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_fn)(struct menu_s *, f32),
+                    i32 is_fade_enabled, i32 is_shadow_enabled) {
+    MenuInitialiseEx(menu_info, menu_id_count, language_count, NULL, is_fade_enabled, is_shadow_enabled);
+    if (draw_save_slots_fn != NULL) {
+        drawslotsfn = draw_save_slots_fn;
+    }
+}
+
+struct menu_s;

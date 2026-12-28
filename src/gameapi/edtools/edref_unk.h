@@ -25,6 +25,7 @@ struct EdRefLinks {
 };
 
 struct EdRef : EdRefLinks {
+    virtual i32 GetMemberCount(void *object); // Indy 2 has this one before lb1's three
     virtual void *GetMemberObject(void *object);
     virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
     virtual void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);

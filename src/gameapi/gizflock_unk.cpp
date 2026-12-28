@@ -1,5 +1,6 @@
 // from lb1 gameapi/gizflock_unk.cpp
 
+#include "../nu2api/numusic/sfx_id.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -268,8 +269,9 @@ struct Unk6665f10Inner {
 };
 
 struct Unk665f10 {
-    char pad0[0x4818];
+    u8 pad00[0x205c - 0x0];
     Unk6665f10Inner *inner;
+    u8 pad2060[0x481c - 0x2060];
 };
 struct nugscn_s;
 extern void NuGScnRemove(nugscn_s *p);
@@ -1152,7 +1154,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f);
 
 static __declspec(noinline) void FUN_0066acd0(void *world, GIZFLOCK *f) {
     if (f->w1bc != 0) {
-        GameAudio_PlaySfxById(GetSfxId("Bat_Swarm"), &f->v1c4, 0, 0);
+        GameAudio_PlaySfxById(g_unk01096610->GetSfxId("Bat_Swarm"), &f->v1c4, 0, 0);
     }
     if (f->flags_lo & 2) {
         FUN_00667c60(world, f);
@@ -1419,7 +1421,7 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count, sGizFlockSys *sys)
                 }
             }
             if (flock->w1bc != 0) {
-                GameAudio_PlaySfxById(GetSfxId("Bat_Swarm"), &flock->v1c4, 0, 0);
+                GameAudio_PlaySfxById(g_unk01096610->GetSfxId("Bat_Swarm"), &flock->v1c4, 0, 0);
             }
             if (flock->flags_lo & 2) {
                 FUN_00667c60(sys, flock);
@@ -1494,8 +1496,9 @@ struct GizFlockAlloc {
 };
 
 struct GizFlockAllocOwner {
-    char pad0[0x4818];
+    u8 pad00[0x205c - 0x0];
     GizFlockAlloc *alloc;
+    u8 pad2060[0x481c - 0x2060];
 };
 
 static GIZFLOCKCREATURE *FUN_0093bb20(GizFlockAllocOwner *owner, u16 *out) {
@@ -1514,11 +1517,11 @@ static GIZFLOCKCREATURE *FUN_0093bb20(GizFlockAllocOwner *owner, u16 *out) {
     remaining = a->max_creatures;
     i = a->next;
     if (i > 0) {
-        u8 *p = (u8 *)a->items + 0x14;
+        u8 *p = (u8 *)a->items + 0x24;
         do {
             remaining -= *(u16 *)p;
             creature += *(u16 *)p;
-            p += 0x1d4;
+            p += 0x1ec;
         } while (--i != 0);
     }
     if (remaining <= 0) {
@@ -1587,3 +1590,429 @@ void GizFlock_Activate(GIZMO *gizmo, i32 active);
 void GizFlock_StoreProgress(i32 enable, Set0093aaa0 *set, u32 *bits);
 void GizFlock_Reset(void *world, void *unused, void *progress);
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world);
+
+extern GIZFLOCKEXTRA *g_unk01061d18;
+
+void FUN_0093a2a0(Unk665f10 *o) {
+    if (o != 0) {
+        Unk6665f10Inner *in = o->inner;
+        if (in != 0) {
+            for (i32 i = 0; i < in->count; i++) {
+                if (in->ents[i].ptr != 0) {
+                    NuGScnRemove((nugscn_s *)in->ents[i].ptr);
+                    in->ents[i].ptr = 0;
+                }
+            }
+        }
+    }
+}
+
+// keyword "anim_speed" in table 0x00967db8
+void GizFlock_Config_anim_speed(NUFPAR *parser) {
+    g_unk01061d18->anim_speed = NuFParGetFloat(parser);
+}
+
+void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config, u32 load_swarm) {
+    sGizFlockSys *sys;
+    NUFPAR *parser;
+    i32 inside;
+    char path[0x40];
+
+    if (world == 0) {
+        return;
+    }
+    sys = world->gizflock_sys;
+    if (sys == 0 || config == 0) {
+        return;
+    }
+    parser = NuFParCreateMem("flock_extras", (char *)config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    inside = 0;
+    NuFParPushCom(parser, g_unk00967db8);
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        g_unk01061d18 = (GIZFLOCKEXTRA *)&sys->extras[sys->extra_count];
+        if (inside) {
+            if (NuStrICmp(parser->word_buf, "flock_extra_end") == 0) {
+                inside = 0;
+                ++sys->extra_count;
+                if (sys->extra_count >= 5) {
+                    break;
+                }
+            } else if (NuStrICmp(parser->word_buf, "name") == 0) {
+                if (NuFParGetWord(parser) != 0) {
+                    NuStrCpy(path, "stuff\\extra\\");
+                    NuStrCat(path, parser->word_buf);
+                    NuStrCat(path, ".gsc");
+                    if (NuStrICmp(parser->word_buf, "BatSwarm") == 0) {
+                        load_swarm = 0;
+                    }
+                    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+                    *(nugscn_s **)g_unk01061d18 = NuGScnRead(&world->buf104, world->bufEnd108, path);
+                }
+            } else {
+                NuFParInterpretWord(parser);
+            }
+        } else if (NuStrICmp(parser->word_buf, "flock_extra_start") == 0) {
+            inside = 1;
+            GIZFLOCKEXTRA *e = g_unk01061d18;
+            e->anim_speed = 0.0f;
+            e->pad0 = 0;
+        }
+    }
+    NuFParDestroy(parser);
+    if (load_swarm != 0 && sys->extra_count < 5) {
+        world->buf104.addr = (world->buf104.addr + 3) & ~3;
+        sys->extras[sys->extra_count].scene = NuGScnRead(&world->buf104, world->bufEnd108, "stuff\\extra\\BatSwarm.gsc");
+        sys->extras[sys->extra_count].anim_speed = 24.0f;
+        sys->extra_count++;
+    }
+}
+
+i32 Unk0093a520(char *world, nuhspecial_s *special, char *name) {
+    char *sys;
+    i32 i;
+    if (world == NULL || (sys = *(char **)(world + 0x205c)) == NULL) {
+        return 0;
+    }
+    for (i = 0; i < (i32) * (u8 *)(sys + 0x5c); i++) {
+        NuSpecialFind(*(nugscn_s **)(sys + 0x34 + i * 8), special, name, 1);
+        if (NuSpecialExistsFn(special)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+struct Ent0093cb30 {
+    char pad0[0x20];
+    char name[0x40];
+};
+
+struct List0093cb30 {
+    char pad0[0x18];
+    Ent0093cb30 *a;
+    u16 a_count;
+    char pad1e[0x28 - 0x1e];
+    Ent0093cb30 *b;
+    u16 b_count;
+};
+
+struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
+    WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
+    List0093cb30 *l;
+    i32 i;
+    if (wi != 0) {
+        l = *(List0093cb30 **)((char *)wi + 0x4818);
+        if (l != 0) {
+            for (i = 0; i < l->a_count; i++) {
+                if (NuStrCmp(l->a[i].name, name) == 0) {
+                    return (struct sGizFlockAntinode *)&l->a[i];
+                }
+            }
+            for (i = 0; i < l->b_count; i++) {
+                if (NuStrCmp(l->b[i].name, name) == 0) {
+                    return (struct sGizFlockAntinode *)&l->b[i];
+                }
+            }
+            return 0;
+        }
+    }
+    return 0;
+}
+
+i32 GizFlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
+    if (gizmo != NULL && gizmo->object != NULL) {
+        GIZFLOCK *flock = (GIZFLOCK *)gizmo->object;
+        if (flock->active || b != 0) {
+            switch (output) {
+                case 0:
+                    if (flock->triggered) {
+                        return 1;
+                    }
+                    break;
+                case 1:
+                    if (flock->finished) {
+                        return 1;
+                    }
+                    break;
+            }
+        }
+    }
+    return 0;
+}
+
+nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
+    if (gizmo != NULL && gizmo->object != NULL) {
+        return &((GIZFLOCK *)gizmo->object)->position;
+    }
+    return NULL;
+}
+
+static __inline void FlockScale_0093aff0(nuvec_s *p, const f32 *u, f32 s) {
+    p->x = u[0] * s;
+    p->z = u[2] * s;
+}
+
+static __inline f32 FlockSqr_0093aff0(f32 a) {
+    f32 r = a * a;
+    return r;
+}
+
+static __inline void FlockSetZ_0093ae30(nuvec_s *p, f64 z, const f32 *u) {
+    p->x = u[0] * z / u[2];
+    p->z = z;
+}
+
+static __inline void FlockSetX_0093ae30(nuvec_s *p, f64 x, const f32 *u) {
+    p->x = x;
+    p->y = 0.0f;
+    p->z = x * u[2] / u[0];
+}
+
+// 669500 without the near-parallel early out. Original takes u/a/b in
+// ecx/edx/esi.
+static f32 FlockRayBox2_0093ae30(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
+    nuvec_s p;
+    nuvec_s h = *(nuvec_s *)ext;
+    h.x += margin;
+    h.z += margin;
+    nuvec_s d;
+    d.x = a[0] - b[0];
+    d.z = a[2] - b[2];
+    if (u[0] < 0.0f) {
+        FlockSetX_0093ae30(&p, -h.x - d.x, u);
+    } else {
+        FlockSetX_0093ae30(&p, h.x - d.x, u);
+    }
+    f32 d_a = NuVecMagSqrInline(&p.x);
+    if (u[2] < 0.0f) {
+        FlockSetZ_0093ae30(&p, -h.z - d.z, u);
+    } else {
+        FlockSetZ_0093ae30(&p, h.z - d.z, u);
+    }
+    f32 d_b = NuVecMagSqrInline(&p.x);
+    return d_a < d_b ? d_a : d_b;
+}
+
+// Squared distance along (u * len) from point a-b to the entry face of an
+// xz box of half extents ext[0..1] + margin; 1e9f on a miss.
+// original takes u/a/b in ecx/edx/esi.
+static f32 FlockRayBox_0093aff0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len, f32 margin) {
+    nuvec_s p;
+    nuvec_s h = *(nuvec_s *)ext;
+    h.x += margin;
+    h.z += margin;
+    nuvec_s d;
+    d.x = a[0] - b[0];
+    d.z = a[2] - b[2];
+    f32 d2 = d.x * d.x + d.z * d.z;
+    f32 m = h.x > h.z ? h.x : h.z;
+    f32 s = m * (f64)1.4142135f + len;
+    if (d2 < FlockSqr_0093aff0(s)) {
+        FlockScale_0093aff0(&p, u, len);
+        p.x += d.x;
+        p.z += d.z;
+        if ((-h.x > d.x && p.x < -h.x) || (d.x > h.x && p.x > h.x) || (-h.z > d.z && p.z < -h.z) || (d.z > h.z && p.z > h.z)) {
+            return 1e9f;
+        }
+        if (u[0] > 0.0f) {
+            if (d.x < 0.0f) {
+                FlockSetX_00669500(&p, -h.x - d.x, u);
+            }
+        } else if (d.x > 0.0f) {
+            FlockSetX_00669500(&p, h.x - d.x, u);
+        }
+        f32 d_a = p.x * p.x + p.z * p.z;
+        if (u[2] > 0.0f) {
+            if (d.z < 0.0f) {
+                FlockSetZ_00669500(&p, -h.z - d.z, u);
+            }
+        } else if (d.z > 0.0f) {
+            FlockSetZ_00669500(&p, h.z - d.z, u);
+        }
+        f32 d_b = p.x * p.x + p.z * p.z;
+        return d_a < d_b ? d_a : d_b;
+    }
+    return 1e9f;
+}
+
+// Animates one flock's creature models (char special) or draws its creature
+// specials (extra special); the flock arrives in esi.
+static void FUN_0093b380(FlockDrawView *f) {
+    Blk8 blks[5];
+    ANIMPACKET_s full;
+    numtx_s mtx;
+    nuvec_s d;
+    FlockPlayerView *p1;
+    FlockPlayerView *p2;
+    MINIANIMPACKET_s *pk;
+    FlockCreatureView *c;
+    FlockCharModel *model;
+    f32 t;
+    f32 dist;
+    f32 step;
+    f32 acc;
+    i32 i;
+    i32 b;
+    i32 per;
+    i32 idx;
+    i32 nxt;
+
+    if (f->flags & 0x10000) {
+        t = f->anim_time;
+        memset(blks, 0, sizeof(blks));
+        for (i = 0; i < 5; i++) {
+            idx = (i32)t;
+            blks[i].idx = idx;
+            nxt = idx + 1;
+            blks[i].weight = 1.0f - (t - idx);
+            if (nxt >= 8) {
+                nxt = 0;
+            }
+            t = (f32)(t + 1.3333333730697632);
+            blks[i].next = nxt;
+            blks[i].d = 0x20;
+            blks[i].c = 0x80;
+            blks[i].b = 0x80;
+            blks[i].a = 0x80;
+            if (t >= 8.0f) {
+                t = (f32)(t - 8.0);
+            }
+        }
+        f->anim_time = f->anim_speed * FRAMETIME + f->anim_time;
+        if (f->anim_time >= 8.0f) {
+            f->anim_time = 0.0f;
+        }
+    } else if (f->flags & 0x20000) {
+        if ((i16)f->char_id >= 0) {
+            if (f->b1d0 & 4) {
+                if (f->packets[0].requested_animation_id != g_unk00961adc) {
+                    step = NuAnimEndFrame(apicharsys->models[apicharsys->model_ids[(i16)f->char_id]].animations[g_unk00961adc]) / 6.0;
+                    acc = 0.0f;
+                    for (i = 0; i < 5; i++) {
+                        f->packets[i].requested_animation_id = g_unk00961adc;
+                        ResetMiniAnimPacket(&f->packets[i], g_unk00961adc);
+                        f->packets[i].previous_time = acc;
+                        f->packets[i].current_time = acc;
+                        acc = acc + step;
+                    }
+                }
+            } else if (f->packets[0].requested_animation_id != g_unk00961a54) {
+                step = NuAnimEndFrame(apicharsys->models[apicharsys->model_ids[(i16)f->char_id]].animations[g_unk00961a54]) / 6.0;
+                acc = 0.0f;
+                for (i = 0; i < 5; i++) {
+                    f->packets[i].requested_animation_id = g_unk00961a54;
+                    ResetMiniAnimPacket(&f->packets[i], g_unk00961a54);
+                    f->packets[i].previous_time = acc;
+                    f->packets[i].current_time = acc;
+                    acc = acc + step;
+                }
+            }
+        }
+    }
+    if ((f->flags & 0x20000) && (i16)f->char_id >= 0) {
+        per = (i32)f->count / 5;
+        pk = &f->packets[0];
+        b = 0;
+        UpdateMiniAnimPacket((CHARACTERMODEL_s *)((CHARACTER_MODEL_LAYERS *)&apicharsys->models[apicharsys->model_ids[(i16)f->char_id]]),
+                             pk, FRAMETIME * 30.0, 1.0f, FRAMETIME);
+        AnimPacket_MiniToFull(pk, &full);
+        for (i = 0; i < f->count; i++) {
+            if ((f->creatures[i].flags & 1) && !(f->creatures[i].flags & 2)) {
+                c = &f->creatures[i];
+                NuMtxSetRotationY(&mtx, 0x8000 - (i32)(c->angle * -10430.3779296875));
+                mtx.m30 = c->pos.x;
+                mtx.m31 = c->pos.y;
+                mtx.m32 = c->pos.z;
+                GameDrawCharacterModel((char *)(&apicharsys->models[apicharsys->model_ids[(i16)f->char_id]]), &full, (numtx_s *)&mtx, 0, 0,
+                                       0, 0, *(i32 *)(*(u8 **)(apicharsys->char_data + (i16)f->char_id * 0x48 + 0x24) + 0x160), 0);
+                if (--per == 0) {
+                    per = (i32)f->count / 5;
+                    b++;
+                    if (b < 5) {
+                        UpdateMiniAnimPacket(
+                            (CHARACTERMODEL_s *)((CHARACTER_MODEL_LAYERS *)&apicharsys->models[apicharsys->model_ids[(i16)f->char_id]]),
+                            &f->packets[b], FRAMETIME * 30.0, 1.0f, FRAMETIME);
+                        AnimPacket_MiniToFull(&f->packets[b], &full);
+                    }
+                }
+            }
+        }
+    } else {
+        c = f->creatures;
+        p1 = 0;
+        p2 = 0;
+        if ((FlockPlayerView *)Player[0] != 0 && (((FlockPlayerView *)Player[0])->flags & 1) &&
+            (((FlockPlayerView *)Player[0])->flags & 0x1000) && (((FlockPlayerView *)Player[0])->flags & 0x80)) {
+            p1 = (FlockPlayerView *)Player[0];
+        }
+        if ((FlockPlayerView *)Player[1] != 0 && (((FlockPlayerView *)Player[1])->flags & 1) &&
+            (((FlockPlayerView *)Player[1])->flags & 0x1000) && (((FlockPlayerView *)Player[1])->flags & 0x80)) {
+            p2 = (FlockPlayerView *)Player[1];
+        }
+        per = (i32)f->count / 5;
+        b = 0;
+        SetRndrBlock(&blks[0], 1);
+        for (i = 0; i < f->count; i++) {
+            if ((c->flags & 1) && !(c->flags & 2)) {
+                NuMtxSetRotationY(&mtx, 0x8000 - (i32)(c->angle * -10430.3779296875));
+                mtx.m30 = c->pos.x;
+                mtx.m31 = c->pos.y;
+                mtx.m32 = c->pos.z;
+                if (NuSpecialDrawAt(&f->special, &mtx)) {
+                    f->hit_count++;
+                    if (p1 != 0) {
+                        d.x = p1->pos.x - c->pos.x;
+                        d.y = p1->pos.y - c->pos.y;
+                        d.z = p1->pos.z - c->pos.z;
+                        dist = d.x * d.x + d.y * d.y + d.z * d.z;
+                        if (dist < f->min_dist) {
+                            f->min_dist = dist;
+                            f->min_pos = c->pos;
+                        }
+                        if (p2 != 0) {
+                            d.x = p2->pos.x - c->pos.x;
+                            d.y = p2->pos.y - c->pos.y;
+                            d.z = p2->pos.z - c->pos.z;
+                            dist = d.x * d.x + d.y * d.y + d.z * d.z;
+                            if (dist < f->min_dist) {
+                                f->min_dist = dist;
+                                f->min_pos = c->pos;
+                            }
+                        }
+                    }
+                }
+                if (--per == 0) {
+                    per = (i32)f->count / 5;
+                    b++;
+                    if (b < 5) {
+                        SetRndrBlock(&blks[b], 1);
+                    }
+                }
+            }
+            c++;
+        }
+    }
+}
+
+char *FUN_0093bb90(GizFlockAllocOwner *owner, u16 value) {
+    GizFlockAlloc *a = owner->alloc;
+    GIZFLOCK *item = NULL;
+    u16 idx = a->next;
+    if (idx < a->capacity) {
+        item = a->items + idx;
+        GIZFLOCKCREATURE *r = FUN_0093bb20(owner, &value);
+        item->creatures = r;
+        if (r == 0) {
+            return NULL;
+        }
+        item->creature_count = value;
+        a->next += 1;
+    }
+    return (char *)item;
+}

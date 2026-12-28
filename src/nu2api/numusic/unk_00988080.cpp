@@ -159,3 +159,135 @@ extern i32 num_reverb_defs;
 extern MUSICPLAYBACK Music;
 extern REVERBDEF reverb_defs[64];
 extern i32 num_reverb_defs;
+
+extern "C" {
+    extern SFX_GROUP NuSound3Groups[240];
+}
+
+extern "C" {
+    extern char plathitid[8];
+}
+
+extern "C" {
+    extern i32 g_sfxFileCount;
+}
+
+#define NUSOUND3_TAG_END 1 /* ends the list */
+
+#define NUSOUND3_TAG_NONE 0 /* no value */
+
+#define NUSOUND3_TAG_VOLUME 6 /* both channels */
+
+#define NUSOUND3_TAG_SAMPLE 3 /* a single sample (first, and last = first + 1) */
+
+#define NUSOUND3_TAG_STREAM 2 /* the stream index */
+
+extern "C" i32 NuSoundPlayStereoV(i32 token, ...);
+
+void NuSound3Update(void);
+
+extern i32 NOMUSIC;
+
+extern i32 g_unk00a28b4c;
+
+extern "C" {
+    extern u16 SfxBits[100];
+}
+
+extern "C" {
+    extern u16 g_globalSfxBits[100];
+}
+
+// from saga-pc gameapi/gameliball.cpp
+void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
+    if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
+        NuSound3StopStereoStream(stream);
+        NuSound3Update();
+        NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track, NUSOUND3_TAG_VOLUME, volume,
+                           one_shot != 0 ? 12 : NUSOUND3_TAG_NONE, NUSOUND3_TAG_END);
+        NuSound3Update();
+        Music.secondary_stream = (i16)stream;
+        Music.transition_frames = 0;
+    }
+}
+
+#define NUSOUND3_TAG_START_OFFSET 10 /* a double */
+
+static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset, i32 one_shot) {
+    if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
+        NuSound3StopStereoStream(stream);
+        NuSound3Update();
+        NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track, NUSOUND3_TAG_VOLUME, volume, NUSOUND3_TAG_START_OFFSET,
+                           seek_offset, one_shot != 0 ? 12 : NUSOUND3_TAG_NONE, NUSOUND3_TAG_END);
+        NuSound3Update();
+        Music.secondary_stream = (i16)stream;
+        Music.transition_frames = 0;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void MusicPreSeekNow(i32 track) {
+    if (track < 0 || track > g_sfxFileCount - 1) {
+        return;
+    }
+    Music.queued_track = (i16)track;
+    Music.requested_track = (i16)track;
+    (&Music.stream_ready)[Music.primary_stream] = 0;
+    Music.pause_requested = 0;
+    MusicPlayStream(1 - Music.primary_stream, track, 0, Music.seek_offset, 1);
+    Music.seek_offset = 0.0f;
+}
+
+#define MUSIC_PLAYBACK_CROSSFADE_FAST_START 10
+
+#define MUSIC_PLAYBACK_CROSSFADE_FAST 9
+
+#define MUSIC_PLAYBACK_CROSSFADE_START 8
+
+#define MUSIC_PLAYBACK_CROSSFADE 7
+
+#define MUSIC_PLAYBACK_SWAP_FADE_FAST 6
+
+#define MUSIC_PLAYBACK_SWAP_FADE 5
+
+i32 NuSound3ResumeStereoStream(i32 index);
+
+extern i32 PCStereoChannel1B;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void RestoreGameMusic(void) {
+    if ((NOMUSIC == 0 || g_unk00a28b4c == 0) && PCStereoChannel1B != -1) {
+        if (Music.transition_frames <= 0x18) {
+            Music.restore_requested = 1;
+            return;
+        }
+        if (Music.state != MUSIC_PLAYBACK_DUAL_STREAM && Music.state != MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP &&
+            Music.state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING) {
+            NuSound3ResumeStereoStream(Music.primary_stream);
+            switch (Music.state) {
+                case MUSIC_PLAYBACK_SWAP_FADE:
+                case MUSIC_PLAYBACK_SWAP_FADE_FAST:
+                case MUSIC_PLAYBACK_CROSSFADE:
+                case MUSIC_PLAYBACK_CROSSFADE_START:
+                case MUSIC_PLAYBACK_CROSSFADE_FAST:
+                case MUSIC_PLAYBACK_CROSSFADE_FAST_START:
+                    NuSound3ResumeStereoStream(1 - Music.primary_stream);
+                    break;
+            }
+        }
+    }
+}
+
+extern "C" {
+    extern i32 g_numGroups;
+}
+
+extern i32 g_unk00a28b4c;
+
+extern i32 NOMUSIC;
+
+extern i32 g_unk00a28b4c;
+
+extern i32 NOMUSIC;

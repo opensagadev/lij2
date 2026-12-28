@@ -50,3 +50,27 @@ void IntroText_SetTextID(i32 id) {
         INTROTEXT_ID = id;
     }
 }
+
+// from saga-pc legoapi/text.cpp
+i32 Text_StripComments(char *text, char *dest, i32 separators) {
+    i32 count = 0;
+    char *end = text + NuStrLen(text);
+
+    while (text <= end) {
+        char character = *text;
+        if (character == ';' || character == '#' || (character == '/' && *++text == '/')) {
+            ++text;
+            while ((character = *text) != '\r' && character != '\n' && character != '\0') {
+                ++text;
+            }
+        }
+        character = *text++;
+        if (separators != 0 && (character == '=' || character == ',')) {
+            character = ' ';
+        }
+        *dest++ = character;
+        ++count;
+    }
+    *dest = '\0';
+    return count;
+}

@@ -229,3 +229,21 @@ i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
     *width = (f32)(NuQFntScanX - start);
     return exhausted;
 }
+
+extern IUnknown *g_nutex_029dcbe8;
+
+extern D3DVIEWPORT9 g_nutex_viewport;
+
+void NuTexUnk005e8050() {
+    if (g_nutex_029dcbe8) {
+        g_nutex_029dcbe8->Release();
+        g_nutex_029dcbe8 = 0;
+    }
+}
+
+void FUN_005e82b0(i32 *x, i32 *y, i32 *width, i32 *height) {
+    *x = g_nutex_viewport.X;
+    *y = g_nutex_viewport.Y;
+    *width = g_nutex_viewport.Width;
+    *height = g_nutex_viewport.Height;
+}

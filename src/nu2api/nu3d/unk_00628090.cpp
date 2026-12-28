@@ -37,3 +37,20 @@ i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
 void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source, i32 count) {
     memcpy(data + offset, source, count);
 }
+
+bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
+    char *cursor = data + start;
+    for (; start < length && *text != 0; ++start, ++cursor, ++text) {
+        if (*cursor != *text) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
+    char *cursor = data + start;
+    for (; start < length && *text != 0; ++start, ++cursor, ++text) {
+        *cursor = *text;
+    }
+}

@@ -1092,3 +1092,25 @@ char *Unk_InlineUser_00644ab0(GameObject_s *obj, char *w, char *p) {
     char *b = FUN_00644ab0(obj, w, p);
     return a ? a : b;
 }
+
+void InitGameObjectLights(void) {
+    for (i32 i = 0; i < 64; ++i) {
+        Obj[i].dynamic_light_id = -1;
+        for (i32 j = 0; j < 5; j++) {
+            if (Obj[i].lights[j].light != 0) {
+                NuDynamicLight::destroy(Obj[i].lights[j].light);
+                Obj[i].lights[j].light = 0;
+            }
+        }
+    }
+    GameObject_s *object = Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags1fc & 1) && (object->flags1fc & 0x2000)) {
+            object->dynamic_light_id = rtlDynamicAlloc();
+            if (object->dynamic_light_id != -1) {
+                rtlDynamicSetType(object->dynamic_light_id, 2);
+                rtlDynamicEnable(object->dynamic_light_id, 0);
+            }
+        }
+    }
+}

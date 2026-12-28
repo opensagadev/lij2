@@ -1128,3 +1128,55 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, f32 distance
         position->along = 0.0f;
     }
 }
+
+i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane, numtx_s *result) {
+    if (override_plane != 2000000.0f && (MatrixReflection_CanOverrideFn == NULL || MatrixReflection_CanOverrideFn() != 0)) {
+        plane = override_plane;
+    }
+    NuMtxCopyInline(&result->m00, &matrix->m00);
+    result->m01 = -result->m01;
+    result->m11 = -result->m11;
+    result->m21 = -result->m21;
+    result->m31 = plane - (result->m31 - plane);
+    return 1;
+}
+
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
+    void *ptr = 0;
+    if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
+        ptr = (void *)((buf->addr + 15) & ~15);
+        buf->addr = ((buf->addr + 15) & ~15) + size;
+        if (ptr != 0) {
+            memset(ptr, 0, size);
+        }
+    }
+    return ptr;
+}
+
+void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer, variptr_u end) {
+    u32 count = 0;
+    char names[32][64];
+    if (dir == NULL || file == NULL) {
+        return;
+    }
+    NuStrCpy(names[0], dir);
+    NuStrCat(names[0], "\\");
+    NuStrCat(names[0], file);
+    NUFPAR *parser = NuFParCreate(names[0]);
+    if (parser == NULL) {
+        return;
+    }
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser)) {
+            NuStrCpy(names[count], dir);
+            NuStrCat(names[count], "\\");
+            NuStrCat(names[count], parser->word_buf);
+            permbuffer_ptr.addr = (buffer->addr + 3) & ~3;
+            count++;
+        }
+    }
+    NuFParDestroy(parser);
+    for (u32 i = 0; i < count; i++) {
+        NuTexAnimProgReadScript(names[i], buffer, end, (i32)DEFAULTFPS);
+    }
+}

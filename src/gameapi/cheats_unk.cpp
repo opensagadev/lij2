@@ -82,3 +82,103 @@ void Cheat_SetArea(i32 cheat, i32 area_id) {
         CheatSystem->i08++;
     }
 }
+
+extern i32 ONEPLAYERPOWERUPS;
+
+extern f32 Cheat_PowerUpTime;
+
+extern u32 *g_unk00abe2c0;
+
+extern i32 VehicleArea;
+
+i32 Cheats_CountUpgrades(i32 *list) {
+    i32 count = 0;
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if ((CheatSystem->cheats[i].cheat->flags & 0x4000000) != 0) {
+            if (list != 0) {
+                list[count] = i;
+            }
+            count++;
+        }
+    }
+    return count;
+}
+
+void Cheats_SetFlags(void) {
+    CheatSystem->flags = 0;
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if (CheatSystem->cheats[i].enabled != 0 || (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f &&
+                                                    (VehicleArea != 0 ? (CheatSystem->cheats[i].cheat->flags & 0x20000) != 0
+                                                                      : (CheatSystem->cheats[i].cheat->flags & 0x10000) != 0))) {
+            CheatSystem->flags |= CheatSystem->cheats[i].cheat->flags;
+        }
+    }
+}
+
+i32 Cheat_IsOn(CHEAT_s *cheat) {
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if (CheatSystem->cheats[i].cheat == cheat) {
+            if (CheatSystem->cheats[i].enabled != 0) {
+                return 1;
+            }
+            if (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f) {
+                if (VehicleArea != 0 ? (cheat->flags & 0x20000) != 0 : (cheat->flags & 0x10000) != 0) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+void Cheats_TurnOff(i32 cheat) {
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if (cheat == 0 || (CheatSystem->cheats[i].cheat->flags & 0x2200000) != 0) {
+            CheatSystem->cheats[i].enabled = 0;
+        }
+    }
+    Cheats_SetFlags();
+}
+
+void UnlockCheat(i32 cheat) {
+    if (g_unk00abe2c0 != 0) {
+        g_unk00abe2c0[cheat / 32] |= 1 << (cheat & 31);
+    }
+}
+
+i32 CheatUnlocked(i32 cheat) {
+    if (g_unk00abe2c0 != 0) {
+        return g_unk00abe2c0[cheat / 32] & (1 << (cheat & 31));
+    }
+    return 0;
+}
+
+static __forceinline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
+    return i >= 0 && i < CheatSystem->cheats_count && (CheatSystem->cheats[i].cheat->flags & mask) != 0;
+}
+
+i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
+    i32 count = 0;
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        i8 b = CheatSystem->cheats[i].b19;
+        if (b == -1) {
+            continue;
+        }
+        if (b == slot) {
+            return count;
+        }
+        if (CheatHasFlag(i, 0x8000000)) {
+            continue;
+        }
+        if (flag) {
+            if (CheatHasFlag(i, 0x4000000)) {
+                count++;
+            }
+        } else {
+            if (!CheatHasFlag(i, 0x4000000)) {
+                count++;
+            }
+        }
+    }
+    return slot;
+}

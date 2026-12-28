@@ -26,10 +26,10 @@ struct GIZFLOW_s {
 };
 
 struct FLOWBOX_s {
-    u8 pad0[3];
-    u8 type;       // 0x3
-    u8 runtime_id; // 0x4
-    u8 pad5[0xa - 0x5];
+    u8 pad00[0x4 - 0x0];
+    // 0x3
+    u8 runtime_id;
+    u8 pad05[0xa - 0x5];
 
     union {
         u16 state_flags; // 0xa
@@ -52,6 +52,10 @@ struct FLOWBOX_s {
             u16 freeplay : 1;          // 0x0a:14
         };
     };
+
+    u8 pad0c[0xd - 0xc];
+    u8 type;
+    u8 pad0e[0x10 - 0xe];
 
     union {
         void *data;                      // 0xc
@@ -183,19 +187,29 @@ static i32 load_nparents = 0;
 static i32 load_nchildren = 0;
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
-typedef struct FLOWBOXACTION {       // size 0x10
-    struct FLOWBOXACTION *next;      // 0x0
-    char **parameters;               // 0x4
-    i32 parameter_count;             // 0x8
+typedef struct FLOWBOXACTION {
+    // size 0x10
+    struct FLOWBOXACTION *next;
+    // 0x0
+    char **parameters;
+    u8 pad08[0xc - 0x8];
+    // 0x4
+    i32 parameter_count;
+    // 0x8
     struct GIZACTIONDEF *definition; // 0xc
 } FLOWBOXACTION;
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
-struct FLOWBOX {          // size 0x20
-    u8 parent_count;      // 0x00
-    u8 loop_parent_count; // 0x01
-    u8 child_count;       // 0x02
-    u8 type;              // 0x03
+struct FLOWBOX {
+    // size 0x20
+    u8 parent_count;
+    // 0x00
+    u8 loop_parent_count;
+    // 0x01
+    u8 child_count;
+    u8 pad03[0x4 - 0x3];
+
+    // 0x03
 
     union { // size 0x4
         i32 runtime_id;
@@ -204,10 +218,15 @@ struct FLOWBOX {          // size 0x20
             u8 ai_trigger_group;            // 0x04
             u8 unknown_05_trigger_group[3]; // 0x05
         };
-    }; // 0x04
+    };
 
-    u8 last_process_frame; // 0x08
-    u8 loop_checksum;      // 0x09
+    // 0x04
+
+    u8 last_process_frame;
+    // 0x08
+    u8 loop_checksum;
+
+    // 0x09
 
     union { // size 0x2
         u16 state_flags;
@@ -225,13 +244,23 @@ struct FLOWBOX {          // size 0x20
             u16 monitor_inputs : 1;    // 0x0a:9
             u16 output_state : 1;      // 0x0a:10
         };
-    }; // 0x0a
+    };
 
-    void *data;         // 0x0c
-    FLOWBOX **parents;  // 0x10
-    FLOWBOX **children; // 0x14
-    u8 *output_indices; // 0x18
-    char *name;         // 0x1c
+    u8 pad0c[0xd - 0xc];
+    // 0x02
+    u8 type;
+    u8 pad0e[0x10 - 0xe];
+    // 0x0c
+    FLOWBOX **parents;
+    // 0x0a
+
+    void *data;
+    // 0x14
+    u8 *output_indices;
+    // 0x18
+    char *name;
+    // 0x10
+    FLOWBOX **children; // 0x1c
 };
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizactions.h
@@ -571,6 +600,231 @@ i32 ProcessGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame);
 
 i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame);
 
-extern const FLOWBOX_CALLBACKS flowbox_callbacks[3] = {{ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
-                                                       {0, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
-                                                       {0, ProcessActionFlowBox, CheckOutputActionFlowBox}};
+extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
+
+#define LOG_INFO_IF(...)
+
+i32 CheckOutputConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 output) {
+    i32 result = 0;
+    if (box->monitor_inputs) {
+        u16 old = box->output_state;
+        box->output_state = 1;
+        result = flowbox_callbacks[box->type].process(flow, box, 0) != 0;
+        box->output_state = old;
+    } else if (box->finished) {
+        result = 1;
+    }
+    if (output == 0) {
+        return result;
+    }
+    if (output == 1) {
+        return !result;
+    }
+    return 0;
+}
+
+// from saga-pc legoapi/gizflow.cpp
+void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
+    FLOWBOXACTION *action;
+    if (box == NULL || box->type != 2) {
+        return;
+    }
+    for (action = (FLOWBOXACTION *)box->data; action != NULL; action = action->next) {
+        if (action->definition != NULL && action->definition->action_fn != NULL) {
+            LOG_INFO_IF(GameTimer.update_count < 2, "Giz action before: definition=%p function=%p", action->definition,
+                        (void *)action->definition->action_fn);
+            action->definition->action_fn(system, box, action->parameters, action->parameter_count);
+            LOG_INFO_IF(GameTimer.update_count < 2, "Giz action after: system=%p box=%p", system, box);
+        }
+    }
+}
+
+void xFlowBoxCount(nufpar_s *parser) {
+    ++load_nflowboxes;
+}
+
+// from saga-pc legoapi/gizflow.cpp
+void xGizmo(NUFPAR *parser) {
+    FLOWBOXGIZMODATA *data;
+    i32 name_size;
+
+    if (load_flowbox == NULL) {
+        return;
+    }
+    data = (FLOWBOXGIZMODATA *)load_flowbox->data;
+    load_flowbox->type = 0;
+    load_gizmotype = -1;
+    load_g_flags = 0;
+    load_t_randomTime = 0;
+    if (data == NULL) {
+        load_flowbox->data = GizmoBufferAlloc(load_buff, load_endbuff, sizeof(FLOWBOXGIZMODATA));
+        data = (FLOWBOXGIZMODATA *)load_flowbox->data;
+        data->capacity = load_numgizmos;
+        data->gizmos = (FLOWBOXGIZMO **)GizmoBufferAlloc(load_buff, load_endbuff, load_numgizmos * sizeof(FLOWBOXGIZMO *));
+        data->gizmo_count = 0;
+    }
+    NuStrCpy(load_gizmoname, "");
+    NuFParPushCom(parser, cfgtab_Gizmo);
+    while (NuFParGetLine(parser)) {
+        NuFParGetWord(parser);
+        if (NuStrICmp(parser->word_buf, "}") == 0) {
+            break;
+        }
+        NuFParInterpretWord(parser);
+    }
+    NuFParPopCom(parser);
+    if (load_gizmotype < 0 || NuStrLen(load_gizmoname) == 0) {
+        return;
+    }
+    name_size = NuStrLen(load_gizmoname);
+    name_size += NuStrLen(gizmotypes->types[load_gizmotype].prefix);
+    data->gizmos[data->gizmo_count] = (FLOWBOXGIZMO *)GizmoBufferAlloc(load_buff, load_endbuff, sizeof(FLOWBOXGIZMO));
+    data->gizmos[data->gizmo_count]->name = (char *)GizmoBufferAlloc(load_buff, load_endbuff, name_size + 1);
+    NuStrCpy(data->gizmos[data->gizmo_count]->name, load_gizmoname);
+    if (load_gizmotype == giztimer_gizmotype_id) {
+        data->gizmos[data->gizmo_count]->gizmo = createGizTimer(NULL, load_t_time, load_t_randomTime, load_gizmoname);
+    } else if (load_gizmotype == gizrandom_gizmotype_id) {
+        data->gizmos[data->gizmo_count]->gizmo = createGizRandom(NULL, load_r_noutputs, load_r_outputChance, load_gizmoname);
+    } else if (load_gizmotype == gizspecial_gizmotype_id) {
+        data->gizmos[data->gizmo_count]->gizmo = createGizSpecial(NULL, load_gizmoname);
+        if (data->gizmos[data->gizmo_count]->gizmo != NULL) {
+            NuStrCpy(data->gizmos[data->gizmo_count]->name, gizmotypes->types[load_gizmotype].prefix);
+            NuStrNCat(data->gizmos[data->gizmo_count]->name, load_gizmoname, 32 - NuStrLen(gizmotypes->types[load_gizmotype].prefix));
+        }
+    } else {
+        data->gizmos[data->gizmo_count]->gizmo = GizmoFindByName(load_gizflow->gizmo_sys, load_gizmotype, load_gizmoname);
+        if (data->gizmos[data->gizmo_count]->gizmo == NULL) {
+            // empty in the exe: a stripped "missing gizmo" report
+            ((void (*)(char *, i32))Unk_00653450)(load_gizmoname, load_gizmotype);
+        }
+    }
+    ++data->gizmo_count;
+    load_flowbox->start_invisible = (load_g_flags & 1) != 0;
+    load_flowbox->end_invisible = (load_g_flags & 2) != 0;
+    load_flowbox->end_deactivated = (load_g_flags & 8) != 0;
+    load_flowbox->reverse = (load_g_flags & 4) != 0;
+    load_flowbox->reverse_invisible = (load_g_flags & 0x80) != 0;
+    load_flowbox->output_only = (load_g_flags & 0x10) != 0;
+    load_flowbox->story_mode = (load_g_flags & 0x40) == 0;
+    load_flowbox->freeplay = (load_g_flags & 0x20) == 0;
+}
+
+void xGizTimer(NUFPAR *parser) {
+    load_t_time = NuFParGetFloat(parser);
+}
+
+void xAIAssistID(NUFPAR *parser) {
+    load_flowbox->runtime_id = NuFParGetInt(parser);
+}
+
+void xCondition(NUFPAR *parser) {
+    if (load_flowbox == 0) {
+        return;
+    }
+    load_flowbox->type = 1;
+    load_conditiontype = -1;
+    load_conditionParam = -1;
+    NuStrCpy(load_gizmoname, "");
+    NuFParPushCom(parser, cfgtab_Condition);
+    while (NuFParGetLine(parser)) {
+        NuFParGetWord(parser);
+        if (NuStrICmp(parser->word_buf, "}") == 0) {
+            break;
+        }
+        NuFParInterpretWord(parser);
+    }
+    NuFParPopCom(parser);
+    if (load_conditiontype >= 0) {
+        u8 *condition = (u8 *)GizmoBufferAlloc(load_buff, load_endbuff, 0);
+        if (condition != 0) {
+            condition[0] = load_conditiontype;
+            condition[1] = load_conditionParam;
+        }
+        load_flowbox->condition_data = condition;
+    }
+}
+
+// A copy of text in the level buffer, NULL for an empty string.
+static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
+    char *copy = NULL;
+    if (text != NULL) {
+        i32 length = NuStrLen(text);
+        if (length != 0) {
+            copy = (char *)GizmoBufferAlloc(buffer, end, length + 1);
+            NuStrCpy(copy, text);
+        }
+    }
+    return copy;
+}
+
+// keyword "Action" in table 0x00966ec8
+void xAction(NUFPAR *parser) {
+    i32 i;
+    FLOWBOXACTION_s *previous = NULL;
+    char parameters[16][64];
+    GIZACTIONDEFN_s *definition;
+    FLOWBOXACTION_s *action;
+    i32 count;
+
+    if (load_flowbox == NULL) {
+        return;
+    }
+    load_flowbox->type = 2;
+
+    while (NuFParGetLine(parser)) {
+        NuFParGetWord(parser);
+        if (NuStrICmp(parser->word_buf, "}") == 0) {
+            break;
+        }
+        definition = GizFlowFindActionDef(parser->word_buf);
+        if (definition == NULL) {
+            continue;
+        }
+        action = (FLOWBOXACTION_s *)GizmoBufferAlloc(load_buff, load_endbuff, sizeof(FLOWBOXACTION_s));
+        if (action == NULL) {
+            continue;
+        }
+        memset(action, 0, sizeof(*action));
+        if (previous != NULL) {
+            previous->next = action;
+        } else {
+            load_flowbox->actions = action;
+        }
+        previous = action;
+        action->definition = definition;
+        count = 0;
+        while (NuFParGetWord(parser)) {
+            if (NuStrCmp(parser->word_buf, "\\") == 0) {
+                NuFParGetLine(parser);
+            } else {
+                NuStrCpy(parameters[count++], parser->word_buf);
+            }
+        }
+        if (count != 0) {
+            action->parameters = (char **)GizmoBufferAlloc(load_buff, load_endbuff, count * sizeof(char *));
+            if (action->parameters != NULL) {
+                action->parameter_count = count;
+                for (i = 0; i < count; ++i) {
+                    action->parameters[i] = GizFlowCopyString(parameters[i], load_buff, load_endbuff);
+                }
+            }
+            if (definition->load != NULL) {
+                definition->load(load_gizflow, load_flowbox, action->parameters, action->parameter_count);
+            }
+        }
+    }
+}
+
+// from saga-pc legoapi/gizflow.cpp
+FLOWBOX *FlowBoxFindByName(GIZFLOW *system, char *name) {
+    i32 i;
+    if (system == NULL || name == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < system->flowbox_count; ++i) {
+        if (NuStrICmp(system->flowboxes[i].name, name) == 0) {
+            return &system->flowboxes[i];
+        }
+    }
+    return NULL;
+}

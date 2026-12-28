@@ -791,12 +791,6 @@ void SceneInstance::SetCurrentTransform(const VuMtx *matrix) {
     NuMtxCopyInline(current_transform.m, (f32 *)matrix);
 }
 
-void SceneInstance::GetInitialPosition(VuVec *out) const {
-    __declspec(align(16)) EdVec4 position;
-    EdCopyVec4(position, *(const EdVec4 *)&initial_transform[12]);
-    EdCopyVec4(*(EdVec4 *)out, position);
-}
-
 void SceneInstance::SetInitialPosition(const VuVec *position) {
     EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
     current_transform.translation.w = 1.0f;
@@ -2758,18 +2752,6 @@ struct Unk_0079cba0_Mtx {
     void SetTranslation(nuvec_s *position);
 };
 
-void Unk_0079cba0_Mtx::SetTranslation(nuvec_s *position) {
-    EdRow(m, 1.0f, 0.0f, 0.0f, 0.0f);
-    EdRow(m + 4, 0.0f, 1.0f, 0.0f, 0.0f);
-    EdRow(m + 8, 0.0f, 0.0f, 1.0f, 0.0f);
-    f32 y = position->y;
-    f32 z = position->z;
-    m[12] = position->x;
-    m[13] = y;
-    m[14] = z;
-    m[15] = 1.0f;
-}
-
 void SplineObject::GetInitialTransform(VuMtx *out) const {
     __declspec(align(16)) f32 m[16];
     m[0] = 1.0f;
@@ -2881,33 +2863,6 @@ struct ClassObjectList {
     i32 IsInList(void *object, EdRef *reference);
     i32 IsInList(EdClass *editor_class);
 };
-
-i32 ClassObjectList::IsInList(ClassObjectUnk object) {
-    for (ClassObjectListEntryUnk *entry = first; entry != NULL; entry = entry->next) {
-        if (entry->item.object == object.object && entry->item.reference == object.reference) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-i32 ClassObjectList::IsInList(void *object, EdRef *reference) {
-    for (ClassObjectListEntryUnk *entry = first; entry != NULL; entry = entry->next) {
-        if (entry->item.object == object && (reference == NULL || entry->item.reference == reference)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-i32 ClassObjectList::IsInList(EdClass *editor_class) {
-    for (ClassObjectListEntryUnk *entry = first; entry != NULL; entry = entry->next) {
-        if (entry->item.editor_class == editor_class) {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 // View-list item (size 0x20) and view (stack of items at 0x10, count 0x50).
 struct ViewLink {

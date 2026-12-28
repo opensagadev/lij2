@@ -833,3 +833,170 @@ struct PC_TEXTURE_ANIM_ENV {
     u8 pad0[0xe8];
     u8 flags;
 };
+
+void NuSpecialSetCollision(nuhspecial_s *sp, int on) {
+    if (sp && sp->scene) {
+        if (sp->special) {
+            if (on) {
+                sp->special->flags |= 0x200;
+            } else {
+                sp->special->flags &= ~0x200;
+            }
+        } else if (sp->display_special) {
+            if (on) {
+                sp->display_special->flags |= 0x200;
+            } else {
+                sp->display_special->flags &= ~0x200;
+            }
+        }
+    }
+}
+
+int NuSpecialGetNoVisiTestFn(nuhspecial_s *special) {
+    if (special->scene == 0) {
+        return 0;
+    }
+    if (special->special != 0) {
+        return special->special->instance->no_visibility_test;
+    }
+    NUDISPLAYSPECIAL *display = special->display_special;
+    return display != 0 ? display->flags & 0x80 : 0;
+}
+
+int NuSpecialGetNumSpecials(nugscn_s *scene) {
+    if (scene->numspecial != 0) {
+        return scene->numspecial;
+    }
+    if (scene->display_list != 0 && scene->display_list->nspecials != 0) {
+        return scene->display_list->nspecials;
+    }
+    return 0;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
+    i32 i;
+    if (handle->special != NULL) {
+        for (i = 0; i < handle->scene->instance_count; ++i) {
+            if (&handle->scene->instances[i] == ((nuspecial_s *)handle->special)->instance) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    if (handle->display_special != NULL) {
+        return handle->display_special->instance_ix;
+    }
+    return -1;
+}
+
+extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index) {
+    nuspecial_s *legacy = special->special;
+    if (legacy != 0) {
+        nugobject_s *object = special->scene->objects[legacy->instance->object_index];
+        while (object->next != 0) {
+            object = object->next;
+        }
+        numtllink_s *link = object->materials;
+        while (index != 0) {
+            if (link == 0) {
+                return 0;
+            }
+            --index;
+            link = link->next;
+        }
+        return link->material;
+    } else if (special->display_special != 0) {
+        NUDISPLAYSPECIAL *display = special->display_special;
+        int level = 0;
+        while (display->clip_range[level] != 0.0f) {
+            ++level;
+        }
+        return special->scene->display_list->mtls[display->clip_objects[level].material_ids[index]];
+    }
+    return 0;
+}
+
+extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max) {
+    if (special->special != 0) {
+        nugobject_s *object = special->scene->objects[special->special->instance->object_index];
+        while (object->next != 0) {
+            object = object->next;
+        }
+        *min = object->min;
+        *max = object->max;
+    } else if (special->display_special != 0) {
+        min->x = special->display_special->min.x;
+        min->y = special->display_special->min.y;
+        min->z = special->display_special->min.z;
+        max->x = special->display_special->max.x;
+        max->y = special->display_special->max.y;
+        max->z = special->display_special->max.z;
+    }
+}
+
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius) {
+    nuvec_s *c;
+    if (sp->special) {
+        *radius = sp->scene->objects[sp->special->instance->object_index]->radius;
+        c = &sp->scene->objects[sp->special->instance->object_index]->center;
+        *center = *c;
+    } else {
+        c = &sp->display_special->center;
+        *center = *c;
+        *radius = sp->display_special->radius;
+    }
+}
+
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp) {
+    nuinstanim_s *anim;
+    if (sp->special) {
+        anim = sp->special->instance->animation;
+        if (anim) {
+            return &anim->mtx;
+        }
+        return &sp->special->instance->mtx;
+    }
+    if (sp->display_special) {
+        anim = sp->display_special->instance_animation;
+        if (anim != (nuinstanim_s *)-1 && anim) {
+            return &anim->mtx;
+        }
+        return &sp->display_special->draw_mtx;
+    }
+    return 0;
+}
+
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp) {
+    nuinstanim_s *anim;
+    if (sp->special) {
+        return sp->special->instance->animation;
+    }
+    if (sp->display_special) {
+        anim = sp->display_special->instance_animation;
+        if (anim != (nuinstanim_s *)-1 && anim) {
+            return anim;
+        }
+    }
+    return 0;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+void NuQFntSet(VUFNT *font) {
+    if (font == NULL) {
+        font = system_qfont;
+    }
+    if (font != NULL) {
+        font->mode = 1;
+        nuqfnt_space_width = font->space_width;
+    }
+}
+
+#define NUQFNT_MODE_2D 0x2
+
+// from saga-pc nu2api/nu3d_includes.cpp
+void NuQFntSetMtx2d(VUFNT *font, NUMTX *matrix) {
+    NuQFntPushPrintMode(NUQFNT_MODE_2D);
+    NuQFntSetMtx(font, matrix);
+    NuQFntPopPrintMode();
+}

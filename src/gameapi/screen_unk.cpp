@@ -574,3 +574,38 @@ extern f32 g_unk00a95fe4; // DEFAULTFRAMETIME
 void SetQFont2D();
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
 float SeekLinearF(float current, float target, float step);
+
+// from saga-pc legoapi/screen.cpp
+void FadeLoop_SetObj(struct NUGSCN_s *scene, char *name) {
+    FadeLoop_ObjScene = scene;
+    if (scene != NULL && NuSpecialFind((nugscn_s *)scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
+        FadeLoop_ObjScene = NULL;
+    }
+}
+
+// from saga-pc legoapi/screen.cpp
+void FadeLoop_DrawObj(float alpha) {
+    if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
+        NUVEC scale = {0.125f, 0.125f, 0.125f};
+        NUMTX matrix;
+        NuMtxSetScale(&matrix, &scale);
+        matrix.m32 = 1.0f;
+        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha);
+    }
+}
+
+void FUN_008399a0(void) {
+    f32 target;
+    if (g_unk00acb7e8 != 0) {
+        g_unk00acb7e8 = 0;
+        g_unk00a97d4c = 0.0f;
+        return;
+    }
+    if (CUTSTOPGAME != 0 || (g_unk0095f628 != -1 && GameCam->mode == g_unk0095f628) ||
+        (g_unk0095f62c != -1 && GameCam->mode == g_unk0095f62c && g_unk00acb110 != 0)) {
+        target = 1.0f;
+    } else {
+        target = 0.0f;
+    }
+    g_unk00a97d4c = SeekLinearF(g_unk00a97d4c, target, FRAMETIME * 2.0f);
+}

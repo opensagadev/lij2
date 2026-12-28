@@ -1924,7 +1924,7 @@ void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max, const NUM
         c[4].y = by;
         c[4].z = bz;
         c[4].w = 1.0f;
-        c[5].x = bx;
+        c[4].x = bx;
         c[5].y = by;
         c[5].z = az;
         c[5].w = 1.0f;

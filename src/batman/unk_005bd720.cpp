@@ -125,3 +125,96 @@ void LoadVersionName(char *file) {
         NuFParDestroy(parser);
     }
 }
+
+extern i32 BonusWinFlag;
+
+struct menu_s;
+
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
+
+struct nuvec_s;
+
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+extern GameObject_s *Player[8];
+
+void ResetGameMessages(void);
+
+extern i32 netclient;
+
+extern i32 g_unk009630c0;
+
+// from saga legoapi/world/missions.cpp
+void EndChallenge(i32 mode, i32 b) {
+    if (netclient == 0 || b == 0) {
+        ChallengeMode = mode;
+        SetBonusWinner(qrand() / 0x8000);
+        if (Player[BonusWinner] == NULL || !(Player[BonusWinner]->b1fc & 0x80)) {
+            BonusWinner = BonusWinner == 0;
+        }
+        BonusWinFlag = 0;
+        NewMenuBatte(g_unk009630c0, -1, -1);
+        ResetGameMessages();
+        if (mode == 3) {
+            GameAudio_PlaySfx(0x3b, NULL, 0, 0);
+        }
+    }
+}
+
+typedef struct MENU_s {
+    f32 menu_time; // 0x00
+} MENU_s;
+
+void Text_MakeTime(float time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
+
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
+
+extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, i32 align, i32 red, i32 green, i32 blue, f32 max_width,
+                          i32 center);
+
+void DrawMiniKitCount(f32 time, f32 scale, i32 count, i32 max);
+
+extern i32 MenuStopDraw;
+
+extern AREADATA_s *ADataList;
+
+extern f32 STATSPOSY;
+
+extern i16 *g_unk00a95880;
+
+extern char **TTab;
+
+extern i32 menu_flash;
+
+extern i32 g_unk00aca438;
+
+extern f32 MiniKitScale;
+
+extern f32 minikittime;
+
+// from saga legoapi/menus/screens/gamemenuall.cpp
+void MenuDrawEndChallenge(MENU_s *menu) {
+    if (MenuStopDraw != 0) {
+        return;
+    }
+    if (ChallengeMode == 2) {
+        if (NuFmod(GameTimer.time_elapsed, 0.3f) < 0.2f) {
+            char text[64];
+            f32 remaining = (f32)(i32)ADataList[WORLD->i124].challenge_trial_time - ChallengeTimer.time_elapsed;
+            if (remaining < 0.0f) {
+                remaining = 0.0f;
+            }
+            Text_MakeTime(remaining, 0, 1, 1, text);
+            Text3D(text, 0.0f, STATSPOSY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
+        }
+    } else if (g_unk00a95880 != NULL) {
+        i32 red = 255;
+        i32 green = 63;
+        if (menu_flash != 0) {
+            red = 191;
+            green = 31;
+        }
+        SmartText(TTab[*g_unk00a95880], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, red, green, 0, 1.7f, 1);
+    }
+    DrawMiniKitCount(minikittime, MiniKitScale, g_unk00aca438, 10);
+}

@@ -278,3 +278,20 @@ static __declspec(noinline) Unk714f20Light **Unk_006ff530(void) {
     }
     return 0;
 }
+
+void pftaBtex(NuParse *p);
+
+int LabTabFind(char *name);
+
+void pftaBtex(NuParse *p) {
+    int op = ParGetCC(p);
+    int value = NuFParGetInt((nufpar_s *)p);
+    int name;
+    NuFParGetWord((nufpar_s *)p);
+    name = LabTabFind(p->token);
+    NuTexAnmProg *prog = g_texAnmProg;
+    prog->ops[prog->numOps++] = 0xb;
+    prog->ops[prog->numOps++] = (short)op;
+    prog->ops[prog->numOps++] = (short)value;
+    prog->ops[prog->numOps++] = (short)name;
+}

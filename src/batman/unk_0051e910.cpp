@@ -5025,7 +5025,7 @@ NUFPCOMJMP g_pcConfigKeywords[] = {
     {0, 0},
 };
 i32 g_unk0094bb90 = 2; // config file version
-PCSettingsManager g_PCSettings;
+extern PCSettingsManager g_PCSettings;
 i32 g_unk0094c0c4 = 90;
 u8 g_unk0094c0c8 = 0;
 i32 g_unk0094c0cc = 0;
@@ -9653,4 +9653,370 @@ static __declspec(noinline) void FUN_00524fc0(f32 *out, f32 x, f32 y, f32 z, f32
 // Keeps FUN_00524fc0 alive and static until its caller is in this file.
 void Unk_InlineUser_00524fc0(f32 *out, const f32 *v) {
     FUN_00524fc0(out, v[0], v[1], v[2], v[3]);
+}
+
+void __stdcall FUN_0062df80(const char *src, char *dst) {
+    char *out;
+    char *in;
+    NuMemCpy(dst, src, 0x3f);
+    dst[0x3f] = 0;
+    out = dst;
+    for (in = dst; *in != 0; in++) {
+        char c = *in;
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') {
+            *out++ = c;
+        }
+    }
+    *out = 0;
+}
+
+extern "C" f32 NuMouseSmoothAxis(i32 axis) {
+    MouseSmoothView *m = (MouseSmoothView *)g_inputRemap;
+    f32 value = m->delta[axis] - m->smoothed[axis];
+    value = value * 0.125 + m->smoothed[axis];
+    m->smoothed[axis] = value;
+    value = value * 4.0;
+    if (NuFabs(value) < 0.01f) {
+        value = 0.0f;
+    }
+    return value;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+extern "C" void PcInputClearBindings(i32 device, i32 auxiliary, i32 auxiliary_port) {
+    PC_INPUT_BINDING *bindings;
+    if (auxiliary != 0) {
+        bindings = ((PC_INPUT_RUNTIME *)g_inputRemap)->auxiliary_bindings[auxiliary_port];
+    } else {
+        if (device < 0) {
+            return;
+        }
+        bindings = ((PC_INPUT_RUNTIME *)g_inputRemap)->devices[device].bindings;
+    }
+    for (i32 i = 0; i < 32; ++i) {
+        bindings[i].kind = 0;
+        bindings[i].value = 0;
+    }
+}
+
+extern "C" void PcInputResetMouseMotion(void) {
+    Unk0051efb0MouseRuntime *runtime = (Unk0051efb0MouseRuntime *)g_inputRemap;
+    runtime->motion_z = 0.0f;
+    runtime->motion_y = 0.0f;
+    runtime->motion_x = 0.0f;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+extern "C" void PcInputSetKeyboardDeadzone(i32 value) {
+    if (value < 1) {
+        value = 1;
+    } else if (value > 10) {
+        value = 10;
+    }
+    ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->devices[10].alternate_deadzone = value;
+}
+
+extern "C" void TextInputSetKeyboardOverride(i32 value) {
+    i8 *slot = (i8 *)g_inputRemap + 0x67e8;
+    if (value != *slot) {
+        *slot = (i8)value;
+        g_unk00fd7c6c = 6;
+    } else {
+        *slot = (i8)value;
+    }
+}
+
+extern "C" char *PcInputDeviceName(i32 port) {
+    return (char *)g_inputRemap + port * 0x17c + 0x4e6b;
+}
+
+void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
+    (void)NuTimeGetFrameTime();
+    f32 goal = 0.0f;
+    PC_INPUT_RUNTIME *runtime = (PC_INPUT_RUNTIME *)g_inputRemap;
+    f32 x = (f32)(runtime->mouse.delta[0] * -4.0);
+    f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
+    f32 square = x * x + y * y;
+    if (square > 100000.0f) {
+        PcMouseTargetAngle = NuAtan2D(x, y);
+        i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+        if (difference > 32768) {
+            PcMouseCurrentAngle += 65536;
+        } else if (difference < -32768) {
+            PcMouseCurrentAngle -= 65536;
+        }
+    }
+    f32 frame_time = NuTimeGetFrameTime();
+    PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, frame_time * 4.0);
+    i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+    f32 movement = PcMouseInterpolation * (f32)difference;
+    f32 angle = movement + (f32)PcMouseCurrentAngle;
+    PcMouseCurrentAngle = (i32)angle;
+    difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+    if (difference > 32768) {
+        difference -= 65536;
+    } else if (difference < -32768) {
+        difference += 65536;
+    }
+    if (abs(difference) > 100) {
+        goal = 0.3f;
+    }
+    if (sample->analog[1] < 112) {
+        goal = 0.7f;
+    }
+    if (sample->analog[1] > 144) {
+        goal = 1.0f;
+    }
+    f32 radius_delta = goal - PcMouseRadius;
+    radius_delta *= PcMouseInterpolation;
+    PcMouseRadius += radius_delta;
+    i32 cosine_angle = PcMouseCurrentAngle + 16384;
+    i32 sine_angle = PcMouseCurrentAngle;
+    f32 fx = -NuSinApprox(cosine_angle) * PcMouseRadius;
+    fx += 1.0;
+    f32 scaled_x;
+    f32 *px = &scaled_x;
+    *px = (f32)(fx * 127.5);
+    f32 fy = -NuSinApprox(sine_angle) * PcMouseRadius;
+    fy += 1.0;
+    f32 scaled_y = (f32)(fy * 127.5);
+    sample->analog[0] = (u8)(i32)scaled_y;
+    sample->analog[1] = (u8)(i32)scaled_x;
+}
+
+extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 auxiliary, i32 bank) {
+    ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->InstallConfig((PC_INPUT_CONFIG *)config, port, key, auxiliary, bank);
+}
+
+extern "C" i32 PcKeyboardKeyAutoRepeat(i32 key);
+
+// from saga-pc nu2api/PCInput.cpp
+void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
+    i8 page = g_nuKeyboardPageIndex;
+    i32 i;
+    PcKeyboardPreviousKey = PcKeyboardHeldKey;
+    if (g_nuKeyboardPages[page * 0x100 + PcKeyboardHeldKey] == 0) {
+        PcKeyboardHeldKey = 0;
+    }
+    for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
+        if (i != 0x2a && i != 0x36 && g_nuKeyboardPages[page * 0x100 + i] != 0 && i != PcKeyboardPreviousKey) {
+            PcKeyboardHeldKey = i;
+            break;
+        }
+    }
+    PcKeyboardPressedKey = PcKeyboardPreviousKey != PcKeyboardHeldKey ? PcKeyboardHeldKey : 0;
+    if (shift != NULL) {
+        *shift = g_nuKeyboardPages[page * 0x100 + 0x2a] != 0 || g_nuKeyboardPages[page * 0x100 + 0x36] != 0;
+    }
+    if (key != NULL) {
+        *key = PcKeyboardHeldKey;
+    }
+    if (pressed != NULL) {
+        *pressed = PcKeyboardPressedKey;
+    }
+    *repeat = PcKeyboardKeyAutoRepeat(PcKeyboardHeldKey) ? PcKeyboardHeldKey : 0;
+}
+
+// namespace pcfull
+
+// from saga-pc nu2api/PCInput.cpp
+u32 pcfull::PC_INPUT_RUNTIME::MergeKeyMouseButton(i32 port, u32 buttons, i32 key, i32 mouse_button, i32 axis, i32 direction, u32 bit) {
+    if (key >= 0 && g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + key]) {
+        buttons |= bit;
+    }
+    if (mouse_button >= 0 && mouse.buttons[mouse_button]) {
+        buttons |= bit;
+    }
+    if (axis >= 0) {
+        if ((direction > 0 && mouse.delta[axis] > 0.0f) || (direction < 0 && mouse.delta[axis] < 0.0f)) {
+            buttons |= bit;
+        }
+    }
+    return buttons;
+}
+
+i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
+    Unk522300View *runtime = (Unk522300View *)g_inputRemap;
+    runtime->f4e08 = (u32)-1;
+    i32 selected_kind = 0;
+    i32 selected_value;
+    i32 port;
+    for (port = 0; port < 14; ++port) {
+        if ((skip_active && runtime->skip[port]) || (excluded & (1u << port))) {
+            continue;
+        }
+        if ((u32)(port - 10) <= 3) {
+            if ((kinds & 16) && runtime->e[port].kind[0]) {
+                selected_kind = runtime->e[port].kind[0];
+                selected_value = runtime->e[port].value[0];
+                break;
+            }
+            if ((kinds & 8) && runtime->e[port].kind[1]) {
+                selected_kind = runtime->e[port].kind[1];
+                selected_value = runtime->e[port].value[1];
+                break;
+            }
+            if ((kinds & 4) && runtime->e[port].kind[2]) {
+                selected_kind = runtime->e[port].kind[2];
+                selected_value = runtime->e[port].value[2];
+                break;
+            }
+        } else {
+            if ((kinds & 2) && runtime->e[port].kind[0]) {
+                selected_kind = runtime->e[port].kind[0];
+                selected_value = runtime->e[port].value[0];
+                break;
+            }
+            if ((kinds & 1) && runtime->e[port].kind[2]) {
+                selected_kind = runtime->e[port].kind[2];
+                selected_value = runtime->e[port].value[2];
+                break;
+            }
+        }
+    }
+    if (selected_kind) {
+        if (kind != NULL) {
+            *kind = selected_kind;
+        }
+        if (value != NULL) {
+            *value = selected_value;
+        }
+        return port;
+    }
+    return -1;
+}
+
+void PcInputForward521f40(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g, i32 h) {
+    ((Fwd521f40View *)g_inputRemap)->AssignBinding(a, b, c, d, e, f, g, h);
+}
+
+// from saga-pc nu2api/PCInput.cpp
+extern "C" void PcInputAssignButtonBinding(i32 button, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
+    PC_INPUT_RUNTIME_CMDVIEW *runtime = (PC_INPUT_RUNTIME_CMDVIEW *)g_inputRemap;
+    i32 command_button;
+    for (i32 action = 0; action < 32; ++action) {
+        runtime->GetCommand(action, NULL, NULL, &command_button, NULL);
+        if (command_button == button) {
+            ((Fwd521f40View *)runtime)->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
+            return;
+        }
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+extern "C" void PcInputAssignAxisBinding(i32 axis, i32 active, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank,
+                                         u32 excluded) {
+    PC_INPUT_RUNTIME_CMDVIEW *runtime = (PC_INPUT_RUNTIME_CMDVIEW *)g_inputRemap;
+    i32 command_active;
+    i32 command_axis;
+    for (i32 action = 0; action < 32; ++action) {
+        runtime->GetCommand(action, &command_active, &command_axis, NULL, NULL);
+        if (command_axis == axis && command_active == active) {
+            ((Fwd521f40View *)runtime)->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
+            return;
+        }
+    }
+}
+
+extern "C" void NuKeyboardRead(void) {
+    ((Unk00520b40Obj *)g_inputRemap)->Poll();
+}
+
+extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
+    if ((u32)(port - 10) <= 3) {
+        return 0;
+    }
+    // g_inputRemap points at the PC_INPUT_RUNTIME (saga-pc nu2api/PCInput.h):
+    // devices[14] at 0x4e34, stride 0x17c, deadzone (u8) at 0x1c => 0x4e50.
+    return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e50];
+}
+
+extern "C" i32 PcInputAlternateDeadzone(i32 port) {
+    if ((u32)(port - 10) > 3) {
+        return 0;
+    }
+    return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e51];
+}
+
+extern "C" void NuPadSetMotorsPS(i32 port, i32 motor0, i32 motor1) {
+    PadMotorView *device = (PadMotorView *)((u8 *)g_inputRemap + 0x4e34) + 0 * port;
+    device = (PadMotorView *)((u8 *)g_inputRemap + (u32)port * 0x17c + 0x4e34);
+    if (port >= 0 && port < 4) {
+        XVIB vibration;
+        vibration.left = device->left_trigger * motor1 / 256;
+        if (motor0 != 0) {
+            motor0 = 1;
+        }
+        vibration.right = device->right_trigger * motor0;
+        XInputSetState(port, &vibration);
+    }
+}
+
+extern "C" void FUN_0065f130(i32 bank, i32 bank_count) {
+    ((PC_INPUT_RUNTIME_BANKVIEW *)g_inputRemap)->ClearOtherBankConflicts(bank, bank_count);
+}
+
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
+    if (port < 10) {
+        return port;
+    }
+    if (port >= 14) {
+        return port;
+    }
+    if (slot != *(i32 *)((u8 *)g_inputRemap + 0x6608)) {
+        port++;
+    }
+    if (slot >= 0) {
+        port += slot * 2;
+    }
+    return port;
+}
+
+void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
+    NuKeyboardActionState *state;
+    i32 i;
+    i32 recognized;
+
+    state = (NuKeyboardActionState *)g_inputRemap;
+    recognized = 0;
+    for (i = 0; i < count; ++i) {
+        i32 key;
+        key = keys[i];
+        if ((u32)(key - 10) <= 3) {
+            recognized = 1;
+            state->records[key].active = 1;
+        }
+    }
+    if (!recognized) {
+        i32 key = 10;
+        if (state->fallback_action != 0) {
+            key = 11;
+        }
+        state->records[key].active = 1;
+    }
+}
+
+void PcInput_SelectConfiguration(i32 a, i32 b, i32 c) {
+    ((SelectCfgView *)g_inputRemap)->SelectConfiguration(a, b, c);
+}
+
+i32 PcInput_BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value) {
+    return ((PC_INPUT_RUNTIME_AVAILVIEW *)g_inputRemap)->BindingAvailable(bank, bank_count, kind, value);
+}
+
+i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g, char *h) {
+    return ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->ButtonName(a, b, c, d, e, f, g, h);
+}
+
+// namespace pcfull
+
+// from saga-pc nu2api/PCInput.cpp
+i32 pcfull::PC_INPUT_RUNTIME::ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index) {
+    return ButtonName(device, button, destination, custom, custom_index, 1, 1, "()");
+}
+
+extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
+    ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->ButtonName(pad, ctrl, g_pcInputName, a3, a4, 1, 1, "()");
+    return g_pcInputName;
 }

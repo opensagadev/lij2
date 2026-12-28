@@ -433,3 +433,179 @@ struct Unk65f4b0Entry {
     i16 id;
     u8 pad16[2];
 };
+
+i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i) {
+    char *p = (char *)p_;
+    return *(i16 *)(*(char **)(p + 0x481c) + i * 24 + 0x14);
+}
+
+i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i) {
+    char *p = (char *)p_;
+    return *(i32 *)(*(char **)(p + 0x481c) + i * 24);
+}
+
+void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
+    i32 n = 0;
+    g_unk00967968 = -2;
+    g_unk0096796c = -1;
+    g_unk00ad1fcc = 0;
+    g_unk00ad1fc8 = entries;
+    while (entries[n].idx != 0) {
+        i32 *p = entries[n].idx;
+        *p = ++n;
+    }
+}
+
+i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf, variptr_u *buf_end) {
+    world->splines = 0;
+    world->spline_count = 0;
+    EdFileSetMedia(1);
+    if (EdFileOpen(path, 0)) {
+        i32 len = NuStrLen(g_unk00967964);
+        for (i32 c = 0; c < len; c++) {
+            if (g_unk00967964[c] != EdFileReadChar()) {
+                EdFileClose();
+                return 0;
+            }
+        }
+
+        i32 version = EdFileReadInt();
+        i32 count = EdFileReadInt();
+        EdFileReadInt();
+        EdFileReadInt();
+        world->splines = (SpecialObj008ee1f0 *)GameBufferAlloc(buf, buf_end, count * sizeof(SpecialObj008ee1f0));
+
+        for (i32 i = 0; i < count; i++) {
+            EdFileReadChar();
+            i32 name_length = EdFileReadInt();
+            i32 points = EdFileReadInt();
+
+            world->splines[i].src = (VtxSet008ee1f0 *)GameBufferAlloc(buf, buf_end, sizeof(VtxSet008ee1f0));
+            world->splines[i].src->name = (char *)GameBufferAlloc(buf, buf_end, name_length);
+            world->splines[i].src->count = points;
+            world->splines[i].src->verts = (char *)GameBufferAlloc(buf, buf_end, points * 12);
+            world->splines[i].src->stride = 12;
+
+            for (i32 j = 0; j < name_length; j++) {
+                world->splines[i].src->name[j] = EdFileReadChar();
+            }
+
+            if (version >= 2) {
+                char special_name[256] = {0};
+                i32 n = EdFileReadShort();
+                for (i32 k = 0; k < n; k++) {
+                    special_name[k] = EdFileReadChar();
+                }
+
+                i32 has_offset;
+                if (n != 0 && NuSpecialFind(world->scene, (nuhspecial_s *)world->splines[i].special, special_name, 0)) {
+                    has_offset = 1;
+                    world->splines[i].dst = (VtxSet008ee1f0 *)GameBufferAlloc(buf, buf_end, sizeof(VtxSet008ee1f0));
+                    world->splines[i].dst->name = (char *)GameBufferAlloc(buf, buf_end, NuStrLen("_offset") + name_length);
+                    NuSPrintf(world->splines[i].dst->name, "%s_offset", world->splines[i].src->name);
+                    world->splines[i].dst->count = points;
+                    world->splines[i].dst->verts = (char *)GameBufferAlloc(buf, buf_end, points * 12);
+                    world->splines[i].dst->stride = 12;
+                } else {
+                    has_offset = 0;
+                }
+
+                NuSpecialGetDrawMtx((nuhspecial_s *)world->splines[i].special);
+                for (i32 p = 0; p < world->splines[i].src->count; p++) {
+                    nuvec_s *v = has_offset ? &((nuvec_s *)world->splines[i].dst->verts)[p] : &((nuvec_s *)world->splines[i].src->verts)[p];
+                    v->x = EdFileReadFloat();
+                    v->y = EdFileReadFloat();
+                    v->z = EdFileReadFloat();
+                }
+                if (has_offset) {
+                    edSpline_UpdateFromOffset(&world->splines[i]);
+                }
+            } else {
+                for (i32 p = 0; p < world->splines[i].src->count; p++) {
+                    ((nuvec_s *)world->splines[i].src->verts)[p].x = EdFileReadFloat();
+                    ((nuvec_s *)world->splines[i].src->verts)[p].y = EdFileReadFloat();
+                    ((nuvec_s *)world->splines[i].src->verts)[p].z = EdFileReadFloat();
+                }
+            }
+
+            if (version >= 3) {
+                char type_length = EdFileReadChar();
+                char type_name[128];
+                memset(type_name, 0, sizeof(type_name));
+                world->splines[i].index = 0;
+                if (type_length > 0) {
+                    EdFileRead(type_name, type_length);
+                    for (i32 t = 0; g_unk00ad1fc8[t].name; t++) {
+                        if (NuStrICmp(g_unk00ad1fc8[t].name, type_name) == 0) {
+                            world->splines[i].index = *(i16 *)g_unk00ad1fc8[t].idx;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                world->splines[i].index = 0;
+            }
+
+            world->spline_count++;
+        }
+
+        EdFileClose();
+        return count;
+    }
+    world->splines = 0;
+    return 0;
+}
+
+void *FUN_008eef10(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt, i32 mode, void **outEntry) {
+    char *obj = *(char **)(ctx + 0x184);
+    void *winner = 0;
+    char *winnerEntry = 0;
+    nuvec_s winnerPt;
+    nuvec_s pt;
+    f32 d;
+    if (obj == 0 || pos == 0 || mode == g_unk0096796c) {
+        return 0;
+    }
+    f32 bestDist = 1000000000.0f;
+    i32 n = *(i32 *)(obj + 0x34);
+    if (*(Unk65f4b0Entry **)(ctx + 0x2060) != 0) {
+        for (i32 k = 0; k < *(i32 *)(ctx + 0x2064); k++) {
+            if (mode == g_unk00967968 || mode == (*(Unk65f4b0Entry **)(ctx + 0x2060))[k].id) {
+                void *path = (*(Unk65f4b0Entry **)(ctx + 0x2060))[k].path;
+                d = FUN_008eec60(path, pos, (nuvec_s *)&pt, 0, 0, 0, 0, 0);
+                if (d < bestDist) {
+                    bestDist = d;
+                    winnerPt = pt;
+                    winner = path;
+                    winnerEntry = (char *)&(*(Unk65f4b0Entry **)(ctx + 0x2060))[k];
+                }
+            }
+        }
+    }
+    if (mode == g_unk00967968 || mode == g_unk00ad1fcc) {
+        while (n != 0) {
+            n--;
+            void *path = *(Unk65f4b0Path **)(obj + 0x38) + n;
+            d = FUN_008eec60(path, pos, (nuvec_s *)&pt, 0, 0, 0, 0, 0);
+            if (d < bestDist) {
+                bestDist = d;
+                winnerPt = pt;
+                winner = path;
+                winnerEntry = 0;
+            }
+        }
+    }
+    if (outEntry != 0) {
+        *(void **)outEntry = winnerEntry;
+    }
+    if (winner != 0) {
+        if (outDist != 0) {
+            *outDist = bestDist;
+        }
+        if (outPt != 0) {
+            *(nuvec_s *)outPt = winnerPt;
+        }
+        return winner;
+    }
+    return 0;
+}

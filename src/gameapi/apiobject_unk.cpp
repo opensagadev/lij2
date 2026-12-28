@@ -597,15 +597,15 @@ void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, s
     nurndr_forced_mtl = g_unk02a14dc0;
     NuSpecialMtlMap(2, (void **)&g_unk02a14dc0);
     object = hierarchy;
-    old = (u8)object[0x1a0];
-    object[0x1a0] = 1;
+    old = (u8)object[0x1a8];
+    object[0x1a8] = 1;
     NuSpecialConstAlpha(1, 0.0f);
     NuHGobjRndrMtxDwa((NUHGOBJ_EVAL *)hierarchy, (numtx_s *)world, render_count, (i16 *)indices, (numtx_s *)joints,
                       (struct DWA_WEIGHT_BLOCK **)weights, render_flags);
     NuSpecialConstAlpha(0, 0.0f);
     NuSpecialMtlMap(0, NULL);
     nurndr_forced_mtl = NULL;
-    object[0x1a0] = old;
+    object[0x1a8] = old;
     if (six != 0) {
         indices[six] = 6;
     }
@@ -676,3 +676,30 @@ struct nufpar_s;
 i32 NuFParGetLine(nufpar_s *parser);
 i32 NuFParGetWord(nufpar_s *parser);
 void NuFParDestroy(nufpar_s *parser);
+
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source) {
+    if (animation == -1) {
+        return 0;
+    }
+    if (packet->blending != 0) {
+        if (target != 0 && packet->blend_animation_b == animation) {
+            return &packet->blend_target_time;
+        }
+        if (source != 0 && packet->blend_animation_a == animation) {
+            return &packet->blend_source_time;
+        }
+    } else {
+        if (packet->animation_index == animation) {
+            return &packet->current_time;
+        }
+    }
+    return 0;
+}
+
+// from saga legoapi/items/base/apiobject.cpp
+i32 CurrentAnim(ANIMPACKET_s *packet) {
+    if (packet->blending != 0) {
+        return packet->blend_animation_b;
+    }
+    return packet->animation_index;
+}

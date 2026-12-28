@@ -44,23 +44,42 @@ struct instnugcutscene_s {
 };
 
 struct CUTINFO_s {
-    void *scene;                        // 0x00
-    struct instnugcutscene_s *instance; // 0x04
-    char name[0x40];                    // 0x08
-    CUTSCENEPLAYEROBJ_s *state_entries; // 0x48
-    u8 state_count;                     // 0x4c
+    void *scene;
+    // 0x00
+    struct instnugcutscene_s *instance;
+    // 0x04
+    char name[0x40];
+    // 0x08
+    CUTSCENEPLAYEROBJ_s *state_entries;
+    u8 pad4c[0x4d - 0x4c];
+    // 0x4c
     u8 unknown_4d;
-    u8 pad4e;
-    u8 end_flags;          // 0x4f
-    u32 flags;             // 0x50
-    f32 instance_frame;    // 0x54: the instance's frame at the last update
-    f32 previous_frame;    // 0x58
-    f32 current_frame;     // 0x5c
-    f32 frames_per_second; // 0x60
-    f32 burnout_threshold; // 0x64
-    f32 burnout_intensity; // 0x68
-    f32 burnout_flare;     // 0x6c
-    f32 near_clip;         // 0x70
+    u8 pad4e[0x4f - 0x4e];
+    u8 end_flags;
+    // 0x4f
+    u32 flags;
+    // 0x48
+    u8 state_count;
+    u8 pad55[0x58 - 0x55];
+    // 0x54: the instance's frame at the last update
+    f32 previous_frame;
+    // 0x50
+    f32 instance_frame;
+    u8 pad60[0x68 - 0x60];
+    // 0x58
+    f32 current_frame;
+    // 0x5c
+    f32 frames_per_second;
+    // 0x60
+    f32 burnout_threshold;
+    // 0x64
+    f32 burnout_intensity;
+    // 0x68
+    f32 burnout_flare;
+    // 0x6c
+    f32 near_clip;
+
+    // 0x70
 
     struct {
         i16 id;   // 0x00
@@ -68,10 +87,15 @@ struct CUTINFO_s {
         u8 pad3;
         f32 frame;   // 0x04
         f32 x, y, z; // 0x08
-    } sfx[6];        // 0x74
+    } sfx[6];
 
-    u16 far_clip;          // 0xec
-    u16 map_overlay_count; // 0xee
+    // 0x74
+
+    u16 far_clip;
+    // 0xec
+    u16 map_overlay_count;
+
+    // 0xee
 
     struct CUTSCENEMAPOVERLAY_s {
         f32 start_time;     // 0x00
@@ -80,37 +104,63 @@ struct CUTINFO_s {
         i32 end_location;   // 0x0c
         f32 fade_time;      // 0x10
         f32 max_alpha;      // 0x14
-    } *map_overlays;        // 0xf0
+    } *map_overlays;
 
-    i16 goto_level;           // 0xf4
-    i16 skip_level;           // 0xf6
-    i16 suit_character;       // 0xf8
-    u8 linked_audio;          // 0xfa
-    u8 blob_shadow_alpha;     // 0xfb
-    u8 blob_shadow_fadenear;  // 0xfc
-    u8 blob_shadow_fadefar;   // 0xfd
-    u8 reflect_range;         // 0xfe
-    i8 render_group;          // 0xff
-    char door_name[0x10];     // 0x100
-    char next_cutscene[0x40]; // 0x110
+    // 0xf0
+
+    i16 goto_level;
+    // 0xf4
+    i16 skip_level;
+    u8 pad104[0x114 - 0x104];
+    // 0xf6
+    i16 suit_character;
+    // 0xf8
+    u8 linked_audio;
+    // 0xfa
+    u8 blob_shadow_alpha;
+    // 0xfb
+    u8 blob_shadow_fadenear;
+    // 0xfc
+    u8 blob_shadow_fadefar;
+    // 0xfd
+    u8 reflect_range;
+    // 0xfe
+    i8 render_group;
+    // 0xff
+    char door_name[0x10];
+    // 0x100
+    char next_cutscene[0x40];
+
+    // 0x110
 
     struct CUTINFO_texanim_s {
-        f32 frame;           // 0x00
-        i32 index;           // 0x04
-    } texture_animations[4]; // 0x150
+        f32 frame; // 0x00
+        i32 index; // 0x04
+    } texture_animations[4];
+
+    // 0x150
 
     struct {
         f32 time, r, g, b;
-    } fades[2]; // 0x170
+    } fades[2];
 
-    u8 fade_type[2];     // 0x190
-    u16 subtitle_count;  // 0x192
-    void *subtitle_data; // 0x194
-    i32 music_handle;    // 0x198
-    f32 stop_debris;     // 0x19c
-    f32 unknown_1a0;     // 0x1a0, cleared on start, read by CS_fade_factor
-    f32 fade_up_time;    // 0x1a4
-    f32 fade_down_time;  // 0x1a8
+    // 0x170
+
+    u8 fade_type[2];
+    // 0x190
+    u16 subtitle_count;
+    // 0x192
+    void *subtitle_data;
+    // 0x194
+    i32 music_handle;
+    // 0x198
+    f32 stop_debris;
+    // 0x19c
+    f32 unknown_1a0;
+    // 0x1a0, cleared on start, read by CS_fade_factor
+    f32 fade_up_time;
+    // 0x1a4
+    f32 fade_down_time; // 0x1a8
 };
 struct CutStopInfo_unk;
 
@@ -122,7 +172,7 @@ struct CutNameEntry_unk {
 };
 
 struct CS_WORLDINFO_s {
-    u8 pad0[0x140];
+    u8 pad00[0x184 - 0x0];
     struct nugscn_s *current_gscn; // 0x140
 };
 
@@ -206,13 +256,15 @@ struct DcoCutScene {
 };
 
 struct CutDrawWorld {
-    u8 pad0[0x12c];
-    LEVELDATA *current_level; // 0x12c
-    u8 pad130[0x140 - 0x130];
-    void *current_gscn; // 0x140
-    u8 pad144[0x2af0 - 0x144];
-    void *cutscene_sys; // 0x2af0
-    void *rtl_set;      // 0x2af4
+    u8 pad00[0x130 - 0x0];
+    LEVELDATA *current_level;
+    u8 pad134[0x184 - 0x134];
+    void *current_gscn;
+    u8 pad188[0x338 - 0x188];
+    void *cutscene_sys;
+    // 0x2af0
+    void *rtl_set;
+    u8 pad340[0x2af8 - 0x340]; // 0x2af4
 };
 
 typedef struct cut_locator_function_entry_s { // size 0x14
@@ -1080,12 +1132,13 @@ void LocatorFunction_Blaster(void *owner, void *system, void *instance, CUT_LOAD
 }
 
 struct CutResetState {
-    i32 pad0;
-    f32 blend_progress; // 0x4
-    u8 pad8[0x14 - 0x8];
-    u8 flags;             // 0x14
-    u8 current_animation; // 0x15
-    u8 pad16[2];
+    u8 pad00[0x4 - 0x0];
+    f32 blend_progress;
+    u8 pad08[0x14 - 0x8];
+    u8 flags;
+    u8 pad15[0x1d - 0x15];
+    // 0x14
+    u8 current_animation;
 };
 
 struct CutResetStates {
@@ -1103,9 +1156,9 @@ struct CutResetScene {
 };
 
 struct CutResetInstance {
-    u8 pad0[0x58];
-    CutResetScene *scene; // 0x58
-    u8 pad5c[0xa4 - 0x5c];
+    u8 pad00[0x58 - 0x0];
+    CutResetScene *scene;
+    u8 pad5c[0xb0 - 0x5c];
     CutResetStates *character_instance; // 0xa4
 };
 
@@ -1386,15 +1439,15 @@ struct CSSubEntry {
     u8 blue;
     u8 alpha;
     u8 align;
-    u8 pad7;
+    u8 pad07[0x8 - 0x7];
     f32 start;
     f32 end;
     f32 x;
     f32 y;
-    f32 xs;
-    f32 ys;
     f32 max_width;
     f32 fade;
+    f32 xs;
+    f32 ys;
 };
 
 struct CutFadeScene {
@@ -1410,12 +1463,13 @@ struct CutFadeInst {
 struct CutFadeCut {
     CutFadeScene *scene;
     CutFadeInst *inst;
-    u8 pad8[0x58];
+    u8 pad08[0x6c - 0x8];
     f32 fps;
-    u8 pad64[0x10c];
+    u8 pad70[0x170 - 0x70];
     f32 fades[2][4];
+    u8 pad190[0x1ac - 0x190];
     u8 types[2];
-    u8 pad192[0x12];
+    u8 pad1ae[0x1c0 - 0x1ae];
     f32 up;
     f32 down;
 };
@@ -1619,4 +1673,637 @@ static __inline void CutScene_AddEnded(CUTINFO *cut) {
 // The name is ours: saga-pc has no such function.
 __inline i32 instNuGCutSceneIsPlaying(struct instnugcutscene_s *cutscene) {
     return (cutscene->flags88 & 2) != 0;
+}
+
+void CS_fpsec(NUFPAR *parser) {
+    CS_CutInfo->frames_per_second = NuFParGetFloat(parser);
+}
+
+void CS_draw_world(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "on") == 0) {
+            CS_CutInfo->flags |= 2;
+        } else if (NuStrICmp(parser->word_buf, "off") == 0) {
+            CS_CutInfo->flags &= ~2;
+        }
+    }
+}
+
+void CS_draw_gizmo_sys(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "on") == 0) {
+            CS_CutInfo->flags |= 0x8000;
+        } else if (NuStrICmp(parser->word_buf, "off") == 0) {
+            CS_CutInfo->flags &= ~0x8000;
+        }
+    }
+}
+
+void CS_update_gizmo_flow(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "on") == 0) {
+            CS_CutInfo->flags |= 0x20000;
+        } else if (NuStrICmp(parser->word_buf, "off") == 0) {
+            CS_CutInfo->flags &= ~0x20000;
+        }
+    }
+}
+
+void CS_replace_suits(NUFPAR *parser) {
+    CS_CutInfo->flags |= 0x80000;
+    while (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "no_offsets") == 0) {
+            CS_CutInfo->flags |= 0x100000;
+        } else if (NuStrICmp(parser->word_buf, "only") == 0) {
+            if (NuFParGetWord(parser) != 0) {
+                CS_CutInfo->suit_character = CharIDFromName(parser->word_buf);
+            }
+        }
+    }
+}
+
+void CS_in_game(NUFPAR *parser) {
+    CS_CutInfo->flags = (CS_CutInfo->flags & ~3) | 0x800;
+}
+
+void CS_blobshadow_alpha(NUFPAR *parser) {
+    i32 alpha = NuFParGetInt(parser);
+    if (alpha > 0xfe) {
+        alpha = 0xfe;
+    } else if (alpha < 0) {
+        alpha = 0;
+    }
+    CS_CutInfo->blob_shadow_alpha = alpha;
+}
+
+void CS_blobshadow_fadenear(NUFPAR *parser) {
+    CS_CutInfo->blob_shadow_fadenear = NuFParGetInt(parser);
+}
+
+void CS_blobshadow_fadefar(NUFPAR *parser) {
+    CS_CutInfo->blob_shadow_fadefar = NuFParGetInt(parser);
+}
+
+void CS_reflect_range(NUFPAR *parser) {
+    CS_CutInfo->reflect_range = NuFParGetInt(parser);
+}
+
+void CS_render_group(NUFPAR *parser) {
+    CS_CutInfo->render_group = NuFParGetInt(parser);
+}
+
+void CS_deb_page(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "level") == 0) {
+            CS_CutInfo->flags |= 8;
+        } else {
+            CS_CutInfo->flags &= ~8;
+        }
+    }
+}
+
+void CS_stop_debris(NUFPAR *parser) {
+    CS_CutInfo->stop_debris = NuFParGetFloat(parser);
+}
+
+void CS_fade_up_at_start(NUFPAR *parser) {
+    CS_CutInfo->fade_up_time = g_unk0096397c;
+    if (NuFParGetWord(parser) != 0) {
+        CS_CutInfo->fade_up_time = NuAToF(parser->word_buf);
+    }
+}
+
+void CS_fade_down_at_end(NUFPAR *parser) {
+    CS_CutInfo->fade_down_time = g_unk0096397c;
+    if (NuFParGetWord(parser) != 0) {
+        CS_CutInfo->fade_down_time = NuAToF(parser->word_buf);
+    }
+}
+
+void CS_burnout_threshold(NUFPAR *parser) {
+    CS_CutInfo->burnout_threshold = NuFParGetFloat(parser);
+    CS_CutInfo->flags |= 0x80;
+}
+
+void CS_burnout_intensity(NUFPAR *parser) {
+    CS_CutInfo->burnout_intensity = NuFParGetFloat(parser);
+    CS_CutInfo->flags |= 0x80;
+}
+
+void CS_burnout_flare(NUFPAR *parser) {
+    CS_CutInfo->burnout_flare = NuFParGetFloat(parser);
+    CS_CutInfo->flags |= 0x80;
+}
+
+void CS_go_through_door(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10) {
+        NuStrCpy(CS_CutInfo->door_name, parser->word_buf);
+    }
+}
+
+void CS_sfx(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CS_CutInfo->music_handle = music_man.GetTrackHandle(0x10, parser->word_buf);
+    }
+}
+
+void CS_play_sfx(NUFPAR *fp) {
+    if (NuFParGetWord(fp) == 0) {
+        return;
+    }
+    i32 sfx_id = g_unk01096610->GetSfxId(fp->word_buf);
+    if (sfx_id == -1) {
+        return;
+    }
+    i32 slot;
+    for (slot = 0; slot < 6 && CS_CutInfo->sfx[slot].id != -1; ++slot) {
+    }
+    if (slot >= 6) {
+        return;
+    }
+    CS_CutInfo->sfx[slot].id = sfx_id;
+    CS_CutInfo->sfx[slot].flags &= ~1;
+    while (NuFParGetWord(fp) != 0) {
+        if (NuStrICmp(fp->word_buf, "frame") == 0) {
+            CS_CutInfo->sfx[slot].frame = NuFParGetFloat(fp);
+            if (CS_CutInfo->sfx[slot].frame < 1.0f) {
+                CS_CutInfo->sfx[slot].frame = 1.0f;
+            }
+        } else if (NuStrICmp(fp->word_buf, "pos") == 0) {
+            if (NuFParGetFloat(fp) == 0.0f) {
+                continue;
+            }
+            CS_CutInfo->sfx[slot].x = NuAToF(fp->word_buf);
+            if (NuFParGetFloat(fp) == 0.0f) {
+                continue;
+            }
+            CS_CutInfo->sfx[slot].y = NuAToF(fp->word_buf);
+            if (NuFParGetFloat(fp) == 0.0f) {
+                continue;
+            }
+            CS_CutInfo->sfx[slot].z = NuAToF(fp->word_buf);
+            CS_CutInfo->sfx[slot].flags |= 1;
+        }
+    }
+}
+
+static void CS_level(NUFPAR *parser, i16 *dest) {
+    i32 level_index;
+    i32 status_index;
+    if (NuFParGetWord(parser) == 0) {
+        return;
+    }
+    if (BatcaveLevelE != 0 && NuStrICmp(parser->word_buf, "hub") == 0) {
+        level_index = BatcaveLevelE->index;
+    } else {
+        Level_FindByName(parser->word_buf, &level_index);
+    }
+    if (level_index != -1 && (LDataList[level_index].flags & 0x1000000) && CS_area != -1) {
+        Area_FindStatusLevel(&ADataList[CS_area], &status_index);
+        if (status_index != -1) {
+            level_index = status_index;
+        }
+    }
+    *dest = (i16)level_index;
+}
+
+void CS_goto_level(NUFPAR *parser) {
+    CS_level(parser, &CS_CutInfo->goto_level);
+}
+
+void CS_skipto_level(NUFPAR *parser) {
+    CS_level(parser, &CS_CutInfo->skip_level);
+}
+
+void CS_next_cut_scene(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x40 && NuStrICmp(parser->word_buf, CS_CutInfo->next_cutscene) != 0) {
+        NuStrCpy(CS_CutInfo->next_cutscene, parser->word_buf);
+        CS_CutInfo->linked_audio = 1;
+    }
+}
+
+void CS_nearclip(NUFPAR *parser) {
+    CS_CutInfo->near_clip = NuFParGetFloat(parser);
+}
+
+void CS_farclip(NUFPAR *parser) {
+    CS_CutInfo->far_clip = (u16)NuFParGetInt(parser);
+}
+
+void CS_tex_anim(NUFPAR *fp) {
+    if (CS_texanimcount >= 4) {
+        return;
+    }
+    if ((CS_CutInfo->texture_animations[CS_texanimcount].index = NuFParGetInt(fp)) == -1) {
+        return;
+    }
+    if ((CS_CutInfo->texture_animations[CS_texanimcount].frame = NuFParGetFloat(fp)) >= 1.0f) {
+        ++CS_texanimcount;
+    }
+}
+
+static void CS_fade(NUFPAR *parser, i32 type) {
+    f32 f;
+    if (g_unk00acb79c < 2) {
+        f = NuFParGetFloat(parser);
+        CS_CutInfo->fades[g_unk00acb79c].time = f;
+        if (f >= 0.0f) {
+            f = NuFParGetFloat(parser);
+            CS_CutInfo->fades[g_unk00acb79c].r = f;
+            if (f >= 0.0f) {
+                f = NuFParGetFloat(parser);
+                CS_CutInfo->fades[g_unk00acb79c].g = f;
+                if (f >= 0.0f) {
+                    f = NuFParGetFloat(parser);
+                    CS_CutInfo->fades[g_unk00acb79c].b = f;
+                    if (f >= 0.0f) {
+                        CS_CutInfo->fade_type[g_unk00acb79c] = type;
+                        g_unk00acb79c++;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void CS_fadescreen(NUFPAR *parser) {
+    CS_fade(parser, 0);
+}
+
+void CS_fadefog(NUFPAR *parser) {
+    CS_fade(parser, 1);
+}
+
+void CS_subtitle(NUFPAR *fp) {
+    if (CS_CutInfo->subtitle_data == NULL) {
+        CS_CutInfo->subtitle_data = (void *)CS_buffptr->addr;
+    }
+    CUT_LOAD_SUBTITLE *subtitle = &((CUT_LOAD_SUBTITLE *)CS_CutInfo->subtitle_data)[CS_CutInfo->subtitle_count];
+    subtitle->text_id = -1;
+    subtitle->red = CUTSUBTITLEDEFAULT_R;
+    subtitle->green = CUTSUBTITLEDEFAULT_G;
+    subtitle->blue = CUTSUBTITLEDEFAULT_B;
+    subtitle->alpha = CUTSUBTITLEDEFAULT_A;
+    subtitle->alignment = CUTSUBTITLEDEFAULT_ALIGN;
+    subtitle->start_frame = 0.0f;
+    subtitle->end_frame = 0.0f;
+    subtitle->x = CUTSUBTITLEDEFAULT_X;
+    subtitle->y = CUTSUBTITLEDEFAULT_Y;
+    subtitle->x_scale = CUTSUBTITLEDEFAULT_SCALEX;
+    subtitle->y_scale = CUTSUBTITLEDEFAULT_SCALEY;
+    subtitle->max_width = CUTSUBTITLEDEFAULT_FITWIDTH;
+    subtitle->fade_time = 0.0f;
+    while (NuFParGetWord(fp) != 0) {
+        if (NuStrICmp(fp->word_buf, "text_id") == 0) {
+            subtitle->text_id = (i16)NuFParGetInt(fp);
+        } else if (NuStrICmp(fp->word_buf, "colour") == 0) {
+            subtitle->red = (u8)(NuFParGetFloat(fp) * 255.0f);
+            subtitle->green = (u8)(NuFParGetFloat(fp) * 255.0f);
+            subtitle->blue = (u8)(NuFParGetFloat(fp) * 255.0f);
+            subtitle->alpha = (u8)(NuFParGetFloat(fp) * 128.0f);
+        } else if (NuStrICmp(fp->word_buf, "r") == 0) {
+            subtitle->red = (u8)(NuFParGetFloat(fp) * 255.0f);
+        } else if (NuStrICmp(fp->word_buf, "g") == 0) {
+            subtitle->green = (u8)(NuFParGetFloat(fp) * 255.0f);
+        } else if (NuStrICmp(fp->word_buf, "b") == 0) {
+            subtitle->blue = (u8)(NuFParGetFloat(fp) * 255.0f);
+        } else if (NuStrICmp(fp->word_buf, "a") == 0) {
+            subtitle->alpha = (u8)(NuFParGetFloat(fp) * 128.0f);
+        } else if (NuStrICmp(fp->word_buf, "align") == 0) {
+            if (NuStrICmp(fp->word_buf, "centre") == 0) {
+                subtitle->alignment = 0;
+            } else if (NuStrICmp(fp->word_buf, "top") == 0) {
+                subtitle->alignment = 1;
+            } else if (NuStrICmp(fp->word_buf, "top_right") == 0) {
+                subtitle->alignment = 1 | 8;
+            } else if (NuStrICmp(fp->word_buf, "right") == 0) {
+                subtitle->alignment = 8;
+            } else if (NuStrICmp(fp->word_buf, "bottom_right") == 0) {
+                subtitle->alignment = 4 | 8;
+            } else if (NuStrICmp(fp->word_buf, "bottom") == 0) {
+                subtitle->alignment = 4;
+            } else if (NuStrICmp(fp->word_buf, "bottom_left") == 0) {
+                subtitle->alignment = 4 | 2;
+            } else if (NuStrICmp(fp->word_buf, "left") == 0) {
+                subtitle->alignment = 2;
+            } else if (NuStrICmp(fp->word_buf, "top_left") == 0) {
+                subtitle->alignment = 1 | 2;
+            }
+        } else if (NuStrICmp(fp->word_buf, "start_time") == 0) {
+            subtitle->start_frame = NuFabs(NuFParGetFloat(fp));
+        } else if (NuStrICmp(fp->word_buf, "end_time") == 0) {
+            subtitle->end_frame = NuFabs(NuFParGetFloat(fp));
+        } else if (NuStrICmp(fp->word_buf, "pos") == 0) {
+            subtitle->x = NuFParGetFloat(fp);
+            subtitle->y = NuFParGetFloat(fp);
+        } else if (NuStrICmp(fp->word_buf, "x") == 0) {
+            subtitle->x = NuFParGetFloat(fp);
+        } else if (NuStrICmp(fp->word_buf, "y") == 0) {
+            subtitle->y = NuFParGetFloat(fp);
+        } else if (NuStrICmp(fp->word_buf, "scale") == 0) {
+            subtitle->y_scale = subtitle->x_scale = NuFParGetFloat(fp);
+        } else if (NuStrICmp(fp->word_buf, "x_scale") == 0) {
+            subtitle->x_scale = NuFParGetFloat(fp);
+        } else if (NuStrICmp(fp->word_buf, "y_scale") == 0) {
+            subtitle->y_scale = NuFParGetFloat(fp);
+        } else if (NuStrICmp(fp->word_buf, "fit_width") == 0) {
+            subtitle->max_width = NuFabs(NuFParGetFloat(fp));
+        } else if (NuStrICmp(fp->word_buf, "fade_time") == 0) {
+            subtitle->fade_time = NuFabs(NuFParGetFloat(fp));
+        }
+    }
+    if (subtitle->text_id >= 0 && subtitle->text_id < Text_GetMaxOverallStrings() && TTab[subtitle->text_id] != NULL &&
+        subtitle->end_frame > subtitle->start_frame) {
+        if (subtitle->fade_time > 0.0f && subtitle->fade_time * 2.0f > subtitle->end_frame - subtitle->start_frame) {
+            subtitle->fade_time = 0.0f;
+        }
+        CS_buffptr->addr += sizeof(CUT_LOAD_SUBTITLE);
+        CS_CutInfo->subtitle_count++;
+    }
+}
+
+void CS_map_overlay(NUFPAR *fp) {
+    if (CS_CutInfo->map_overlays == 0) {
+        CS_CutInfo->map_overlays = (CUTINFO_s::CUTSCENEMAPOVERLAY_s *)CS_buffptr->addr;
+    }
+    CUTINFO_s::CUTSCENEMAPOVERLAY_s *overlay = &CS_CutInfo->map_overlays[CS_CutInfo->map_overlay_count];
+    overlay->start_time = 0.0f;
+    overlay->end_time = 0.0f;
+    overlay->start_location = -1;
+    overlay->end_location = -1;
+    overlay->fade_time = 0.0f;
+    overlay->max_alpha = 0.0f;
+    while (NuFParGetWord(fp) != 0) {
+        if (NuStrICmp(fp->word_buf, "start_location") == 0) {
+            overlay->start_location = NuFParGetInt(fp);
+        } else if (NuStrICmp(fp->word_buf, "end_location") == 0) {
+            overlay->end_location = NuFParGetInt(fp);
+        } else if (NuStrICmp(fp->word_buf, "start_time") == 0) {
+            overlay->start_time = NuFabs(NuFParGetFloat(fp));
+        } else if (NuStrICmp(fp->word_buf, "end_time") == 0) {
+            overlay->end_time = NuFabs(NuFParGetFloat(fp));
+        } else if (NuStrICmp(fp->word_buf, "fade_time") == 0) {
+            overlay->fade_time = NuFabs(NuFParGetFloat(fp));
+        } else if (NuStrICmp(fp->word_buf, "max_alpha") == 0) {
+            overlay->max_alpha = NuFabs(NuFParGetFloat(fp));
+        }
+    }
+    if (overlay->end_time > overlay->start_time && overlay->fade_time >= 0.0f && overlay->max_alpha > 0.0f &&
+        overlay->start_location >= 0 && overlay->end_location >= 0) {
+        if (overlay->fade_time * 2.0f > overlay->end_time - overlay->start_time) {
+            overlay->fade_time = 0.0f;
+        }
+        CS_buffptr->addr += sizeof(CUTINFO_s::CUTSCENEMAPOVERLAY_s);
+        CS_CutInfo->map_overlay_count++;
+    }
+}
+
+void CS_cutsceneplayerobj(NUFPAR *fp) {
+    if (CS_CutInfo->state_count >= 0x20 || NuFParGetWord(fp) == 0) {
+        return;
+    }
+    if (NuSpecialFind(CS_worldinfo->current_gscn, &CS_CutInfo->state_entries[CS_CutInfo->state_count].special, fp->word_buf, 1) == 0) {
+        return;
+    }
+    CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
+    CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
+    while (NuFParGetWord(fp) != 0) {
+        if (NuStrICmp(fp->word_buf, "on") == 0) {
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 1;
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
+        } else if (NuStrICmp(fp->word_buf, "off") == 0) {
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 2;
+        } else if (NuStrICmp(fp->word_buf, "end_anim") == 0 || NuStrICmp(fp->word_buf, "endanim") == 0 ||
+                   NuStrICmp(fp->word_buf, "anim_end") == 0 || NuStrICmp(fp->word_buf, "animend") == 0) {
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
+            CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 4;
+        }
+    }
+    CS_CutInfo->state_count++;
+}
+
+static void CutSceneResetTextureAnimationsPrivate(CUTINFO *cut) {
+    for (i32 i = 0; i < 4; ++i) {
+        i32 index = cut->texture_animations[i].index;
+        if (index != -1) {
+            texanimbits &= ~(1U << index);
+        }
+    }
+}
+
+void FUN_00849de0(CutsceneHolder_unk *h) {
+    if (h != NULL) {
+        instNuGCutSceneStop(h->inst);
+    }
+}
+
+void CutScene_ResetCharacters(CutResetInstance *instance) {
+    CutResetSystem *system = instance->scene->character_system;
+    CutResetStates *states = instance->character_instance;
+    for (i32 i = 0; i < system->count; ++i) {
+        CutResetState *state = &states->characters[i];
+        state->blend_progress = 0;
+        state->flags = 0;
+        state->current_animation = 0xff;
+    }
+}
+
+static char *FUN_00846ab0(char *obj) {
+    char *p = *(char **)(obj + 0x130);
+    i32 total;
+    if (p != g_unkaca56c && (*(u32 *)(p + 0x7c) & 0x4000) && g_unkaca56c != NULL && FUN_00648e40(1, &total) == total) {
+        return ((char *)LDataList) + *(i16 *)(g_unkaca56c + 0x60) * 0x150;
+    }
+    return (char *)CREDITS_LDATA;
+}
+
+void FUN_00846b10(char *w) {
+    CutDrawWorld *world = (CutDrawWorld *)w;
+    if (world->cutscene_sys == NULL || g_unk00acb7ac <= 0) {
+        return;
+    }
+    SetLevelLights(world->rtl_set, 1.0f);
+    CUTINFO_s *cut = (CUTINFO_s *)(*(void **)&g_unk0105c230);
+    if (cut != NULL) {
+        const i32 fade_near = cut->blob_shadow_fadenear;
+        const u8 alpha = cut->blob_shadow_alpha;
+        const i32 reflection = cut->reflect_range;
+        g_unk00acb724 = alpha;
+        const i32 fade_far = cut->blob_shadow_fadefar;
+        g_unk00acb780 = static_cast<f32>(fade_near);
+        g_unk00acb7a0 = static_cast<f32>(fade_far);
+        g_unk00acb734 = static_cast<f32>(reflection);
+    } else {
+        LEVELDATA *level = world->current_level;
+        const i32 fade_near = level->blob_shadow_fade_near;
+        const u8 alpha = level->blobshadow_alpha;
+        const i32 reflection = level->reflect_range;
+        g_unk00acb724 = alpha;
+        const i32 fade_far = level->blob_shadow_fade_far;
+        g_unk00acb780 = static_cast<f32>(fade_near);
+        g_unk00acb7a0 = static_cast<f32>(fade_far);
+        g_unk00acb734 = static_cast<f32>(reflection);
+    }
+    g_unk00acb730 = g_unk00acb734 * g_unk00acb734;
+    NuGCutSceneSysRender(Paused);
+    if (g_unk00acb798 != 0 && world->current_gscn != NULL) {
+        SetLevelLights(world->rtl_set, 1.0f);
+        FUN_006f04f0((nugscn_s *)world->current_gscn);
+    }
+}
+
+void CutScene_DrawGizmos(char *world) {
+    GIZMOSYS_s *gizmo_sys;
+    if (world != NULL && (gizmo_sys = *(GIZMOSYS_s **)(world + 0x354)) != NULL && (*(void **)&g_unk0105c230) != NULL &&
+        (*(u32 *)((char *)(*(void **)&g_unk0105c230) + 0x50) & 0x8000)) {
+        GizmoSysDraw(gizmo_sys, world, FRAMETIME);
+    }
+}
+
+void CutScenes_BGLoadManager() {
+    if (g_cutSceneLoadingInstance != 0 && g_streamCutIssued_acb7fc == 0) {
+        g_streamCutIssued_acb7fc = 1;
+        bgPostRequest((void *)bgLoadStreamCutScene_0061b970, (void *)bgAckStreamCutScene_0061b960, 0, 0);
+    }
+    ListMoveAllToFront();
+}
+
+void CS_DrawSubtitles(void) {
+    if ((CUTINFO_s *)(*(void **)&g_unk0105c230) == NULL) {
+        return;
+    }
+    CSSubEntry *subtitle = (CSSubEntry *)((CUTINFO_s *)(*(void **)&g_unk0105c230))->subtitle_data;
+    if (subtitle == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < ((CUTINFO_s *)(*(void **)&g_unk0105c230))->subtitle_count; ++i, ++subtitle) {
+        if (((CUTINFO_s *)(*(void **)&g_unk0105c230))->current_frame >= subtitle->start &&
+            ((CUTINFO_s *)(*(void **)&g_unk0105c230))->current_frame <= subtitle->end) {
+            f32 alpha = 1.0f;
+            if (subtitle->fade > 0.0f) {
+                f32 fade = subtitle->start + subtitle->fade;
+                if (((CUTINFO_s *)(*(void **)&g_unk0105c230))->current_frame < fade) {
+                    alpha = (((CUTINFO_s *)(*(void **)&g_unk0105c230))->current_frame - subtitle->start) / (fade - subtitle->start);
+                } else {
+                    fade = subtitle->end - subtitle->fade;
+                    if (((CUTINFO_s *)(*(void **)&g_unk0105c230))->current_frame > fade) {
+                        alpha = 1.0f - (((CUTINFO_s *)(*(void **)&g_unk0105c230))->current_frame - fade) / (subtitle->end - fade);
+                    }
+                }
+            }
+            SmartTextEx(TTab[subtitle->text], subtitle->x, subtitle->y, 1.0f, subtitle->xs, subtitle->ys, 1.0f, subtitle->align,
+                        subtitle->red, subtitle->green, subtitle->blue, subtitle->max_width, 1, NULL, 0,
+                        (i32)((f32)subtitle->alpha * alpha));
+        }
+    }
+}
+
+void FUN_00846e20(void *p) {
+    struct {
+        f32 value;
+    } s;
+
+    struct {
+        f32 time, r, g, b;
+    } f;
+
+    if (g_unk00a97cf0 == 0) {
+        return;
+    }
+    CutFadeCut *c = (CutFadeCut *)p;
+    if (c->down > 0.0f) {
+        s.value = c->fps * c->down;
+        f.time = c->scene->end - s.value;
+        if (c->inst->frame > f.time) {
+            s.value = (c->inst->frame - f.time) / s.value;
+            if (s.value > 1.0f) {
+                s.value = 1.0f;
+            }
+            if (s.value == 0.0f) {
+                return;
+            }
+            NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24, g_unk00a97cf0);
+            return;
+        }
+    }
+    if (c->up > 0.0f) {
+        s.value = c->fps * c->up;
+        f.r = s.value + 1.0f;
+        bool fading = c->inst->frame < f.r;
+        if (fading) {
+            s.value = 1.0f - (c->inst->frame - 1.0f) / s.value;
+            if (s.value < 0.0f || s.value == 0.0f) {
+                return;
+            }
+            NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24, g_unk00a97cf0);
+            return;
+        }
+    }
+    for (i32 i = 0; i < 2; i++) {
+        if (c->types[i] == 0) {
+            if ((f.time = c->fades[i][0]) >= 1.0f && (f.r = c->fades[i][1]) >= 1.0f && (f.g = c->fades[i][2]) >= 1.0f &&
+                (f.b = c->fades[i][3]) >= 1.0f && f.r >= f.time && f.r <= f.g && f.b >= f.g) {
+                s.value = c->inst->frame;
+                if (s.value >= f.time && s.value <= f.b) {
+                    if (f.time < f.r && s.value < f.r) {
+                        s.value = (s.value - f.time) / (f.r - f.time);
+                        if (s.value == 0.0f) {
+                            return;
+                        }
+                    } else if (f.r < f.g && s.value < f.g) {
+                        s.value = 1.0f;
+                    } else if (f.b > f.g && f.b > s.value) {
+                        s.value = 1.0f - (s.value - f.g) / (f.b - f.g);
+                        if (s.value == 0.0f) {
+                            return;
+                        }
+                    } else {
+                        return;
+                    }
+                    NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24, g_unk00a97cf0);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+i32 CutScene_FindNameId(const char *name) {
+    i32 i;
+    for (i = 0; i < g_unk00acb7f8; i++) {
+        if (NuStrICmp(name, g_unk00acb7f4[i].name) == 0) {
+            return g_unk00acb7f4[i].id;
+        }
+    }
+    return -1;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+void CutScenePlayer_SetObjects(CUTINFO *owner) {
+    // MATCH-EXCEPTION: owner->state_entries at each use; a local copy lets VC8
+    // pack the end frame into the dead parameter slot.
+    i32 i;
+    if (CutScenePlayer == NULL || CutScenePlayer->active == NULL) {
+        return;
+    }
+    if (owner->state_entries == NULL) {
+        return;
+    }
+    for (i = 0; i < owner->state_count; ++i) {
+        u8 flags = owner->state_entries[i].flags;
+        if ((flags & 1) != 0) {
+            NuSpecialSetVisibility(&owner->state_entries[i].special, 0);
+        } else if ((flags & 2) != 0) {
+            NuSpecialSetVisibility(&owner->state_entries[i].special, 0);
+        } else if ((flags & 4) != 0) {
+            f32 time = NuSpecialGetAnimEndFrame(&owner->state_entries[i].special);
+            CUT_PLAYER_INST_ANIM *animation = (CUT_PLAYER_INST_ANIM *)NuSpecialGetInstAnim(&owner->state_entries[i].special);
+            if (animation != NULL) {
+                animation->flags |= 1;
+                animation->time = time;
+            }
+        }
+    }
 }

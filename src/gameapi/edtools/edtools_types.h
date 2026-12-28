@@ -129,23 +129,36 @@ class Placeable { // size 0x18
     Placeable() : scene_id(0), led_file((u8)Placeable_CurrentLedFile), attributes(0), reserved_14(0) {
     }
 
-    virtual ~Placeable();
-
-    // LB1's getters copy into the caller's buffer.
-    virtual Placeable *Clone(i32) const;
-    virtual void Reset();
-    virtual const char *GetName() const;
-    virtual void SetName(const char *value);
-    virtual f32 GetRadius() const;
+    // The order of Indy 2's table (0x00d1f34c); the unk_ ones have no name yet.
     virtual void GetInitialTransform(struct VuMtx *out) const;
     virtual void SetInitialTransform(const struct VuMtx *matrix);
-    virtual void GetCurrentTransform(struct VuMtx *out) const;
     virtual void SetCurrentTransform(const struct VuMtx *matrix);
+    virtual void unk_vf0c(i32 value);
+    virtual i32 unk_vf10() const;
+    virtual const char *GetName() const;
+    virtual i32 unk_vf18();
+    virtual void unk_vf1c(i32 value);
+    virtual i32 unk_vf20();
+    virtual void unk_vf24(i32 value);
+    virtual void unk_vf28(i8 value);
+    virtual i32 unk_vf2c();
+    virtual ~Placeable();
+    virtual void unk_vf34(i8 value);
+    virtual i8 unk_vf38();
+    virtual i32 unk_vf3c(i32, i32);
+    virtual void unk_vf40();
+    virtual void unk_vf44();
+    virtual void SetName(const char *value);
+    virtual f32 GetRadius() const;
     virtual void GetInitialPosition(struct VuVec *out) const;
     virtual void SetInitialPosition(const struct VuVec *position);
+    virtual void Render(const struct VuMtx *matrix) const;
+    // lb1's, not found in the table
+    virtual Placeable *Clone(i32) const;
+    virtual void Reset();
+    virtual void GetCurrentTransform(struct VuMtx *out) const;
     virtual void GetCurrentPosition(struct VuVec *out) const;
     virtual void SetCurrentPosition(const struct VuVec *position);
-    virtual void Render(const struct VuMtx *matrix) const;
 
     i32 GetSceneId();
     i32 GetAttributes();

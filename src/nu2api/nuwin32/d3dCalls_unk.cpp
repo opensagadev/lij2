@@ -67,3 +67,9 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size, const void *def
 extern "C" void PCDeviceReleaseResource(IDirect3DResource9 *resource) {
     PCDeviceLastResult = resource->Release();
 }
+
+extern "C" i32 __stdcall D3DXCreateCubeTextureFromFileInMemory(void *device, const void *data, u32 size, void **texture);
+
+extern "C" void PCDeviceUnk0065c280(u32 a, u32 b, u32 c) {
+    PCDeviceLastResult = D3DXCreateCubeTextureFromFileInMemory(g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
+}

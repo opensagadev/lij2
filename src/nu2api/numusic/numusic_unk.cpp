@@ -336,3 +336,59 @@ extern "C" const char *NuMusicVoiceStatusText[8] = {"IDLE_PENDING",    "IDLE",  
                                                     "SEEKING_PENDING", "SEEKING", "PLAYPENDING",    "PLAYING"};
 
 extern "C" u32 NuMusicDebugColour = 0x80ffffff;
+
+// from saga-pc nu2api/nusound_music.cpp
+void NuMusic::InitVoiceManager() {
+    Voice *voice;
+    i32 i;
+    for (i = 0, voice = voices; i < 2; ++i, ++voice) {
+        memset(voice, 0, sizeof(*voice));
+        voice->flags_word &= ~1U;
+        voice->fade_rate = 0.0f;
+        voice->gain = 1.0f;
+        voice->stream_index = i;
+        voice->status = NUMUSIC_VOICE_IDLE;
+        voice->last_volume = -1.0f;
+        voice->play_time = 0.0f;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nusound_music.cpp
+void NuMusic::Track::ManageEntryTime() {
+    if (entry_count != 0) {
+        entry_index = (entry_index + 1) % entry_count;
+        start_offset = entry_times[entry_index];
+    } else {
+        start_offset = 0.0f;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nusound_music.cpp
+NuMusic::Track *NuMusic::Album::GetTrack(u32 class_mask) {
+    i32 index = ClassToIX(class_mask);
+    if (index != -1) {
+        return tracks[index];
+    }
+    return NULL;
+}
+
+// from saga-pc nu2api/nusound_music.cpp
+char *NuMusic::RemovePath(char *path) {
+    char *last = NULL;
+    for (char *p = path; *p != '\0'; p++) {
+        if (*p == '\\' || *p == '/') {
+            last = p;
+        }
+    }
+    if (last != NULL) {
+        return last + 1;
+    }
+    return path;
+}
+
+extern "C" {
+    extern "C" const char *NuMusicVoiceStatusText[8];
+    extern "C" u32 NuMusicDebugColour;
+}
