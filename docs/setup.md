@@ -60,7 +60,7 @@ its `PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
 
 ### Flags
 
-`CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`, or `/MD` where `make init` found that the
+`CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS- /EHsc /MT /Gd /Gy /Z7`, or `/MD` where `make init` found that the
 game uses `msvcr80.dll` or `msvcr71.dll`. C files have no `/EHsc`. Files with other flags go into `EXCEPTIONS` there. Do not use `/Zi`: it
 needs a helper process wibo cannot run.
 
@@ -103,7 +103,7 @@ the two releases and puts the files that `config/ogg-vorbis.json` lists into `sr
 
 The exe names its version itself: `Xiph.Org libVorbis I 20070622` is 1.2.0. The licenses are in each folder's `COPYING`.
 
-The libvorbis core is compiled with `/GS-`; `vorbisfile.c` and libogg use the game's flags
+The libvorbis core and libogg use the game's flags; `vorbisfile.c` is compiled with `/GS`
 (`EXCEPTIONS` in `tools/match.py`). `lib/os.h` holds the one piece of inline assembly the checks allow,
 pinned by hash in `tools/manifest.py`.
 

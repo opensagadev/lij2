@@ -75,7 +75,7 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i
     } else if (*count < max) {
         list[*count].model_id = (i16)id;
         list[*count].load = (u8)type;
-        list[*count].pad03 = flag;
+        list[*count].flags = flag;
         *count = *count + 1;
         list[*count].model_id = -1;
     }
@@ -94,7 +94,7 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i
                     if (InModelList(list, sel, 0) == 0) {
                         list[*count].model_id = (i16)sel;
                         list[*count].load = (u8)type;
-                        list[*count].pad03 = 2;
+                        list[*count].flags = 2;
                         *count = *count + 1;
                         list[*count].model_id = -1;
                     }
