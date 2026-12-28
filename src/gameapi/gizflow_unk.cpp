@@ -26,10 +26,17 @@ struct GIZFLOW_s {
 };
 
 struct FLOWBOX_s {
-    u8 pad00[0x4 - 0x0];
+    u8 pad00[0xd - 0x0];
+    u8 type;
     // 0x3
     u8 runtime_id;
-    u8 pad05[0xa - 0x5];
+    u8 pad0f[0x14 - 0xf];
+
+    union {
+        void *data;                      // 0xc
+        u8 *condition_data;              // 0xc
+        struct FLOWBOXACTION_s *actions; // 0xc
+    };
 
     union {
         u16 state_flags; // 0xa
@@ -53,15 +60,7 @@ struct FLOWBOX_s {
         };
     };
 
-    u8 pad0c[0xd - 0xc];
-    u8 type;
-    u8 pad0e[0x10 - 0xe];
-
-    union {
-        void *data;                      // 0xc
-        u8 *condition_data;              // 0xc
-        struct FLOWBOXACTION_s *actions; // 0xc
-    };
+    u8 pad1a[0x20 - 0x1a];
 };
 
 struct FLOWCONDITIONTYPE {
@@ -191,8 +190,8 @@ typedef struct FLOWBOXACTION {
     // size 0x10
     struct FLOWBOXACTION *next;
     // 0x0
+    u8 pad_parameters[0x4];
     char **parameters;
-    u8 pad08[0xc - 0x8];
     // 0x4
     i32 parameter_count;
     // 0x8

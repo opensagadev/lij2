@@ -176,9 +176,8 @@ struct Unk00648d80Area {
 };
 
 struct Unk00648d80Obj {
-    u8 pad00[0x4 - 0x0];
+    u8 pad00[0xc];
     i16 ids[10];
-    u8 pad18[0x20 - 0x18];
     u8 count;
 };
 
@@ -187,11 +186,13 @@ extern AREADATA_s *ADataList;
 struct EpLevelEntry {
     i16 name_id;
     i16 text_id;
+    u8 pad_levels[0x8];
     i16 levels[10];
     u8 level_count;
     char pad19[0x1b - 0x19];
     u8 flags;
     char pad1c[0x20 - 0x1c];
+    u8 pad_end[0x48];
 };
 
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {

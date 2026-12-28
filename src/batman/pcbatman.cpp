@@ -68,26 +68,25 @@ struct PC_CONTROL_ROW {     // size 0xc
 // TCS layout, from saga-pc gameapi/apitext.h
 struct PC_CONTROL_SCREEN {                  // size 0xec4
     i32 result;                             // 0x000
-    i32 player_count;                       // 0x004
+    i8 player_count;                        // 0x004
     u8 drop_in;                             // 0x008
     u8 active;                              // 0x009
     u8 initialized;                         // 0x00a
-    u8 unknown_0b;                          // 0x00b
     f32 opacity;                            // 0x00c
     f32 pulse_level;                        // 0x010
     f32 fade;                               // 0x014
     i32 phase;                              // 0x018
-    i32 row_count;                          // 0x01c
-    i32 selected_row;                       // 0x020
+    i16 row_count;                          // 0x018
+    i16 selected_row;                       // 0x01a
     i32 capture_state;                      // 0x024
     i32 release_frames;                     // 0x028
     i32 release_reset;                      // 0x02c
     f32 x_scale;                            // 0x030
     f32 y_scale;                            // 0x034
-    i32 selected_player;                    // 0x038
-    i32 ports[4];                           // 0x03c
-    i32 original_ports[4];                  // 0x04c
-    i32 saved_ports[4];                     // 0x05c
+    i16 selected_player;                    // 0x030
+    i16 ports[4];                           // 0x032
+    i16 original_ports[4];                  // 0x03a
+    i16 saved_ports[4];                     // 0x05c
     u32 config_hash;                        // 0x06c
     u8 missing_binding;                     // 0x070
     u8 unknown_71[3];                       // 0x071
@@ -1192,7 +1191,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                 if (--row->selected < 0) {
                                     row->selected = row->count - 1;
                                 }
-                            } while ((selected_player == 0 && (row->items[row->selected].flags & 0x20)) ||
+                            } while ((selected_player == 0 && (row->items[row->selected].flags & 0x1c)) ||
                                      (selected_player == 1 && (row->items[row->selected].flags & 0x40)) ||
                                      (row->items[row->selected].flags & 0x80));
                         }

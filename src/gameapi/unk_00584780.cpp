@@ -533,9 +533,9 @@ void PartRandomizeSeedsUnk(char *p) {
 }
 
 void FUN_009ae2d0(char *p) {
-    *(i32 *)(p + 0x13c) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x144)) + *(i32 *)(p + 0x124);
+    *(i32 *)(p + 0x13c) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x130)) + *(i32 *)(p + 0x124);
     *(i32 *)(p + 0x140) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x134)) + *(i32 *)(p + 0x128);
-    *(i32 *)(p + 0x130) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x138)) + *(i32 *)(p + 0x12c);
+    *(i32 *)(p + 0x144) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x138)) + *(i32 *)(p + 0x12c);
 }
 
 // from saga gameapi/objectsall.cpp

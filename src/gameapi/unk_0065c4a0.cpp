@@ -40,7 +40,7 @@ i32 Unk_00920730(char *obj) {
 }
 
 i32 Unk_00920770(char *obj) {
-    if (g_unk00960574 != -1 && *(signed char *)(obj + 0x9db) == g_unk00960574 && *(char *)(obj + 0x851) == 0) {
+    if (g_unk00960574 != -1 && *(i16 *)(obj + 0x854) == g_unk00960574 && *(char *)(obj + 0x851) == 0) {
         return 1;
     }
     return 0;
@@ -161,7 +161,8 @@ void FUN_0065c720(Obj65c720 *p);
 i32 FUN_00920b90(char *obj) {
     if ((*(u32 *)(*(char **)(obj + 0x1fd0) + 16) & 0x2000) == 0 && *(u8 *)(obj + 0x6d) != 0 && *(u8 *)(obj + 0x9db) == 0xff &&
         (*(u8 *)(obj + 0x218a) != 0 || (*(u8 *)(obj + 0x24f) == 16 && *(f32 *)(obj + 0x24) < *(f32 *)(obj + 0x2160)))) {
-        if (*(f32 *)(obj + 0x2160) - (*(f32 *)(obj + 0x2018) * *(f32 *)(obj + 0xa8) + *(f32 *)(obj + 0x60)) > *(f32 *)(obj + 0x1e0) * 0.5) {
+        if (*(f32 *)(obj + 0x2160) - (*(f32 *)(obj + 0x2018) * *(f32 *)(obj + 0x1e28) + *(f32 *)(obj + 0x18)) >
+            *(f32 *)(obj + 0x1e0) * 0.5) {
             return 1;
         }
     }
@@ -201,14 +202,14 @@ struct Model00920c30 {
 };
 
 struct Obj00920c30 {
-    u8 pad00[0x4 - 0x0];
-    char packet[0x50 - 8];
-    u8 pad4c[0x848 - 0x4c];
+    u8 pad00[0x848 - 0x0];
     //
     i16 anim;
-    u8 pad84c[0x1fcc - 0x84c];
+    u8 pad84a[0x1fcc - 0x84a];
     // 0x08
-    CHARACTERMODEL_s *model; // 0x9d0
+    CHARACTERMODEL_s *model;
+    char packet[0x50 - 8];
+    u8 pad2018[0x3f74 - 0x2018]; // 0x9d0
 };
 
 extern i16 g_unk00961ac4;

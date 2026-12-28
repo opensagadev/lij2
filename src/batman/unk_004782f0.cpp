@@ -133,7 +133,7 @@ void FUN_004ee190(Unk4818e0State *s, Unk4818e0Player *p, f32 dt);
 void FUN_004ee320(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
 
 extern Unk4785a0Ent g_unk00e04998[23];
-extern f32 g_unk00c85c50;
+static f32 g_unk00c85c50 = 0.5f;
 extern f32 g_unk0093d774;
 extern f32 g_unk0093d778;
 extern f32 g_unk009c61ec;
@@ -372,7 +372,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
                 stage->time = 0.0f;
                 stage->state = 3;
                 stage->duration = 3.0f;
-                if (KIND(raw) == 0x17 && raw[0xb2] == 3) {
+                if (KIND(raw) == 0x1a && raw[0xb2] == 3) {
                     GameAudio_PlaySfx(0x45, 0, 0, 0);
                 } else if (KIND(raw) == 0x1a && raw[0xb3] == 3) {
                     GameAudio_PlaySfx(0x45, 0, 0, 0);
@@ -538,8 +538,8 @@ void FUN_004ec200(Unk47e300State *stage, void *packet, f32 elapsed) {
             stage->time = stage->time + elapsed;
             if (stage->time >= stage->duration) {
                 NextStatusStage((StatusPacket64 *)packet);
-            } else if (previous < 0.5f && stage->time >= 0.5f) {
-                GameAudio_PlaySfx(0x3e, 0, 0, 0);
+            } else if (previous < g_unk00c85c50 && stage->time >= g_unk00c85c50) {
+                GameAudio_PlaySfx(0x40, 0, 0, 0);
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
             } else if (previous < 4.0f && stage->time >= 4.0f) {
                 PlaySfx("Char_Icon_App", 0);
@@ -566,14 +566,14 @@ void FUN_004ec340(Unk47e300State *stage, void *packet, f32 elapsed) {
             g_unk009c61fc = 0;
             stage->time = 0.0f;
             stage->state = 1;
-            stage->duration = 0.5f;
+            stage->duration = g_unk00c85c50;
             break;
         case 1:
             g_unk009c61fc = 0;
             if (stage->time >= stage->duration) {
                 stage->time = 0.0f;
                 stage->state = 2;
-                stage->duration = 0.5f;
+                stage->duration = g_unk00c85c50;
             }
             break;
         case 2:
@@ -582,7 +582,7 @@ void FUN_004ec340(Unk47e300State *stage, void *packet, f32 elapsed) {
                 GameAudio_PlaySfx(0x41, 0, 0, 0);
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                 stage->time = 0.0f;
-                stage->duration = 0.5f;
+                stage->duration = g_unk00c85c50;
                 stage->state = 3;
             }
             break;
@@ -591,16 +591,16 @@ void FUN_004ec340(Unk47e300State *stage, void *packet, f32 elapsed) {
             if (stage->time >= stage->duration) {
                 stage->time = 0.0f;
                 stage->state = 4;
-                stage->duration = 0.5f;
+                stage->duration = g_unk00c85c50;
             }
             break;
         case 4:
             g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
             if (stage->time >= stage->duration) {
-                GameAudio_PlaySfx(0x3f, 0, 0, 0);
+                GameAudio_PlaySfx(0x41, 0, 0, 0);
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                 stage->time = 0.0f;
-                stage->duration = 0.5f;
+                stage->duration = g_unk00c85c50;
                 stage->state = 5;
             }
             break;
@@ -609,7 +609,7 @@ void FUN_004ec340(Unk47e300State *stage, void *packet, f32 elapsed) {
             if (stage->time >= stage->duration) {
                 stage->time = 0.0f;
                 stage->state = 6;
-                stage->duration = 0.5f;
+                stage->duration = g_unk00c85c50;
             }
             break;
         case 6:
@@ -617,7 +617,7 @@ void FUN_004ec340(Unk47e300State *stage, void *packet, f32 elapsed) {
             if (stage->time >= stage->duration) {
                 stage->time = 0.0f;
                 stage->state = 7;
-                stage->duration = 0.5f;
+                stage->duration = g_unk00c85c50;
             }
             break;
         case 7:
@@ -672,7 +672,7 @@ struct Unk47c860Player {
 void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current);
 
 void FUN_004ec720(i32 unused, StatusPacket64 *packet) {
-    if (((u8 *)Game_)[0x7bd6] <= 0x3c) {
+    if (((u8 *)Game_)[0x20fd2] <= 0x3c) {
         NextStatusStage(packet);
     }
 }
@@ -1018,7 +1018,7 @@ void FUN_004ed840(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
         case 0:
             stage->timer = 0.0f;
             stage->state = 1;
-            stage->duration = packet->bc9 != 0 ? 4.0f : 0.5f;
+            stage->duration = packet->bc9 != 0 ? 4.0f : g_unk00c85c50;
             g_unk00ad1270 = 1;
             break;
         case 1: {
@@ -1027,8 +1027,8 @@ void FUN_004ed840(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
             stage->timer = now;
             if (stage->duration <= now) {
                 NextStatusStage((struct StatusPacket64 *)((i32)packet));
-            } else if (packet->bc9 != 0 && previous < 0.5f && now >= 0.5f) {
-                GameAudio_PlaySfx(0x3e, 0, 0, 0);
+            } else if (packet->bc9 != 0 && previous < g_unk00c85c50 && now >= g_unk00c85c50) {
+                GameAudio_PlaySfx(0x40, 0, 0, 0);
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
             }
             break;
@@ -1077,11 +1077,11 @@ void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
                 NextStatusStage((struct StatusPacket64 *)packet);
                 return;
             }
-            if (prev < 0.5f && now >= 0.5f) {
+            if (prev < g_unk00c85c50 && now >= g_unk00c85c50) {
                 if (packet->f6c != 0.0f) {
                     PlaySfx("StatusAward", 0);
                 } else {
-                    GameAudio_PlaySfx(0x45, 0, 0, 0);
+                    GameAudio_PlaySfx(0x47, 0, 0, 0);
                 }
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
             }

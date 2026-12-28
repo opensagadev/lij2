@@ -75,11 +75,11 @@ struct TERRSURFACE_s;
 extern void *g_unk00aca1fc;
 
 struct Obj00889610 {
-    char pad0[0x84];
+    u8 pad00[0x1ff4 - 0x0];
     f32 a;
-    char pad1[0x220 - 0x88];
+    u8 pad1ff8[0x2160 - 0x1ff8];
     f32 b;
-    char pad2[0x24f - 0x224];
+    u8 pad2164[0x2185 - 0x2164];
     char surface;
 };
 
@@ -157,11 +157,11 @@ i32 Obj_CheckSurfaceHeight(Obj00889610 *obj) {
 }
 
 struct Unk5f9060View {
-    char pad0[0x60];
+    u8 pad00[0x18 - 0x0];
     f32 f60;
-    char pad64[0x220 - 0x64];
+    u8 pad1c[0x2160 - 0x1c];
     f32 f220;
-    char pad224[0x24f - 0x224];
+    u8 pad2164[0x2185 - 0x2164];
     char f24f;
 };
 
@@ -230,7 +230,7 @@ void FUN_008896f0(Unk5f9090View *o, i32 flag) {
     } else {
         r = 0;
     }
-    GameAudio_PlaySfx(flag == 0 ? (r ? 0x67 : 0x65) : (r ? 0x68 : 0x66), (nuvec_s *)o->v80, 0, 0);
+    GameAudio_PlaySfx(flag == 0 ? (r ? 0x6a : 0x6b) : (r ? 0x6b : 0x6c), (nuvec_s *)o->v80, 0, 0);
 }
 
 u32 SurfaceBit_FindByName(char *name) {
@@ -325,7 +325,7 @@ u32 SurfaceBit_FindByName(char *name) {
         return 0x20000000;
     }
     if (NuStrICmp(name, "extras") == 0) {
-        return 0x100000;
+        return 0x80000000;
     }
     return NuStrICmp(name, "codes") == 0 ? 0x100000 : 0;
 }

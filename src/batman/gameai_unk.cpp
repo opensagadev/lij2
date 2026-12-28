@@ -42,15 +42,15 @@ f32 g_unk0093af84 = 0.75f;
 extern GameObject_s *Player[8];
 
 struct UnkPlayerSlotView {
-    u8 pad00[0x1416 - 0x0];
-    u8 flags1416;
-    u8 pad1417[0x1ee8 - 0x1417];
+    u8 pad00[0x1cfc - 0x0];
+    u32 flags1414;
+    u8 pad1d00[0x1ee8 - 0x1d00];
     u8 player_index; // 0x15c8
 };
 
 struct UnkTargetView {
-    u8 pad0[0x24c];
-    u8 b24c; // 0x24c
+    u8 pad0[0x6c];
+    u8 b24c; // 0x6c
 };
 
 struct Unk448a10Obj;
@@ -101,7 +101,7 @@ i32 oneAtOnce_CanAttack(GameObject_s *obj_, GameObject_s *target_) {
     if (obj == NULL) {
         return 0;
     }
-    if ((obj->flags1416 & 1) == 0) {
+    if ((obj->flags1414 & 0x80000) == 0) {
         return 1;
     }
     if (target != NULL && target->b24c == 0xff) {

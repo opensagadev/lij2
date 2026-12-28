@@ -91,11 +91,11 @@ struct WhipObjView {
     i32 f9a8;
     u8 pad824[0x830 - 0x824];
     i32 f9bc;
-    u8 pad834[0x85a - 0x834];
+    u8 pad834[0x854 - 0x834];
+    i16 f9db;
+    u8 pad856[0x85a - 0x856];
     u8 f9e1;
-    u8 pad85d[0x9db - 0x85d];
-    i8 f9db;
-    u8 pad9dc[0x9e4 - 0x9dc];
+    u8 pad85b[0x9e4 - 0x85b];
 };
 
 i32 WhipObjCheck(WhipObjView *o) {
@@ -113,13 +113,13 @@ struct Unk00606ea0Inner {
 struct Unk00606ea0Obj {
     u8 pad00[0x830 - 0x0];
     Unk00606ea0Inner *inner9bc;
-    u8 pad834[0x85a - 0x834];
+    u8 pad834[0x854 - 0x834];
+    i16 b9db;
+    u8 pad856[0x85a - 0x856];
     u8 b9e1;
     u8 pad85b[0x85c - 0x85b];
     u8 b9e4;
-    u8 pad860[0x9db - 0x860];
-    i8 b9db;
-    u8 pad9dc[0x9e8 - 0x9dc];
+    u8 pad85d[0x9e8 - 0x85d];
 };
 
 Unk00606ea0Inner *Unk_007fe000(Unk00606ea0Obj *obj, i32 *out) {

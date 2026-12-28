@@ -131,9 +131,9 @@ struct Unk664920Ent {
 };
 
 struct Unk664920Obj {
-    u8 pad00[0x1fc - 0x0];
+    u8 pad00[0x4c - 0x0];
     unsigned int flags;
-    u8 pad200[0x1ff0 - 0x200];
+    u8 pad50[0x1ff0 - 0x50];
     nuvec_s pos;
 };
 
@@ -148,7 +148,7 @@ int FUN_00938420(void *unused, Unk663e30Obj *o) {
     Unk664920Obj *obj = (Unk664920Obj *)o;
     f32 d;
     Unk664920Ent *e = (Unk664920Ent *)RideObject_FindAvailable((GameObject_s *)o, 1);
-    if ((obj->flags & 0x80) && e && MiniCutCam == 0) {
+    if ((obj->flags & 0x100) && e && MiniCutCam == 0) {
         Unk664920Mtx *m = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
         nuvec_s v;
         nuvec_s dd;

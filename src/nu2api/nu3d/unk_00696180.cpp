@@ -738,7 +738,7 @@ struct Unk00698450Entry {
 
 struct Unk00698450Table {
     char pad0[0x57c];
-    Unk00698450Entry *entries[0x104];
+    Unk00698450Entry *entries[0x200];
     i32 count;
     Unk00698450Entry *Find(const char *name, i32 key);
     Unk00698450Entry *FindFlagged(const char *name);

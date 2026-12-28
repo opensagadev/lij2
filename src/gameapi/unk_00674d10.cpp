@@ -11,7 +11,7 @@
 struct IdEntry16 {
     char pad0[6];
     short id;
-    char pad8[8];
+    char pad8[0x24 - 8];
 };
 
 struct IdListOwner {

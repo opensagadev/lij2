@@ -1176,7 +1176,7 @@ void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 void NuQuatCubicInterpolation(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
 void NuQuatHermiteInterpolation(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
 
-extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible, i32 unk);
 
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 
@@ -1880,7 +1880,7 @@ void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
             i32 i;
 
             for (i = 0; i < sock->object_count; ++i) {
-                NuSpecialSetVisibility(&sock->objects[i], visible);
+                NuSpecialSetVisibility(&sock->objects[i], visible, 0);
             }
         }
     }

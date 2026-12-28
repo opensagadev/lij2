@@ -241,7 +241,7 @@ void NuDisplayListFaceOnTransform(void *arg);
 
 struct nuvec_s;
 struct nuvec4_s;
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVec4Add(nuvec4_s *out, nuvec4_s *a, nuvec4_s *b);
 extern i32 dat_00b10a18[4][12];
 
@@ -882,7 +882,7 @@ extern NUMTX numtx_identity;
 void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
-extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
+extern "C" void NuVecNorm(NUVEC *out, NUVEC *v);
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 #include "../numath/nuvec_api.h"
 void NuRndrStateSetSpecularLightEx(const NUVEC *direction, const NUMTX *m, const NUVEC *intensity);

@@ -82,14 +82,13 @@ void FUN_008921e0(FUN_00632110_ctx *w) {
 }
 
 struct Entry00892300 {
-    char pad0[0xa60];
+    char pad0[0x1960];
     u32 a;
     u32 b;
     u32 c;
     u32 d;
     char pad70[0x10];
     u32 flag : 1;
-    u8 pad_end[0xf00];
 };
 
 struct List00892300 {

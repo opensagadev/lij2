@@ -399,7 +399,7 @@ struct GameObject_s {
         };
 
         struct {
-            u32 flags140c_lo : 24;
+            u32 flags140c_lo : 26;
             u32 respawnable : 1;
             u32 respawn_at_origin : 1;
         };
@@ -415,7 +415,7 @@ struct GameObject_s {
         };
 
         struct {
-            u32 : 30;
+            u32 : 31;
             u32 cannot_drop_in : 1;
         };
 
@@ -496,7 +496,7 @@ struct GameObject_s {
         };
 
         struct {
-            u32 : 8;
+            u32 : 11;
             u32 no_time_based_update : 1;
         };
 
@@ -511,7 +511,7 @@ struct GameObject_s {
         };
 
         struct {
-            u32 : 16;
+            u32 : 19;
             u32 use_one_at_once : 1;
         };
     };
@@ -530,7 +530,7 @@ struct GameObject_s {
         };
 
         struct {
-            u32 : 8;
+            u32 : 12;
             u32 ignore_phobia : 1;
         };
 

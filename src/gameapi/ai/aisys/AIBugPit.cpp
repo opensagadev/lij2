@@ -2006,7 +2006,7 @@ i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *pa
     return 0;
 }
 
-extern "C" f32 NuVecNorm(nuvec_s *dst, nuvec_s *src);
+extern "C" void NuVecNorm(nuvec_s *dst, nuvec_s *src);
 
 i32 Action_FaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                         f32 elapsed) {
@@ -2712,7 +2712,7 @@ int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 f32 NuAtan2(f32 x, f32 y);
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAngAdd(i32 a, i32 b);
 
 void Unk_00978eb0(i32 value) {
@@ -5143,7 +5143,7 @@ struct BPSrc {
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecMag(nuvec_s *v);
 
 f32 FUN_0097e170(BPSrc *p, BPCtx *ctx) {
@@ -5687,7 +5687,7 @@ void FUN_00980530(void *unused, Unk6aecb0Self *self, Unk6aecb0Tgt *target) {
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 struct AIReturnRoute {
     u8 pad00[0x23c - 0x0];

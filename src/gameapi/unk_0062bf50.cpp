@@ -474,7 +474,7 @@ i32 Missions_PartyAvailable(MISSIONSYS *ms) {
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags, i32 alive_only, i32 vehicle_only, i32 non_level_only);
 
 struct UnkMissionEntry {
-    char pad[0x10];
+    char pad[0x18];
     u16 time;
     char pad2[6];
 };

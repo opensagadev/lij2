@@ -20,9 +20,7 @@ struct HatPartView {
 };
 
 struct HatObjView {
-    u8 pad00[0x8 - 0x0];
-    char packet[0x50 - 8];
-    u8 pad50[0x804 - 0x50];
+    u8 pad00[0x804 - 0x0];
     f32 timer;
     u8 pad808[0x830 - 0x808];
     HatPartView *part;
@@ -34,7 +32,8 @@ struct HatObjView {
     signed char slot;
     u8 pad9dc[0x1e88 - 0x9dc];
     u32 f1574;
-    u8 pad1e8c[0x1fcc - 0x1e8c];
+    u8 pad1e8c[0x1fa8 - 0x1e8c];
+    char packet[0x24];
     void *model;
 };
 

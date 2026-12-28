@@ -23,9 +23,9 @@
 #include <string.h>
 
 struct PupPickupView {
-    u8 pad00[0x8 - 0x0];
+    u8 pad00[0x3c];
     char position[14];
-    u8 pad16[0x8a - 0x16];
+    u8 pad16[0x40];
     unsigned char model_variant;
 };
 

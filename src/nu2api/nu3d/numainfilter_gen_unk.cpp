@@ -64,6 +64,7 @@ struct NuPostFilterGen {
     virtual void destroyTextureResources();
     virtual void render();
     virtual void reset();
+    virtual void unk_vf1c();
     virtual void resetAll();
     virtual bool isEnabled();
     void releaseAllResources();
@@ -105,8 +106,9 @@ struct NU_POST_DOF_PARAMETERS {
     f32 strength;      // 0x04
     f32 near_distance; // 0x08
     f32 far_distance;  // 0x0c
-    i32 mode;          // 0x10
-    i32 bias;          // 0x14
+    i32 unk10;
+    i32 bias; // 0x14
+    u8 mode;  // 0x18
 };
 
 struct NuMainFilterGen : NuPostFilterGen {
@@ -130,35 +132,32 @@ struct NuMainFilterGen : NuPostFilterGen {
     nushaderprogram_s *program44; // 0x44
     nushaderprogram_s *program48; // 0x48
     u8 pad4c[4];
-    Unk006fe540Shaders *program50;     // 0x50
-    u16 u54;                           // 0x54, saga's dof_enabled/bloom_enabled (one word store here)
-    bool motion_blur_enabled;          // 0x56
-    u8 u57;                            // 0x57
-    i32 active_filter_count;           // 0x58
-    nueffecttex_s *blur_texture;       // 0x5c
-    nueffecttex_s *downsample_texture; // 0x60
-    nueffecttex_s *texture64;          // 0x64
-    i32 texture64_size;                // 0x68
-    u32 texture64_levels;              // 0x6c
-    f32 blur_gain;                     // 0x70
-    u32 downsample_lod;                // 0x74
-    f32 blur_radius;                   // 0x78
-    Unk006fe5bloom *bloom;             // 0x7c
-    f32 dof_strength;                  // 0x80
-    f32 dof_near;                      // 0x84
-    f32 dof_far;                       // 0x88
-    f32 dof_blur;                      // 0x8c
-    i32 dof_mode;                      // 0x90
-    i32 dof_bias;                      // 0x94
-    NUMTX motion_previous;             // 0x98
-    NUMTX motion_current;              // 0xd8
-    f32 motion_scale;                  // 0x118
-    f32 motion_maximum;                // 0x11c
-    f32 motion_falloff;                // 0x120
-    i32 unk124;                        // 0x124
-    f32 unk128;                        // 0x128
-    f32 unk12c;                        // 0x12c
-    i32 unk130;                        // 0x130
+    Unk006fe540Shaders *program50; // 0x50
+    u8 pad54[0xc8 - 0x54];
+    u16 u54;                  // 0xc8, saga's dof_enabled/bloom_enabled (one word store here)
+    bool motion_blur_enabled; // 0xca
+    u8 u57;                   // 0xcb
+    u8 padcc[4];
+    i32 active_filter_count; // 0xd0
+    u8 padd4[0x175 - 0xd4];
+    u8 dof_mode; // 0x175
+    u8 pad176[2];
+    f32 dof_strength; // 0x178
+    f32 dof_near;     // 0x17c
+    f32 dof_far;      // 0x180
+    u8 pad184[0x18c - 0x184];
+    i32 dof_bias; // 0x18c
+    u8 pad190[0x1a8 - 0x190];
+    NUMTX motion_previous; // 0x1a8
+    NUMTX motion_current;  // 0x1e8
+    f32 motion_scale;      // 0x228
+    f32 motion_maximum;    // 0x22c
+    f32 motion_falloff;    // 0x230
+    u8 pad234[0x238 - 0x234];
+    i32 unk124; // 0x238
+    f32 unk128; // 0x23c
+    f32 unk12c; // 0x240
+    i32 unk130; // 0x244
 };
 
 inline NuPostFilterGen::NuPostFilterGen() : enabled(false) {
@@ -214,12 +213,12 @@ void PC_POST_BUFFER_PROXY::SetProxy(i32 a, i32 b, u8 c, u8 d) {
 }
 
 struct Unk_006feff0_s {
-    u8 unk_00[0x10];
-    i32 current;  // 0x10
-    f32 minimum;  // 0x14
-    f32 maximum;  // 0x18
-    i32 step;     // 0x1c
-    i32 original; // 0x20
+    u8 unk_00[0x14];
+    i32 current;  // 0x14
+    f32 minimum;  // 0x18
+    f32 maximum;  // 0x1c
+    i32 step;     // 0x20
+    i32 original; // 0x24
     void Init(i32 value, f32 low, f32 high, i32 count);
 };
 
@@ -249,14 +248,18 @@ void NuPostFiltersResetAll(void) {
 struct FilterParamsSrc {
     char pad0[4];
     f32 a, b, c;
-    u32 d, e;
+    u32 unk10;
+    u32 e;
+    u8 d; // 0x18
 };
 
 struct FilterParamsDst {
-    u8 pad00[0x178 - 0x0];
-    f32 a, b, c;
-    u8 pad184[0x188 - 0x184];
-    u32 d, e;
+    u8 pad00[0x175 - 0x0];
+    u8 d; // 0x175
+    u8 pad176[2];
+    f32 a, b, c; // 0x178
+    u8 pad184[0x18c - 0x184];
+    u32 e; // 0x18c
 };
 
 void FilterParamsSet(FilterParamsSrc *s) {
@@ -271,9 +274,8 @@ void FilterParamsSet(FilterParamsSrc *s) {
 }
 
 struct Unk_006ff570Main {
-    u8 pad00[0x98 - 0x0];
+    u8 pad00[0x1a8];
     NUMTX previous;
-    u8 padd8[0x1e8 - 0xd8];
     // 0x98
     NUMTX current;
     // 0xd8
@@ -321,9 +323,8 @@ struct View6ff600A {
 };
 
 struct View6ff600B {
-    u8 pad00[0x10 - 0x0];
+    u8 pad00[0x14 - 0x0];
     i32 f10;
-    u8 pad14[0x18 - 0x14];
     f32 f14;
     f32 f18;
     i32 f1c;
@@ -339,7 +340,7 @@ void FUN_005da2e0(i32 a, f32 b, f32 c, i32 d) {
         p->f130 = d;
         if ((View6ff600B *)g_v6ff600B != 0) {
             View6ff600B *q = (View6ff600B *)g_v6ff600B;
-            i32 *r = (i32 *)(View6ff600B *)g_v6ff600B + 0x10 / 4;
+            i32 *r = (i32 *)(View6ff600B *)g_v6ff600B + 0x14 / 4;
             q->f18 = c;
             q->f14 = b;
             q->f10 = a;

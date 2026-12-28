@@ -1151,7 +1151,7 @@ extern NUMTX g_unk009a6f10;
 
 NUMTX *NuCameraGetViewMtx(void);
 
-extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
+extern "C" void NuVecNorm(NUVEC *out, NUVEC *input);
 
 void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
 

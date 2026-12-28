@@ -298,9 +298,9 @@ float NuVecMagSqr(nuvec_s *v) {
     return v->x * v->x + v->y * v->y + v->z * v->z;
 }
 
-extern "C" float NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 
-f32 NuVecSurfaceNormal(nuvec_s *out, nuvec_s *a, nuvec_s *b, nuvec_s *c) {
+void NuVecSurfaceNormal(nuvec_s *out, nuvec_s *a, nuvec_s *b, nuvec_s *c) {
     nuvec_s d1;
     nuvec_s d2;
     NuVecSub(&d1, a, b);
@@ -308,7 +308,7 @@ f32 NuVecSurfaceNormal(nuvec_s *out, nuvec_s *a, nuvec_s *b, nuvec_s *c) {
     out->x = d1.z * d2.y - d1.y * d2.z;
     out->y = d2.z * d1.x - d1.z * d2.x;
     out->z = d1.y * d2.x - d1.x * d2.y;
-    return NuVecNorm(out, out);
+    NuVecNorm(out, out);
 }
 
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d) {

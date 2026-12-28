@@ -454,8 +454,8 @@ static void GizActions_GetNextSignalSuit(void *flow, void *box, char **params, i
     char *obj = FindPickupByName((struct PickupHolder_s *)WORLD, name);
     if (obj != 0) {
         char *pp[2];
-        pp[0] = ((Unk00487280Player *)Player[0]) ? *(char **)((char *)((Unk00487280Player *)Player[0]) + 0x1144) : 0;
-        pp[1] = ((Unk00487280Player *)Player[1]) ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x1144) : 0;
+        pp[0] = ((Unk00487280Player *)Player[0]) ? *(char **)((char *)((Unk00487280Player *)Player[0]) + 0x174c) : 0;
+        pp[1] = ((Unk00487280Player *)Player[1]) ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x174c) : 0;
         *(char **)(obj + 0xf8) = Unk_NextItem(*(char **)(obj + 0xf8));
         i32 n = ((Unk483f20ItemTable *)g_itemTable)->count;
         for (i32 k = 1; k < n; k++) {

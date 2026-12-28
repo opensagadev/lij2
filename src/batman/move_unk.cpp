@@ -278,7 +278,8 @@ struct JObj {
     JCreature *creature; // 0x4
     u32 anim_packet[1];  // 0x8
     u32 padc[17];
-    JModel *character_model;   // 0x50
+    JModel *character_model; // 0x50
+    u8 pad_character_data[0x1f7c];
     JCharData *character_data; // 0x54
     u16 movement_facing_angle; // 0x58
     u16 facing_angle;          // 0x5a
@@ -1739,9 +1740,9 @@ struct JumpAnim {
 };
 
 struct JumpObj {
-    u8 pad00[0x9db - 0x0];
-    u8 state;
-    u8 pad9dc[0x184c - 0x9dc];
+    u8 pad00[0x854 - 0x0];
+    i16 state;
+    u8 pad856[0x184c - 0x856];
     f32 timer;
     u8 pad1850[0x1a50 - 0x1850];
     u8 jumping;
@@ -3210,9 +3211,9 @@ struct MoveCharConfig {
 };
 
 struct MoveCharacter {
-    char pad0[4];
+    char pad0[0x10];
     u32 model_flags; // 4
-    char pad8[0x24 - 8];
+    char pad8[0x10];
     MoveCharConfig *config; // 0x24
 };
 
@@ -3290,9 +3291,9 @@ struct MoveObj {
     u8 blending;                // 0x39
     char pad3a[0x3e - 0x3a];
     u16 animation_index; // 0x3e
-    char pad40[0x42 - 0x40];
+    char pad40[0x1f86];
     i16 requested_animation; // 0x42
-    char pad44[0x50 - 0x44];
+    char pad44[0x4];
     MoveModel *model;              // 0x50
     MoveCharacter *character_data; // 0x54
     u16 facing_angle;              // 0x58
@@ -3332,7 +3333,7 @@ struct MoveObj {
         } b1fc;
     };
 
-    char pad200[0x24c - 0x200];
+    char pad200[0x2];
     i8 player_index;          // 0x24c
     u8 ground_flags;          // 0x24d
     u8 previous_ground_flags; // 0x24e
@@ -6358,7 +6359,7 @@ void FUN_00575c80(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad, i32
         i32 loop_request = 0;
         i32 roll_request = 0;
         i32 turn_request = 0;
-        if (allow_loop != 0 && *(u8 *)(o + 0x1325) != 0 && other != 0 && *(u8 *)(other + 0x1325) != 0 && *(u8 *)(other + 0x9db) == 0x36 &&
+        if (allow_loop != 0 && *(u8 *)(o + 0x1a59) != 0 && other != 0 && *(u8 *)(other + 0x1a59) != 0 && *(u8 *)(other + 0x9db) == 0x36 &&
             *(f32 *)(other + 0x804) < *(f32 *)(other + 0x810) - (f64)0.2f && *(f32 *)(other + 0x804) > 0.3f &&
             FUN_0045a160((GameObject_s *)other) == FUN_0045a160(go)) {
             loop_request = 2;
@@ -6394,7 +6395,7 @@ void FUN_00575c80(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad, i32
             return;
         }
         if (loop_request != 0) {
-            if (loop_request != 2 && *(u8 *)(o + 0x1325) != 0 && other != 0 &&
+            if (loop_request != 2 && *(u8 *)(o + 0x1a59) != 0 && other != 0 &&
                 (*(u8 *)(other + 0x9db) == 0x2a || *(u8 *)(other + 0x9db) == 0x36 || *(u8 *)(other + 0x9db) == 0x3a)) {
                 return;
             }
@@ -6406,7 +6407,7 @@ void FUN_00575c80(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad, i32
             GameAudio_PlaySfx(0xbb, (nuvec_s *)(o + 0x80), 0, 0);
             Hint_SetComplete(g_unk00960e60);
         } else if (roll_request != 0) {
-            if (*(u8 *)(o + 0x1325) != 0 && other != 0 && (*(u8 *)(other + 0x9db) == 0x2a || *(u8 *)(other + 0x9db) == 0x36)) {
+            if (*(u8 *)(o + 0x1a59) != 0 && other != 0 && (*(u8 *)(other + 0x9db) == 0x2a || *(u8 *)(other + 0x9db) == 0x36)) {
                 return;
             }
             *(u8 *)(o + 0x9db) = 0x3a;
@@ -6415,7 +6416,7 @@ void FUN_00575c80(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad, i32
             *(u8 *)(o + 0x9d9) = (u8)(roll_request - 1);
             GameAudio_PlaySfx(0xbb, (nuvec_s *)(o + 0x80), 0, 0);
         } else if (turn_request != 0) {
-            if (*(u8 *)(o + 0x1325) != 0 && other != 0 &&
+            if (*(u8 *)(o + 0x1a59) != 0 && other != 0 &&
                 (FUN_00631c30((Unk631c30Obj *)other) != 0 || *(u8 *)(other + 0x9db) == 0x36 || *(u8 *)(other + 0x9db) == 0x3a)) {
                 return;
             }

@@ -247,8 +247,8 @@ void ResetPlayerMoves(GameObject_s *object_) {
     OF(u8, object, 0x2184) = 0;
     OF(u8, object, 0x6d) = 0;
     OF(f32, object, 0x2018) = OF(f32, character_data, 0x40);
-    OF(f32, object, 0x1530) = OF(f32, character_data, 0x30);
-    OF(f32, object, 0x1524) = OF(f32, character_data, 0x34);
+    OF(f32, object, 0x1e34) = OF(f32, character_data, 0x34);
+    OF(f32, object, 0x1e28) = OF(f32, character_data, 0x38);
     OF(f32, object, 0x1528) = OF(f32, character_data, 0x38);
     ScaleGameObject((GameObject_s *)object);
     OF(f32, object, 0x1534) = 0.0f;

@@ -230,7 +230,7 @@ namespace {
     };
 } // namespace
 
-extern "C" float NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 void NuMotionFilterGen::initResources() {
     out_framebuffer.registerData("postEffect.outFramebuffer", 0, g_unk0103df80);
@@ -611,7 +611,7 @@ void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
 void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
 
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 #include "../numath/nuvec4.h"
 #include "nugscn_unk.h"
 

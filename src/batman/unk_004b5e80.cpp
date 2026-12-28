@@ -46,11 +46,11 @@ struct Unk4b5ed0Mid {
 };
 
 struct Unk4b5ed0Obj {
-    u8 pad00[0x54 - 0x0];
-    Unk4b5ed0Mid *mid;
-    u8 pad58[0xa44 - 0x58];
+    u8 pad00[0xa44 - 0x0];
     Unk4b5ed0Slot slots[1];
-    u8 pada84[0x20e4 - 0xa84];
+    u8 pada84[0x1fd0 - 0xa84];
+    Unk4b5ed0Mid *mid;
+    u8 pad1fd4[0x20e4 - 0x1fd4];
     nuvec_s pos190;
 };
 

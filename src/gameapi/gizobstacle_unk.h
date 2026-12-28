@@ -8,45 +8,45 @@
 struct GameObject_s;
 
 typedef struct GIZOBSTACLE_s {
-    char name[0x10];        // 0x00
-    nuvec_s position;       // 0x10
-    nuvec_s position2;      // 0x1c
-    nuvec_s v28;            // 0x28
-    GAMEANIMSET *parts;     // 0x34
-    GameObject_s *pusher;   // 0x38
-    GameObject_s *object3c; // 0x3c, the object named name40
-    char name40[0x10];      // 0x40
-    f32 f50;                // 0x50
-    f32 f54;                // 0x54
-    f32 trigger_radius;     // 0x58
-    f32 control;            // 0x5c
-    f32 f60;                // 0x60
-    f32 f64;                // 0x64
-    f32 f68;                // 0x68
-    f32 f6c;                // 0x6c
-    f32 f70;                // 0x70
-    f32 f74;                // 0x74
-    f32 f78;                // 0x78
-    f32 f7c;                // 0x7c
-    f32 f80;                // 0x80
-    nuvec_s v84;            // 0x84
-    u32 flags90;            // 0x90
-    i32 i94;                // 0x94
+    char name[0x10];   // 0x00
+    nuvec_s position;  // 0x10
+    nuvec_s position2; // 0x1c
+    nuvec_s v28;       // 0x28
+    u8 pad34[0x4e - 0x34];
+    u16 state;          // 0x4e: bit 0 active, bit 1 visible
+    f32 f50;            // 0x50
+    f32 f54;            // 0x54
+    f32 trigger_radius; // 0x58
+    f32 control;        // 0x5c
+    f32 f60;            // 0x60
+    f32 f64;            // 0x64
+    f32 f68;            // 0x68
+    f32 f6c;            // 0x6c
+    f32 f70;            // 0x70
+    f32 f74;            // 0x74
+    f32 f78;            // 0x78
+    f32 f7c;            // 0x7c
+    f32 f80;            // 0x80
+    nuvec_s v84;        // 0x84
+    u32 flags90;        // 0x90
+    i32 i94;            // 0x94
     u8 pad98[0x9c - 0x98];
-    u32 i9c;     // 0x9c
-    u32 ia0;     // 0xa0
-    nuvec_s va4; // 0xa4
-    f32 fb0;     // 0xb0
-    i16 sb4;     // 0xb4
-    i16 sb6;     // 0xb6
-    i16 sb8;     // 0xb8
-    i16 sba;     // 0xba
-    i16 sbc;     // 0xbc, resolved in PostLoad when flags bit 12 is set
-    i16 sbe;     // 0xbe
-    i16 sfx[2];  // 0xc0
-    u8 bc4;      // 0xc4
-    u8 mode;     // 0xc5
-    u8 bc6;      // 0xc6
+    u32 i9c;                // 0x9c
+    GAMEANIMSET *parts;     // 0xa0
+    GameObject_s *object3c; // 0xa4
+    GameObject_s *pusher;   // 0xa8
+    u8 padac[0xb0 - 0xac];
+    f32 fb0;    // 0xb0
+    i16 sb4;    // 0xb4
+    i16 sb6;    // 0xb6
+    i16 sb8;    // 0xb8
+    i16 sba;    // 0xba
+    i16 sbc;    // 0xbc, resolved in PostLoad when flags bit 12 is set
+    i16 sbe;    // 0xbe
+    i16 sfx[2]; // 0xc0
+    u8 bc4;     // 0xc4
+    u8 mode;    // 0xc5
+    u8 bc6;     // 0xc6
     u8 padc7[0xc8 - 0xc7];
 
     union {
