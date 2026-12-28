@@ -14,16 +14,15 @@
 #include <stdlib.h>
 
 typedef struct HEADLIGHT_s {
-    unsigned char pad0[8];
-    f32 colour[3];      // 0x08
-    f32 angle;          // 0x14
-    f32 flash_on_time;  // 0x18
-    f32 flash_off_time; // 0x1c
-    unsigned char pad20[4];
-    i32 yrot_speed; // 0x24
-    u16 xang;       // 0x28
-    i8 locator;     // 0x2a
-    unsigned char pad2b[1];
+    f32 colour[3];      // 0x00
+    f32 angle;          // 0x0c
+    f32 flash_on_time;  // 0x10
+    f32 flash_off_time; // 0x14
+    unsigned char pad18[0x28 - 0x18];
+    i32 yrot_speed; // 0x28
+    u16 xang;       // 0x2c
+    i8 locator;     // 0x2e
+    unsigned char pad2f[0x38 - 0x2f];
 } HEADLIGHT_s;
 
 typedef struct CCLAYER_s {
@@ -53,7 +52,6 @@ typedef struct CHARCONFIG_RUNTIME_s {
     u8 pad3c[0x44 - 0x3c];
     // 0x38, slot 3 overlaps headlights[0]
     HEADLIGHT_s headlights[5];
-    u8 pad120[0x15c - 0x120];
     f32 stop_speed;
     // 0xa0
     f32 idle_speed;
@@ -125,9 +123,9 @@ typedef struct CHARCONFIG_RUNTIME_s {
     // 0x138
     u32 gcdata_flags;
     // 0x170
-    u32 shadow_locators;
+    u32 unk208;
     // 0x174, bit per locator
-    u32 thrust_locators;
+    u32 unk20c;
     u32 flags144;
     // 0x144
     u32 flags148;
@@ -136,24 +134,22 @@ typedef struct CHARCONFIG_RUNTIME_s {
     // 0x14c
     u32 flags150;
     // 0x178
-    u32 splat_locators;
-    // 0x160
-    u32 layer_mask_dead;
-    u8 pad228[0x22c - 0x228];
-    // 0x154
-    u32 layer_mask;
-    // 0x158
-    u32 layer_mask_medium;
-    // 0x15c
-    u32 layer_mask_low;
-    // 0x164
-    u32 ride_layers_off;
+    u32 unk220;
+    u32 layer_mask_special; // 0x224
+    u32 layer_mask;         // 0x228
+    u32 layer_mask_medium;  // 0x22c
+    u32 layer_mask_low;     // 0x230
+    u32 layer_mask_dead;    // 0x234
+    u32 ride_layers_off;    // 0x238
     u8 pad23c[0x244 - 0x23c];
     // 0x168
     f32 mediumres_swapdist;
     // 0x16c
     f32 lowres_swapdist;
-    u8 pad24c[0x268 - 0x24c];
+    u8 pad24c[0x250 - 0x24c];
+    unsigned __int64 shadow_locators; // 0x250, bit per locator
+    unsigned __int64 thrust_locators; // 0x258
+    unsigned __int64 splat_locators;  // 0x260
     // 0x17c
     f32 ai_update_distance[4];
     // 0x180
@@ -207,12 +203,12 @@ typedef struct CHARCONFIG_RUNTIME_s {
     // 0x228
     i8 hat_layer;
     // 0x1f4
-    i8 streak_joints[4][2];
+    u8 pad2b8[8];
     i16 weapon_model;
     // 0x1ca
     i16 default_items[5];
     // 0x150
-    u32 layer_mask_special;
+    u32 unk2cc;
     // 0x229
     i8 cape_layer;
     u8 layer_count;
@@ -237,7 +233,7 @@ typedef struct CHARCONFIG_RUNTIME_s {
     i8 weapon_shoot_locator[4];
     // 0x1f0
     i8 streak_col[4];
-    u8 pad2fc[0x304 - 0x2fc];
+    i8 streak_joints[4][2]; // 0x2fc
     // 0x1f8
     u8 streak_time[4];
     // 0x200
@@ -1012,9 +1008,11 @@ void NuFParClose(NUFPAR *parser);
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
+extern i32 g_unk00962144;
+
 void FUN_008a00e0(char *path, void *buf, void *buf_end) {
     i32 count = 0;
-    if (path == 0) {
+    if (g_unk00962144 == 0 || path == 0) {
         return;
     }
     int file = NuFileOpen(path, 0);
@@ -1051,7 +1049,7 @@ void FUN_008a00e0(char *path, void *buf, void *buf_end) {
 }
 
 i16 DefinedLocators_FindIX(char *name) {
-    if (DefinedLocatorNames != 0) {
+    if (g_unk00962144 != 0 && DefinedLocatorNames != 0) {
         for (i32 i = 0; i < DefinedLocatorCount; i++) {
             char *locator = DefinedLocatorNames[i];
             if (locator != 0 && NuStrICmp(locator, name) == 0) {
@@ -1071,7 +1069,7 @@ i32 Text_StripComments(char *text, char *destination, i32 separators);
 i32 CharIDFromName(char *name);
 
 char *DefinedLocator_GetName(i16 i) {
-    if (DefinedLocatorNames && i >= 0 && i < DefinedLocatorCount) {
+    if (g_unk00962144 != 0 && DefinedLocatorNames && i >= 0 && i < DefinedLocatorCount) {
         return DefinedLocatorNames[i];
     }
     return 0;
@@ -1106,6 +1104,228 @@ static i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char
 }
 
 i32 NuFParGetInt(NUFPAR *parser);
+
+// The settings Indy 2 added to lb1's. The names are the ones in the exe's own
+// table (0x00ecc420). Many belong to the wizard game that shares this engine.
+
+struct CCSpell {
+    i8 slot;  // 0x00, -1: free
+    u8 bolt;  // 0x01
+    i8 level; // 0x02
+};
+
+// CHARCONFIG_RUNTIME_s again, with only the fields that are new.
+struct CCIndyRuntime {
+    u8 pad000[0x158];
+    void *boomerang; // 0x158
+    u8 pad15c[0x170 - 0x15c];
+    f32 hover_down_speed; // 0x170
+    u8 pad174[0x19c - 0x174];
+    f32 hover_time; // 0x19c
+    u8 pad1a0[0x1ec - 0x1a0];
+    f32 turbo;       // 0x1ec
+    f32 boostlength; // 0x1f0
+    f32 boostwait;   // 0x1f4
+    u8 pad1f8[0x204 - 0x1f8];
+    u32 gcdata_flags; // 0x204
+    u8 pad208[0x20c - 0x208];
+    u32 builder_abilities; // 0x20c
+    u8 pad210[0x21c - 0x210];
+
+    // 0x21c
+    u32 abilities_0 : 2;
+    u32 can_always_dig : 1;
+    u32 can_always_fix : 1;
+    u32 climb_anything : 1;
+    u32 magnet_climb_anything : 1;
+    u32 can_always_magnet_climb : 1;
+    u32 torpedo_respawn : 1;
+    u32 abilities_8 : 2;
+    u32 side_view : 1;
+    u32 sync_rider_anims : 1;
+    u32 mixing_ability : 1;
+    u32 cannot_take_over : 1;
+    u32 cannot_release_take_over : 1;
+    u32 auto_release_coupled_take_over : 1;
+    u32 dont_give_over_script_control : 1;
+    u32 no_punch : 1;
+    u32 dontfixtofloor : 1;
+    u32 no_slide : 1;
+    u32 disable_transformations : 1;
+    u32 bus_stop_character : 1;
+    u32 builder_tester : 1;
+    u32 student : 1;
+    u32 teacher : 1;
+    u32 super_small : 1;
+    u32 has_cloak : 1;
+    u32 choke : 1;
+    u32 lightning : 1;
+    u32 levitation : 1;
+    u32 joined_always_allow_whip_target : 1;
+    u32 use_pilot_skill : 1;
+
+    // 0x220
+    u32 pilot_skill_shoot : 1;
+    u32 hover_always : 1;
+    u32 brawler : 3; // 1: standard, 2: advanced, 3: super, 4: sniper
+    u32 drop_item_when_hit : 1;
+    u32 drop_item_when_stunned : 1;
+    u32 drop_all_items_when_killed : 1;
+    u32 cant_block_if_lost_item : 1;
+    u32 muggle : 1;
+    u32 allow_coupled_ai_control : 1;
+    u32 always_targetable : 1;
+    u32 zap_only : 1;
+    u32 can_destroy_shiny : 1;
+    u32 dont_rotate_coupled : 1;
+    u32 more_15 : 17;
+
+    u8 pad224[0x23c - 0x224];
+    u32 layers_refractionfix; // 0x23c
+    void *wandspark;          // 0x240
+    u8 pad244[0x27c - 0x244];
+    i16 alter_ego; // 0x27c
+    i16 sfx_misc;  // 0x27e
+    u8 pad280[0x294 - 0x280];
+    i16 sfx_engine_start; // 0x294
+    i16 sfx_engine_idle;  // 0x296
+    u8 pad298[0x2b6 - 0x298];
+    i16 hold_bolt_type[2]; // 0x2b6
+    i16 torpedo_type[2];   // 0x2ba
+    u8 pad2be[0x2c2 - 0x2be];
+
+    struct {
+        i16 item; // -1: none
+        u16 always_got : 1;
+    } default_items[5]; // 0x2c2
+
+    u8 pad2d6[0x2dc - 0x2d6];
+    u8 pilot_skill_speed;   // 0x2dc
+    u8 pilot_skill_turn;    // 0x2dd
+    u8 pilot_skill_lift;    // 0x2de
+    u8 pilot_skill_control; // 0x2df
+    u8 pad2e0[0x321 - 0x2e0];
+    i8 tgtsight_locator; // 0x321
+    u8 pad322[0x32b - 0x322];
+    u8 take_over_variant; // 0x32b
+    u8 skin_group;        // 0x32c
+    u8 pad32d[0x32f - 0x32d];
+    i8 hair_layer; // 0x32f
+    i8 hat_layer;  // 0x330
+    i8 cape_layer; // 0x331
+    u8 pad332[0x339 - 0x332];
+    u8 torpedo_capacity; // 0x339
+    u8 pad33a[0x342 - 0x33a];
+    i16 idle_action;             // 0x342
+    i16 tiptoe_action;           // 0x344
+    i16 walk_action;             // 0x346
+    i16 run_action;              // 0x348
+    i16 turn_action;             // 0x34a
+    i16 up_action;               // 0x34c
+    i16 down_action;             // 0x34e
+    i16 special_action1;         // 0x350
+    i16 special_action2;         // 0x352
+    i16 pilot_skill_idle_action; // 0x354
+    i16 pilot_skill_walk_action; // 0x356
+    i16 pilot_skill_run_action;  // 0x358
+    i16 pilot_skill_turn_action; // 0x35a
+    i16 pilot_skill_up_action;   // 0x35c
+    i16 pilot_skill_down_action; // 0x35e
+    i16 fear;                    // 0x360
+    u8 phobia;                   // 0x362
+    u8 phobia_area;              // 0x363
+    u8 hogwarts_house;           // 0x364
+    i8 die_air_punch_chance;     // 0x365, percent
+    u8 force_type;               // 0x366
+    u8 pad367;
+    i16 whip_character;          // 0x368
+    u8 whip_tex;                 // 0x36a
+    u8 customisable;             // 0x36b
+    i16 customiser_identity;     // 0x36c
+    u16 coupled_ai_control_cone; // 0x36e
+    u8 pad370[0x374 - 0x370];
+    CCSpell spells[3];             // 0x374
+    char dyno_vehicle_setup[0x17]; // 0x37d
+};
+
+// CCData00628a70 again, with only the fields that are new.
+struct CCIndyData {
+    u8 pad00[8];
+    char *name;    // 0x08
+    i16 use_model; // 0x0c
+    u8 flags_0 : 1;
+    u8 load_face_anims : 1; // 0x0e
+    u8 flags_2 : 6;
+    u8 painting; // 0x0f, 1: only, 2: never
+};
+
+extern i16 g_unk0105dbcc; // the character being read
+#define CC_CHARACTER_ID g_unk0105dbcc
+#define CC_INDY ((CCIndyRuntime *)CCS.runtime)
+
+static __forceinline f32 CC_Abs(f32 f) {
+    return f >= 0.0f ? f : -f;
+}
+
+#define CC_INDY_DATA ((CCIndyData *)CCS.character)
+#define CC_READ_SWITCH(parser) (NuFParGetWord(parser) == 0 || NuStrICmp((parser)->word_buf, "off") != 0)
+
+// The parts of a character that is put together from other characters.
+struct CCSuperCharacter {
+    char hat_obj[0x30];           // 0x000
+    char hair_obj[0x30];          // 0x030
+    char head_obj[0x30];          // 0x060
+    i32 hat_layer;                // 0x090
+    i32 hair_layer;               // 0x094
+    i32 head_layer;               // 0x098
+    char hat_tex[0x24];           // 0x09c
+    char hair_tex[0x24];          // 0x0c0
+    char head_tex[0x24];          // 0x0e4, the front
+    char cape_tex[0x24];          // 0x108
+    char arms_tex[0x24];          // 0x12c
+    char hands_tex[0x24];         // 0x150
+    char body_tex[0x24];          // 0x174
+    char back_tex[0x24];          // 0x198
+    char pants_tex[0x24];         // 0x1bc
+    char legs_tex[0x24];          // 0x1e0
+    char beard_tex[0x24];         // 0x204
+    char glasses_left_tex[0x24];  // 0x228
+    char glasses_right_tex[0x24]; // 0x24c
+    char head_back_tex[0x24];     // 0x270
+    char skirt_tex[0x24];         // 0x294
+    u8 pad2b8[0x2cc - 0x2b8];
+    i16 face; // 0x2cc
+    u8 used;  // 0x2ce
+};
+
+extern CCSuperCharacter g_unk0105dbdc;
+extern char g_unk0105dec8[20][0x100]; // the names of the skin groups
+extern i32 g_unk0105f2c8;             // how many there are
+extern u32 g_unk00e0c17c;
+extern u32 g_unk00e0c184;
+extern u32 g_unk00e0c188;
+
+struct CCStringTable {
+    char *Get(i32 index);
+    i32 Has(char *string);
+};
+
+struct CCBuilderAbilities {
+    u32 Find(char *name);
+};
+
+extern CCStringTable g_unk00ec52e8;
+extern CCBuilderAbilities *g_unk0105b664;
+
+void *FUN_008eb670(char *name);
+u8 FUN_0087b1e0(char *name); // a detonator type by its name
+i32 FUN_007ba030(char *name, u8 unk);
+i16 FUN_0079d830(i32 unk, char *name); // a player item type by its name
+void *FUN_008c42b0(char *name);
+u8 FUN_008c6c30(char *name); // a phobia area by its name
+void FUN_005f6220(char *group);
+char *FUN_00653cb0(char *string, i32 unk);
+i32 CharVariant_Find(char *name);
 
 void CC_name_id(NUFPAR *parser) {
     CCS.character->name_id = NuFParGetInt(parser);
@@ -1160,19 +1380,21 @@ i32 LayerFromName(struct GCDATA_s *character, char *name);
 
 void CC_hair_layer(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
-        CCS.runtime->hair_layer = (i8)LayerFromName((struct GCDATA_s *)CCS.runtime, parser->word_buf);
+        CC_INDY->hair_layer = NuAToI(parser->word_buf);
+        g_unk0105dbdc.hair_layer = CC_INDY->hair_layer;
     }
 }
 
 void CC_cape_layer(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
-        CCS.runtime->cape_layer = (i8)LayerFromName((struct GCDATA_s *)CCS.runtime, parser->word_buf);
+        CC_INDY->cape_layer = NuAToI(parser->word_buf);
     }
 }
 
 void CC_hat_layer(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
-        CCS.runtime->hat_layer = (i8)LayerFromName((struct GCDATA_s *)CCS.runtime, parser->word_buf);
+        CC_INDY->hat_layer = NuAToI(parser->word_buf);
+        g_unk0105dbdc.hat_layer = CC_INDY->hat_layer;
     }
 }
 
@@ -1189,27 +1411,9 @@ static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
     return count;
 }
 
-static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
-    i32 count = 0;
-    *mask = 0;
-    while (NuFParGetWord(parser) != 0) {
-        i32 layer = LayerFromName((struct GCDATA_s *)CCS.runtime, parser->word_buf);
-        if (layer != -1) {
-            *mask |= 1u << layer;
-            count++;
-        }
-    }
-    return count;
-}
-
-// out-of-line copy of the dispatcher every CC_layers_* inlines
-static i32 CC_ParseLayers(u32 *mask, NUFPAR *parser) {
-    return CCS.named_layers == 0 ? CC_ParseLayerNumbers(mask, parser) : CC_ParseLayerNames(mask, parser);
-}
-
 void CC_layers_special(NUFPAR *parser) {
     u32 *mask = &CCS.runtime->layer_mask_special;
-    i32 count = CC_ParseLayers(mask, parser);
+    i32 count = CC_ParseLayerNumbers(mask, parser);
     if (count != 0) {
         CCS.runtime->layer_mask = CCS.runtime->layer_mask_medium = CCS.runtime->layer_mask_low = CCS.runtime->layer_mask_dead =
             CCS.runtime->layer_mask_special;
@@ -1218,7 +1422,7 @@ void CC_layers_special(NUFPAR *parser) {
 
 void CC_layers_high(NUFPAR *parser) {
     u32 *mask = &CCS.runtime->layer_mask;
-    i32 count = CC_ParseLayers(mask, parser);
+    i32 count = CC_ParseLayerNumbers(mask, parser);
     if (count != 0) {
         CCS.runtime->layer_mask_medium = CCS.runtime->layer_mask_low = CCS.runtime->layer_mask;
     }
@@ -1226,7 +1430,7 @@ void CC_layers_high(NUFPAR *parser) {
 
 void CC_layers_medium(NUFPAR *parser) {
     u32 *mask = &CCS.runtime->layer_mask_medium;
-    i32 count = CC_ParseLayers(mask, parser);
+    i32 count = CC_ParseLayerNumbers(mask, parser);
     if (count != 0) {
         CCS.runtime->layer_mask_low = CCS.runtime->layer_mask_medium;
     }
@@ -1234,17 +1438,17 @@ void CC_layers_medium(NUFPAR *parser) {
 
 void CC_layers_low(NUFPAR *parser) {
     u32 *mask = &CCS.runtime->layer_mask_low;
-    CC_ParseLayers(mask, parser);
+    CC_ParseLayerNumbers(mask, parser);
 }
 
 void CC_layers_dead(NUFPAR *parser) {
     u32 *mask = &CCS.runtime->layer_mask_dead;
-    CC_ParseLayers(mask, parser);
+    CC_ParseLayerNumbers(mask, parser);
 }
 
 void CC_ride_layersoff(NUFPAR *parser) {
     u32 *mask = &CCS.runtime->ride_layers_off;
-    CC_ParseLayers(mask, parser);
+    CC_ParseLayerNumbers(mask, parser);
 }
 
 i32 NuFParGetWord(NUFPAR *parser);
@@ -1388,8 +1592,8 @@ void CC_shadow_locators(NUFPAR *parser) {
     u32 locator;
     CCS.runtime->shadow_locators = 0;
     while (CC_READ_LOCATOR_INDEX(parser, &locator)) {
-        if (locator <= 19) {
-            CCS.runtime->shadow_locators |= 1u << locator;
+        if (locator <= 49) {
+            CCS.runtime->shadow_locators |= (unsigned __int64)1 << locator;
         }
     }
 }
@@ -1398,8 +1602,8 @@ void CC_thrust_locators(NUFPAR *parser) {
     u32 locator;
     CCS.runtime->thrust_locators = 0;
     while (CC_READ_LOCATOR_INDEX(parser, &locator)) {
-        if (locator <= 19) {
-            CCS.runtime->thrust_locators |= 1u << locator;
+        if (locator <= 49) {
+            CCS.runtime->thrust_locators |= (unsigned __int64)1 << locator;
         }
     }
 }
@@ -1577,8 +1781,8 @@ void CC_splat_locators(NUFPAR *parser) {
     CCS.runtime->splat_locators = 0;
     while (NuFParGetWord(parser) != 0) {
         u32 locator = NuAToI(parser->word_buf);
-        if (locator <= 19) {
-            CCS.runtime->splat_locators |= 1 << locator;
+        if (locator <= 49) {
+            CCS.runtime->splat_locators |= (unsigned __int64)1 << locator;
         }
     }
 }
@@ -1858,11 +2062,11 @@ static void CC_SetGCDataFlagsj(NUFPAR *parser, u32 flags) {
 }
 
 void CC_choke(NUFPAR *parser) {
-    CC_SetGCDataFlagsj(parser, 0x2);
+    CC_INDY->choke = CC_READ_SWITCH(parser);
 }
 
 void CC_lightning(NUFPAR *parser) {
-    CC_SetGCDataFlagsj(parser, 0x4);
+    CC_INDY->lightning = CC_READ_SWITCH(parser);
 }
 
 void CC_resist_zap(NUFPAR *parser) {
@@ -1987,22 +2191,28 @@ void CC_weapon(NUFPAR *parser) {
 
 i16 PlayerItemType_FindIXFromName(char *name);
 
+void CC_clear_default_items(NUFPAR *parser);
+
 void CC_default_item(NUFPAR *parser) {
     if ((CCS.flags & 0x10) == 0) {
-        CCS.flags |= 0x10;
-        for (i32 i = 0; i < 5; i++) {
-            CCS.runtime->default_items[i] = -1;
-        }
+        CC_clear_default_items(parser);
     }
     if (NuFParGetWord(parser) != 0) {
         i32 i;
         for (i = 0; i < 5; i++) {
-            if (CCS.runtime->default_items[i] == -1) {
+            if (CC_INDY->default_items[i].item == -1) {
                 break;
             }
         }
         if (i < 5) {
-            CCS.runtime->default_items[i] = PlayerItemType_FindIXFromName(parser->word_buf);
+            CC_INDY->default_items[i].item = FUN_0079d830(0, parser->word_buf);
+            if (CC_INDY->default_items[i].item != -1) {
+                while (NuFParGetWord(parser) != 0) {
+                    if (NuStrICmp("always_got", parser->word_buf) == 0) {
+                        CC_INDY->default_items[i].always_got = 1;
+                    }
+                }
+            }
         }
     }
 }
@@ -2149,11 +2359,7 @@ void CC_can_fire(NUFPAR *parser) {
 i32 BoltType_FindIDByName(char *name, struct BTWorld_s *world);
 
 void CC_bolt_type(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0) {
-        CCS.runtime->bolt_type = BoltType_FindIDByName(parser->word_buf, 0);
-    } else {
-        CCS.runtime->bolt_type = -1;
-    }
+    CCS.runtime->bolt_type = NuFParGetWord(parser) != 0 ? BoltType_FindIDByName(parser->word_buf, 0) : -1;
     CCS.runtime->bolt_type_2 = CCS.runtime->bolt_type;
 }
 
@@ -2339,7 +2545,23 @@ void CC_hover_wings(NUFPAR *parser) {
 }
 
 void CC_has_whip(NUFPAR *parser) {
-    ((CCBits *)&CCS.runtime->flags148)->b9 = NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buf, "off") != 0;
+    CCS.runtime->flags148 |= 0x200;
+    CC_INDY->whip_character = CharIDFromName("whip");
+    CC_INDY->whip_tex = 5;
+    while (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "off") == 0) {
+            CCS.runtime->flags148 &= ~0x200;
+            CC_INDY->whip_character = -1;
+            return;
+        }
+        if (NuStrICmp(parser->word_buf, "char") == 0) {
+            if (NuFParGetWord(parser) != 0) {
+                CC_INDY->whip_character = CharIDFromName(parser->word_buf);
+            }
+        } else if (NuStrICmp(parser->word_buf, "tex") == 0 && NuFParGetWord(parser) != 0) {
+            CC_INDY->whip_tex = FUN_007ba030(parser->word_buf, CC_INDY->whip_tex);
+        }
+    }
 }
 
 void CC_can_scream(NUFPAR *parser) {
@@ -2493,7 +2715,7 @@ void CC_no_shoot(NUFPAR *parser) {
 }
 
 void CC_blobshadow_size(NUFPAR *parser) {
-    CCS.runtime->blobshadow_size = NuFabs(NuFParGetFloat(parser));
+    CCS.runtime->blobshadow_size = CC_Abs(NuFParGetFloat(parser));
 }
 
 void CC_blobshadow_alpha(NUFPAR *parser) {
@@ -2501,11 +2723,11 @@ void CC_blobshadow_alpha(NUFPAR *parser) {
 }
 
 void CC_weight(NUFPAR *parser) {
-    CCS.runtime->weight = NuFabs(NuFParGetFloat(parser));
+    CCS.runtime->weight = CC_Abs(NuFParGetFloat(parser));
 }
 
 void CC_stun_die_chance(NUFPAR *parser) {
-    CCS.runtime->stun_die_chance = NuFabs(NuFParGetFloat(parser));
+    CCS.runtime->stun_die_chance = CC_Abs(NuFParGetFloat(parser));
 }
 
 void CC_hover_height(NUFPAR *parser) {
@@ -2513,7 +2735,7 @@ void CC_hover_height(NUFPAR *parser) {
 }
 
 void CC_hover_time(NUFPAR *parser) {
-    CCS.runtime->hover_time = NuFabs(NuFParGetFloat(parser));
+    CC_INDY->hover_time = CC_Abs(NuFParGetFloat(parser));
 }
 
 void CC_maxheadturn(NUFPAR *parser) {
@@ -2581,17 +2803,21 @@ void CC_dance_action(NUFPAR *parser) {
     }
 }
 
-void CC_phobia(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && (*(u8(*(*))(char *name)) & g_unk00acd770) != 0) {
-        u8 phobia = (*(u8(*(*))(char *name)) & g_unk00acd770)(parser->word_buf);
-        if (phobia != 0) {
+static void CC_ParsePhobiaAreas(u8 *areas, NUFPAR *parser) {
+    if (areas != NULL && NuFParGetWord(parser) != 0) {
+        u8 area = FUN_008c6c30(parser->word_buf);
+        if (area != 0) {
             if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-                CCS.runtime->phobias &= ~phobia;
+                *areas &= ~area;
             } else {
-                CCS.runtime->phobias |= phobia;
+                *areas |= area;
             }
         }
     }
+}
+
+void CC_phobia(NUFPAR *parser) {
+    CC_ParsePhobiaAreas(&CC_INDY->phobia, parser);
 }
 
 void CC_DeflectBolts(NUFPAR *parser) {
@@ -2616,7 +2842,10 @@ void CC_HoseLocators(NUFPAR *parser) {
 }
 
 void CC_DieAir_PunchChance(NUFPAR *parser) {
-    CCS.runtime->die_air_punch_chance = NuFParGetFloat(parser);
+    i32 chance = NuFParGetInt(parser);
+    if (chance > 0) {
+        CC_INDY->die_air_punch_chance = chance > 100 ? 100 : chance;
+    }
 }
 
 void CC_NeedsPaddling(NUFPAR *parser) {
@@ -2718,7 +2947,9 @@ void CC_wheel_base(NUFPAR *parser) {
 }
 
 void CC_detonator_type(NUFPAR *parser) {
-    CCS.runtime->detonator_type = NuFParGetInt(parser);
+    if (NuFParGetWord(parser) != 0) {
+        CCS.runtime->detonator_type = FUN_0087b1e0(parser->word_buf);
+    }
 }
 
 void CC_swimmer(NUFPAR *parser) {
@@ -2808,4 +3039,706 @@ static inline f32 NuFabsU(f32 f) {
     f32 r;
     *(u32 *)&r = *(u32 *)&f & 0x7fffffff;
     return r;
+}
+
+void CC_zap_only(NUFPAR *parser) {
+    CC_INDY->zap_only = CC_READ_SWITCH(parser);
+}
+
+void CC_levitation(NUFPAR *parser) {
+    CC_INDY->levitation = CC_READ_SWITCH(parser);
+}
+
+void CC_cannot_take_over(NUFPAR *parser) {
+    CC_INDY->cannot_take_over = CC_READ_SWITCH(parser);
+}
+
+void CC_cannot_release_take_over(NUFPAR *parser) {
+    CC_INDY->cannot_release_take_over = CC_READ_SWITCH(parser);
+}
+
+void CC_auto_release_coupled_take_over(NUFPAR *parser) {
+    CC_INDY->auto_release_coupled_take_over = CC_READ_SWITCH(parser);
+}
+
+void CC_always_targetable(NUFPAR *parser) {
+    CC_INDY->always_targetable = CC_READ_SWITCH(parser);
+}
+
+void CC_dont_rotate_coupled(NUFPAR *parser) {
+    CC_INDY->dont_rotate_coupled = CC_READ_SWITCH(parser);
+}
+
+void CC_side_view(NUFPAR *parser) {
+    CC_INDY->side_view = CC_READ_SWITCH(parser);
+}
+
+void CC_sync_rider_anims(NUFPAR *parser) {
+    CC_INDY->sync_rider_anims = CC_READ_SWITCH(parser);
+}
+
+void CC_climb_anything(NUFPAR *parser) {
+    CC_INDY->climb_anything = CC_READ_SWITCH(parser);
+}
+
+void CC_magnet_climb_anything(NUFPAR *parser) {
+    CC_INDY->magnet_climb_anything = CC_READ_SWITCH(parser);
+}
+
+void CC_can_always_magnet_climb(NUFPAR *parser) {
+    CC_INDY->can_always_magnet_climb = CC_READ_SWITCH(parser);
+}
+
+void CC_torpedo_respawn(NUFPAR *parser) {
+    CC_INDY->torpedo_respawn = CC_READ_SWITCH(parser);
+}
+
+void CC_dont_give_over_script_control(NUFPAR *parser) {
+    CC_INDY->dont_give_over_script_control = CC_READ_SWITCH(parser);
+}
+
+void CC_dontfixtofloor(NUFPAR *parser) {
+    CC_INDY->dontfixtofloor = CC_READ_SWITCH(parser);
+}
+
+void CC_no_slide(NUFPAR *parser) {
+    CC_INDY->no_slide = CC_READ_SWITCH(parser);
+}
+
+void CC_builder_tester(NUFPAR *parser) {
+    CC_INDY->builder_tester = CC_READ_SWITCH(parser);
+}
+
+void CC_no_punch(NUFPAR *parser) {
+    CC_INDY->no_punch = CC_READ_SWITCH(parser);
+}
+
+void CC_mixing_ability(NUFPAR *parser) {
+    CC_INDY->mixing_ability = CC_READ_SWITCH(parser);
+}
+
+void CC_disable_transformations(NUFPAR *parser) {
+    CC_INDY->disable_transformations = CC_READ_SWITCH(parser);
+}
+
+void CC_bus_stop_character(NUFPAR *parser) {
+    CC_INDY->bus_stop_character = CC_READ_SWITCH(parser);
+}
+
+void CC_drop_item_when_hit(NUFPAR *parser) {
+    CC_INDY->drop_item_when_hit = CC_READ_SWITCH(parser);
+}
+
+void CC_drop_item_when_stunned(NUFPAR *parser) {
+    CC_INDY->drop_item_when_stunned = CC_READ_SWITCH(parser);
+}
+
+void CC_drop_all_items_when_killed(NUFPAR *parser) {
+    CC_INDY->drop_all_items_when_killed = CC_READ_SWITCH(parser);
+}
+
+void CC_cant_block_if_lost_item(NUFPAR *parser) {
+    CC_INDY->cant_block_if_lost_item = CC_READ_SWITCH(parser);
+}
+
+void CC_allow_coupled_ai_control(NUFPAR *parser) {
+    CC_INDY->allow_coupled_ai_control = CC_READ_SWITCH(parser);
+}
+
+void CC_teacher(NUFPAR *parser) {
+    CC_INDY->teacher = CC_READ_SWITCH(parser);
+}
+
+void CC_student(NUFPAR *parser) {
+    CC_INDY->student = CC_READ_SWITCH(parser);
+}
+
+void CC_muggle(NUFPAR *parser) {
+    CC_INDY->muggle = CC_READ_SWITCH(parser);
+}
+
+void CC_has_cloak(NUFPAR *parser) {
+    CC_INDY->has_cloak = CC_READ_SWITCH(parser);
+}
+
+void CC_joined_always_allow_whip_target(NUFPAR *parser) {
+    CC_INDY->joined_always_allow_whip_target = CC_READ_SWITCH(parser);
+}
+
+void CC_use_pilot_skill(NUFPAR *parser) {
+    CC_INDY->use_pilot_skill = CC_READ_SWITCH(parser);
+}
+
+void CC_can_always_dig(NUFPAR *parser) {
+    CC_INDY->can_always_dig = CC_READ_SWITCH(parser);
+}
+
+void CC_can_always_fix(NUFPAR *parser) {
+    CC_INDY->can_always_fix = CC_READ_SWITCH(parser);
+}
+
+void CC_pilot_skill_shoot(NUFPAR *parser) {
+    CC_INDY->pilot_skill_shoot = CC_READ_SWITCH(parser);
+}
+
+void CC_standard_brawler(NUFPAR *parser) {
+    i32 on = CC_READ_SWITCH(parser);
+    CC_INDY->brawler = on ? 1 : 0;
+}
+
+void CC_advanced_brawler(NUFPAR *parser) {
+    i32 on = CC_READ_SWITCH(parser);
+    CC_INDY->brawler = on ? 2 : 0;
+}
+
+void CC_super_brawler(NUFPAR *parser) {
+    i32 on = CC_READ_SWITCH(parser);
+    CC_INDY->brawler = on ? 3 : 0;
+}
+
+void CC_sniper_brawler(NUFPAR *parser) {
+    i32 on = CC_READ_SWITCH(parser);
+    CC_INDY->brawler = on ? 4 : 0;
+}
+
+void CC_super_hat_obj(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.hat_obj, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_hair_obj(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.hair_obj, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_head_obj(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.head_obj, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_hat_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.hat_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_hair_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.hair_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_head_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.head_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_head_back_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.head_back_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_cape_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.cape_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_arms_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.arms_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_hands_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.hands_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_body_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.body_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_back_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.back_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_pants_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.pants_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_legs_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.legs_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_beard_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.beard_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_glasses_left_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.glasses_left_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_glasses_right_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.glasses_right_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_skirt_tex(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
+        NuStrCpy(g_unk0105dbdc.skirt_tex, parser->word_buf);
+        g_unk0105dbdc.used |= 1;
+    }
+}
+
+void CC_super_hair_layer(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        g_unk0105dbdc.hair_layer = NuAToI(parser->word_buf);
+    }
+}
+
+void CC_super_head_layer(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        g_unk0105dbdc.head_layer = NuAToI(parser->word_buf);
+    }
+}
+
+void CC_super_hat_layer(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        g_unk0105dbdc.hat_layer = NuAToI(parser->word_buf);
+    }
+}
+
+void CC_idle_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->idle_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_tiptoe_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->tiptoe_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_walk_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->walk_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_run_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->run_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_turn_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->turn_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_special_action1(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->special_action1 = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_special_action2(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->special_action2 = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_pilot_skill_idle_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->pilot_skill_idle_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_pilot_skill_walk_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->pilot_skill_walk_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_pilot_skill_run_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->pilot_skill_run_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_pilot_skill_turn_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->pilot_skill_turn_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_pilot_skill_up_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->pilot_skill_up_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_pilot_skill_down_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->pilot_skill_down_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_up_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->up_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_down_action(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->down_action = ActionFromName(parser->word_buf);
+    }
+}
+
+void CC_alter_ego(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->alter_ego = CharIDFromName(parser->word_buf);
+    }
+}
+
+void CC_fear(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->fear = CharIDFromName(parser->word_buf);
+    }
+}
+
+void CC_bsa_always(NUFPAR *parser) {
+}
+
+void CC_anim_start(NUFPAR *parser) {
+}
+
+void CC_anim_include(NUFPAR *parser) {
+}
+
+void CC_furniture(NUFPAR *parser) {
+}
+
+void CC_hover_down_speed(NUFPAR *parser) {
+    CC_INDY->hover_down_speed = NuFParGetFloat(parser);
+}
+
+void CC_turbo(NUFPAR *parser) {
+    CC_INDY->turbo = NuFParGetFloat(parser);
+}
+
+void CC_boostlength(NUFPAR *parser) {
+    CC_INDY->boostlength = NuFParGetFloat(parser);
+}
+
+void CC_boostwait(NUFPAR *parser) {
+    CC_INDY->boostwait = NuFParGetFloat(parser);
+}
+
+void CC_pilot_skill_speed(NUFPAR *parser) {
+    i32 skill = (i32)NuFParGetFloat(parser);
+    CC_INDY->pilot_skill_speed = skill;
+}
+
+void CC_pilot_skill_turn(NUFPAR *parser) {
+    i32 skill = (i32)NuFParGetFloat(parser);
+    CC_INDY->pilot_skill_turn = skill;
+}
+
+void CC_pilot_skill_lift(NUFPAR *parser) {
+    i32 skill = (i32)NuFParGetFloat(parser);
+    CC_INDY->pilot_skill_lift = skill;
+}
+
+void CC_pilot_skill_control(NUFPAR *parser) {
+    i32 skill = (i32)NuFParGetFloat(parser);
+    CC_INDY->pilot_skill_control = skill;
+}
+
+void CC_name(NUFPAR *parser) {
+    CC_INDY_DATA->name = g_unk00ec52e8.Get(6);
+    if (NuFParGetWord(parser) != 0) {
+        FUN_005f6220("char");
+        CC_INDY_DATA->name = FUN_00653cb0(parser->word_buf, 0);
+        FUN_005f6220(NULL);
+    }
+    if (g_unk00ec52e8.Has(CC_INDY_DATA->name) != 0) {
+        CC_INDY_DATA->name = g_unk00ec52e8.Get(5);
+    }
+}
+
+void CC_painting_only(NUFPAR *parser) {
+    CC_INDY_DATA->painting = 1;
+}
+
+void CC_painting_never(NUFPAR *parser) {
+    CC_INDY_DATA->painting = 2;
+}
+
+void CC_sfx_engine_start(NUFPAR *parser) {
+    CC_set_sfx(parser, &CC_INDY->sfx_engine_start);
+}
+
+void CC_sfx_engine_idle(NUFPAR *parser) {
+    CC_set_sfx(parser, &CC_INDY->sfx_engine_idle);
+}
+
+void CC_can_destroy_shiny(NUFPAR *parser) {
+    CC_INDY->can_destroy_shiny = 1;
+}
+
+void CC_hover_always(NUFPAR *parser) {
+    CC_INDY->hover_always = 1;
+}
+
+void CC_hold_bolt_type(NUFPAR *parser) {
+    CC_INDY->hold_bolt_type[0] = NuFParGetWord(parser) != 0 ? BoltType_FindIDByName(parser->word_buf, 0) : -1;
+    CC_INDY->hold_bolt_type[1] = CC_INDY->hold_bolt_type[0];
+}
+
+void CC_torpedo_type(NUFPAR *parser) {
+    CC_INDY->torpedo_type[0] = NuFParGetWord(parser) != 0 ? BoltType_FindIDByName(parser->word_buf, 0) : -1;
+    CC_INDY->torpedo_type[1] = CC_INDY->torpedo_type[0];
+}
+
+void CC_spelllist(NUFPAR *parser) {
+    i32 index;
+    for (index = 0; index < 3; index++) {
+        if (CC_INDY->spells[index].slot == -1) {
+            break;
+        }
+    }
+    if (index < 3) {
+        CC_INDY->spells[index].slot = -1;
+        while (NuFParGetWord(parser) != 0) {
+            CC_INDY->spells[index].slot = index;
+            if (NuStrICmp(parser->word_buf, "level") == 0) {
+                u32 level = NuFParGetInt(parser);
+                if (level <= 3) {
+                    CC_INDY->spells[index].level = level - 1;
+                }
+            } else if (NuStrICmp(parser->word_buf, "name") == 0 && NuFParGetWord(parser) != 0) {
+                if ((i32)g_unk00e0c17c > 0 && NuStrICmp(parser->word_buf, "mindcontrol") == 0) {
+                    CC_INDY->spells[index].bolt = g_unk00e0c17c;
+                } else if ((i32)g_unk00e0c184 > 0 && NuStrICmp(parser->word_buf, "serpensortia") == 0) {
+                    CC_INDY->spells[index].bolt = g_unk00e0c184;
+                } else if ((i32)g_unk00e0c188 > 0 && NuStrICmp(parser->word_buf, "incarcerous") == 0) {
+                    CC_INDY->spells[index].bolt = g_unk00e0c188;
+                } else {
+                    CC_INDY->spells[index].bolt = BoltType_FindIDByName(parser->word_buf, 0);
+                }
+            }
+        }
+    }
+}
+
+void CC_use_model(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "Super_Small") == 0) {
+            CC_INDY->super_small = 1;
+        }
+        CC_INDY_DATA->use_model = CharIDFromName(parser->word_buf);
+        if (CC_INDY_DATA->use_model == CC_CHARACTER_ID) {
+            CC_INDY_DATA->use_model = -1;
+        }
+    }
+}
+
+void CC_load_face_anims(NUFPAR *parser) {
+    i32 on = CC_READ_SWITCH(parser);
+    CC_INDY_DATA->load_face_anims = on;
+}
+
+void CC_super_face(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        g_unk0105dbdc.face = CharIDFromName(parser->word_buf);
+        if (g_unk0105dbdc.face != -1) {
+            g_unk0105dbdc.used |= 1;
+        }
+    }
+}
+
+void CC_skin_group(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        char *name = parser->word_buf;
+        for (i32 i = 0; i < g_unk0105f2c8; i++) {
+            if (NuStrICmp(name, g_unk0105dec8[i]) == 0) {
+                CC_INDY->skin_group = i;
+                break;
+            }
+        }
+        if (CC_INDY->skin_group == 0xff) {
+            NuStrCpy(g_unk0105dec8[g_unk0105f2c8], name);
+            i32 count = g_unk0105f2c8;
+            CC_INDY->skin_group = count;
+            g_unk0105f2c8 = count + 1;
+        }
+    }
+}
+
+void CC_layers_refractionfix(NUFPAR *parser) {
+    CC_ParseLayerNumbers(&CC_INDY->layers_refractionfix, parser);
+}
+
+void CC_bsa_default(NUFPAR *parser) {
+    NuFParGetWord(parser);
+}
+
+void CC_tgtsight_locator(NUFPAR *parser) {
+    CC_set_locator(parser, &CC_INDY->tgtsight_locator);
+}
+
+void CC_clear_sfx_misc(NUFPAR *parser) {
+    CC_INDY->sfx_misc = -1;
+}
+
+void CC_customisable(NUFPAR *parser) {
+    CC_INDY->customisable = NuFParGetInt(parser);
+}
+
+void CC_customiser_identity(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->customiser_identity = CharIDFromName(parser->word_buf) + 1;
+    }
+}
+
+void CC_dont_tb_update(NUFPAR *parser) {
+    CC_INDY->gcdata_flags |= 4;
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
+        CC_INDY->gcdata_flags &= ~4;
+    }
+}
+
+void CC_not_got_hat(NUFPAR *parser) {
+    CC_INDY->gcdata_flags &= ~0x10;
+}
+
+void CC_variant_limits_take_over(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->take_over_variant = CharVariant_Find(parser->word_buf);
+    }
+}
+
+void CC_clear_default_items(NUFPAR *parser) {
+    CCS.flags |= 0x10;
+    for (i32 i = 0; i < 5; i++) {
+        CC_INDY->default_items[i].item = -1;
+        CC_INDY->default_items[i].always_got = 0;
+    }
+}
+
+void CC_boomerang(NUFPAR *parser) {
+    CC_INDY->boomerang = NULL;
+    CC_INDY->gcdata_flags &= ~0x20000000;
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->boomerang = FUN_008c42b0(parser->word_buf);
+        if (CC_INDY->boomerang != NULL) {
+            CC_INDY->gcdata_flags |= 0x20000000;
+        }
+    }
+}
+
+void CC_phobia_area(NUFPAR *parser) {
+    CC_ParsePhobiaAreas(&CC_INDY->phobia_area, parser);
+}
+
+void CC_hogwarts_house(NUFPAR *parser) {
+    while (NuFParGetWord(parser) != 0) {
+        CC_INDY->hogwarts_house = 0;
+        if (NuStrICmp(parser->word_buf, "Gryffindor") == 0) {
+            CC_INDY->hogwarts_house |= 1;
+        } else if (NuStrICmp(parser->word_buf, "Ravenclaw") == 0) {
+            CC_INDY->hogwarts_house |= 2;
+        } else if (NuStrICmp(parser->word_buf, "Hufflepuff") == 0) {
+            CC_INDY->hogwarts_house |= 4;
+        } else if (NuStrICmp(parser->word_buf, "Slytherin") == 0) {
+            CC_INDY->hogwarts_house |= 8;
+        } else if (NuStrICmp(parser->word_buf, "Special") == 0) {
+            CC_INDY->hogwarts_house |= 0x10;
+        } else if (NuStrICmp(parser->word_buf, "All") == 0) {
+            CC_INDY->hogwarts_house |= 0xf;
+        }
+    }
+}
+
+void CC_force_type(NUFPAR *parser) {
+    while (NuFParGetWord(parser) != 0) {
+        CC_INDY->force_type = 0;
+        if (NuStrICmp(parser->word_buf, "XY") == 0) {
+            CC_INDY->force_type |= 1;
+        } else if (NuStrICmp(parser->word_buf, "Y") == 0) {
+            CC_INDY->force_type |= 2;
+        }
+    }
+}
+
+void CC_torpedo_capacity(NUFPAR *parser) {
+    i32 capacity = NuFParGetInt(parser);
+    CC_INDY->torpedo_capacity = capacity < 1 ? 1 : capacity > 5 ? 5 : capacity;
+}
+
+void CC_coupled_ai_control_cone(NUFPAR *parser) {
+    CC_INDY->coupled_ai_control_cone = (u16)(NuFParGetFloat(parser) * 182.04445f);
+}
+
+void CC_wandspark(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->wandspark = FUN_008eb670(parser->word_buf);
+    }
+}
+
+void CC_clear_builder_abilities(NUFPAR *parser) {
+    CC_INDY->builder_abilities = 0;
+}
+
+void CC_builder_ability(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        CC_INDY->builder_abilities |= g_unk0105b664->Find(parser->word_buf);
+    }
+}
+
+void CC_DynoVehicleSetup(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0) {
+        NuStrNCpy(CC_INDY->dyno_vehicle_setup, parser->word_buf, 0x17);
+    }
 }

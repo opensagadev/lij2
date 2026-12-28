@@ -1,19 +1,19 @@
 # LEGO Indiana Jones 2: The Adventure Continues
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 9.120%" width="186" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 6.295%" width="186" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 3,331 / 38,159" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 9.253%" width="186" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 6.444%" width="186" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 3,481 / 38,159" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 402,324 of 6,391,255 bytes of game code sit in functions that compile to the
+- **Exact match**: 411,855 of 6,391,255 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 3,331 of 38,159 game functions. Statically linked libraries are
+- **Functions matched**: by count, 3,481 of 38,159 game functions. Statically linked libraries are
   not counted.
-- 666 more are written but not exact, 0 are not written but have a name, and
-  34,162 have no name yet.
+- 640 more are written but not exact, 0 are not written but have a name, and
+  34,038 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>
