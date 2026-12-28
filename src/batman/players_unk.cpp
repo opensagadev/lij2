@@ -1,0 +1,2998 @@
+// from lb1 batman/players_unk.cpp
+
+#include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
+#include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "adaptivedifficulty_unk.h"
+#include "batman_types.h"
+#include "framecounters_unk.h"
+#include "worldinfo_unk.h"
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+// KillParts view of the object tree (offsets from the disassembly).
+#include "../gameapi/fadesys_unk.h"
+#include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gamepads_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include <stdlib.h>
+
+typedef struct vufnt_s VUFNT;
+static i32 DefaultGizmo_GetNumOutputs(GIZMO_s *gizmo);
+static i32 DefaultGizmo_GetOutput(GIZMO_s *gizmo, i32 a, i32 b);
+static char *DefaultGizmo_GetOutputName(GIZMO_s *gizmo, i32 output);
+
+i32 g_unk0093ae58 = 1;
+f32 g_unk0093ae60 = 0.7f;
+static i32 g_unk0093ae68 = 200000;
+i32 g_unk0093ae6c = 3;
+f32 g_unk0093ae70 = 3.0f;
+f32 g_unk0093af4c = 0.1f;
+f32 g_unk0093af50[4] = {0.0f, 0.0f, -0.05f};
+u8 g_unk0093af60[3] = {6, 8, 7};
+i32 gizmoerrorlogsize = 2048;
+ADDGIZMOTYPE Default_ADDGIZMOTYPE = {
+    NULL,
+    NULL,
+    -1,
+    {NULL, NULL, NULL, NULL, NULL, NULL, NULL, DefaultGizmo_GetOutput, DefaultGizmo_GetOutputName, DefaultGizmo_GetNumOutputs}};
+i32 GizmoInfoVersion = 4;
+i32 g_unk00960674 = 4;
+i32 g_unk00960678 = 6;
+f32 TOGGLEHOLDTIME = 1.0f;
+f32 TOGGLEREPEATTIME = 0.25f;
+f32 PANEL_HITPOINTSX = 0.65f;
+f32 PANEL_HEARTY = -0.045f;
+f32 HEARTSIZE = 0.195f;
+f32 g_unk009606b0 = 0.3f;
+f32 g_unk009606b4 = 0.14f;
+f32 BOSSHEARTY = 0.47f;
+f32 BOSSHEARTSIZE = 0.2f;
+f32 g_unk009606c0 = 0.6125f;
+f32 g_unk009606c4 = 0.16f;
+u32 g_unk009606f8 = 0;
+f32 LOSEHEARTMSGTIME = 0.4f;
+f32 LOSEHEARTMSGSCALE2 = 4.0f;
+f32 g_unk009607d0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+f32 g_unk00960820[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+f32 g_unk00960870[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+u8 g_unk00960880 = 8;
+f32 g_unk00ab3708 = 0.0f;
+f32 g_unk00ab370c = 0.0f;
+PLAYERSTARTENTRY PlayerStart[8] = {0};
+nuvec_s plr_lastpos = {0};
+char g_unk00ab37a0[8][0x38] = {0};
+GameObject_s *Player[8] = {0};
+GameObject_s *player = 0;
+GameObject_s *player2 = 0;
+i32 g_unk01056ac0 = 0;
+i32 UsePlayerList = 0;
+i32 g_unk00ab3990 = 0;
+u8 *g_unk00ab3994 = 0;
+i32 (*g_unk00ab3998)(void *obj) = 0;
+f32 g_unk00ab399c[2] = {0};
+i32 (*g_unk00ab39a4)(char *) = 0;
+void (*Player_ClearContextFn)(GameObject_s *object, i32 mode) = 0;
+void (*SetPlayerControlFn)(GameObject_s *object) = 0;
+i32 FULLDEBUGTOGGLE = 0;
+i32 LIFTPLAYER = 0;
+i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32) = 0;
+void (*Player_ToggledCharacterFn)(GameObject_s *, i32) = 0;
+i32 g_unk00ab39c0 = 0;
+GameObject_s *drawbosshitpoints = 0;
+i32 g_unk_00ab39c8 = 0;
+VUFNT *InteractiveDisplayQFont3DZ = 0;
+
+// TCS layout, from saga-pc nu2api/numath/nuang.h
+typedef i32 NUANG;
+
+struct Unk43d5b0 {
+    char pad0[0x50];
+    char **p50;
+    char pad54[0x98c - 0x54];
+    f32 f98c;
+    char pad990[0x998 - 0x990];
+    f32 f998;
+    char pad99c[0x9d0 - 0x99c];
+    i16 s9d0;
+    char pad9d2[0x9db - 0x9d2];
+    char c9db;
+    char pad9dc[0x15b0 - 0x9dc];
+    i16 s15b0;
+};
+
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
+
+extern f32 FRAMETIME;
+
+void Player_ClearContext(GameObject_s *obj, i32 a);
+void Player_ResetContexts(GameObject_s *obj);
+void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
+
+i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
+
+struct Unk43d630Obj {
+    char pad0[0x1fc];
+    u8 pad1fc : 7;
+    u8 player_controlled : 1; // 0x1fc bit 7
+    char pad1fd[0x11d8 - 0x1fd];
+    f32 weapon_scale; // 0x11d8
+    char pad11dc[0x130c - 0x11dc];
+    u32 pad130c : 19;
+    u32 weapon_animation : 1; // 0x130c bit 19
+    char pad1310[0x13e4 - 0x1310];
+    f32 timer; // 0x13e4
+};
+struct GameObject_s;
+GameObject_s *Player_FindByID(i32 id);
+extern const f32 ForcePushApproachInnerSquare = 0.1f * 0.1f;
+extern f32 DEFENDTIME;
+
+struct Unk43d6a0GameChar {
+    char pad0[0x144];
+    u32 flags144;
+    char pad148[0x158 - 0x148];
+    u32 layer_mask;
+    u32 layer_mask_medium;
+    u32 layer_mask_low;
+    u32 layer_mask_dead;
+    char pad168[4];
+    f32 layer_distance_medium;
+    f32 layer_distance_low;
+};
+
+struct Unk43d6a0Data {
+    char pad0[0x24];
+    Unk43d6a0GameChar *gc;
+    char pad28[0x48 - 0x28];
+};
+
+struct Unk43d6a0CharSys {
+    char pad0[0x20];
+    Unk43d6a0Data *char_data;
+};
+
+struct Unk43d6a0Level {
+    char pad0[0xd9];
+    u8 blob_shadow_fade_near;
+    u8 blob_shadow_fade_far;
+};
+
+struct Unk43d6a0Obj {
+    char pad0[0x50];
+    i16 *model;
+    Unk43d6a0Data *data;
+    char pad58[0x257 - 0x58];
+    u8 dead;
+    char pad258[0x1550 - 0x258];
+    f32 distance;
+    f32 shadow_opacity;
+    char pad1558[0x1584 - 0x1558];
+    u32 layers;
+    u32 extra_layers;
+    u32 hidden_layers;
+    u8 lod;
+};
+struct APICHARSYS_s;
+extern APICHARSYS_s *apicharsys;
+u32 FUN_004269a0(u32 bits, struct Unk4269a0Obj *obj);
+
+void FUN_0043d6a0(Unk43d6a0Obj *object);
+
+struct APIDEBRISSYS_s;
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+
+struct Unk43eb20Stat {
+    char pad0[0x12c];
+    f32 thresh;
+};
+
+struct Unk43eb20Tgt {
+    char pad0[0x54];
+};
+
+struct Unk43eb20Hold {
+    char pad0[0x24];
+    Unk43eb20Stat *stat;
+};
+
+struct Unk43eb20Tgt2 {
+    char pad0[0x54];
+    Unk43eb20Hold *hold;
+};
+
+struct Unk43eb20Obj {
+    char pad0[0x24c];
+    u8 b24c;
+    char pad1[0x9db - 0x24d];
+    char b9db;
+    char pad2[0x140c - 0x9dc];
+    u32 f140c;
+    char pad3[0x1418 - 0x1410];
+    u32 f1418;
+};
+
+void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode, f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
+
+struct Unk43eab0Obj {
+    char pad0[0x1160];
+    void *f1160;
+};
+
+struct Unk43d9d0Fx {
+    char pad0[0x960];
+    i32 f960;
+};
+
+struct Unk43d9d0P8 {
+    char pad0[8];
+    Unk43d9d0Fx *p8;
+};
+
+struct Unk43d9d0World {
+    char pad0[0x138];
+    Unk43d9d0P8 *p138;
+};
+
+struct Unk43d9d0Obj {
+    f32 mtx[12];
+    f32 px, py, pz;
+    char pad3c[0x80 - 0x3c];
+    f32 dx, dy, dz;
+    char pad8c[0x140 - 0x8c];
+    u16 f140;
+};
+
+extern f32 FRAMETIME;
+extern WORLDINFO_s *WORLD;
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
+
+void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, f32 time, NUMTX *emitter_orientation,
+                                       NUMTX *particle_orientation);
+
+struct KnPartParams {
+    numtx_s *matrix;        // 0x00
+    u32 pad04;              // 0x04
+    nuvec_s *velocity;      // 0x08
+    u32 pad0c[2];           // 0x0c
+    f32 f14;                // 0x14
+    f32 f18;                // 0x18
+    f32 gravity;            // 0x1c
+    f32 bounce;             // 0x20
+    void *special;          // 0x24
+    u32 pad28;              // 0x28
+    u32 flags;              // 0x2c
+    u32 pad30;              // 0x30
+    void *move;             // 0x34
+    u32 pad38;              // 0x38
+    void (*impact)(void *); // 0x3c
+    u32 pad40;              // 0x40
+    void (*kill)(void *);   // 0x44
+    u32 pad48[2];           // 0x48
+    void (*stop)(void *);   // 0x50
+    u32 pad54;              // 0x54
+    void (*draw)(void *);   // 0x58
+    u32 pad5c[(0x9c - 0x5c) / 4];
+    f32 time_step;  // 0x9c
+    u32 pada0;      // 0xa0
+    void *lighting; // 0xa4
+    u32 pada8[(0xb4 - 0xa8) / 4];
+    f32 fade_time; // 0xb4
+    u32 padb8[(0xd4 - 0xb8) / 4];
+    u8 bd4; // 0xd4
+    u8 padd5;
+    u16 padd6;
+};
+
+struct KnGameChar {
+    void *make_layer_list; // 0x00
+    u32 pad04[(0x14 - 4) / 4];
+    u32 special14[3]; // 0x14
+    u32 pad20[(0xb0 - 0x20) / 4];
+    f32 run_speed; // 0xb0
+    u32 padb4[(0xbc - 0xb4) / 4];
+    f32 fbc; // 0xbc
+    u32 pad0c0[(0x13c - 0xc0) / 4];
+    u32 flags13c; // 0x13c
+    u32 pad140;
+    u32 flags144; // 0x144
+    u32 pad148;
+    u32 pad14c[(0x164 - 0x14c) / 4];
+    i32 layer_mask_dead; // 0x164
+    u32 pad168[(0x228 - 0x168) / 4];
+    u8 pad228;
+    i8 b229; // 0x229
+    u8 pad22a;
+    u8 b22b; // 0x22b
+};
+
+struct KnCharData {
+    u32 pad0;
+    u32 model_flags; // 0x04
+    u32 pad08[(0x24 - 8) / 4];
+    KnGameChar *gc; // 0x24
+};
+
+struct KnRenderPart {
+    u32 pad0;
+    void **specials; // 0x04
+    u32 pad8[3];
+};
+
+struct KnHierarchy {
+    u32 pad0[0x168 / 4];
+    i32 joint_count; // 0x168
+    u32 pad16c[(0x194 - 0x16c) / 4];
+    KnRenderPart *render_parts; // 0x194
+};
+
+struct KnModel {
+    u32 pad0;
+    KnHierarchy *hier; // 0x04
+};
+
+struct KnMiniPiece {
+    u32 special[3]; // 0x00
+    numtx_s matrix; // 0x0c
+    u32 pad4c[(0x68 - 0x4c) / 4];
+};
+
+struct KnMiniKit {
+    u32 pad0;
+    KnMiniPiece *pieces; // 0x04
+    u8 count;            // 0x08
+};
+
+struct KnObj {
+    u32 pad0[2];
+    u32 packet[(0x50 - 8) / 4]; // 0x08
+    KnModel *model;             // 0x50
+    KnCharData *cd;             // 0x54
+    u32 pad58[(0x68 - 0x58) / 4];
+    f32 vx, vy, vz; // 0x68
+    u32 pad74[(0x80 - 0x74) / 4];
+    nuvec_s pos80; // 0x80
+    u32 pad8c[(0xb8 - 0x8c) / 4];
+    numtx_s world; // 0xb8
+    u32 pad0f8[(0x22c - 0xf8) / 4];
+    f32 speed; // 0x22c
+    u32 pad230[(0x530 - 0x230) / 4];
+    u32 light_data[1]; // 0x530
+    u32 pad534[(0x9d8 - 0x534) / 4];
+    u16 pad9d8;
+    u8 pad9da;
+    i8 b9db; // 0x9db
+    u32 pad9dc[(0x128c - 0x9dc) / 4];
+    f32 rvx, rvy, rvz; // 0x128c
+    u32 pad1298[(0x140c - 0x1298) / 4];
+    u32 f140c; // 0x140c
+    u32 pad1410[(0x1418 - 0x1410) / 4];
+    u32 f1418; // 0x1418
+    u32 pad141c[(0x1574 - 0x141c) / 4];
+    u32 f1574; // 0x1574
+    u32 pad1578[(0x1584 - 0x1578) / 4];
+    u32 layers1584; // 0x1584
+    u32 pad1588[(0x1590 - 0x1588) / 4];
+    u8 b1590; // 0x1590
+    u8 pad1591[3];
+    u32 pad1594[(0x15b0 - 0x1594) / 4];
+    i16 s15b0; // 0x15b0
+};
+
+struct AddPartParams;
+extern AddPartParams Default_ADDPART;
+extern char ZeroRTL[0x2ec]; // an RTL_DATA of zeros
+extern KnMiniKit **Char_MiniKit;
+extern i32 VehicleArea;
+extern char *AREA_9ca938;
+struct CableWorldInner;
+extern CableWorldInner *AREA_9ca900;
+
+struct CHARACTER_MODEL_LAYERS;
+struct ANIMPACKET_s;
+struct AddPartParams;
+struct PART_s;
+void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, numtx_s *world_matrix, numtx_s *joint_matrices, void ***dwa_output,
+                   nuvec_s *locator_positions, numtx_s *locator_matrices, u32 layer_mask);
+PART_s *AddPart(AddPartParams *params);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+struct nuhspecial_s;
+static f32 NuSinApprox(i32 angle);
+u64 Cheats_CheckFlags(u64 flags);
+void PartStop_Flickerer(PART_s *part);
+void PartImpact_Brick(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id);
+void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
+void FUN_005f83e0(struct KpObj *obj, i32 animation, i32 excluded, i32 mode, f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp,
+                  u8 arg28);
+void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj, i32 variant, u16 xrot, u16 yrot, nuvec_s *velocity);
+void FUN_00612960(KnObj *obj, i32 animation, i32 mode, f32 vertical_scale);
+
+extern nuvec_s v010;
+extern nuvec_s v000;
+void PlaySfx(char *name, nuvec_s *position);
+
+void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj, i32 variant, u16 xrot, u16 yrot, nuvec_s *velocity);
+
+void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode, f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
+
+struct nupad_s;
+struct BOLT_s;
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
+void PlaySfx(char *name, nuvec_s *position);
+i32 GameAudio_GetPlrSfxBits(void *object);
+void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *position, i32 a);
+void TakeHitRumble(GameObject_s *object);
+extern "C" i32 Player_HasInvincibility(GameObject_s *object);
+extern i32 MiniCutCam;
+extern f32 g_unk00941744;
+
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
+struct MvPair;
+struct Unk631670Obj;
+struct DETONATOR_s;
+struct EXPLOSION;
+i32 Move_CanGrabPair(MvPair *a, MvPair *b);
+i32 FUN_00597080(APIOBJECT_s *first, APIOBJECT_s *second);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b, i32 c, i32 d);
+EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
+DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
+i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b);
+extern i16 id_BOMBCAR;
+extern i16 id_TWO_FACE_TRUCK;
+extern i16 id_PENGUIN_BOMB;
+extern i32 g_unk0096058c;
+extern WORLDINFO_s *WORLD;
+
+struct GAMECAMERA_s;
+struct TORPEDOPACKET;
+struct Unk0048df00Obj;
+struct Unk4c6fa0Obj;
+struct Unk63a200Obj;
+struct Unk5ccee0Obj;
+struct Unk5f1330Obj;
+struct ANIMPACKET_s;
+struct CHARACTERMODEL_s;
+
+// Item type as the hit sound reads it.
+struct Unk0043ee70ItemType {
+    u8 pad0[0x30];
+    u64 flags; // 0x30
+    u8 pad38[0xf4 - 0x38];
+    i16 hit_sfx; // 0xf4, -1 = none
+};
+
+struct Unk5f1330Mid {
+    i32 pad0[2];
+    Unk0043ee70ItemType *type; // 0x08
+};
+
+struct Unk0043ee70Level {
+    u8 pad0[0x64];
+    u32 flags; // 0x64
+};
+
+i32 Unk_00499190(void);
+i32 ObjHitObj_Flags(GameObject_s *object);
+i32 RotDiff(u16 current, u16 target);
+i32 NewBlockAction(Unk63a200Obj *obj);
+i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, f32 duration, i32 flags);
+void SetFlicker(GameObject_s *object, f32 duration);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
+void PlayHurtSfx(GameObject_s *object);
+i32 Unk_005d7750(GameObject_s *owner);
+i32 GetUnk0093618c(void);
+Unk5f1330Mid *PlayerItems_CurrentItem(Unk5f1330Obj *p);
+extern u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
+extern void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
+i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
+i32 Player_HasFastBuild(GameObject_s *player);
+void GizBuildIt_SetToStart(Unk5ccee0Obj *obj, i32 a, i32 b);
+void Player_ClearContext(GameObject_s *obj, i32 a);
+void FUN_004c6fa0(GameObject_s *obj_, i32 arg);
+void LoseHat(GameObject_s *object);
+u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type);
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
+                f32 speed, f32 lifetime, GameObject_s *owner, i32 random_type, i32 bonus);
+void FUN_005771f0(GameObject_s *object);
+void KillRumble(GameObject_s *object);
+void HitRumble(GameObject_s *object);
+i32 PlayDoomedSfx(GameObject_s *object);
+void FUN_005a0200(char *obj);
+void LoseHitPoints(GameObject_s *obj, i32 count);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+i32 ReleaseHearts(void);
+void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
+f32 FUN_00431ac0(struct Unk431ac0Ctr *c, f32 delta);
+void Arcade_Kill(i32 player_index, i32 killed_player);
+
+extern CHARCONTEXTINFO *CInfo;
+extern i32 Arcade;
+extern i32 BonusArea;
+extern i32 g_unk00aca8f8;
+extern f32 g_unk00ac7444;
+extern f32 g_unk00ac7448;
+struct bolt_s;
+extern bolt_s *g_unk00ac744c;
+extern i32 g_unk00ac7450;
+extern i32 g_unk00ac7454;
+extern i32 g_unk00ac7458;
+extern i32 g_unk00ac745c;
+extern i32 g_unk00ac7460;
+extern i16 *g_unk00ac7464;
+extern i32 LEGOCONTEXT_SPECIALMOVE;
+extern i32 g_unk00acb68c;
+extern i32 g_unk00936e34;
+extern i32 g_unk00961c4c;
+extern i32 g_unk00960518;
+extern i32 g_unk00960514;
+extern i32 g_unk009604a8;
+extern i32 g_unk00960480;
+extern i16 id_DRAGBOMBGROUND;
+extern u16 id_MANBAT;
+extern i16 id_PENG_MINES;
+extern i32 g_unk009c5a04;
+extern i32 g_unk009c5a00;
+extern i32 BonusWinner;
+extern i32 g_unk009cb0b0;
+extern f32 CombatReactionHorizontalScale;
+extern f32 CombatReactionVerticalScale;
+extern i32 g_unk00ab0854;
+extern f32 BuildUpScale;
+extern f32 DrawBuildUpTime;
+extern f32 builduptime;
+extern CHEAT_s g_unk00dfb180[71];
+extern f32 g_unk00936e3c;
+extern f32 g_unk00936e40;
+
+static __forceinline i32 PlayerSlotBits(GameObject_s *object) {
+    return object && (object->b24c == 0 || object->b24c == 1) ? 1 << object->b24c : 0;
+}
+
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 flags, i32 probe, i32 ignored);
+
+struct Unk440960Flags {
+    u32 pad0 : 3;
+    u32 explodes : 1; // kills instead of exploding
+    u32 pad4 : 3;
+    u32 crushes : 1;
+};
+
+static __forceinline void ClampCollisionSpeed(GameObject_s *o) {
+    f32 maximum_velocity = o->p54->p24->run_speed * 1.25;
+    if (maximum_velocity < 1.0f) {
+        maximum_velocity = 1.0f;
+    }
+    f32 velocity_squared = o->velocity.x * o->velocity.x + o->velocity.z * o->velocity.z;
+    f32 maximum_squared = maximum_velocity * maximum_velocity;
+    if (velocity_squared > maximum_squared) {
+        f32 scale = maximum_velocity / NuFsqrt(velocity_squared);
+        o->velocity.x *= scale;
+        o->velocity.z *= scale;
+    }
+}
+
+// CollideGameObjects: the techno (context 0x46) as this function reads it.
+struct Unk440fd0Target {
+    u8 pad0[0x1c];
+    u8 b1c; // 0x1c
+    u8 b1d; // 0x1d
+    u8 b1e; // 0x1e
+    u8 pad1f[0x54 - 0x1f];
+    GameObject_s *user; // 0x54
+    u8 pad58[0xe8 - 0x58];
+    u8 be8; // 0xe8
+};
+
+struct Unk440fd0Data {
+    u8 pad0[0xbc];
+    f32 hover_height; // 0xbc
+    u8 padc0[0x13c - 0xc0];
+    u32 flags13c; // 0x13c
+    u8 pad140[0x14c - 0x140];
+    u32 flags14c; // 0x14c
+    u8 pad150[0x222 - 0x150];
+    i8 platform_locator; // 0x222
+};
+
+struct Unk440fd0CharacterData {
+    u8 pad0[0x24];
+    Unk440fd0Data *game_character; // 0x24
+};
+
+// GameObject_s with the fields CollideGameObjects needs.
+struct Unk440fd0Obj {
+    u8 pad0[0x50];
+    Unk_GameObject50 *p50;                  // 0x50
+    Unk440fd0CharacterData *character_data; // 0x54
+    u8 pad58[0x80 - 0x58];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x178 - 0x8c];
+    nuvec_s collision_min; // 0x178
+    nuvec_s collision_max; // 0x184
+    u8 pad190[0x1f8 - 0x190];
+    u32 flags1f8;             // 0x1f8
+    u32 flags1fc;             // 0x1fc
+    f32 movement_direction_x; // 0x200
+    u8 pad204[4];
+    f32 movement_direction_z; // 0x208
+    u8 pad20c[0x24a - 0x20c];
+    u16 supporting_platform_id; // 0x24a
+    i8 player_index;            // 0x24c
+    i8 ground_flags;            // 0x24d
+    u8 pad24e[0x254 - 0x24e];
+    u8 model_draw_result; // 0x254
+    u8 pad255[2];
+    u8 dead; // 0x257
+    u8 pad258;
+    u8 object_id; // 0x259
+    u8 pad25a[0x268 - 0x25a];
+    unsigned __int64 collision_exclusion_bits; // 0x268
+    u8 pad270[0x9a8 - 0x270];
+    Unk440fd0Obj *force_target; // 0x9a8
+    u8 pad9ac[0x9bc - 0x9ac];
+    Unk440fd0Target *context_target; // 0x9bc
+    u8 pad9c0[0x9d9 - 0x9c0];
+    u8 context_phase; // 0x9d9
+    u8 pad9da;
+    i8 context; // 0x9db
+    u8 pad9dc[2];
+    i8 special_move; // 0x9de
+    u8 pad9df[0xb54 - 0x9df];
+    i16 sb54; // 0xb54
+    u8 padb56;
+    u8 bb57; // 0xb57
+    u8 padb58[0x1160 - 0xb58];
+    Unk440fd0Obj *coupled_trailer; // 0x1160
+    i32 i1164;                     // 0x1164
+    u8 pad1168[0x11b8 - 0x1168];
+    Unk440fd0Obj *airborne_collision_target; // 0x11b8
+    u8 pad11bc[0x1250 - 0x11bc];
+    f32 platform_push_timer; // 0x1250
+    u8 pad1254[0x130c - 0x1254];
+    u32 flags130c; // 0x130c
+    u8 pad1310[0x1414 - 0x1310];
+    u32 flags1414; // 0x1414
+    u32 pad1418 : 24;
+    u32 no_object_collision : 1; // 0x1418 bit 24
+    u8 pad141c[0x15b8 - 0x141c];
+    u16 terrain_platform_id; // 0x15b8
+    u8 pad15ba[2];
+    i16 platform_id; // 0x15bc
+    u8 pad15be[0x15c1 - 0x15be];
+    u8 b15c1; // 0x15c1
+    u8 pad15c2[0x1648 - 0x15c2];
+};
+
+extern CHARCONTEXTINFO *CInfo;
+extern i32 HIGHGAMEOBJECT;
+extern GameObject_s *Obj;
+i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
+void APIObjectCollisions(i32 count, APIOBJECT_s **objects, nuvec_s *minimums, nuvec_s *maximums,
+                         i32 (*collide)(APIOBJECT_s *, APIOBJECT_s *));
+
+struct GAMEMESSAGE_s;
+
+// UpdateGameObjects: the game object and character config as this function
+// reads them.
+struct UgoObj;
+
+struct UgoCfg {
+    u8 pad0[0x13c - 0x0];
+    u32 flags13c; // 0x13c
+    u8 pad1[0x14c - 0x140];
+
+    union {
+        u32 flags14c;
+
+        struct {
+            u32 : 25;
+            u32 b14c_25 : 1;
+        };
+    }; // 0x14c
+
+    u8 pad2[0x180 - 0x150];
+    f32 update_distance[4]; // 0x180
+    u8 update_interval[4];  // 0x190
+    u8 pad3[0x21a - 0x194];
+    i8 ride_locator; // 0x21a
+    u8 pad4[0x22b - 0x21b];
+    u8 variant; // 0x22b
+    u8 pad5[0x237 - 0x22c];
+    u8 b237; // 0x237
+};
+
+struct UgoCharData {
+    u8 pad0[0x4 - 0x0];
+    u32 model_flags; // 0x4
+    u8 pad1[0x24 - 0x8];
+    UgoCfg *cfg; // 0x24
+    u8 pad2[0x3c - 0x28];
+    f32 model_scale; // 0x3c
+    u8 pad3[0x4c - 0x40];
+};
+
+struct UgoGroup {
+    u8 pad0[0x50 - 0x0];
+    u8 flags; // 0x50
+    u8 pad1[0x54 - 0x51];
+};
+
+struct UgoLocator {
+    u8 pad0[0x30 - 0x0];
+    nuvec_s pos; // 0x30
+    u8 pad1[0x40 - 0x3c];
+};
+
+struct UgoObj {
+    u8 pad0[0x50 - 0x0];
+    char *p50;       // 0x50
+    UgoCharData *cd; // 0x54
+    u8 pad1[0x5c - 0x58];
+    nuvec_s position; // 0x5c
+    nuvec_s velocity; // 0x68
+    u8 pad2[0x80 - 0x74];
+    nuvec_s v80; // 0x80
+    nuvec_s v8c; // 0x8c
+    u8 pad3[0xa8 - 0x98];
+    f32 scale; // 0xa8
+    u8 pad4[0x190 - 0xac];
+    nuvec_s upper_position; // 0x190
+    u8 pad5[0x1dc - 0x19c];
+    f32 radius; // 0x1dc
+    f32 height; // 0x1e0
+    u8 pad6[0x1f8 - 0x1e4];
+    u32 : 10;
+    u32 b1f8_10 : 1; // 0x1f8
+    u32 : 7;
+    u32 b1f8_18 : 1;
+    u32 : 0;
+    u32 b1fc_0 : 1; // 0x1fc
+    u32 : 1;
+    u32 b1fc_2 : 1;
+    u32 : 4;
+    u32 b1fc_7 : 1;
+    u32 : 4;
+    u32 b1fc_12 : 1;
+    u32 : 1;
+    u32 jumping : 1;
+    u32 : 0;
+    u8 pad7[0x24a - 0x200];
+    i16 platform;    // 0x24a
+    i8 player_index; // 0x24c
+    i8 b24d;         // 0x24d
+    u8 pad8[0x254 - 0x24e];
+    u8 drawn; // 0x254
+    u8 pad9[0x257 - 0x255];
+    u8 dead; // 0x257
+    u8 pad10[0x259 - 0x258];
+    u8 index; // 0x259
+    u8 pad11[0x3d4 - 0x25a];
+    UgoGroup *group; // 0x3d4
+    u8 pad12[0x870 - 0x3d8];
+    SOCKPOSITION_s sock; // 0x870
+    u8 pad13[0x9d9 - 0x8a8];
+    u8 b9d9; // 0x9d9
+    u8 pad14[0x9db - 0x9da];
+    i8 context; // 0x9db
+    u8 pad15[0x9e8 - 0x9dc];
+    f32 f9e8; // 0x9e8
+    u8 pad16[0x9ed - 0x9ec];
+    u8 b9ed; // 0x9ed
+    u8 pad17[0x9f4 - 0x9ee];
+    u8 sock_angles[4]; // 0x9f4
+    u8 pad18[0xb88 - 0x9f8];
+    struct COINPACKET_s *coin_packet; // 0xb88
+    u8 pad19[0xb98 - 0xb8c];
+    UgoLocator locator[21]; // 0xb98
+    u8 pad20[0x10f0 - 0x10d8];
+    nuvec_s screen_position; // 0x10f0
+    u8 pad21[0x112c - 0x10fc];
+    char *pad112c;                 // 0x112c
+    SOCKPOSITION_s *previous_sock; // 0x1130
+    u8 pad22[0x1158 - 0x1134];
+    void *p1158; // 0x1158
+    u8 pad23[0x11d0 - 0x115c];
+    f32 f11d0; // 0x11d0
+    u8 pad24[0x11f4 - 0x11d4];
+    f32 f11f4; // 0x11f4
+    f32 f11f8; // 0x11f8
+    f32 f11fc; // 0x11fc
+    f32 f1200; // 0x1200
+    u8 pad25[0x120c - 0x1204];
+    f32 f120c; // 0x120c
+    u8 pad26[0x1260 - 0x1210];
+    f32 arrow_blend; // 0x1260
+    u8 pad27[0x1278 - 0x1264];
+    f32 powerup_time; // 0x1278
+    u8 pad28[0x1284 - 0x127c];
+    f32 f1284;              // 0x1284
+    f32 f1288;              // 0x1288
+    nuvec_s reset_velocity; // 0x128c
+    u8 pad29[0x130a - 0x1298];
+    u16 looping_sfx; // 0x130a
+
+    union {
+        u32 flags130c;
+
+        struct {
+            u32 : 5;
+            u32 b130c_5 : 1;
+        };
+    }; // 0x130c
+
+    u32 : 1;
+    u32 b1310_1 : 1; // 0x1310
+    u32 : 0;
+    u8 pad30[0x133c - 0x1314];
+    f32 f133c; // 0x133c
+    u8 pad31[0x137c - 0x1340];
+    void *movement_spline; // 0x137c
+    u8 pad32[0x13c4 - 0x1380];
+    void *p13c4; // 0x13c4
+    u8 pad33[0x13e4 - 0x13c8];
+    f32 f13e4; // 0x13e4
+    u8 pad34[0x140c - 0x13e8];
+    u32 b140c_0 : 5; // 0x140c
+    u32 : 13;
+    u32 b140c_18 : 1;
+    u32 : 7;
+    u32 b140c_26 : 1;
+    u32 b140c_27 : 1;
+    u32 : 3;
+    u32 b140c_31 : 1;
+    u8 pad35[0x1414 - 0x1410];
+
+    union {
+        u32 flags1414;
+
+        struct {
+            u32 : 5;
+            u32 b1414_5 : 1;
+            u32 b1414_6 : 1;
+            u32 b1414_7 : 1;
+            u32 b1414_8 : 1;
+            u32 : 2;
+            u32 b1414_11 : 1;
+            u32 : 18;
+            u32 b1414_30 : 1;
+        };
+    }; // 0x1414
+
+    u32 : 16;
+    u32 b1418_16 : 1; // 0x1418
+    u8 pad36[0x152c - 0x141c];
+    f32 collision_scale; // 0x152c
+    u8 pad37[0x1534 - 0x1530];
+    f32 f1534; // 0x1534
+    u8 pad38[0x153c - 0x1538];
+    f32 death_timer; // 0x153c
+    f32 death_delay; // 0x1540
+    u8 pad39[0x154c - 0x1544];
+    f32 flicker_time; // 0x154c
+    u8 pad40[0x1560 - 0x1550];
+    f32 scale_override; // 0x1560
+    u8 pad41[0x15b0 - 0x1564];
+    i16 character_id; // 0x15b0
+    u8 pad42[0x15b6 - 0x15b2];
+    i16 room; // 0x15b6
+    u8 pad43[0x15c1 - 0x15b8];
+    u8 b15c1; // 0x15c1
+    u8 pad44[0x15f4 - 0x15c2];
+    void (*move_fn)(UgoObj *object); // 0x15f4
+    u8 pad45[0x1604 - 0x15f8];
+    f32 ai_elapsed;         // 0x1604
+    nuvec_s saved_position; // 0x1608
+    f32 ai_vvel;            // 0x1614
+    u8 pad46[0x1628 - 0x1618];
+    u8 *trigger_set; // 0x1628
+    u8 pad47[0x1648 - 0x162c];
+};
+
+extern i8 g_unk009ce749;
+extern i8 g_unk009ce74a;
+extern f32 g_unk00acb6b4[2];
+extern f32 g_unk0093af74;
+struct JObj;
+extern JObj *g_unk009cf40c;
+extern i8 g_unk00936e54[5][4];
+i8 (*g_unk00936e68)[4] = g_unk00936e54;
+
+i32 Cheat_IsOn(CHEAT_s *cheat);
+u64 Cheats_CheckFlags(u64 flags);
+extern f32 g_unk009657e0;
+extern f32 g_unk009657e4;
+extern i32 g_unk00aca208;
+extern i32 HIGHGAMEOBJECT;
+extern CHARCONTEXTINFO *CInfo;
+struct GAMECAMERA_s;
+extern f32 g_unk009c5b30;
+extern f32 g_unk009c5b34;
+extern i32 g_unk00960574;
+extern i32 g_unk00ab0938;
+extern i32 FreePlay;
+
+extern f32 g_unk009cb0cc;
+extern f32 g_unk00942e38;
+extern f32 g_unk00942e3c;
+extern i32 g_unk009cca68;
+extern char *g_unk00936e6c[5];
+extern ADDGAMEMSG AddGameMsg_Default;
+extern GameObject_s *g_unk009c9f58;
+extern GameObject_s *g_unk009c9f5c;
+extern f32 g_unk009c9f60;
+extern i32 g_unk009c9f64;
+struct Unk62c8e0Rgb;
+extern Unk62c8e0Rgb g_unk00960694[];
+typedef struct MISSIONSYS_s MISSIONSYS;
+extern MISSIONSYS *MissionSys;
+extern f32 FRAMETIME;
+
+struct RUMBLE_PACKET_RESOURCE;
+struct Obj005dfad0;
+void RegenerateHearts(Obj005dfad0 *obj);
+f32 SeekLinearF(f32 current, f32 target, f32 rate);
+void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
+struct Unk_WorldInfo5220Entry;
+Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world, GameObject_s *object, i32 unused);
+struct NUGSCN_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+struct Unk4b7950Arg;
+struct Unk4d9290;
+struct LgoObj;
+struct TechnoFlagView;
+struct TECHNO_s;
+struct SOCKSYS_s;
+struct SOCKPOSITION_s;
+typedef struct MISSIONSYS_s MISSIONSYS;
+typedef struct MISSIONDATA_s MISSIONDATA;
+MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+void FUN_004b7950(Unk4b7950Arg *self);
+void SetPlayer(void);
+void FUN_00449ff0(void);
+void GameAntinode_Update(void *sys);
+TECHNO_s *Technos_FindControllingTechno(GameObject_s *object);
+void SetFlicker(GameObject_s *object, f32 duration);
+void MovePlayer_NETWORK(GameObject_s *object);
+void MovePlayer(GameObject_s *object);
+void FUN_0041f150(GameObject_s *object);
+void PowerupTimerTick(char *object);
+void Jump_AvgPlayerValue(void);
+void TerrainPlayer(GameObject_s *object);
+void FUN_00424090(char *object);
+void FUN_004b8eb0(GameObject_s *object);
+void FUN_004cff80(GameObject_s *object);
+void FUN_004d9290(GameObject_s *object);
+void GameObjectOrigin(GameObject_s *object);
+void UpdateLastSafePosition(GameObject_s *object);
+void ReleaseTakeOver(GameObject_s *object, i32 unk);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+void ScaleGameObject(GameObject_s *object);
+void GameObjectDimensions(GameObject_s *object);
+u32 Techno_GetFlag25(TechnoFlagView *t);
+void AddSurfaceRipples(GameObject_s *object);
+void FUN_00439850(char *object);
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix);
+void FUN_0041eb50(GameObject_s *object);
+void Doors_Check(WORLDINFO_s *world, GameObject_s *object);
+i32 FUN_004de700(char *object);
+void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index);
+void ResetCoinPacket(COINPACKET_s *packet);
+void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
+struct SOCKROT_s;
+void LightGameObject(LgoObj *object, void *lights);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void PlaySfx(char *name, nuvec_s *position);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void RememberPlayerIDs(i32 a, i32 b, i32 c);
+i32 TagCode(GameObject_s *to, GameObject_s *from, i32 a, i32 b, i32 c);
+
+#define UGO_GAME(object) ((GameObject_s *)(object))
+
+static __forceinline void UgoTickTimers(UgoObj *object) {
+    if (object->f11d0 > 0.0f) {
+        object->f11d0 -= FRAMETIME;
+    }
+    if (object->f11f4 > 0.0f) {
+        object->f11f4 -= FRAMETIME;
+    }
+    if (object->f11f8 > 0.0f) {
+        object->f11f8 -= FRAMETIME;
+    }
+    if (object->f11fc > 0.0f) {
+        object->f11fc -= FRAMETIME;
+    }
+    if (object->f1200 > 0.0f) {
+        object->f1200 -= FRAMETIME;
+    }
+}
+
+static __forceinline void UgoMove(UgoObj *object) {
+    if (object->move_fn != 0) {
+        object->move_fn(object);
+    } else if (object->movement_spline != 0) {
+        FUN_0041f150(UGO_GAME(object));
+    } else {
+        MovePlayer(UGO_GAME(object));
+    }
+}
+
+static __forceinline void UgoUpdateRoom(WORLDINFO_s *world, UgoObj *object) {
+    if (object->b140c_26 && !object->b1fc_2) {
+        object->room = -1;
+        if (object->b140c_27 && world->scn140 != 0) {
+            object->room = NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
+        }
+    }
+}
+
+static __forceinline void UgoTerrain(UgoObj *object) {
+    TerrainPlayer(UGO_GAME(object));
+    object->saved_position = object->position;
+    object->ai_vvel = NuFdiv(object->position.y - object->v8c.y, object->ai_elapsed);
+}
+
+static __forceinline i32 UgoMustDie(UgoObj *object) {
+    return VehicleArea == 0 && object->context == g_unk00960574 && (object->cd->model_flags & 0x2000) &&
+           !(object->cd->cfg->flags14c & 0x6000);
+}
+
+static __forceinline void UgoDie(UgoObj *object) {
+    ReleaseTakeOver(UGO_GAME(object), 0);
+    KillParts(UGO_GAME(object), -1, -1, 1, 0.0f, 0, 0, 0.0f);
+    KillGameObject(UGO_GAME(object), 2, 0);
+}
+
+static __forceinline void UgoScale(UgoObj *object) {
+    object->collision_scale = object->dead == 1 ? 1.0f - object->death_timer / object->death_delay : 1.0f;
+    if (object->scale_override != 1000000000.0f) {
+        object->collision_scale = object->scale_override;
+    }
+    object->scale = object->cd->model_scale * object->collision_scale;
+    ScaleGameObject(UGO_GAME(object));
+    GameObjectDimensions(UGO_GAME(object));
+}
+
+static __forceinline i32 UgoInPhase(UgoObj *object, i32 context) {
+    return object->context == context && object->b9d9 == 1;
+}
+
+static __forceinline i32 UgoCanCollect(UgoObj *object) {
+    return object->context != 0x2b && !UgoInPhase(object, 0xf) && !UgoInPhase(object, 0x68);
+}
+
+static __forceinline void UgoEndUpdate(UgoObj *object) {
+    if (object->b15c1 < 0xff) {
+        object->b15c1++;
+    }
+    NuCameraTransformScreenClip((nuvec_s *)&object->screen_position, (nuvec_s *)&object->v80, 1, 0);
+    FUN_0043d6a0((Unk43d6a0Obj *)object);
+}
+
+static __forceinline void UgoRidePosition(UgoObj *object, nuvec_s *position) {
+    i32 locator = object->cd->cfg->ride_locator;
+    if (locator != -1 && *(i32 *)(object->p50 + 0x14 + locator * 4) != 0) {
+        *position = object->locator[locator].pos;
+    } else {
+        *position = object->upper_position;
+    }
+}
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+typedef struct MISSIONSYS_s MISSIONSYS;
+typedef struct MISSIONDATA_s MISSIONDATA;
+MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+
+extern i32 FreePlay;
+extern i32 ChallengeMode;
+extern i32 Arcade;
+
+extern "C" char EdFileReadChar(void);
+
+extern "C" void EdFileRead(void *buf, i32 len);
+
+// Empty debug hooks (0x5bba50 and 0x5bba60 are lone `ret`s); the Mac has
+// _NuError and _NuDebugMsg at this spot.
+static void NuErrorUnk005bba50(...) {
+}
+
+static void NuDebugMsgUnk005bba60(...) {
+}
+
+struct GIZMO_s;
+
+// Default_ADDGIZMOTYPE's output callbacks.
+static i32 DefaultGizmo_GetOutput(GIZMO_s *gizmo, i32 a, i32 b) {
+    return 0;
+}
+
+static char *DefaultGizmo_GetOutputName(GIZMO_s *gizmo, i32 output) {
+    return "default";
+}
+
+static i32 DefaultGizmo_GetNumOutputs(GIZMO_s *gizmo) {
+    return 1;
+}
+
+extern GIZMOTYPES *gizmotypes;
+
+typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
+
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" void EdFileWrite(void *data, i32 len);
+extern "C" void EdFileWriteInt(i32 value);
+extern "C" void EdFileWriteChar(char value);
+extern "C" i32 EdFileClose(void);
+i32 NuFileExists(char *name);
+i32 NuFileCopy(char *dst, char *src);
+struct RiaScene;
+
+struct PortalRefOut {
+    RiaScene *scene;
+    char *a;
+    char *b;
+};
+
+i32 NuGScnNumSpecials(NUGSCN_s *scene_);
+void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx);
+char *NuSpecialGetName(nuhspecial_s *sp);
+
+struct GIZACTIONDEFN_s {
+    char *name; // 0x00
+    u8 pad4[8];
+};
+
+extern "C" GIZACTIONDEFN_s *gizactiondefs;
+extern i32 gizspecial_gizmotype_id;
+
+unsigned char NuToUpper(unsigned char c);
+
+struct BOLT_s;
+
+int NuStrNCat(char *dst, const char *src, int n);
+
+struct nugscn_s;
+struct nuhspecial_s;
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
+
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i32 EdFileClose(void);
+
+struct GIZFLOW_s {
+    u8 pad0[0xd];
+    u8 pointers_need_reset; // 0x0d
+};
+
+void ResetGizFlowPointers(struct GIZFLOW *system);
+
+// The players TU's sin/cos copies (callers 0x5c1d80 and LoseHitPoints; the
+// copies sit before SetPlayerIDs, which is in gameapi/gameobjects_unk.cpp).
+static f32 NuSinApprox(i32 angle);
+static f32 NuCosApprox(i32 angle);
+
+GameObject_s *Player_FindByID(i32 id);
+
+struct CHARACTERDATA_s {
+    u8 pad0[4];
+    u32 model_flags; // 0x04
+    u8 pad8[0x16 - 8];
+    i16 icon_special; // 0x16
+    u8 pad18[0x48 - 0x18];
+};
+
+struct CHARACTERDATA;
+extern CHARACTERDATA *CDataList;
+
+struct Unk00a94740Entry {
+    u8 pad0[0xc];
+    i32 *abilities; // 0x0c
+    u8 pad10[0x6c - 0x10];
+};
+
+struct Unk00a94740 {
+    i32 count; // 0x00, AvailableToPlayer loop bound
+    u8 pad4[0x18 - 4];
+    Unk00a94740Entry *entries; // 0x18
+    i16 *character_entry;      // 0x1c, -1 = none
+};
+
+extern i16 g_unk00961a44;
+
+void ReleaseBuildIt(GameObject_s *object, i32 a);
+void FUN_00659fb0(GameObject_s *object);
+void FUN_00606d20(GameObject_s *object);
+void SuperCarry_Release(GameObject_s *object);
+i32 FUN_0062fc50(GameObject_s *object);
+void ClearInnerFlag4(GameObject_s *object);
+void Unk005f1f50(GameObject_s *object);
+void Lever_Release(GameObject_s *object);
+void ZipUp_Release(GameObject_s *object);
+
+void Player_ClearContext(GameObject_s *object, i32 mode);
+
+extern i32 g_unk009604c0;
+
+void ReleaseTakeOver(GameObject_s *object, i32 unk);
+
+void Player_ResetContexts(GameObject_s *object);
+
+struct Flags1fc {
+    u32 low : 7;
+    u32 active : 1; // bit 7
+    u32 high : 24;
+};
+
+i32 RotDiff(u16 current, u16 target);
+
+extern CHARCONTEXTINFO *CInfo;
+extern i32 HIGHGAMEOBJECT;
+f32 SeekValF(f32 current, f32 target, f32 rate);
+
+struct Unk005c2250Area {
+    u8 pad0[0x7c];
+    u8 flags7c; // 0x7c
+};
+
+struct Unk005c2250World {
+    u8 pad0[0x130];
+    Unk005c2250Area *area; // 0x130
+};
+
+struct Unk005c2250Pad {
+    u32 pad0;
+    u32 buttons_held;    // 0x04
+    u32 buttons_pressed; // 0x08
+};
+
+struct Unk005c2250Model {
+    i16 id;     // 0x00
+    u8 flags02; // 0x02
+    u8 pad3[0x6c - 3];
+};
+
+struct Unk005c2250CharSys {
+    u8 pad0[0x10];
+    i32 count; // 0x10
+    u8 pad14[4];
+    Unk005c2250Model *models; // 0x18
+};
+
+struct Unk005c2250CharData {
+    u8 pad0[4];
+    u32 model_flags; // 0x04
+    u8 pad8[4];
+    char *file; // 0x0c
+    u8 pad10[0x34 - 0x10];
+    f32 bottom; // 0x34
+    f32 top;    // 0x38
+    u8 pad3c[0x48 - 0x3c];
+};
+
+struct Unk005c2250GameChar {
+    u8 pad0[0xbc];
+    f32 hover_height; // 0xbc
+    u8 padc0[0x13c - 0xc0];
+    u32 flags13c; // 0x13c
+    u8 pad140[0x148 - 0x140];
+    u32 flags148; // 0x148
+    u8 pad14c[0x240 - 0x14c];
+};
+
+struct Unk005c2250CharData54 {
+    u8 pad0[0x18];
+    void (*move_fn)(GameObject_s *); // 0x18
+};
+
+struct Unk005c2250AreaSave {
+    u8 pad0[6];
+    u8 minikit_complete; // 0x06
+    u8 pad7[5];
+};
+
+struct Unk005c2250FreePlay {
+    i16 id;
+    i16 pad2;
+};
+
+struct Unk005c2250Block {
+    u32 words[0x27];
+};
+
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+i32 Customiser_GetSlotState_00610300(i32 i);
+struct Unk631c30Obj;
+i32 FUN_00631c30(Unk631c30Obj *o);
+i32 GetUnk0093618c(void);
+void Hint_SetComplete(i32 id);
+struct CollectEntry_s;
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+i32 AreaFromMiniKitID(i32 minikitId);
+i32 Collection_Got(i32 id);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
+void RememberPlayerIDs(i32 a, i32 b, i32 c);
+void Move_DEFAULT(GameObject_s *object);
+struct GAMECHARACTERDATA_s;
+extern struct GAMECHARACTERDATA_s *GCDataList;
+extern i32 LEGOCONTEXT_SUPERCARRY;
+extern i32 g_unk0096049c;
+extern i32 g_unk009604e0;
+extern u32 GAMEPAD_TOGGLELEFT;
+extern u32 g_unk0095f73c;
+extern u32 GAMEPAD_LIFT;
+extern i32 LEGOHINT_FREEPLAYTOGGLE;
+extern i32 FreePlayModelCount;
+struct APICHARACTERMODELLIST;
+extern APICHARACTERMODELLIST FreePlayModelList[];
+extern i32 BonusArea;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
+extern TERRSURFACE_s LayerTypes[17];
+
+void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
+
+struct HINT_s {
+    u8 pad0[0x16];
+    u8 b16; // 0x16, PlayerToggle_UpdateHint: nonzero = no toggle hint
+};
+
+extern i32 g_unk00960b08;
+
+i32 Cheat_IsOn(CHEAT_s *cheat);
+
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+
+struct Unk_GameObject1144 {
+    u8 pad0[0x14];
+    u8 flags14; // 0x14
+};
+
+extern i32 g_unk00960b10;
+
+i32 Player_HasInvincibility(GameObject_s *object);
+
+i32 Player_HasFastBuild(GameObject_s *player);
+
+typedef struct BOLT_s {
+    u8 pad0[0xf0];
+    unsigned __int64 flags; // 0xf0
+} BOLT_s;
+
+// Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
+// bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
+typedef struct GAMECHARACTERDATA_s {
+    u8 pad0[0x13c];
+    u32 flags13c; // 0x13c
+    u8 pad140[0x22b - 0x140];
+    i8 weapon22b; // 0x22b
+    u8 pad22c[0x240 - 0x22c];
+} GCDATA;
+
+extern GCDATA *GCDataList;
+
+i32 InStory(void);
+char *Suits_CollectedFlags(u32 flags);
+
+struct GAMEMESSAGE_s {
+    u8 pad000[0x101];
+    i8 player; // 0x101, 0/1 = that player's pad, else all players
+};
+
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
+
+// Mac: struct HEARTPOS (0x18 bytes: the heart LoseHitPoints sends flying).
+typedef struct HEARTPOS_s {
+    u32 pad00[3];
+    f32 scale; // 0x0c
+    u32 pad10;
+    i32 index; // 0x14, into WORLD->lev_objs
+} HEARTPOS;
+
+extern ADDGAMEMSG AddGameMsg_Default;
+extern f32 statstime;
+extern f32 STATSPOSY;
+extern f32 g_unk0094380c;
+extern i32 Paused;
+extern WORLDINFO_s *WORLD;
+extern i32 pause_i_pad;
+
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
+i32 CanDrawCoins(u32 arg);
+i32 DrawHitPoints(GameObject_s *obj, f32 x, f32 y, f32 size, f32 a, i32 type, f32 scale, i32 b, HEARTPOS *pos);
+
+void LoseHitPoints(GameObject_s *obj, i32 count);
+
+extern STATUSCOLLECT_s *Game_CompletionSave;
+
+// The two customisable character ids (saga CharacterCustomiser).
+
+static f32 NuFsign(f32 f);
+static void NuVec4Copy(f32 *dst, f32 *src);
+static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static f32 NuVecMagInline(f32 *v);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+
+// Header static (copies at 0x5129a0, 0x5145f0, 0x60fc10, 0x671e10): dst =
+// a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
+// aligned temporary.
+// differs: x87 operand order in some products (the open NuMtxMul puzzle).
+static void MtxMulAffineUnk005c3b60(f32 *dst, f32 *a, f32 *b) {
+    __declspec(align(16)) f32 t[16];
+    t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
+    t[1] = a[1] * b[5] + a[0] * b[1] + a[2] * b[9] + a[3] * b[13];
+    t[2] = a[1] * b[6] + a[0] * b[2] + a[2] * b[10] + a[3] * b[14];
+    t[3] = 0.0f;
+    t[4] = a[5] * b[4] + b[0] * a[4] + a[6] * b[8] + b[12] * a[7];
+    t[5] = a[5] * b[5] + a[4] * b[1] + a[6] * b[9] + b[13] * a[7];
+    t[6] = a[5] * b[6] + a[4] * b[2] + a[6] * b[10] + b[14] * a[7];
+    t[7] = 0.0f;
+    t[8] = a[9] * b[4] + b[0] * a[8] + a[10] * b[8] + a[11] * b[12];
+    t[9] = a[9] * b[5] + a[8] * b[1] + a[10] * b[9] + a[11] * b[13];
+    t[10] = a[9] * b[6] + a[8] * b[2] + a[10] * b[10] + a[11] * b[14];
+    t[11] = 0.0f;
+    t[12] = a[13] * b[4] + b[0] * a[12] + a[14] * b[8] + a[15] * b[12];
+    t[13] = a[13] * b[5] + a[12] * b[1] + a[14] * b[9] + a[15] * b[13];
+    t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
+    t[15] = 1.0f;
+    NuMtxCopyInline(dst, t);
+}
+
+// Two 16-byte float types with their copy assignment out of line.
+struct Unk005c3d20Vec4 {
+    f32 x, y, z, w;
+    Unk005c3d20Vec4 &operator=(const Unk005c3d20Vec4 &v);
+};
+
+Unk005c3d20Vec4 &Unk005c3d20Vec4::operator=(const Unk005c3d20Vec4 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+    return *this;
+}
+
+struct Unk005c3d40Vec4 {
+    f32 x, y, z, w;
+    Unk005c3d40Vec4 &operator=(const Unk005c3d40Vec4 &v);
+};
+
+Unk005c3d40Vec4 &Unk005c3d40Vec4::operator=(const Unk005c3d40Vec4 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+    return *this;
+}
+
+// The NUVEC4 of ref/saga-pc's nuvec4.h, which has the operators.
+struct Unk005c3d60Vec4 {
+    f32 x, y, z, w;
+
+    Unk005c3d60Vec4 &operator*=(f32 s) {
+        x *= s;
+        y *= s;
+        z *= s;
+        return *this;
+    }
+
+    Unk005c3d60Vec4 &operator/=(f32 s);
+};
+
+Unk005c3d60Vec4 &Unk005c3d60Vec4::operator/=(f32 s) {
+    return *this *= 1.0f / s;
+}
+
+static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
+static void NuPrim2DAddUVInline(f32 u, f32 v);
+static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
+
+extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
+
+struct IDMTL_s {
+    u8 pad0[0x74];
+    u16 tid; // 0x74
+};
+
+struct VuVec;
+struct numtl_s;
+
+struct IDVEC_s {
+    f32 x, y, z, w;
+};
+
+struct __declspec(align(16)) IDVEC2_s {
+    f32 x, y, z, w;
+};
+
+struct NUVEC4 {
+    f32 x, y, z, w;
+    f32 Length() const;
+};
+
+__declspec(align(16)) NUVEC4 g_unk00942ed0 = {0.0f, 0.0f, 1.0f, 1.0f};
+
+struct IDSub0 {
+    u8 pad[0x10];
+};
+
+struct InteractiveDisplay {
+    static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
+    void RenderSquare(VuVec const &pos, f32 size, u32 const &colour, numtl_s *mtl, f32 depth) const;
+    i32 Unk00959840(WORLDINFO_s *world);
+    void UpdateWhiteNoise(f32 dt);
+    void RenderWhiteNoise(f32 alpha) const;
+    void UpdateInGameSurfaceData();
+
+    // vtable 0x0085d75c, see src/batman/unk_004f6ca0.cpp
+    virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
+    virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
+    virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
+    virtual void DumpLevel(WORLDINFO_s *world);                              // 3
+    virtual i32 GetDoesLevelLoadRender() const;                              // 4
+    virtual const char *GetClassNameA() const;                               // 5
+    virtual i32 GetUsesStrobePattern() const;                                // 6
+    virtual i32 GetUsesWhiteNoise() const;                                   // 7
+    virtual i32 GetUsesInterlacePattern() const;                             // 8
+    virtual i32 GetUsesOverlayTexture() const;                               // 9
+    virtual void Update(f32 dt);                                             // 10
+    virtual void Render();                                                   // 11
+    virtual i32 ShouldUpdate() const;                                        // 12
+    virtual i32 IsVisible() const;                                           // 13
+    virtual i32 RenderWhenPaused() const;                                    // 14
+    virtual i32 IsCameraTarget() const;                                      // 15
+    virtual i32 IsInteractiveMode() const;                                   // 16
+    virtual f32 GetDisplayAspectRatio() const;                               // 17
+    virtual void LoadSettings(char *name);                                   // 18
+    virtual f32 GetTextScaleMultiplier() const;                              // 19
+    virtual void Unk005c6df0(f32 *pos, f32 *target);                         // 20
+    virtual i32 IsCameraTransitioning() const;                               // 21
+
+    void UpdateBackgroundAlpha(f32 dt);
+    void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character, i32 alt) const;
+    void Unk0095cbe0(i32 slot, f32 x, f32 y, f32 depth, f32 h, i32 frame, f32 alpha, f32 alpha2, i32 u0, i32 u1);
+    i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8, u8 p9, u8 wrap, i32 nodraw);
+    void Unk005c5070(f32 *c, f32 r, f32 width, i32 segs, void *mtl, u32 colour);
+    void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
+    void Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl, u32 colour, i32 closed, i32 aspect, f32 *cap_a, f32 *cap_b);
+    void Unk0095e0b0(f32 *a, f32 *b, f32 f, i32 c, void *d, f32 *e, f32 *g);
+    void *GetFrameMaterial(WORLDINFO_s *world, i32 index) const;
+    void Unk005c3f20(const IDVEC_s &v);
+    static const char *Unk00959890();
+    char *Unk005c3f60();
+    IDMTL_s *Unk005c3f70() const;
+    char *Unk005c3f80();
+    void RenderStrobePattern();
+    void RenderInterlacePattern();
+    void RenderOverlay();
+    void RenderBackground(u8 p2, u8 p3, u8 p4, numtl_s *mtl);
+    u8 Unk009598d0() const;
+    void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl, f32 depth, i32 flag) const;
+    void RenderRectangle(IDVEC2_s *pos, f32 a, f32 b, u32 *colour, numtl_s *mtl, f32 depth) const;
+    void Unk005c3fd0(void *a, void *b);
+    __declspec(noinline) void Unk0095b240(f32 x, f32 y, f32 z) const;
+
+    u8 pad4[0x10 - 4];
+    char level_name[0x40];      // 0x010
+    char transition_name[0x40]; // 0x050
+    nuhspecial_s special90;     // 0x090
+    f32 f9c;                    // 0x09c
+    f32 fa0;                    // 0x0a0
+    u8 pad0a4[0xb0 - 0xa4];
+    f32 vb0[4];    // 0x0b0
+    f32 vc0[4];    // 0x0c0
+    IDSub0 sub0d0; // 0x0d0
+    f32 e0[4];     // 0x0e0
+    f32 f0[4];     // 0x0f0
+    IDVEC_s v100;  // 0x100
+    f32 v110[4];   // 0x110
+    f32 m120[16];  // 0x120
+    f32 m160[16];  // 0x160
+    f32 f1a0;      // 0x1a0
+    u8 pad1a4[0x1b0 - 0x1a4];
+    f32 v1b0[4];               // 0x1b0
+    f32 v1c0[4];               // 0x1c0
+    f32 v1d0[4];               // 0x1d0
+    f32 v1e0[4];               // 0x1e0
+    f32 v1f0[4];               // 0x1f0
+    IDVEC_s v200;              // 0x200
+    IDVEC_s v210;              // 0x210
+    f32 f220;                  // 0x220
+    i32 i224;                  // 0x224
+    i32 i228;                  // 0x228
+    f32 f22c;                  // 0x22c
+    i32 i230;                  // 0x230
+    f32 f234;                  // 0x234
+    f32 f238;                  // 0x238, strobe phase
+    char texture_name_a[0x40]; // 0x23c
+    char texture_name_b[0x40]; // 0x27c
+    IDMTL_s *mtl_a;            // 0x2bc
+    IDMTL_s *mtl_b;            // 0x2c0
+    IDMTL_s *interlace_mtl;    // 0x2c4
+    IDMTL_s *strobe_mtl;       // 0x2c8
+    IDMTL_s *white_noise_mtl;  // 0x2cc
+    u16 noise[50];             // 0x2d0
+    f32 f334;                  // 0x334
+    f32 f338;                  // 0x338
+    i32 i33c;                  // 0x33c
+};
+
+struct IDWorldScene_s {
+    u8 pad0[0x140];
+    nugscn_s *scene; // 0x140
+};
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+
+i32 InteractiveDisplay::Unk00959840(WORLDINFO_s *world) {
+    nuhspecial_s *sp = &special90;
+    if (!NuSpecialExistsFn(sp) || ((IDWorldScene_s *)world)->scene != sp->scene) {
+        if (!NuSpecialFind(((IDWorldScene_s *)world)->scene, sp, transition_name, 1)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+class HiresTextureManager {
+  public:
+    i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
+
+    static HiresTextureManager m_oSingleton;
+};
+
+void NuMtlUpdate(numtl_s *mtl);
+
+void InteractiveDisplay::Unk005c3f20(const IDVEC_s &v) {
+    v100.x = v.x;
+    v100.y = v.y;
+    v100.z = v.z;
+    v100.w = v.w;
+}
+
+const char *InteractiveDisplay::Unk00959890() {
+    return "stuff/interactivedisplay/common/interlacepattern";
+}
+
+char *InteractiveDisplay::Unk005c3f60() {
+    return texture_name_a;
+}
+
+IDMTL_s *InteractiveDisplay::Unk005c3f70() const {
+    return mtl_a;
+}
+
+char *InteractiveDisplay::Unk005c3f80() {
+    return texture_name_b;
+}
+
+u8 InteractiveDisplay::Unk009598d0() const {
+    return (u8)(f234 * 128.0f);
+}
+
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix);
+
+void InteractiveDisplay::Unk005c3fd0(void *a, void *b) {
+    NuCameraTransformScreenClip((nuvec_s *)a, (nuvec_s *)b, 1, 0);
+}
+
+void InteractiveDisplay::DumpLevel(WORLDINFO_s *world) {
+    if (NuStrICmp((char *)world, level_name) == 0) {
+        if (GetUsesInterlacePattern() && interlace_mtl != 0) {
+            interlace_mtl->tid = 0;
+            NuMtlUpdate((numtl_s *)interlace_mtl);
+        }
+        if (mtl_a != 0) {
+            mtl_a->tid = 0;
+            NuMtlUpdate((numtl_s *)mtl_a);
+        }
+        if (mtl_b != 0) {
+            mtl_b->tid = 0;
+            NuMtlUpdate((numtl_s *)mtl_b);
+        }
+        i228 = 0;
+    }
+}
+
+void *InteractiveDisplay::GetFirstSpecialMaterial(nugscn_s *scene, char *name) {
+    nuhspecial_s special;
+    NuSpecialFind(scene, &special, name, 0);
+    return NuSpecialGetMtl(&special, 0);
+}
+
+extern WORLDINFO_s *WORLD;
+
+unsigned int NuRandInt(void);
+
+struct IDProj {
+    u32 pad0[0x9c / 4];
+    f32 f9c, fa0;
+    u32 pad1[3];
+    f32 pos[3];
+    u32 pad2;
+    f32 c[3];
+    u32 pad3;
+    f32 d[3];
+    u32 pad4;
+    f32 e[3];
+    u32 pad5;
+    f32 fallback[4];
+    u32 pad6[4];
+    f32 g[3];
+    u32 pad7[0x94 / 4];
+    f32 pos2[3];
+    u32 pad8;
+    f32 c2[3];
+    u32 pad9;
+    f32 d2[3];
+    u32 pad10;
+    f32 e2[3];
+    u32 pad11;
+    f32 g2[3];
+    void Unk0095ad50(f32 *out, f32 *in);
+    void Unk0095afb0(f32 *out, f32 x, f32 y, f32 z);
+    void Unk0095b1f0(f32 *screen, f32 x, f32 y, f32 z);
+};
+
+void IDProj::Unk0095ad50(f32 *out, f32 *in) {
+    f32 len = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
+    if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
+        __declspec(align(16)) f32 v[4];
+        __declspec(align(16)) f32 p[4];
+        __declspec(align(16)) f32 a[4];
+        NuVecScaleInline(v, d, in[1]);
+        NuVecScaleInline(a, c, in[0]);
+        NuVecAddInline(p, a, v);
+        NuVecSubInline(v, g, p);
+        NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
+        f32 inv = 1.0f / NuVecDotInline(v, e);
+        NuVecScaleInline(v, v, inv);
+        __declspec(align(16)) f32 r[4];
+        NuVecAddInline(r, pos, p);
+        out[0] = r[0];
+        out[1] = r[1];
+        out[2] = r[2];
+        out[3] = r[3];
+        f32 f = (f64)0.05f + in[2] * (f64)0.05f;
+        __declspec(align(16)) f32 q[4];
+        NuVecScaleInline(q, v, f);
+        NuVecAddInline(out, out, q);
+        out[3] = 1.0f;
+        return;
+    }
+    out[0] = fallback[0];
+    out[1] = fallback[1];
+    out[2] = fallback[2];
+    out[3] = fallback[3];
+}
+
+void IDProj::Unk0095afb0(f32 *out, f32 x, f32 y, f32 z) {
+    f32 len = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
+    if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
+        __declspec(align(16)) f32 v[4];
+        __declspec(align(16)) f32 p[4];
+        __declspec(align(16)) f32 a[4];
+        NuVecScaleInline(v, d2, y);
+        NuVecScaleInline(a, c2, x);
+        NuVecAddInline(p, a, v);
+        NuVecSubInline(v, g2, p);
+        NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
+        f32 inv = 1.0f / NuVecDotInline(v, e2);
+        NuVecScaleInline(v, v, inv);
+        NuVecAddInline(a, pos2, p);
+        out[3] = a[3];
+        f32 f = (f64)0.05f + z * (f64)0.05f;
+        NuVecScaleInline(p, v, f);
+        NuVecAddInline(out, p, a);
+        return;
+    }
+    out[0] = g_unk00960820[0];
+    out[1] = g_unk00960820[1];
+    out[2] = g_unk00960820[2];
+    out[3] = g_unk00960820[3];
+}
+
+void IDProj::Unk0095b1f0(f32 *screen, f32 x, f32 y, f32 z) {
+    __declspec(align(16)) f32 out[4];
+    __declspec(align(16)) f32 in[4];
+    in[0] = x;
+    in[1] = y;
+    in[2] = z;
+    in[3] = 1.0f;
+    Unk0095ad50(out, in);
+    NuCameraTransformScreenClip((nuvec_s *)screen, (nuvec_s *)out, 1, 0);
+}
+
+void InteractiveDisplay::Unk0095b240(f32 x, f32 y, f32 z) const {
+    __declspec(align(16)) f32 out[4];
+    ((IDProj *)this)->Unk0095afb0(out, x, y, z);
+    (*g_unk029dcd34)->x = out[0];
+    (*g_unk029dcd34)->y = out[1];
+    (*g_unk029dcd34)->z = out[2];
+    (*g_unk029dcd34)++;
+    g_unk029dcd38++;
+}
+
+int FUN_0095b2d0(float *a, float *b) {
+    __declspec(align(16)) float d[4];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    d[3] = b[3] - a[3];
+    if (a[0] > 1.0f || a[1] > 1.0f || b[0] < 0.0f || b[1] < 0.0f) {
+        return 1;
+    }
+    if (b[0] > 1.0f) {
+        b[0] = 1.0f;
+        b[2] = (1.0f - a[0]) * d[2] / d[0] + a[2];
+    }
+    if (b[1] > 1.0f) {
+        b[1] = 1.0f;
+        b[3] = (1.0f - a[1]) * d[3] / d[1] + a[3];
+    }
+    if (a[0] < 0.0f) {
+        a[0] = 0.0f;
+        a[2] = b[2] - b[0] * d[2] / d[0];
+    }
+    if (a[1] < 0.0f) {
+        a[1] = 0.0f;
+        a[3] = b[3] - b[1] * d[3] / d[1];
+    }
+    return 0;
+}
+
+void Unk_RotateScaledAround(f32 *v, f32 *c, i32 angle, f32 k) {
+    v[0] -= c[0];
+    v[1] -= c[1];
+    f32 x = v[0] * k;
+    v[0] = x;
+    f32 a = NuCosApprox(angle);
+    f32 b = NuSinApprox(angle);
+    x = a * x - b * v[1];
+    v[1] = b * v[0] + a * v[1];
+    v[0] = x / k;
+    v[0] += c[0];
+    v[1] += c[1];
+}
+
+void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, struct PrimMtl *material, struct DLMtx *world_matrix);
+void NuPrimFlushCount2(void);
+
+struct IDV4 {
+    f32 x, y, z, w;
+};
+
+// Mac: RenderRectangle too; make match cannot tell a call to it from 0x5c4b20.
+void InteractiveDisplay::Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl, f32 depth, i32 flag) const {
+    IDVEC2_s a = *pos;
+    IDVEC2_s b = *size;
+    IDVEC2_s p0;
+    IDVEC2_s p2;
+    IDVEC2_s center;
+    IDVEC2_s ah;
+    IDVEC2_s bh;
+    f32 m[16];
+    p0.x = a.x;
+    p0.y = b.y;
+    p0.z = a.z;
+    p0.w = b.w;
+    p2.x = b.x;
+    p2.y = a.y;
+    p2.z = b.z;
+    p2.w = a.w;
+    bh.x = b.x * 0.5;
+    bh.y = b.y * 0.5;
+    ah.x = a.x * 0.5;
+    ah.y = a.y * 0.5;
+    center.x = ah.x + bh.x;
+    center.y = ah.y + bh.y;
+    center.z = center.w = 0.0f;
+    if (flag) {
+        f32 k = GetDisplayAspectRatio();
+        Unk_RotateScaledAround(&a.x, &center.x, flag, k);
+        Unk_RotateScaledAround(&b.x, &center.x, flag, k);
+        Unk_RotateScaledAround(&p0.x, &center.x, flag, k);
+        Unk_RotateScaledAround(&p2.x, &center.x, flag, k);
+    } else {
+        if (FUN_0095b2d0(&a.x, &b.x)) {
+            return;
+        }
+        p0.x = a.x;
+        p0.y = b.y;
+        p2.x = b.x;
+        p2.y = a.y;
+    }
+    NuMtxCopyInline(m, (f32 *)((char *)this + 0x160));
+    FUN_006f5cc0(0xc, 7, (struct PrimMtl *)mtl, (struct DLMtx *)m);
+    NuPrim2DAddUVInline(a.z, a.w);
+    NuPrim2DAddCLR(colour);
+    Unk0095b240(a.x, a.y, depth);
+    NuPrim2DAddUVInline(b.z, a.w);
+    NuPrim2DAddCLR(colour);
+    Unk0095b240(p2.x, p2.y, depth);
+    NuPrim2DAddUVInline(a.z, b.w);
+    NuPrim2DAddCLR(colour);
+    Unk0095b240(p0.x, p0.y, depth);
+    NuPrim2DAddUVInline(b.z, a.w);
+    NuPrim2DAddCLR(colour);
+    Unk0095b240(p2.x, p2.y, depth);
+    NuPrim2DAddUVInline(b.z, b.w);
+    NuPrim2DAddCLR(colour);
+    Unk0095b240(b.x, b.y, depth);
+    NuPrim2DAddUVInline(a.z, b.w);
+    NuPrim2DAddCLR(colour);
+    Unk0095b240(p0.x, p0.y, depth);
+    NuPrimFlushCount2();
+}
+
+void InteractiveDisplay::RenderRectangle(IDVEC2_s *pos, f32 a, f32 b, u32 *colour, numtl_s *mtl, f32 depth) const {
+    f64 width = g_unk00960870[0];
+    __declspec(align(16)) IDV4 e = *(IDV4 *)g_unk00960870;
+    IDVEC2_s *centre = pos;
+    f32 k = width / GetDisplayAspectRatio();
+    e.x = k * a;
+    e.y = e.y * b;
+    __declspec(align(16)) IDV4 half;
+    half.x = e.x * 0.5;
+    half.y = e.y * 0.5;
+    __declspec(align(16)) IDV4 min;
+    min.x = centre->x - half.x;
+    min.y = centre->y - half.y;
+    min.z = min.w = 0.0f;
+    half.x = e.x * 0.5;
+    half.y = e.y * 0.5;
+    e.x = centre->x + half.x;
+    e.y = centre->y + half.y;
+    e.z = e.w = 1.0f;
+    Unk005c47e0((IDVEC2_s *)&min, (IDVEC2_s *)&e, *colour, mtl, depth, 0);
+}
+
+// Mac order: RenderRectangle(VuVec const&, float, float, ...), RenderSquare.
+void InteractiveDisplay::RenderSquare(VuVec const &pos, f32 size, u32 const &colour, numtl_s *mtl, f32 depth) const {
+    RenderRectangle((IDVEC2_s *)&pos, size, size, (u32 *)&colour, mtl, depth);
+}
+
+// Mac: class VuVec; the clipper's operators (xyz only).
+struct __declspec(align(16)) ClipVec {
+    f32 x, y, z, w;
+
+    ClipVec operator-(const ClipVec &o) const {
+        ClipVec r;
+        r.x = x - o.x;
+        r.y = y - o.y;
+        r.z = z - o.z;
+        return r;
+    }
+
+    ClipVec operator*(f32 s) const {
+        ClipVec r;
+        r.x = x * s;
+        r.y = y * s;
+        r.z = z * s;
+        return r;
+    }
+
+    ClipVec operator/(f32 s) const {
+        ClipVec r;
+        f32 inv = 1.0f / s;
+        r.x = x * inv;
+        r.y = y * inv;
+        r.z = z * inv;
+        return r;
+    }
+
+    ClipVec operator+(const ClipVec &o) const {
+        ClipVec r;
+        r.x = o.x + x;
+        r.y = o.y + y;
+        r.z = o.z + z;
+        return r;
+    }
+
+    ClipVec &operator=(const ClipVec &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
+};
+
+i32 FUN_0095ba50(f32 *pa, f32 *pb) {
+    ClipVec &a = *(ClipVec *)pa;
+    ClipVec &b = *(ClipVec *)pb;
+    ClipVec d = b - a;
+    if ((a.x > 1.0f && b.x > 1.0f) || (a.y > 1.0f && b.y > 1.0f) || (a.x < 0.0f && b.x < 0.0f) || (a.y < 0.0f && b.y < 0.0f)) {
+        return 1;
+    }
+    if (a.y >= 0.0f && b.y < 0.0f) {
+        b = d * (0.0f - a.y) / (b.y - a.y) + a;
+    } else if (b.y >= 0.0f && a.y < 0.0f) {
+        a = d * (0.0f - b.y) / (a.y - b.y) + b;
+    } else if (a.y <= 1.0f && b.y > 1.0f) {
+        b = a + d * (1.0f - a.y) / (b.y - a.y);
+    } else if (b.y <= 1.0f && a.y > 1.0f) {
+        a = b + d * (1.0f - b.y) / (a.y - b.y);
+    } else if (a.x >= 0.0f && b.x < 0.0f) {
+        b = a + d * (0.0f - a.x) / (b.x - a.x);
+    } else if (b.x >= 0.0f && a.x < 0.0f) {
+        a = b + d * (0.0f - b.x) / (a.x - b.x);
+    } else if (a.x <= 1.0f && b.x > 1.0f) {
+        b = a + d * (1.0f - a.x) / (b.x - a.x);
+    } else if (b.x <= 1.0f && a.x > 1.0f) {
+        a = b + d * (1.0f - b.x) / (a.x - b.x);
+    } else {
+        return 0;
+    }
+    return 2;
+}
+
+void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, f32 width, i32 segs, void *mtl, u32 colour) {
+    if (!(r <= 0.0f)) {
+        i32 step = 0x10000 / segs;
+        FUN_006f5cc0(0xe, 5, (struct PrimMtl *)mtl, (struct DLMtx *)((char *)this + 0x160));
+        i32 a = 0;
+        i32 b = step;
+        do {
+            __declspec(align(16)) f32 p[4];
+            f32 q[4];
+            p[0] = c[0];
+            p[1] = c[1];
+            p[2] = c[2];
+            p[3] = c[3];
+            q[0] = c[0];
+            q[1] = c[1];
+            q[2] = c[2];
+            q[3] = c[3];
+            p[0] = (f64)(NuSinApprox((0x4000 - step) + b) * r) / GetDisplayAspectRatio() + p[0];
+            p[1] = NuSinApprox(a) * r + p[1];
+            q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
+            q[1] = NuSinApprox(b) * r + q[1];
+            if (FUN_0095ba50(p, q) != 1) {
+                NuPrim2DAddCLR(colour);
+                Unk0095b240(p[0], p[1], f22c);
+                NuPrim2DAddCLR(colour);
+                Unk0095b240(q[0], q[1], f22c);
+            }
+            a += step;
+            b += step;
+        } while (a < 0x10000);
+        NuPrimFlushCount2();
+    }
+}
+
+void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour) {
+    __declspec(align(16)) f32 m[16];
+    if (segs < 3) {
+        segs = 3;
+    }
+    NuMtxCopyInline(m, (f32 *)((char *)this + 0x160));
+    FUN_006f5cc0(0xc, 5, (struct PrimMtl *)mtl, (struct DLMtx *)m);
+    i32 step = 0x10000 / segs;
+    i32 a = 0;
+    i32 b = step;
+    do {
+        __declspec(align(16)) f32 cc[4];
+        __declspec(align(16)) f32 p[4];
+        __declspec(align(16)) f32 q[4];
+        cc[0] = c->x;
+        cc[1] = c->y;
+        cc[2] = c->z;
+        cc[3] = c->w;
+        p[0] = c->x;
+        p[1] = c->y;
+        p[2] = c->z;
+        p[3] = c->w;
+        q[0] = c->x;
+        q[1] = c->y;
+        q[2] = c->z;
+        q[3] = c->w;
+        p[0] = (f64)(NuSinApprox((0x4000 - step) + b) * r) / GetDisplayAspectRatio() + p[0];
+        p[1] = NuSinApprox(a) * r + p[1];
+        q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
+        q[1] = NuSinApprox(b) * r + q[1];
+        __declspec(align(16)) IDV4 pb = *(IDV4 *)p;
+        __declspec(align(16)) IDV4 qb = *(IDV4 *)q;
+        if (FUN_0095ba50(cc, p) == 0 || FUN_0095ba50(cc, q) == 0) {
+            p[0] = pb.x;
+            p[1] = pb.y;
+            p[2] = pb.z;
+            p[3] = pb.w;
+            q[0] = qb.x;
+            q[1] = qb.y;
+            q[2] = qb.z;
+            q[3] = qb.w;
+        }
+        __declspec(align(16)) f32 out0[4];
+        NuPrim2DAddCLR(colour);
+        ((IDProj *)this)->Unk0095afb0(out0, cc[0], cc[1], f22c);
+        (*g_unk029dcd34)->x = out0[0];
+        (*g_unk029dcd34)->y = out0[1];
+        (*g_unk029dcd34)->z = out0[2];
+        (*g_unk029dcd34)++;
+        g_unk029dcd38++;
+        __declspec(align(16)) f32 out1[4];
+        NuPrim2DAddCLR(colour);
+        ((IDProj *)this)->Unk0095afb0(out1, p[0], p[1], f22c);
+        (*g_unk029dcd34)->x = out1[0];
+        (*g_unk029dcd34)->y = out1[1];
+        (*g_unk029dcd34)->z = out1[2];
+        (*g_unk029dcd34)++;
+        g_unk029dcd38++;
+        __declspec(align(16)) f32 out2[4];
+        NuPrim2DAddCLR(colour);
+        ((IDProj *)this)->Unk0095afb0(out2, q[0], q[1], f22c);
+        (*g_unk029dcd34)->x = out2[0];
+        (*g_unk029dcd34)->y = out2[1];
+        (*g_unk029dcd34)->z = out2[2];
+        (*g_unk029dcd34)++;
+        g_unk029dcd38++;
+        a += step;
+        b += step;
+    } while (a < 0x10000);
+    NuPrimFlushCount2();
+}
+
+void FUN_0095c420(i32 unused, f32 *dir, f32 *p1, f32 *p2) {
+    f32 t;
+    __declspec(align(16)) f32 v[3];
+    p2[2] = p1[2];
+    t = p1[1] + p2[1];
+    t = t * 0.5;
+    t = (t - p2[1]) / dir[1];
+    v[0] = dir[0] * t;
+    v[1] = dir[1] * t;
+    v[2] = dir[2] * t;
+    p2[0] = p2[0] + v[0];
+    p2[1] = p2[1] + v[1];
+    p2[2] = p2[2] + v[2];
+    v[0] = dir[0] * t;
+    v[1] = dir[1] * t;
+    v[2] = dir[2] * t;
+    p1[0] = p1[0] - v[0];
+    p1[1] = p1[1] - v[1];
+    p1[2] = p1[2] - v[2];
+}
+
+struct __declspec(align(16)) IDVec {
+    f32 x, y, z, w;
+
+    IDVec operator*(f32 s) const {
+        IDVec r;
+        f32 rx = x * s;
+        f32 ry = y * s;
+        f32 rz = z * s;
+        r.x = rx;
+        r.y = ry;
+        r.z = rz;
+        return r;
+    }
+
+    IDVec &operator+=(const IDVec &o) {
+        x += o.x;
+        y += o.y;
+        z += o.z;
+        return *this;
+    }
+
+    IDVec &operator-=(const IDVec &o) {
+        x -= o.x;
+        y -= o.y;
+        z -= o.z;
+        return *this;
+    }
+
+    void SetCopy(const f32 *src) {
+        x = src[0];
+        y = src[1];
+        z = src[2];
+        w = src[3];
+    }
+};
+
+__forceinline void AddLineVertex(IDProj *proj, u32 colour, f32 x, f32 y, f32 z) {
+    f32 out[4];
+    NuPrim2DAddCLR(colour);
+    proj->Unk0095afb0(out, x, y, z);
+    (*g_unk029dcd34)->x = out[0];
+    (*g_unk029dcd34)->y = out[1];
+    (*g_unk029dcd34)->z = out[2];
+    (*g_unk029dcd34)++;
+    g_unk029dcd38++;
+}
+
+// Draws a thick line strip: per segment, two triangles offset sideways by
+// width.
+void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl, u32 colour, i32 closed, i32 aspect,
+                                     f32 *cap_a, f32 *cap_b) {
+    i32 started = 0;
+    f32 *p = pts;
+    for (i32 i = 0;; i++, p += 4) {
+        i32 last = count;
+        if (!closed) {
+            last = count - 1;
+        }
+        if (i >= last) {
+            break;
+        }
+        IDVec a;
+        IDVec b;
+        a.SetCopy(p);
+        b.SetCopy(pts + ((i + 1) % count) * 4);
+        if (FUN_0095ba50(&b.x, &a.x) == 1) {
+            continue;
+        }
+        IDVec d;
+        d.x = b.x - a.x;
+        d.y = b.y - a.y;
+        d.z = b.z - a.z;
+        if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f) {
+            continue;
+        }
+        NuVecNorm((nuvec_s *)&d.x, (nuvec_s *)&d.x);
+        d.w = 1.0f;
+        IDVec dir = d;
+        if (aspect) {
+            dir.x = (f64)d.x / GetDisplayAspectRatio();
+            a += dir * width;
+            b += dir * width;
+            dir.x = GetDisplayAspectRatio() * dir.x;
+        }
+        f32 k = dir.x;
+        IDVec a2 = a;
+        IDVec b2 = b;
+        dir.x = dir.y * -1.0;
+        dir.y = k;
+        dir.x = (f64)dir.x / GetDisplayAspectRatio();
+        a -= dir * width;
+        b -= dir * width;
+        a2 += dir * width;
+        b2 += dir * width;
+        if (cap_a) {
+            FUN_0095c420((i32)cap_a, &d.x, &a.x, &a2.x);
+        }
+        if (cap_b) {
+            FUN_0095c420((i32)cap_b, &d.x, &b.x, &b2.x);
+        }
+        if (!started) {
+            FUN_006f5cc0(0xc, 5, (struct PrimMtl *)mtl, (struct DLMtx *)((char *)this + 0x160));
+            started = 1;
+        }
+        f32 z = f22c;
+        AddLineVertex((IDProj *)this, colour, a2.x, a2.y, z);
+        AddLineVertex((IDProj *)this, colour, a.x, a.y, z);
+        AddLineVertex((IDProj *)this, colour, b.x, b.y, z);
+        AddLineVertex((IDProj *)this, colour, a2.x, a2.y, z);
+        AddLineVertex((IDProj *)this, colour, b.x, b.y, z);
+        AddLineVertex((IDProj *)this, colour, b2.x, b2.y, z);
+    }
+    if (started) {
+        NuPrimFlushCount2();
+    }
+}
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+
+void *InteractiveDisplay::GetCharacterIconMaterial(WORLDINFO_s *world, i32 character, i32 alt) const {
+    void *mtl = 0;
+    i32 index = ((CHARACTERDATA_s *)CDataList)[character].icon_special;
+    if (alt) {
+        index++;
+    }
+    if (index != -1 && NuSpecialExistsFn(&world->lev_objs[index].special)) {
+        mtl = NuSpecialGetMtl(&world->lev_objs[index].special, 0);
+    }
+    return mtl;
+}
+
+void *InteractiveDisplay::GetFrameMaterial(WORLDINFO_s *world, i32 index) const {
+    void *mtl = 0;
+    if (index > -1 && NuSpecialExistsFn(&world->lev_objs[index].special)) {
+        mtl = NuSpecialGetMtl(&world->lev_objs[index].special, 0);
+    }
+    return mtl;
+}
+
+struct Unk00512cf0Mtl;
+u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, Unk00512cf0Mtl *mtl, i32 flag);
+
+void InteractiveDisplay::Unk0095cbe0(i32 slot, f32 x, f32 y, f32 depth, f32 h, i32 frame, f32 alpha, f32 alpha2, i32 u0, i32 u1) {
+    if (WORLD != 0) {
+        u8 a = (u8)(alpha * 255.0);
+        f32 hh = h * 0.5;
+        f32 w = hh / GetDisplayAspectRatio();
+        IDVEC2_s pos;
+        IDVEC2_s size;
+        pos.x = x - w;
+        pos.y = y - hh;
+        pos.z = 0.0f;
+        pos.w = 0.0f;
+        size.x = w + x;
+        size.y = hh + y;
+        size.z = 1.0f;
+        size.w = 1.0f;
+        void *m = GetFrameMaterial(WORLD, frame);
+        if (m != 0) {
+            Unk005c47e0(&pos, &size, Unk_00512cf0(0xff, 0xff, 0xff, (u8)(alpha2 * 255.0), (Unk00512cf0Mtl *)m, 0), (numtl_s *)m, depth, 0);
+        }
+        i32 idx = *(i16 *)((char *)(CHARACTERDATA_s *)CDataList + slot * 0x48 + 0x16);
+        if (idx != -1) {
+            LEVEL_OBJECT_RUNTIME_s **pp = &WORLD->lev_objs;
+            i32 off = idx * 16;
+            if (NuSpecialExistsFn((nuhspecial_s *)((char *)*pp + off))) {
+                void *m2 = NuSpecialGetMtl((nuhspecial_s *)((char *)*pp + off), 0);
+                if (m2 != 0) {
+                    Unk005c47e0(&pos, &size, Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)m2, 0), (numtl_s *)m2, depth, 0);
+                }
+            }
+        }
+    }
+}
+
+class DynamicMaterialManager {
+  public:
+    numtl_s *GetMaterial(char const *a, char const *b, int c);
+    static i32 IsDynamicMaterial(numtl_s *mtl);
+    static DynamicMaterialManager m_oSingleton;
+};
+
+struct vufnt_s;
+extern "C" void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
+
+i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8, u8 p9, u8 wrap, i32 nodraw) {
+    char buf[128];
+    i32 count = 0;
+    if (str == 0) {
+        return 0;
+    }
+    if (wrap != 0) {
+        i32 len = NuStrLen(str);
+        IDV4 curv = *(IDV4 *)pos;
+        f32 *cur = &curv.x;
+        if (len > 0) {
+            i32 w = wrap;
+            do {
+                count++;
+                i32 n;
+                if (w < len) {
+                    n = w;
+                } else {
+                    n = len;
+                    if (len != w) {
+                        goto copy;
+                    }
+                }
+                {
+                    i32 k = n - 1;
+                    char c = str[n - 1];
+                    while (c != ' ' && k > 0) {
+                        k--;
+                        c = str[k];
+                    }
+                    if (k != 0) {
+                        n = k + 1;
+                    }
+                }
+            copy:
+                NuStrNCpy(buf, str, n + 1);
+                if (nodraw == 0) {
+                    RenderText(buf, cur, lh, p5, p6, p7, p8, p9, 0, 0);
+                }
+                len -= n;
+                cur[1] = cur[1] + lh;
+                str += n;
+            } while (len > 0);
+        }
+        return count;
+    }
+    __declspec(align(16)) IDV4 v = *(IDV4 *)pos;
+    __declspec(align(16)) f32 out[4];
+    __declspec(align(16)) f32 m[16];
+    v.z = f22c;
+    ((IDProj *)this)->Unk0095ad50(out, &v.x);
+    NuMtxCopyInline(m, (f32 *)this + 0x48);
+    m[12] = out[0];
+    m[13] = out[1];
+    m[14] = out[2];
+    m[15] = 1.0f;
+    f32 s = GetTextScaleMultiplier() * *(f32 *)((char *)this + 0xa0) * lh;
+    if (nodraw == 0) {
+        DynamicMaterialManager::IsDynamicMaterial(0);
+        MatrixText(InteractiveDisplayQFont3DZ, str, 0.0f, 0.0f, 0.0f, s, s, p5, (((p9 << 8 | p8) << 8) | p7) << 8 | p6, (numtx_s *)m, 0);
+    }
+    return 1;
+}
+
+struct NearestPlayerView {
+    char pad0[0xb0];
+    NUVEC pos;
+    f32 NearestPlayerDist();
+};
+
+f32 NearestPlayerView::NearestPlayerDist() {
+    f32 a = 0.0f;
+    __declspec(align(16)) NUVEC p;
+    if (Player[0]) {
+        __declspec(align(16)) NUVEC d;
+        p = Player[0]->position;
+        NuVecSubInline(&d.x, &pos.x, &p.x);
+        a = NuFsqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+    }
+    if (Player[1]) {
+        __declspec(align(16)) NUVEC d;
+        p = Player[1]->position;
+        NuVecSubInline(&d.x, &pos.x, &p.x);
+        f32 b = NuFsqrt(NuVecDotInline(&d.x, &d.x));
+        if (Player[0]) {
+            a = a < b ? a : b;
+        } else {
+            a = b;
+        }
+    }
+    return a;
+}
+
+struct nucamera_s *NuCameraGetAxes(void);
+i32 FUN_0073c990(f64 v);
+
+struct __declspec(align(16)) Unk005c63c0V {
+    f32 x, y, z, w;
+};
+
+void __stdcall FUN_005c63c0(f32 *m, f32 *out);
+
+i32 InteractiveDisplay::IsVisible() const {
+    if (WORLD == 0) {
+        return 0;
+    }
+    if (NuStrICmp(level_name, (char *)WORLD) != 0) {
+        return 0;
+    }
+    if (i228 == 0) {
+        return 0;
+    }
+    if (i224 == 0) {
+        return 0;
+    }
+    if ((v200.x < -1.0f && v210.x < -1.0f) || (v200.x > 1.0f && v210.x > 1.0f) || (v200.y < -1.0f && v210.y < -1.0f) ||
+        (v200.y > 1.0f && v210.y > 1.0f) || (v200.z < 0.0f && v210.z < 0.0f) || (v200.z > 1.0f && v210.z > 1.0f)) {
+        return 0;
+    }
+    return 1;
+}
+
+void InteractiveDisplay::UpdateWhiteNoise(f32 dt) {
+    if (GetUsesWhiteNoise()) {
+        for (i32 i = 0; i < 50; i++) {
+            noise[i] = 0;
+            if (!(f334 < 1.0f && NuRandFloat() > f334)) {
+                noise[i] = (i32)(NuRandInt() >> 25) * 64 / 128 + 64;
+            }
+        }
+    }
+}
+
+struct IDSTROBEMTL_s {
+    u8 pad0[0x54];
+    f32 r, g, b;
+};
+
+// Vertex colour tinted by the material unless it is dynamic.
+static __forceinline u32 TintedColour(IDSTROBEMTL_s *m, u8 r, u8 g, u8 b, u8 a) {
+    i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)m);
+    if (m != 0 && !dyn) {
+        r = (u8)(r * m->r);
+        g = (u8)(g * m->g);
+        b = (u8)(b * m->b);
+    }
+    return ((a << 8 | b) << 8 | g) << 8 | r;
+}
+
+void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
+    if (GetUsesWhiteNoise()) {
+        u8 a = (u8)(alpha * 128.0);
+        f32 y = 0.0f;
+        for (i32 i = 0; i < 50; i++, y = y + (f64)0.02f) {
+            if (noise[i] != 0) {
+                u16 s = noise[i];
+                IDSTROBEMTL_s *m = (IDSTROBEMTL_s *)white_noise_mtl;
+                u32 colour = TintedColour(m, (u8)s, (u8)s, (u8)s, a);
+                IDVEC2_s pos;
+                IDVEC2_s size;
+                pos.x = 0.0f;
+                pos.y = y;
+                pos.z = 0.0f;
+                pos.w = y;
+                size.x = pos.x + 1.0;
+                f32 h = pos.y + (f64)0.02f;
+                size.y = h;
+                size.z = pos.z + (f64)0.02f;
+                size.w = h;
+                Unk005c47e0(&pos, &size, colour, (numtl_s *)white_noise_mtl, f22c, 0);
+            }
+        }
+    }
+}
+
+void InteractiveDisplay::RenderBackground(u8 p2, u8 p3, u8 p4, numtl_s *mtl) {
+    if (mtl == 0) {
+        mtl = (numtl_s *)mtl_a;
+    }
+    u8 a = (u8)(f234 * 128.0);
+    u32 colour = TintedColour((IDSTROBEMTL_s *)mtl, p2, p3, p4, a);
+    IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+    IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
+    Unk005c47e0(&pos, &size, colour, mtl, f22c, 0);
+}
+
+void InteractiveDisplay::RenderOverlay() {
+    if (mtl_b->tid != 0) {
+        u8 a = (u8)(f234 * 128.0);
+        u32 colour = TintedColour((IDSTROBEMTL_s *)mtl_b, 128, 128, 128, a);
+        IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+        IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
+        Unk005c47e0(&pos, &size, colour, (numtl_s *)mtl_b, f22c, 0);
+        f22c = f22c + (f64)0.05f;
+    }
+}
+
+void InteractiveDisplay::RenderInterlacePattern() {
+    if (GetUsesInterlacePattern()) {
+        u32 colour = TintedColour((IDSTROBEMTL_s *)interlace_mtl, 128, 128, 128, g_unk00960880);
+        IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+        IDVEC2_s size = {1.0f, 1.0f, 1.0f, 100.0f};
+        Unk005c47e0(&pos, &size, colour, (numtl_s *)interlace_mtl, f22c, 0);
+        f22c = f22c + (f64)0.05f;
+    }
+}
+
+// (f64)1.2f in the original's constant pool; a literal narrows to a dword load.
+
+void InteractiveDisplay::RenderStrobePattern() {
+    u32 colour = TintedColour((IDSTROBEMTL_s *)strobe_mtl, 16, 16, 16, 4);
+    f32 t = -0.2f;
+    do {
+        IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+        IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
+        f32 y = t + f238;
+        pos.y = y;
+        size.y = y + (f64)0.075f;
+        Unk005c47e0(&pos, &size, colour, (numtl_s *)strobe_mtl, f22c, 0);
+        t = t + (f64)0.2f;
+    } while (t < 1.2000000029802322);
+}
+
+void InteractiveDisplay::UpdateBackgroundAlpha(f32 dt) {
+    f234 = 1.0f;
+}
+
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+
+void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
+    IDVEC2_s v;
+    IDVEC2_s tg;
+    IDVEC2_s u;
+    if (i228 == 0) {
+        return;
+    }
+    tg.x = v100.x;
+    tg.y = v100.y;
+    tg.z = v100.z;
+    if (fa0 > 0.001f && f9c > 0.001f) {
+        f32 t = ((NUVEC4 *)&sub0d0)->Length();
+        f32 s1;
+        t = t > 0.01f ? t : 0.01f;
+        s1 = NuSinApprox(0x4000 - (i32)((f32)(((f32 * (*)()) NuCameraGetAxes)()[16] * 0.5) * (f64)-10430.378f));
+        t = (f64)t / (NuSinApprox((i32)((f32)(((f32 * (*)()) NuCameraGetAxes)()[16] * 0.5) * (f64)10430.378f)) / s1 * 2.0);
+        IDVEC2_s s;
+        NuVecScaleInline(&s.x, e0, f220 * t);
+        NuVecAddInline(&u.x, f0, &s.x);
+        v.x = u.x;
+        v.y = u.y;
+        v.z = u.z;
+        v.w = u.w;
+    } else {
+        IDVEC2_s p;
+        f32 *sp = (f32 *)NuSpecialGetPos(&special90);
+        p.x = sp[0];
+        p.y = sp[1];
+        p.z = sp[2];
+        tg.x = p.x;
+        tg.y = p.y;
+        tg.z = p.z;
+        NuVec4Set(&v.x, pos[0], pos[1], pos[2], 1.0f);
+        NuVecSubInline(&v.x, &v.x, &p.x);
+        NuVec4NormInline(&v.x, &v.x);
+        NuVecAddInline(&v.x, &p.x, &v.x);
+    }
+    if (IsCameraTransitioning()) {
+        f32 t = 1.0f < f338 / 1.0f ? 1.0f : f338 / 1.0f;
+        t = IsInteractiveMode() ? 1.0f - t : t;
+        IDVEC2_s to;
+        IDVEC2_s from;
+        IDVEC2_s dt;
+        IDVEC2_s st;
+        IDVEC2_s nt;
+        IDVEC2_s df;
+        IDVEC2_s sf;
+        IDVEC2_s nf;
+        to.x = target[0];
+        to.z = target[2];
+        from.x = pos[0];
+        from.y = pos[1];
+        from.z = pos[2];
+        dt.x = to.x - tg.x;
+        dt.z = to.z - tg.z;
+        st.x = dt.x * t;
+        st.z = dt.z * t;
+        nt.x = tg.x + st.x;
+        nt.z = tg.z + st.z;
+        tg.x = nt.x;
+        tg.z = nt.z;
+        NuVecSubInline(&df.x, &from.x, &v.x);
+        NuVecScaleInline(&sf.x, &df.x, t);
+        NuVecAddInline(&nf.x, &v.x, &sf.x);
+        v.x = nf.x;
+        v.y = nf.y;
+        v.z = nf.z;
+        tg.y = v.y;
+    }
+    *(nuvec_s *)pos = *(nuvec_s *)&v.x;
+    *(nuvec_s *)target = *(nuvec_s *)&tg.x;
+}
+
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
+VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, variptr_u *buf, variptr_u *buf_end);
+extern vufnt_s *QFont2D;
+
+extern "C" struct numtx_s vumtx_identity;
+
+void __fastcall Unk_0095e060(f32 *dst) {
+    NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
+}
+
+void InteractiveDisplay::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
+    if (InteractiveDisplayQFont3DZ == 0 && QFont2D != 0) {
+        InteractiveDisplayQFont3DZ = NuQFntDuplicate(QFont2D, 0x4c, 2, buf, end);
+    }
+    if (GetUsesWhiteNoise()) {
+        white_noise_mtl = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 4);
+    }
+    if (GetUsesStrobePattern()) {
+        strobe_mtl = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 6);
+    }
+    if (GetUsesInterlacePattern()) {
+        interlace_mtl =
+            (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial("stuff/interactivedisplay/common/interlacepattern", level_name, 5);
+    }
+    mtl_a = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(texture_name_a, level_name, 1);
+    if (GetUsesOverlayTexture()) {
+        mtl_b = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(texture_name_b, level_name, 7);
+    }
+    f238 = 0.0f;
+    i224 = 0;
+    i228 = 0;
+    f338 = 1000.0f;
+    i33c = 0;
+    f220 = 1.0f;
+    f334 = 1.0f;
+}
+
+void InteractiveDisplay::InitializeLevel(WORLDINFO_s *world) {
+    if (NuStrICmp((char *)world, level_name) == 0) {
+        if (GetUsesInterlacePattern() && interlace_mtl != 0) {
+            interlace_mtl->tid =
+                HiresTextureManager::m_oSingleton.GetTexture_Internal("stuff/interactivedisplay/common/interlacepattern", world);
+            NuMtlUpdate((numtl_s *)interlace_mtl);
+        }
+        if (mtl_a != 0) {
+            mtl_a->tid = HiresTextureManager::m_oSingleton.GetTexture_Internal(texture_name_a, world);
+            NuMtlUpdate((numtl_s *)mtl_a);
+        }
+        if (mtl_b != 0) {
+            mtl_b->tid = HiresTextureManager::m_oSingleton.GetTexture_Internal(texture_name_b, world);
+            NuMtlUpdate((numtl_s *)mtl_b);
+        }
+        i224 = 0;
+        i228 = Unk00959840(world);
+        f338 = 1000.0f;
+        i33c = 0;
+        f334 = 1.0f;
+    }
+}
+
+void InteractiveDisplay::Unk0095e0b0(f32 *a, f32 *b, f32 f, i32 c, void *d, f32 *e, f32 *g) {
+    __declspec(align(16)) f32 v[8];
+    v[0] = a[0];
+    v[1] = a[1];
+    v[2] = a[2];
+    v[3] = a[3];
+    v[4] = b[0];
+    v[5] = b[1];
+    v[6] = b[2];
+    v[7] = b[3];
+    Unk005c5660(v, 2, 1, f, 1.0f, d, c, 0, 0, e, g);
+}
+
+void InteractiveDisplay::Render() {
+    RenderWhiteNoise(1.0f);
+}
+
+extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
+extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+void GetUnk716ae0(nuvec_s *out);
+
+struct IDU4 {
+    u32 a, b, c, d;
+};
+
+// Mac: class VuVec (16 bytes, 16-aligned) and its inline operators, as far as
+// they are used here.
+struct __declspec(align(16)) VuVec {
+    f32 x, y, z, w;
+
+    VuVec() {
+    }
+
+    VuVec(f32 x, f32 y, f32 z, f32 w) {
+        NuVec4Set(&this->x, x, y, z, w);
+    }
+
+    VuVec &operator=(const VuVec &v) {
+        NuVec4Copy(&x, (f32 *)&v.x);
+        return *this;
+    }
+
+    VuVec operator+(const VuVec &v) const {
+        VuVec r;
+        NuVecAddInline(&r.x, (f32 *)&x, (f32 *)&v.x);
+        return r;
+    }
+
+    VuVec operator-(const VuVec &v) const {
+        VuVec r;
+        NuVecSubInline(&r.x, (f32 *)&x, (f32 *)&v.x);
+        return r;
+    }
+
+    VuVec operator*(f32 s) const {
+        VuVec r;
+        NuVecScaleInline(&r.x, (f32 *)&x, s);
+        return r;
+    }
+
+    VuVec operator^(const VuVec &v) const {
+        VuVec r;
+        NuVecCrossInline(&r.x, (f32 *)&x, (f32 *)&v.x);
+        return r;
+    }
+
+    VuVec operator*(const numtx_s &m) const {
+        VuVec r;
+        NuVecMtxTransformInline(&r.x, (f32 *)&x, (f32 *)&m);
+        return r;
+    }
+
+    VuVec &operator*=(f32 s) {
+        NuVecScaleInline(&x, &x, s);
+        return *this;
+    }
+
+    f32 Dot(const VuVec &v) const {
+        return NuVecDotInline((f32 *)&x, (f32 *)&v.x);
+    }
+
+    f32 LengthSq() const {
+        return NuVecMagSqrInline((f32 *)&x);
+    }
+
+    f32 Length() const {
+        return NuFsqrt(LengthSq());
+    }
+
+    void Normalise() {
+        NuVec4NormInline(&x, &x);
+    }
+};
+
+struct __declspec(align(16)) VuMtx {
+    f32 m[16];
+
+    VuMtx() {
+    }
+
+    VuMtx(const f32 *s) {
+        NuMtxCopyInline(m, (f32 *)s);
+    }
+
+    VuMtx operator*(const VuMtx &b) const {
+        VuMtx r;
+        MtxMulAffineUnk005c3b60(r.m, (f32 *)m, (f32 *)b.m);
+        return r;
+    }
+
+    VuMtx &operator=(const VuMtx &s) {
+        NuMtxCopyInline(m, (f32 *)s.m);
+        return *this;
+    }
+
+    void SetRotX(i32 angle) {
+        f32 c = NuCosApprox(angle);
+        f32 s = NuSinApprox(angle);
+        m[0] = 1.0f;
+        m[1] = 0.0f;
+        m[2] = 0.0f;
+        NuVec4Set(m + 4, 0.0f, c, s, m[7]);
+        NuVec4Set(m + 8, 0.0f, -s, c, m[11]);
+    }
+
+    void SetRotY(i32 angle) {
+        f32 c = NuCosApprox(angle);
+        f32 s = NuSinApprox(angle);
+        m[0] = c;
+        m[1] = 0.0f;
+        m[2] = -s;
+        NuVec4Set(m + 4, 0.0f, 1.0f, 0.0f, m[7]);
+        NuVec4Set(m + 8, s, 0.0f, c, m[11]);
+    }
+};
+
+// NuACos of nutrig, inlined.
+static inline i16 NuACosInline(f32 cos) {
+    return 0x4000 - NuASin(cos);
+}
+
+// A 16-byte vector member viewed as the class.
+#define IDV(v) (*(VuVec *)(v))
+
+// Rebuilds the in-game screen quad: transforms the four corners of the
+// special's bounds, derives the edge/normal vectors, the camera facing flag
+// and the yaw/pitch matrix that places the surface in view space.
+void InteractiveDisplay::UpdateInGameSurfaceData() {
+    VuVec P[4];
+    VuVec Q[4];
+    i32 i;
+    if (i228 != 0) {
+        NuSpecialGetBounds(&special90, &P[3].x, &P[1].x);
+        P[2] = P[1];
+        P[2].y = P[3].y;
+        P[0] = P[3];
+        P[0].y = P[1].y;
+        *(numtx_s *)m160 = *(numtx_s *)NuSpecialGetDrawMtx(&special90);
+    } else {
+        FUN_005c63c0(&P[0].x, m160);
+    }
+    for (i = 0; i < 4; i++) {
+        P[i].w = 1.0f;
+        Q[i] = P[i] * *(numtx_s *)m160;
+    }
+    IDV(v1b0) = i230 != 0 ? P[1] : P[0];
+    IDV(v1c0) = P[1] - P[0];
+    IDV(v1d0) = P[3] - P[0];
+    IDV(vb0) = i230 != 0 ? Q[1] : Q[0];
+    IDV(vc0) = Q[1] - Q[0];
+    IDV(&sub0d0) = Q[3] - Q[0];
+    if (i230 != 0) {
+        IDV(v1c0) *= -1.0f;
+        IDV(vc0) *= -1.0f;
+    }
+    IDV(f0) = IDV(vb0) + (IDV(vc0) + IDV(&sub0d0)) * 0.5f;
+    IDV(&v100) = IDV(f0);
+    VuVec cam;
+    GetUnk716ae0((nuvec_s *)&cam);
+    IDV(v1e0) = IDV(v1c0) ^ IDV(v1d0);
+    IDV(v1e0).Normalise();
+    IDV(v110) = cam - IDV(vb0);
+    v110[3] = 1.0f;
+    IDV(e0) = IDV(vc0) ^ IDV(&sub0d0);
+    IDV(e0).Normalise();
+    i224 = IDV(e0).Dot(IDV(v110)) > 0.0f ? 1 : 0;
+    VuVec corner = IDV(&sub0d0) + (IDV(vb0) + IDV(vc0));
+    NuCameraTransformScreenClip((nuvec_s *)&v200.x, (nuvec_s *)vb0, 1, 0);
+    NuCameraTransformScreenClip((nuvec_s *)&v210.x, (nuvec_s *)&corner.x, 1, 0);
+    f1a0 = IDV(v1d0).Length();
+    fa0 = IDV(&sub0d0).Length();
+    f9c = IDV(vc0).Length();
+    VuVec n(e0[0], 0.0f, e0[2], 1.0f);
+    n.Normalise();
+    i32 yaw = NuACosInline(n.Dot(IDV(g_unk009607d0)));
+    yaw = (e0[2] < 0.0f ? 1 : -1) * yaw - 0x4000;
+    VuMtx yaw_mtx(((f32 *)&vumtx_identity));
+    yaw_mtx.SetRotY(yaw);
+    f32 cos_pitch = IDV(e0).Dot(n);
+    i32 pitch = NuACosInline(cos_pitch);
+    pitch = (e0[1] > 0.0f ? 1 : -1) * pitch;
+    VuMtx pitch_mtx(((f32 *)&vumtx_identity));
+    pitch_mtx.SetRotX(pitch);
+    *(VuMtx *)m120 = pitch_mtx * yaw_mtx;
+    VuMtx local;
+    VuMtx inverse;
+    NuMtxCopyInline(local.m, m160);
+    *(IDU4 *)&local.m[12] = *(IDU4 *)g_unk00960820;
+    local.m[15] = 1.0f;
+    NuMtxTranspose((numtx_s *)inverse.m, (numtx_s *)local.m);
+    IDV(v1f0) = IDV(v110) * *(numtx_s *)inverse.m;
+    if (IsInteractiveMode() != 0 || (IsCameraTarget() != 0 && IsCameraTransitioning() == 0)) {
+        VuVec origin;
+        origin = IDV(m160 + 12);
+        VuVec world;
+        world = IDV(v1f0) * *(numtx_s *)m160;
+        f32 dy = world.y - origin.y;
+        v1f0[1] += v110[1] - dy;
+    }
+}
+
+void InteractiveDisplay::Update(f32 dt) {
+    UpdateInGameSurfaceData();
+    f234 = 1.0f;
+    UpdateWhiteNoise(dt);
+    if (GetUsesStrobePattern()) {
+        f238 += dt * 0.2f;
+        f238 = f238 > 0.2f ? 0.0f : f238;
+    }
+    if (IsInteractiveMode() != i33c) {
+        f338 = 0.0f;
+        i33c = IsInteractiveMode();
+    } else {
+        f338 += dt;
+    }
+}
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_3_players_unk(f32 *v, f32 a, i32 i) {
+    v[48] = NuVecMagInline(v);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005c3e70(f32 *v, i32 i) {
+    NuPrim2DAddUVInline(v[0], v[1]);
+    NuPrim2DAddXYZInline(v[0], v[1], v[2]);
+}
+
+extern i32 pause_i_pad;
+extern i32 g_unk00960480;
+extern i32 g_unk009604a8;
+extern i32 g_unk009604c0;
+extern i32 g_unk009604e0;
+extern i32 LEGOCONTEXT_SUPERCARRY;
+extern i32 g_unk00960514;
+extern i32 g_unk00960518;
+extern i32 LEGOCONTEXT_SPECIALMOVE;
+extern i32 g_unk00960574;
+extern i32 g_unk0096058c;
