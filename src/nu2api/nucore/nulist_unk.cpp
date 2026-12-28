@@ -80,3 +80,28 @@ NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node) {
     }
     return list->head;
 }
+
+extern "C" {
+
+    //@KEEP
+    int NuListCheck(NULISTHDR *list) {
+        int count = 0;
+        for (NULISTLNK *node = list->head; node != NULL; node = node->next) {
+            count++;
+        }
+        return count;
+    }
+
+    //@KEEP
+    void NuListInsert(NULISTHDR *list, NULISTLNK *node) {
+        node->next = list->head;
+        node->prev = NULL;
+        if (list->head != NULL) {
+            list->head->prev = node;
+        }
+        if (list->tail == NULL) {
+            list->tail = node;
+        }
+        list->head = node;
+    }
+}

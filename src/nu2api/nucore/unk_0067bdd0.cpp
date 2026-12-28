@@ -267,3 +267,210 @@ extern int g_nuFileUnk0b038a4;
 extern NuFileUnk0b00878 g_nuFileUnk0b00878[256];
 
 extern int g_nuFileUnk0b038a4;
+
+int NuStrLen(const char *s);
+
+char *NuStrStr(char *haystack, const char *needle);
+
+void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
+
+// Same range tests as NuToUpper above (ASCII plus the Latin-1 letters).
+#define NU_IS_LOWER(c) ((unsigned char)((c) - 'a') <= 'z' - 'a' || (unsigned char)(c) >= 0xe0)
+
+inline int NuStrICmp(const char *a, const char *b) {
+    if (!a) {
+        return -1;
+    }
+    if (!b) {
+        return 1;
+    }
+    char ca;
+    char cb;
+    do {
+        ca = *a;
+        if (NU_IS_LOWER(ca)) {
+            ca -= 0x20;
+        }
+        cb = *b;
+        if (NU_IS_LOWER(cb)) {
+            cb -= 0x20;
+        }
+        if (ca > cb) {
+            return 1;
+        }
+        if (ca < cb) {
+            return -1;
+        }
+        a++;
+        b++;
+    } while (ca && cb);
+    return 0;
+}
+
+struct NUDATOPENFILEINFO {
+    int dat_file; // 0x0
+    int info_idx; // 0x4
+    __int64 pos;  // 0x8
+};
+
+struct NUDATHDR;
+
+struct NUDATFILEINFO {
+    int i0;
+    int i4;
+    int len; // 0x8
+    int ic;
+};
+
+struct NUDFNODE {
+    short child_idx;   // 0x0
+    short sibling_idx; // 0x2
+    char *name;        // 0x4
+};
+
+struct NUDATHDR {
+    int version;
+    int file_count;
+    NUDATFILEINFO *file_info;        // 0x8
+    int tree_node_count;             // 0xc
+    NUDFNODE *file_tree;             // 0x10
+    int leaf_names_len;              // 0x14
+    char *leaf_names;                // 0x18
+    unsigned int *hash_idxs;         // 0x1c
+    int hash_count;                  // 0x20
+    int hashes_len;                  // 0x24
+    char *hashes;                    // 0x28
+    NUDATOPENFILEINFO open_files[8]; // 0x30
+    short unknown;                   // 0xb0
+    short mode;                      // 0xb2
+    int unknown2;                    // 0xb4
+    int unknown3;                    // 0xb8
+    char *name;                      // 0xbc
+};
+
+int NuDatFileFindHash(NUDATHDR *header, char *name);
+
+void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
+
+static int NuStrCpy(char *dst, const char *src) {
+    char *start = dst;
+    if (src) {
+        while (*src) {
+            *dst++ = *src++;
+        }
+    }
+    *dst = 0;
+    return dst - start;
+}
+
+int NuDatFileFindTree(NUDATHDR *header, char *name) {
+    char buf[256];
+    char *backslash;
+    int node_idx;
+
+    if (*name == '@') {
+        name = name + 4;
+    }
+    NuStrCpy(buf, name);
+    NuFileUpCase(0, buf);
+    name = buf;
+    if (header->file_tree == 0) {
+        return NuDatFileFindHash(header, name);
+    }
+    node_idx = header->file_tree->child_idx;
+    backslash = NuStrStr(name, "\\");
+    if (backslash != 0) {
+        *backslash = '\0';
+    }
+    do {
+        if (NuStrICmp(header->file_tree[node_idx].name, name) == 0) {
+            if (backslash == 0) {
+                if (header->file_tree[node_idx].child_idx <= 0) {
+                    return -header->file_tree[node_idx].child_idx;
+                }
+                return -1;
+            }
+            node_idx = header->file_tree[node_idx].child_idx;
+            name = backslash + 1;
+            backslash = NuStrStr(name, "\\");
+            if (backslash != 0) {
+                *backslash = '\0';
+            }
+        } else {
+            node_idx = header->file_tree[node_idx].sibling_idx;
+        }
+    } while (node_idx != 0);
+    return -1;
+}
+
+typedef struct nufilepakhdr_s {
+    u32 type;
+    u32 item_count;
+    u32 file_size;
+    u32 checksum;
+    u32 flags;
+    u32 decrypted_checksum;
+} NUFILEPAKHDR;
+
+typedef struct nufilepakitemattr_s {
+    u32 required : 1;
+    u32 removed : 1;
+} NUFILEPAKITEMATTR;
+
+typedef struct nufilepakitem_s {
+    i32 name_offset;
+    i32 data_offset;
+    i32 size;
+    i32 alignment;
+    NUFILEPAKITEMATTR attr;
+    void *pre_move_fn;
+    void *post_move_fn;
+} NUFILEPAKITEM;
+
+extern i32 fpk_err;
+
+static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
+    switch (hdr->type) {
+        case 0x12345678:
+            return (NUFILEPAKITEM *)((char *)hdr + 0xc);
+        default:
+            return (NUFILEPAKITEM *)((char *)hdr + 0x14);
+        case 0x1234567a:
+            return (NUFILEPAKITEM *)(hdr + 1);
+    }
+}
+
+i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
+    char buf[256];
+    NUFILEPAKITEM *items;
+    NUFILEPAKHDR *hdr;
+    i32 j;
+    u32 i;
+
+    hdr = (NUFILEPAKHDR *)hdr_ptr;
+    NuStrCpy(buf, item_name);
+    for (j = 0; j < NuStrLen(item_name); j++) {
+        if (buf[j] == '/') {
+            buf[j] = '\\';
+        } else if (buf[j] == '\\') {
+            buf[j] = '/';
+        }
+    }
+    fpk_err = 0;
+    items = GetItems(hdr);
+    for (i = 0; i < hdr->item_count; i++) {
+        if (NuStrICmp((char *)hdr + items[i].name_offset, item_name) == 0) {
+            if (items[i].attr.removed) {
+                return 0;
+            }
+            return i + 1;
+        }
+        if (NuStrICmp((char *)hdr + items[i].name_offset, buf) == 0) {
+            if (items[i].attr.removed) {
+                return 0;
+            }
+            return i + 1;
+        }
+    }
+    return 0;
+}

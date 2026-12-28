@@ -231,3 +231,160 @@ static void downheap(int i) {
 
 extern "C" unsigned char buffer[0x2000];
 extern unsigned int implode_origsize;
+
+// from saga nu2api/nucore/implode.cpp
+void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table) {
+    unsigned short symbol_count[17];
+    unsigned short masks[17];
+    unsigned short offsets[18];
+    unsigned int symbol;
+    int shift;
+    unsigned int length;
+    unsigned int i;
+    unsigned int j;
+    unsigned int k;
+    unsigned int unknown2;
+    unsigned int unknown3;
+    unsigned int unknown4;
+    unsigned short *cursor;
+
+    for (i = 1; i <= 0x10; i++) {
+        symbol_count[i] = 0;
+    }
+
+    for (i = 0; i < size; i++) {
+        symbol_count[len[i]]++;
+    }
+
+    offsets[1] = 0;
+
+    for (i = 1; i <= 0x10; i++) {
+        offsets[i + 1] = offsets[i] + (symbol_count[i] << (0x10 - i));
+    }
+
+    if (offsets[0x11] != 0) {
+        ImplodeError("Bad table");
+    }
+
+    shift = 0x10 - unknown;
+
+    for (i = 1; i <= unknown; i++) {
+        offsets[i] >>= shift;
+        masks[i] = 1 << (unknown - i);
+    }
+
+    for (; i <= 0x10; i++) {
+        masks[i] = 1 << (0x10 - i);
+    }
+
+    i = (int)offsets[unknown + 1] >> shift;
+    if (i != 0) {
+        for (j = 1 << unknown; i != j; i++) {
+            table[i] = 0;
+        }
+    }
+
+    unknown2 = size;
+    unknown3 = 1 << (0xf - unknown);
+
+    for (symbol = 0; symbol < size; symbol++) {
+        if ((length = len[symbol]) == 0) {
+            continue;
+        }
+
+        unknown4 = offsets[length] + masks[length];
+        if (length <= unknown) {
+            for (i = offsets[length]; i < unknown4; i++) {
+                table[i] = symbol;
+            }
+        } else {
+            j = offsets[length];
+            cursor = table + (j >> shift);
+
+            for (k = length - unknown; k != 0; k--) {
+                if (*cursor == 0) {
+                    implode_left[unknown2] = 0;
+                    implode_right[unknown2] = implode_left[unknown2];
+                    *cursor = unknown2;
+
+                    unknown2++;
+                }
+
+                if ((j & unknown3) != 0) {
+                    cursor = implode_right + *cursor;
+                } else {
+                    cursor = implode_left + *cursor;
+                }
+
+                j <<= 1;
+            }
+
+            *cursor = symbol;
+        }
+
+        offsets[length] = unknown4;
+    }
+}
+
+static void make_code(int n, unsigned char len[], unsigned short code[]) {
+    int i;
+    unsigned short start[18];
+
+    start[1] = 0;
+    for (i = 1; i <= 16; i++) {
+        start[i + 1] = (start[i] + len_cnt[i]) << 1;
+    }
+    for (i = 0; i < n; i++) {
+        code[i] = start[len[i]]++;
+    }
+}
+
+int ImplodeMakeTree(int nparm, unsigned short freqparm[], unsigned char lenparm[], unsigned short codeparm[]) {
+    int i;
+    int j;
+    int k;
+    int avail;
+
+    n = nparm;
+    freq = freqparm;
+    len = lenparm;
+    avail = n;
+    heapsize = 0;
+    heap[1] = 0;
+    for (i = 0; i < n; i++) {
+        len[i] = 0;
+        if (freq[i]) {
+            heap[++heapsize] = i;
+        }
+    }
+    if (heapsize < 2) {
+        codeparm[heap[1]] = 0;
+        return heap[1];
+    }
+    for (i = heapsize / 2; i >= 1; i--) {
+        downheap(i);
+    }
+    sortptr = codeparm;
+    do {
+        i = heap[1];
+        if (i < n) {
+            *sortptr++ = i;
+        }
+        heap[1] = heap[heapsize--];
+        downheap(1);
+        j = heap[1];
+        if (j < n) {
+            *sortptr++ = j;
+        }
+        k = avail++;
+        freq[k] = freq[i] + freq[j];
+        heap[1] = k;
+        downheap(1);
+        implode_left[k] = i;
+        implode_right[k] = j;
+    } while (heapsize > 1);
+    sortptr = codeparm;
+    make_len(k);
+    make_code(nparm, lenparm, codeparm);
+    return k;
+}

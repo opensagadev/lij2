@@ -223,13 +223,6 @@ VirtualStackAllocator::VirtualStackAllocator(void *start, i32 length) {
     end = (u8 *)start + length;
 }
 
-void VirtualStackAllocator::TakeFrom(VirtualStackAllocator &parent, u32 size) {
-    int align = (i32)size < 0x10 ? size : 0x10;
-    int start = ((int)parent.cursor + align - 1) & ~(align - 1);
-    parent.cursor = (u8 *)(start + size);
-    setExternalMemoryPool((void *)start, size);
-}
-
 VirtualStackAllocator::VirtualStackAllocator(VirtualStackAllocator &parent, i32 size) {
     owns_memory = 0;
     cursor = 0;
@@ -2972,27 +2965,7 @@ extern char *rdp_multichar_tokens;
 struct nudev_s;
 int DEV_FormatName(nudev_s *device, char *formatted_name, char *path, int buf_size);
 int DEVHOST_Interrogate(nudev_s *dev);
-NUFILEDEVICE g_unk0099f4a0 = {0,
-                              0,
-                              0xe,
-                              0,
-                              '\\',
-                              {0},
-                              0x400,
-                              -1,
-                              -1,
-                              -1,
-                              {0},
-                              "",
-                              4,
-                              6,
-                              "",
-                              "Host pc filesystem",
-                              "",
-                              "",
-                              "",
-                              (int (*)(NUFILEDEVICE *, char *, char *, int))DEV_FormatName,
-                              (int (*)(NUFILEDEVICE *))DEVHOST_Interrogate};
+extern NUFILEDEVICE g_unk00e6bfb8;
 extern NuFileDevice_s *g_unk00e6bfb4;
 
 typedef void nufpcomfn(NUFPAR *parser);
@@ -3140,3 +3113,44 @@ NUSTRINGBANK StringBank[3] = {0};
 short g_nuPadUnk0b03924 = 0; // CurrentStringBank
 i32 g_unk00b03938 = 0;
 int g_nuPadUnk0b03940 = 0;
+
+int NuStringFilterBadWordsW(NUWCHAR *dest, NUWCHAR *source, NUWCHAR *replacement) {
+    int i = 0;
+    int changed = 0;
+    int whole_word;
+    NUWCHAR *word;
+    NUWCHAR *match;
+    int length;
+    NUWCHAR lower[256];
+    if (source != dest) {
+        NuStrCpyW(dest, source);
+    }
+    NuPadWStrCpyLower(lower, dest);
+    while (BadWords[i] != NULL) {
+        if (BadWords[i][0] == '!') {
+            word = BadWords[i] + 1;
+            whole_word = 1;
+        } else {
+            word = BadWords[i];
+            whole_word = 0;
+        }
+        match = NuStringBadSubString(lower, word, &length, whole_word);
+        if (match != NULL) {
+            NuStrCpyW(dest, replacement);
+            changed = 1;
+        }
+        i++;
+    }
+    return changed;
+}
+
+int NuStringFilterBadWords(unsigned char *dest, unsigned char *source, unsigned char *replacement) {
+    int changed;
+    NUWCHAR text[128];
+    NUWCHAR substitute[128];
+    NuUTF8ToUnicode(text, source);
+    NuUTF8ToUnicode(substitute, replacement);
+    changed = NuStringFilterBadWordsW(text, text, substitute);
+    NuUnicodeToUTF8(dest, text);
+    return changed;
+}

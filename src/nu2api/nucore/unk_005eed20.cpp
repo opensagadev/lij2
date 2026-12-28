@@ -429,3 +429,13 @@ extern NuPad g_nuPads[16];
 extern char UseCorrectDeadZoning;
 
 extern int g_nuPadUnk0b038f4;
+
+int NuPadPortUsedByPlayer(int port) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        if (g_nuPadUnk0aecb64[i].valid && g_nuPadUnk0aecb64[i].value == port) {
+            return 1;
+        }
+    }
+    return 0;
+}

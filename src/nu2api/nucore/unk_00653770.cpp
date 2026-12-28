@@ -277,3 +277,56 @@ void NuStrUpr(char *dst, const char *src) {
     }
     *dst = *src;
 }
+
+// TCS layout, from saga-pc nu2api/nucore/nustring.h
+typedef u16 NUWCHAR;
+
+typedef unsigned short NUWCHAR;
+
+int NuAsciiToUnicode(unsigned short *dst, const char *src);
+
+static int NuStrLenW(const unsigned short *s) {
+    int n = 0;
+    while (*s) {
+        s++;
+        n++;
+    }
+    return n;
+}
+
+int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
+    int length = 0;
+    va_list args;
+    char ascii_format[256];
+    char text[256];
+    NuUnicodeToAscii(ascii_format, format);
+    va_start(args, format);
+    vsprintf(text, ascii_format, args);
+    va_end(args);
+    NuAsciiToUnicode(dest, text);
+    return NuStrLenW(dest);
+}
+
+int NuAsciiToUnicode(unsigned short *dst, const char *src);
+
+void NuUnicodeToAscii(char *dst, const unsigned short *src);
+
+static u8 NuToLower(u8 c) {
+    if (c >= 'A' && c <= 'Z') {
+        c += 0x20;
+    } else if (c > 0xbf && c < 0xe0) {
+        c += 0x20;
+    }
+
+    return c;
+}
+
+void NuStrToLower(char *str) {
+    char *cursor = str;
+    while (*cursor != 0) {
+        *cursor = NuToLower(*cursor);
+        ++cursor;
+    }
+}
+
+typedef unsigned short NUWCHAR;

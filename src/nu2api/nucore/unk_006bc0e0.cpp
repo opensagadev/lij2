@@ -200,3 +200,38 @@ NUFPAR *NuFParCreateGivenFH(char *filename, int file_handle) {
 }
 
 typedef void nufpcomctxfn(NUFPAR *parser, void *ctx);
+
+char NuGetChar(NUFPAR *parser);
+
+unsigned short NuGetWChar(NUFPAR *parser) {
+    unsigned char lo;
+    unsigned char hi;
+    unsigned short c;
+
+    lo = NuGetChar(parser);
+    hi = NuGetChar(parser);
+    c = lo + (hi << 8);
+    return c;
+}
+
+extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
+
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
+
+int NuFileLoadBufferVP(char *filepath, VARIPTR *buf, VARIPTR *buf_end) {
+    int len;
+
+    len = NuFileLoadBuffer(filepath, buf->void_ptr, buf_end->addr - buf->addr);
+    buf->addr += len;
+    return len;
+}
+
+int NuFileCopyEx(char *dst, char *src, void *buf, int buf_size);
+
+int NuFileCopy(char *dst, char *src) {
+    char buf[0x400];
+
+    return NuFileCopyEx(dst, src, buf, 0x400);
+}
+
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);

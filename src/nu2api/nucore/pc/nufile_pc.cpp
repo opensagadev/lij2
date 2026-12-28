@@ -19,9 +19,9 @@ struct NUFILEDEVICE {
                           i32 size); // 0x22c
 };
 
-extern NUFILEDEVICE g_unk0099f4a0;
+extern NUFILEDEVICE g_unk00e6bfb8;
 
-NUFILEDEVICE *nudir_default_device = &g_unk0099f4a0;
+NUFILEDEVICE *nudir_default_device = &g_unk00e6bfb8;
 extern HANDLE g_nuPSFileHandles[33];
 // LockCount of a freshly initialised section.
 LONG g_nuCritSecUnlocked = -1;

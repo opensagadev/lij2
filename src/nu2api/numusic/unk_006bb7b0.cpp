@@ -54,3 +54,8 @@ extern "C" u32 NuMusicDebugColour;
 extern "C" const char *NuMusicVoiceStatusText[8];
 
 extern "C" u32 NuMusicDebugColour;
+
+extern "C" {
+    extern "C" const char *NuMusicVoiceStatusText[8];
+    extern "C" u32 NuMusicDebugColour;
+}
