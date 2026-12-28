@@ -1,0 +1,45 @@
+; What the original imports from this DLL. The numbers are the import hints.
+LIBRARY binkw32.dll
+EXPORTS
+    _BinkControlBackgroundIO@8 @17
+    BinkControlBackgroundIO@8 == _BinkControlBackgroundIO@8
+    _BinkGetRealtime@12 @29
+    BinkGetRealtime@12 == _BinkGetRealtime@12
+    _BinkGetSummary@8 @31
+    BinkGetSummary@8 == _BinkGetSummary@8
+    _BinkDoFrame@4 @24
+    BinkDoFrame@4 == _BinkDoFrame@4
+    _BinkNextFrame@4 @39
+    BinkNextFrame@4 == _BinkNextFrame@4
+    _BinkSetVolume@12 @62
+    BinkSetVolume@12 == _BinkSetVolume@12
+    _BinkGetRects@8 @30
+    BinkGetRects@8 == _BinkGetRects@8
+    _BinkClose@4 @15
+    BinkClose@4 == _BinkClose@4
+    _BinkPause@8 @45
+    BinkPause@8 == _BinkPause@8
+    _BinkRegisterFrameBuffers@8 @46
+    BinkRegisterFrameBuffers@8 == _BinkRegisterFrameBuffers@8
+    _BinkGetError@0 @25
+    BinkGetError@0 == _BinkGetError@0
+    _BinkOpen@8 @40
+    BinkOpen@8 == _BinkOpen@8
+    _BinkSetSoundTrack@8 @60
+    BinkSetSoundTrack@8 == _BinkSetSoundTrack@8
+    _BinkShouldSkip@4 @63
+    BinkShouldSkip@4 == _BinkShouldSkip@4
+    _BinkWait@4 @64
+    BinkWait@4 == _BinkWait@4
+    _BinkGoto@12 @36
+    BinkGoto@12 == _BinkGoto@12
+    _BinkGetFrameBuffersInfo@8 @26
+    BinkGetFrameBuffersInfo@8 == _BinkGetFrameBuffersInfo@8
+    _BinkSetSoundSystem@8 @59
+    BinkSetSoundSystem@8 == _BinkSetSoundSystem@8
+    _BinkOpenWaveOut@4 @44
+    BinkOpenWaveOut@4 == _BinkOpenWaveOut@4
+    _BinkCopyToBuffer@28 @19
+    BinkCopyToBuffer@28 == _BinkCopyToBuffer@28
+    _BinkCopyToBufferRect@44 @20
+    BinkCopyToBufferRect@44 == _BinkCopyToBufferRect@44

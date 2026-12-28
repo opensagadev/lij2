@@ -1,0 +1,78 @@
+# kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
+# regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
+pp	552b763327da0ebadfb412254dcb5941	src/lib/libogg/include/ogg/os_types.h	elif defined (DJGPP)
+pp	adbe623e3d1e50162dea430021d15d96	src/lib/libogg/include/ogg/os_types.h	elif defined (__EMX__)
+pp	1ff281920cd4fb16b91734867e7624a3	src/lib/libogg/include/ogg/os_types.h	elif defined(R5900)
+pp	682e1c55b8a19de8b82c833193818486	src/lib/libogg/include/ogg/os_types.h	elif defined(__BEOS__)
+pp	4e2a695c5da0d4768a13eb8a734df69a	src/lib/libogg/include/ogg/os_types.h	elif defined(__MACOSX__)
+pp	d2d47e897707182463a246310ba15e74	src/lib/libogg/include/ogg/os_types.h	elif defined(__MACOS__)
+pp	095febcdcff6d8cfefda05f629e02886	src/lib/libogg/include/ogg/os_types.h	elif defined(__MINGW32__)
+pp	2f45f7ec71ba4d542b62751b98056981	src/lib/libogg/include/ogg/os_types.h	elif defined(__MWERKS__)
+pp	11e47fd568c9cc3e76c0f7e5089aa2a0	src/lib/libogg/include/ogg/os_types.h	elif defined(__SYMBIAN32__)
+pp	8e15adff6ab6e81386922204917a5aea	src/lib/libogg/include/ogg/os_types.h	else
+pp	b97a8b850df8736c3e7ab7bdc1a259a1	src/lib/libogg/include/ogg/os_types.h	else
+pp	691f80d24cfda253ea9e0562db17d38a	src/lib/libogg/include/ogg/os_types.h	if defined(_WIN32)
+pp	87519ec365d2938b6c3e5d33378535eb	src/lib/libogg/include/ogg/os_types.h	if defined(__CYGWIN__)
+pp	cdc9f5414c4a0c1a696d7d14566705ff	src/lib/libogg/src/bitwise.c	ifdef _V_SELFTEST
+pp	9b5a6331457dfc22e105160926c5a6fd	src/lib/libogg/src/framing.c	if 0
+pp	fc1bd1573c533644dcf2ed379ed469d5	src/lib/libogg/src/framing.c	ifdef _V_SELFTEST
+pp	fc25672234115b8dc144de658e44c9f5	src/lib/libvorbis/lib/block.c	ifndef WORD_ALIGN
+pp	f5299dfc25b9abc67214ce4b39fa2f30	src/lib/libvorbis/lib/codebook.c	ifdef _V_SELFTEST
+pp	54ddf1c368a55194bf8c8ba7a99040ac	src/lib/libvorbis/lib/envelope.c	if 0
+pp	bbb069bbb1990143c78733d007ef59f7	src/lib/libvorbis/lib/envelope.c	if 0
+pp	db64722e73a776d865103b9b08260be1	src/lib/libvorbis/lib/envelope.c	if 0
+pp	754175a8bdac923e95ec9cf2aed071ae	src/lib/libvorbis/lib/floor1.c	ifdef TRAIN_FLOOR1
+pp	abc6f5e6132e024f77fa1f9b35fb6f9d	src/lib/libvorbis/lib/floor1.c	ifdef TRAIN_FLOOR1
+pp	012f5fb3dd323275146815a8d5d42c8f	src/lib/libvorbis/lib/lookup.c	ifdef FLOAT_LOOKUP
+pp	4341c55ddc90696a79307eb0a6fa10a9	src/lib/libvorbis/lib/lookup.c	ifdef INT_LOOKUP
+pp	528cc7a2849b7d89458a08fdccb39fb1	src/lib/libvorbis/lib/lookup.h	ifdef FLOAT_LOOKUP
+pp	02b5b404a323f4d63b653ac90e0bb4f9	src/lib/libvorbis/lib/lookup.h	ifdef INT_LOOKUP
+pp	42ca779da99cff6ba9074febf0ab6381	src/lib/libvorbis/lib/lookup.h	ifndef _V_LOOKUP_H_
+pp	281f39064659ad7eda88106472e99e4c	src/lib/libvorbis/lib/lookup_data.h	ifdef FLOAT_LOOKUP
+pp	b7bee9887b4a5cfa9cbf7021aad61118	src/lib/libvorbis/lib/lookup_data.h	ifdef INT_LOOKUP
+pp	1171392771793eeb3feab176db342a8d	src/lib/libvorbis/lib/lookup_data.h	ifndef _V_LOOKUP_DATA_H_
+pp	1acd8f1453635ac9adba0165b592ce24	src/lib/libvorbis/lib/lsp.c	else
+pp	87fbaa8519350edeb0a3ae7dc36d31c3	src/lib/libvorbis/lib/lsp.c	else
+pp	fd5ecdabb6da459e7ec1d94b829b491b	src/lib/libvorbis/lib/lsp.c	ifdef FLOAT_LOOKUP
+pp	0e25ea050bc641d583a7e89a7b8358b7	src/lib/libvorbis/lib/lsp.c	ifdef INT_LOOKUP
+pp	0138d0a80b6eec9ec5bfa3fe23d527e1	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	0688bac8781684526e9949a47579da99	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	23a75ec70a70c563859ac0daff251de9	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	2975efd0ac47f3c1a134f79a9a85fbea	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	30992427173aeb6138a4a24cf1ff62e0	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	401305758020c9bdf019347cb52c9554	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	439dc9e5e3949092d33eebab7fa16887	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	5123bf25ec586360c41c3faf8cfc4a5f	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	a2f02efdee57341c224d24a243ecc125	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	aa9156ee57a1c01cdb46963b5b5a4994	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	b278dcf42fc615816915afda209bfca6	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	d54c5ba0f0e23e9711e17b615bb5edff	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	dcd92c920c436cefa212c584f83c49e4	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	e709b463bf1d41e320af8d2972dfb269	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	f2c90a2cbc27feed14c1027000f2211c	src/lib/libvorbis/lib/mapping0.c	if 0
+pp	ac5b8fbb808e8ba1eed8395a0a0a6d69	src/lib/libvorbis/lib/mdct.h	else
+pp	8c416159e1f132491009f1cd2c2cde4b	src/lib/libvorbis/lib/mdct.h	ifdef MDCT_INTEGERIZED
+pp	efd5c88e60ed10543b84466aeb102745	src/lib/libvorbis/lib/misc.h	ifdef DEBUG_MALLOC
+pp	07445cdd97ce21648e93d39bd63d3fb7	src/lib/libvorbis/lib/misc.h	ifndef MISC_C
+pp	3374588c538f99806f4c1e3a847d3b5d	src/lib/libvorbis/lib/psy.c	if 0
+pp	6a074b093c60b4db4f8fdc118f84aaab	src/lib/libvorbis/lib/psy.c	if 0
+pp	1240a53221b65f3c80a6930aadcaf2e9	src/lib/libvorbis/lib/psy.h	ifndef EHMER_MAX
+pp	48f0e980b5fae5f4bc2328d9de80aba2	src/lib/libvorbis/lib/res0.c	if 0
+pp	dd9c600869b42fa9ec0498744f88149c	src/lib/libvorbis/lib/res0.c	if 0
+pp	32e73efd74bb86529404ad711415054a	src/lib/libvorbis/lib/res0.c	if defined(TRAIN_RES) || defined (TRAIN_RESAUX)
+pp	9c622407ad43d5b5cf3eb9bab94e3da9	src/lib/libvorbis/lib/res0.c	if defined(TRAIN_RES) || defined (TRAIN_RESAUX)
+pp	b867f6924ab89201c66194df09f8fc61	src/lib/libvorbis/lib/res0.c	if defined(TRAIN_RES) || defined (TRAIN_RESAUX)
+pp	0c88197780b1afe8620fde2d855ea7ae	src/lib/libvorbis/lib/res0.c	if defined(TRAIN_RES) || defined(TRAIN_RESAUX)
+pp	32d86b5062c6d4faab077ce491c7c83f	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RES
+pp	3cee4e4a8f6417ab6101051724c6c25e	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RES
+pp	62ed4b6efadb5eb37f9bbf916982397d	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RES
+pp	758b8a0c7b8a752486bc06a9c2e62125	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RES
+pp	d4ca7d0db8b8c4986da24c49e7089e09	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RES
+pp	31de73fe52b1d41553342c0be7f43192	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RESAUX
+pp	5fa5885f0246d7da0b61ecc8ba0fc067	src/lib/libvorbis/lib/res0.c	ifdef TRAIN_RESAUX
+pp	1cfd6f72e84fc32d6c1342c1d1db11c0	src/lib/libvorbis/lib/scales.h	else
+pp	1b373042190f651f0b646842d9aceca3	src/lib/libvorbis/lib/scales.h	ifdef VORBIS_IEEE_FLOAT32
+pp	a0306c81fdd527116036f53a5d75bddb	src/lib/libvorbis/lib/sharedbook.c	if 0
+pp	c42b64821a460482688ff3f46da1006d	src/lib/libvorbis/lib/sharedbook.c	if 0
+pp	b640b144f2826dace281856646538810	src/lib/libvorbis/lib/sharedbook.c	ifdef _V_SELFTEST
+pp	54cfab50074ab80c966e210ab02d7c15	src/lib/libvorbis/lib/vorbisfile.c	ifdef DEBUG_LEAKS

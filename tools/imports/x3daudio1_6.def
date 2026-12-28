@@ -1,0 +1,5 @@
+; What the original imports from this DLL. The numbers are the import hints.
+LIBRARY X3DAudio1_6.dll
+EXPORTS
+    X3DAudioCalculate
+    X3DAudioInitialize @1
