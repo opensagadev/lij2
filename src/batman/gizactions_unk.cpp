@@ -431,7 +431,7 @@ void SetGizActionDefs(GIZACTIONDEFN_s *defs);
 extern GIZACTIONDEFN_s g_gizActionDefs[];
 
 struct Unk00487280Player;
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 
 struct Unk483f20ItemTable {
     char pad0[4];

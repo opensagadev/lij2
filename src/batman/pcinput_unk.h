@@ -116,9 +116,11 @@ namespace pcfull {
     };
 
     struct PC_INPUT_RUNTIME {
+        i32 unknown_0000;
         PC_INPUT_CONFIG primary[64];
         PC_INPUT_CONFIG secondary[64];
         i32 pending_binding;
+        i32 unknown_4e08;
         u32 read_mask;
         u32 action_mask;
         u32 completed_mask;

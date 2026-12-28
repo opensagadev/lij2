@@ -13,9 +13,10 @@ struct GIZMOSYS_s;
 struct nuvec_s;
 
 typedef struct GIZMO_s {
-    void *object;   // 0x00, the type's own record (TECHNO_s, GIZOBSTACLE_s, ...)
-    i16 user_index; // 0x04
-    u8 type_id;     // 0x06
+    i32 unk00;
+    void *object;   // 0x04, the type's own record (TECHNO_s, GIZOBSTACLE_s, ...)
+    i16 user_index; // 0x08
+    u8 type_id;     // 0x0a
     u8 pad7;
 } GIZMO;
 

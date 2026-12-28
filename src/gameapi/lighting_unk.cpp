@@ -515,7 +515,7 @@ struct ShadowObjView {
 };
 
 struct GameObject_s;
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 
 struct Unk63f480Player {
     char pad0[0x1fc];

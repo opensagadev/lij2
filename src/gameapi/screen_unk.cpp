@@ -325,7 +325,7 @@ struct Unk005a46b0Obj {
     char *specials; // 0x3ebc
 };
 
-extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible, int unk);
 
 struct Unk005a4620Obj {
     char pad0[0x104];
@@ -343,7 +343,7 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern, int 
 void HideAllSpecials(Unk005a46b0Obj *obj) {
     if (obj->specials != 0) {
         for (i32 i = 0; i < obj->count; i++) {
-            NuSpecialSetVisibility(obj->specials + i * 12, 0);
+            NuSpecialSetVisibility(obj->specials + i * 12, 0, 0);
         }
     }
 }

@@ -277,11 +277,11 @@ typedef struct cut_load_camera_instance_s { // size 0x10
     u8 unknown_0f;                          // 0xf
 } CUT_LOAD_CAMERA_INSTANCE;
 
-typedef struct cut_load_rigid_instance_s { // size 0x10
+typedef struct cut_load_rigid_instance_s { // size 0x14
     nuhspecial_s special;                  // 0x0
     u8 state_index;                        // 0xc
     u8 visible;                            // 0xd
-    u8 unknown_0e[2];                      // 0xe
+    u8 unknown_0e[6];                      // 0xe
 } CUT_LOAD_RIGID_INSTANCE;
 
 typedef struct cut_load_rigid_instance_system_s {
@@ -535,9 +535,9 @@ struct LkScene {
 };
 
 struct LkHier {
-    u8 pad00[0xc - 0x0];
-    i32 *materials; // 0x0c
-    u8 pad10[0x180 - 0x10];
+    u8 pad00[0x10 - 0x0];
+    i32 *materials; // 0x10
+    u8 pad14[0x180 - 0x14];
     i32 joint_override_map_count; // 0x180
     u8 *joint_override_map;       // 0x184
 };
@@ -726,9 +726,9 @@ struct Unk006ca3c0Entry {
 };
 
 struct Unk0098f4f0 {
-    u8 pad00[0x64 - 0x0];
-    Unk006ca3c0Entry *entries; // 0x64
+    u8 pad00[0x68 - 0x0];
     int entryCount;            // 0x68
+    Unk006ca3c0Entry *entries; // 0x6c
 };
 
 struct Unk006ca380Item {
@@ -737,7 +737,7 @@ struct Unk006ca380Item {
 };
 
 struct Unk0098f4b0 {
-    unsigned char pad[0xc];
+    unsigned char pad[0x10];
     Unk006ca380Item **items;
     int itemCount;
 };
@@ -1907,7 +1907,7 @@ struct EndCharSource {
 
 struct EndCharState {
     void *model;
-    char pad[0x18 - 4];
+    char pad[0x20 - 4];
 };
 
 struct EndCharSys {
@@ -2035,7 +2035,7 @@ static void CutSceneReleaseInstanceCharacters(InstCutView *instance) {
     CutCharInstSys *states = instance->character_instance;
     i32 i;
     for (i = 0; i < system->count; ++i) {
-        char *state = &states->characters[i * 0x18];
+        char *state = &states->characters[i * 0x20];
         if (*(void **)state != 0 && (*(void (*(*))(void *, void *)) & NuCutSceneCharacterRelease) != 0) {
             (*(void (*(*))(void *, void *)) & NuCutSceneCharacterRelease)(state, &system->characters[i * 0x64]);
         }
@@ -2508,9 +2508,6 @@ void instNuGCutSceneCalculateAverageCentre(INSTNUGCUTSCENE *instance, NUMTX *mat
 void instNuGCutSceneAddCleanUpItem(void *handle, i32 enabled) {
     INSTNUGCUTSCENE *instance = g_Defrag_ad7530(handle);
     CUT_CLEANUP_ENTRY *entry;
-    if ((instance->flags_88 & 2) != 0) {
-        FUN_006c8d20();
-    }
     entry = g_Defrag_ad7538++;
     entry->handle = handle;
     entry->scene = instance->scene;

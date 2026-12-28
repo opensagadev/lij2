@@ -222,9 +222,9 @@ struct AIPACKET_s;
 // What GameObject_s starts with (saga-pc APIOBJECT).
 // Tag kept as tools/unchecked.tsv knows it.
 struct Unk_AIPacketObj { // size 0x278
-    GameObject_s *obj;   // 0x58, model id (i16) first
+    u8 pad00[4];
     struct Unk_GameObject54 *character;
-    u8 pad08[0xc - 0x8];
+    GameObject_s *obj;     // 0x08
     struct AIPACKET_s *ai; // 0x0c
     f32 collision_radius;  // 0x10
     nuvec_s position;

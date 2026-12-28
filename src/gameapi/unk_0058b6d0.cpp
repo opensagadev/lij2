@@ -66,7 +66,7 @@ typedef struct BURN_SET {            // size 0x564
 } BURN_SET;
 
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct RTL_LIGHT {  // size 0x8c
+typedef struct RTL_LIGHT {  // size 0xd0
     NUVEC position;         // 0x00
     NUVEC direction;        // 0x0c
     NUVEC ambient;          // 0x18
@@ -110,6 +110,7 @@ typedef struct RTL_LIGHT {  // size 0x8c
     u8 unknown_82[2];                                          // 0x82
     f32 cone_cosine;                                           // 0x84
     u8 unknown_88[4];                                          // 0x88
+    u8 pad8c[0xd0 - 0x8c];
 } RTL_LIGHT;
 
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
@@ -147,7 +148,7 @@ typedef struct rtl_fog_migration_s { // size 0x4c
 
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
 typedef struct RTL_SET { // size 0x7190
-    u32 header;          // 0x00
+    u32 header[4];       // 0x00
 
     union { // size 0x4600
         RTL_LIGHT lights[128];
@@ -159,8 +160,6 @@ typedef struct RTL_SET { // size 0x7190
             RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
         };
     };
-
-    u8 pad4604[0x6810 - 0x4604];
 
     RTL_FOG_MIGRATION fog[32]; // 0x6810
 } RTL_SET;
@@ -809,12 +808,12 @@ void rtlSetUserIdName(i32 index, char *name) {
     }
 }
 
-struct RtlDirectionEntry { // size 0x8c
-    u8 pad00[0x5c];
-    u8 active; // 0x5c
-    u8 pad5d[0x0f];
-    u16 user_id; // 0x6c
-    u8 pad6e[0x1e];
+struct RtlDirectionEntry { // size 0xd0
+    u8 pad00[0x68];
+    u8 active; // 0x68
+    u8 pad69[0x0f];
+    u16 user_id; // 0x78
+    u8 pad7a[0xd0 - 0x7a];
 };
 
 extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
@@ -830,7 +829,7 @@ extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
 
 extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index, void **out) {
     if (entries != NULL && out != NULL && index <= 0x80) {
-        *out = (u8 *)&entries[index] + 0x10;
+        *out = (u8 *)&entries[index] + 0x1c;
         return 1;
     }
     return 0;
@@ -1197,13 +1196,13 @@ struct Unk0058b970Elem {
 };
 
 struct Unk0058b970Owner {
-    char pad[0x4f84];
+    char pad[0x7190];
 };
 
 void FUN_009b3890(Unk0058b970Elem *e) {
     *(i32 *)(e->d + 0x14) = 0;
     Unk0058b970Elem *n = e + 1;
-    while (n < (Unk0058b970Elem *)((char *)(Unk0058b970Owner *)curr_set + 0x4f84)) {
+    while (n < (Unk0058b970Elem *)((char *)(Unk0058b970Owner *)curr_set + 0x7190)) {
         *e = *n;
         n++;
         e++;
@@ -1777,7 +1776,6 @@ void rtlResetEx(char *o, i32 flag);
 static void FUN_009b4af0(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view, NUMTX *projection, i32 identity, i32 spots, i32 mode);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
-extern "C" f32 NuFsqrt(f32 f);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 

@@ -69,7 +69,7 @@ void NuSpecialVertexOffsets(int count, unsigned int offsets) {
 }
 
 int NuSpecialExistsFn(nuhspecial_s *sp) {
-    if (sp && (sp->special || sp->display_special)) {
+    if (sp && sp->display_special) {
         return 1;
     }
     return 0;
@@ -113,9 +113,6 @@ void RndrStateSetReflection(i32 reflection);
 
 int NuSpecialGetCollision(nuhspecial_s *sp) {
     if (sp && sp->scene) {
-        if (sp->special) {
-            return sp->special->flags & 0x200;
-        }
         if (sp->display_special) {
             return sp->display_special->flags & 0x200;
         }
@@ -125,9 +122,6 @@ int NuSpecialGetCollision(nuhspecial_s *sp) {
 
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp) {
     if (sp->scene) {
-        if (sp->special) {
-            return sp->special->instance->flags & 1;
-        }
         if (sp->display_special) {
             return (sp->display_special->flags >> 1) & 1;
         }
@@ -155,9 +149,6 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
     special->scene = 0;
     special->special = 0;
     special->display_special = 0;
-    if (flags != 0) {
-        Unk_006fced0();
-    }
     return 0;
 }
 

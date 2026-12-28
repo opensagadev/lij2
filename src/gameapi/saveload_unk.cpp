@@ -423,7 +423,7 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f
                                  u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha, i32 limit, u8 a18);
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
-                            u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
+                            u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha, i32 unk);
 
 void SmartTextEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
                   i32 max_lines, void *box, i32 suppress, u32 alpha);
@@ -441,16 +441,16 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u3
         f32 shadow_y = y - sy * 0.015f;
         SmartTextEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, max_width, max_lines, box, suppress, alpha >> 2);
     }
-    SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha);
+    SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha, 0);
 }
 
 extern f32 MenuTopY;
 
-static i32 header_b = 0;
+i32 header_b = 0;
 
-static i32 header_g = 0;
+i32 header_g = 0;
 
-static i32 header_r = 0;
+i32 header_r = 0;
 
 extern i32 MenuDisableHeaders;
 
@@ -660,11 +660,11 @@ extern "C" void MenuDrawFormatting(MENU *menu) {
 
 static i32 MenuDeleteResultShown = 0;
 
-static u8 MENUHEADERB = 0xff;
+u8 MENUHEADERB = 0xff;
 
-static u8 MENUHEADERG = 0x7f;
+u8 MENUHEADERG = 0x7f;
 
-static u8 MENUHEADERR = 0;
+u8 MENUHEADERR = 0;
 extern char MenuHeader[];
 
 extern unsigned short *apitxt_DELETEGAME;
@@ -782,7 +782,7 @@ extern f32 MENUBOTY;
 // from saga-pc gameapi/gamemenuall.cpp
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, i32 align, i32 red, i32 green, i32 blue, f32 max_width,
                           i32 center) {
-    SmartTextEx(text, x, y, z, sx, sy, sz, align, red, green, blue, max_width, center, NULL, 0, 128);
+    SmartTextEx(text, x, y, z, sx, sy, sz, align, red, green, blue, max_width, center, NULL, 0, 128, 0);
 }
 
 extern unsigned short *g_txt_GEN_OK;

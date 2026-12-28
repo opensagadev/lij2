@@ -436,7 +436,6 @@ void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale, float *out0, float *out1);
 extern "C" struct numtx_s vumtx_identity;
 
-extern "C" f32 NuFsqrt(f32 f);
 void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
 void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 

@@ -19,7 +19,7 @@ void NuVecMax(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
 void NuVecMin(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
 float NuVecMagSqr(nuvec_s *v);
 extern "C" float NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecSurfaceNormal(nuvec_s *out, nuvec_s *a, nuvec_s *b, nuvec_s *c);
+f32 NuVecSurfaceNormal(nuvec_s *out, nuvec_s *a, nuvec_s *b, nuvec_s *c);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void NuVecLerp(nuvec_s *out, nuvec_s *left, nuvec_s *right, f32 t);

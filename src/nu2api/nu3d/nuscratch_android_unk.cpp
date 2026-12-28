@@ -215,6 +215,12 @@ i32 Unk_00631ed0(void) {
     return g_unk009d1798;
 }
 
+i32 g_unk00f2c344 = 0;
+
+extern "C" i32 PcInput_GetValue_00631ed0() {
+    return g_unk00f2c344;
+}
+
 void Unk_00631ee0(void) {
 }
 

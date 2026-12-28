@@ -704,7 +704,7 @@ extern APICHARSYS_s *apicharsys;
 struct CHARACTERDATA;
 extern CHARACTERDATA *CDataList;
 struct GameObject_s;
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 
 static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
     CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
@@ -816,9 +816,8 @@ struct CutRbDefSys {
 
 struct CutRbState {
     void *model;
-    char pad0[0x10];
-    u8 flags;
-    char pad1[0x0];
+    char pad0[0x18];
+    u8 flags; // 0x1c
 };
 
 struct CutRbStateSys {
@@ -903,6 +902,7 @@ struct CutEvalObject {
     NUVEC position; // 0x5c
     u8 pad68[0x2024 - 0x68];
     NUMTX transform; // 0x2024
+    void SetPosition(NUVEC *value);
 };
 
 void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index, f32 *animation_rate,
@@ -924,7 +924,7 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load, CutEvalCharact
     }
     if (object != 0) {
         object->transform = matrix;
-        object->position = *(NUVEC *)&matrix.m30;
+        object->SetPosition((NUVEC *)&matrix.m30);
     }
 }
 

@@ -344,7 +344,7 @@ typedef struct sGizFlock {
     u16 triggered : 1; // 0x1d0 bit 2
     u16 finished : 1;  // 0x1d0 bit 3
     u16 b4 : 1;        // 0x1d0 bit 4
-    u8 pad1d2[0x1d4 - 0x1d2];
+    u8 pad1d2[0x1ec - 0x1d2];
 } GIZFLOCK;
 
 typedef struct GIZFLOCKEXTRASCENE_s {
@@ -433,7 +433,7 @@ struct Entry0093a5b0 {
     f32 val;
     u8 b1c;
     u8 b1d;
-    char pad1[0x60 - 0x1e];
+    char pad1[0xa0 - 0x1e];
 };
 
 struct Pool0093a5b0 {
@@ -468,7 +468,7 @@ Entry0093a5b0 *GizFlock_AddDynamicAntinodeSphere(Owner0093a5b0 *o, Entry0093a5b0
 
 void GizFlock_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world == NULL) {
+    if (world == NULL || world->gizflock_sys == NULL) {
         return;
     }
     for (i32 i = 0; i < world->gizflock_sys->count; i++) {
@@ -521,7 +521,7 @@ void GizFlock_CalcSplineLengths(WORLDINFO_s *p_);
 void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
     char *p = (char *)p_;
     if (p != 0) {
-        char *s = *(char **)(p + 0x4818);
+        char *s = *(char **)(p + 0x205c);
         if (s != 0) {
             u32 n = edSpline_GetNumSplines((WORLDINFO_s *)p);
             i32 acc = *(i32 *)(s + 0x30);
@@ -1034,7 +1034,7 @@ struct FlockPlayerView {
     u32 flags; // 0x1fc
 };
 
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 struct JObj;
 
 struct FlockCreatureView {
@@ -1536,7 +1536,7 @@ sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
     sGizFlockSys *sys;
     sys = (sGizFlockSys *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x64);
     if (world->current_level->max_flocks > 0) {
-        sys->flocks = (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108, world->current_level->max_flocks * 0x1d4);
+        sys->flocks = (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108, world->current_level->max_flocks * sizeof(GIZFLOCK));
     }
     if ((u16)world->current_level->max_flock_creatures > 0) {
         sys->creatures =
@@ -1544,13 +1544,13 @@ sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
     }
     i32 points = world->current_level->max_dynamic_flock_antinodes + world->current_level->max_flock_antinodes + g_unk00ad2591;
     if (points != 0) {
-        sys->points = (GIZFLOCKPOINT *)GameBufferAlloc(&world->buf104, &world->bufEnd108, points * 0x60);
+        sys->points = (GIZFLOCKPOINT *)GameBufferAlloc(&world->buf104, &world->bufEnd108, points * 0xa0);
         sys->points_top = sys->points + world->current_level->max_flock_antinodes;
     }
     sys->dyn_point_cap = world->current_level->max_dynamic_flock_antinodes + g_unk00ad2591;
     sys->dyn_flock_cap = world->current_level->max_dynamic_flocks + g_unk00ad2590;
     if (sys->dyn_flock_cap != 0) {
-        sys->dyn_flocks = (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->dyn_flock_cap * 0x1d4);
+        sys->dyn_flocks = (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->dyn_flock_cap * sizeof(GIZFLOCK));
     }
     sys->dyn_creature_cap = world->current_level->max_dynamic_flock_creatures + g_unk00ad2594;
     if (sys->dyn_creature_cap != 0) {

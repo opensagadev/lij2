@@ -777,7 +777,7 @@ i32 OutSideSplineArea(NUVEC *position, nugspline_s *spline, NUVEC *edge_end, NUV
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 // Names after saga (0x737910, 0x72d910).
-void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d);
+void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d, i32 e);
 void NuSpecialUpdate(nuhspecial_s *special);
 
 void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix, i32 include_instance_translation) {
@@ -791,7 +791,7 @@ void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix, i32 include_i
     if (instance_animation != NULL) {
         void *animation = special->scene->instance_animation_data[instance_animation->anim_ix];
         if (animation != NULL) {
-            NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)matrix);
+            NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)matrix, 0);
             if (include_instance_translation != 0) {
                 numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
                 if (instance_matrix != NULL) {
@@ -823,7 +823,7 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
         return;
     }
     numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
-    NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)&instance_animation->mtx);
+    NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)&instance_animation->mtx, 0);
     instance_animation->prev_eval_time = frame;
     i32 instance_index = instance_animation - scene->instance_animations;
     scene->instance_animation_matrices[instance_index] = instance_animation->mtx;
@@ -862,7 +862,7 @@ void SetAnimFrame(nuhspecial_s *special, f32 frame) {
         return;
     }
     if (*animation != NULL) {
-        NuAnimData2CalcMatrix((i32)(*animation), 0, frame, (i32)&matrix);
+        NuAnimData2CalcMatrix((i32)(*animation), 0, frame, (i32)&matrix, 0);
     }
     instance_animation->mtx = matrix;
     instance_matrix = NuSpecialGetInstanceMtx(special);

@@ -714,7 +714,7 @@ void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index, i32 segm
     if (system == NULL) {
         return;
     }
-    if (index > 0x1f) {
+    if (index > 0x7f) {
         return;
     }
     sock = &system->socks[index];
@@ -777,7 +777,7 @@ SOCK *FindSock(SOCKSYS *sys, char *name) {
     if (sys != NULL) {
         SOCK *sock = sys->socks;
         i32 index;
-        for (index = 0; index < 32; ++index, ++sock) {
+        for (index = 0; index < 128; ++index, ++sock) {
             if (sock->valid && NuStrICmp(name, sock->name) == 0) {
                 return sock;
             }
@@ -1064,7 +1064,7 @@ void SockParTurnOff(NUFPAR *, void *) {
 
 i32 SockParseName(NUFPAR *parser, void *) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10) {
-        return NuStrCpy((char *)sockpar_sock + 0xe0, parser->word_buf);
+        return NuStrCpy((char *)sockpar_sock + 0xec, parser->word_buf);
     }
 }
 
@@ -1116,7 +1116,7 @@ void Unk_00680b10(NUFPAR *parser, void *);
 void Unk_00680b30(NUFPAR *, void *);
 
 void Unk_009b9460(NUFPAR *parser, void *) {
-    sockpar_sock->f130 = NuFParGetFloat(parser);
+    sockpar_sock->camera_tilt_angle_rate = NuFParGetFloat(parser);
 }
 
 i32 SockParCamCutPlayerReset(NUFPAR *parser, void *);

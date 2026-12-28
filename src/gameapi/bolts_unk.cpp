@@ -438,7 +438,7 @@ void Bolt_PlayHitSfx(BOLT *bolt) {
         GameAudio_PlaySfxById(sfx, &bolt->position, 0, 0);
         return;
     }
-    GameAudio_PlaySfx(0x3b, &bolt->position, 0, 0);
+    GameAudio_PlaySfx(0x3d, &bolt->position, 0, 0);
 }
 
 struct BoltSlotFind {
@@ -597,37 +597,49 @@ static void Unk00860500(BoltTypeKw_s *type, BTWorld_s *world);
 
 void BT_sceneconfig(NUFPAR *parser);
 
+extern i16 g_unk0105d1a0;
+
 void BT_obj(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0 && BT_scene != 0) {
-        if (NuSpecialFind(BT_scene, &BT_bolttype->obj, parser->word_buf, 1) != 0) {
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
+        if (BT_scene != 0 && NuSpecialFind(BT_scene, &BT_bolttype->obj, parser->word_buf, 1) != 0) {
             BT_bolttype->ref_obj = BT_bolttype->obj;
+        } else {
+            g_unk0105d1a0 = 1;
         }
     }
 }
 
 void BT_ref_obj(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0 && BT_scene != 0) {
-        NuSpecialFind(BT_scene, &BT_bolttype->ref_obj, parser->word_buf, 1);
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
+        if (BT_scene == 0 || NuSpecialFind(BT_scene, &BT_bolttype->ref_obj, parser->word_buf, 1) == 0) {
+            g_unk0105d1a0 = 1;
+        }
     }
 }
 
 void BT_glow_obj(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0 && BT_scene != 0) {
-        if (NuSpecialFind(BT_scene, &BT_bolttype->glow_obj, parser->word_buf, 1) != 0) {
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
+        if (BT_scene != 0 && NuSpecialFind(BT_scene, &BT_bolttype->glow_obj, parser->word_buf, 1) != 0) {
             BT_bolttype->ref_glow_obj = BT_bolttype->glow_obj;
+        } else {
+            g_unk0105d1a0 = 1;
         }
     }
 }
 
 void BT_ref_glow_obj(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0 && BT_scene != 0) {
-        NuSpecialFind(BT_scene, &BT_bolttype->ref_glow_obj, parser->word_buf, 1);
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
+        if (BT_scene == 0 || NuSpecialFind(BT_scene, &BT_bolttype->ref_glow_obj, parser->word_buf, 1) == 0) {
+            g_unk0105d1a0 = 1;
+        }
     }
 }
 
 void BT_shadow_obj(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0 && BT_scene != 0) {
-        NuSpecialFind(BT_scene, &BT_bolttype->shadow_obj, parser->word_buf, 1);
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
+        if (BT_scene == 0 || NuSpecialFind(BT_scene, &BT_bolttype->shadow_obj, parser->word_buf, 1) == 0) {
+            g_unk0105d1a0 = 1;
+        }
     }
 }
 
@@ -666,16 +678,23 @@ void BT_part_hit(NUFPAR *parser) {
     }
 }
 
+class SfxTable {
+  public:
+    u16 GetSfxId(char *name);
+};
+
+extern SfxTable *g_unk01096610;
+
 void BT_sfx_shoot(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
-        BT_bolttype->sfx_shoot = GetSfxId(parser->word_buf);
+        BT_bolttype->sfx_shoot = g_unk01096610->GetSfxId(parser->word_buf);
     }
 }
 
 void BT_sfx_hit(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "none") != 0) {
-            BT_bolttype->sfx_hit = GetSfxId(parser->word_buf);
+            BT_bolttype->sfx_hit = g_unk01096610->GetSfxId(parser->word_buf);
         } else {
             BT_bolttype->sfx_hit = -2;
         }
@@ -1129,7 +1148,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
         if (sfx != (i16)0xffff) {
             GameAudio_PlaySfxById(sfx, &bolt->position, 0, 0);
         } else {
-            GameAudio_PlaySfx(0x3b, &bolt->position, 0, 0);
+            GameAudio_PlaySfx(0x3d, &bolt->position, 0, 0);
         }
     }
     if ((bolt->hit_flags & 0x800) != 0 &&

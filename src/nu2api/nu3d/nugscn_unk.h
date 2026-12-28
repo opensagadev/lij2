@@ -33,7 +33,8 @@ typedef struct NUGSCN_s {                                      // size 0x214
     i32 material_count;                                        // 0x10
     i32 num_objects;                                           // 0x14
     struct nugobj_s **objects;                                 // 0x18
-    i32 num_instances;                                         // 0x1c
+    u8 pad1c[4];                                               // 0x1c
+    i32 num_instances;                                         // 0x20
     struct nuinstance_s *instances;                            // 0x20
     i32 special_count;                                         // 0x24
     struct nuspecial_legacy_s *specials;                       // 0x28
@@ -42,7 +43,8 @@ typedef struct NUGSCN_s {                                      // size 0x214
     struct nugspline_s *splines;                               // 0x34
     u32 unknown_0038[2];                                       // 0x38
     struct NUGSCN_s **additional_scenes;                       // 0x40
-    i32 frame_reset_marker;                                    // 0x44
+    i32 frame_reset_marker;                                    // 0x48
+    u8 pad4c[4];                                               // 0x4c
     i16 num_instance_animations;                               // 0x48
     i16 num_instance_animation_data;                           // 0x4a
     struct nuinstanim_s *instance_animations;                  // 0x4c
@@ -53,31 +55,30 @@ typedef struct NUGSCN_s {                                      // size 0x214
     i32 num_texture_anims;                                     // 0x60
     struct SCENE_INGEST_TEXTURE_ANIMATION *texture_animations; // 0x64
     u16 *texture_anim_ids;                                     // 0x68
-    u8 pad6c[0x74 - 0x6c];
-    i32 max_portals;                            // 0x74
-    struct NUPORTAL *portals;                   // 0x78
-    i32 num_rooms;                              // 0x7c
-    struct NUGSCNROOM_s *rooms;                 // 0x80
-    u32 unknown_007c[8];                        // 0x84
-    struct NUPORTAL_FRUSTUM *portal_frusta[16]; // 0xa4
-    i32 num_portal_frusta;                      // 0xe4
-    i32 camera_room;                            // 0xe8
-    i32 portal_depth;                           // 0xec
-    u32 unknown_e8[2];                          // 0xf0
-    i32 sphere_count;                           // 0xf8
-    i32 portal_instance_count;                  // 0xfc
-    struct NUPORTALSPHERE *portal_spheres;      // 0x100
-    NUGSCN_INSTANCE_BOUNDS *portal_boxes;       // 0x104
-    u32 unknown_100[4];                         // 0x108
-    struct nudisplay_list_s *display_list;      // 0x118
-    u32 unknown_0114[3];                        // 0x11c
-    NUVISIBILITYRESULT visibility;              // 0x128
-    u32 unknown_014c[3];                        // 0x154
-    i32 shader_texture_animation_enabled;       // 0x160
-    u32 unknown_015c[3];                        // 0x164
-    i32 character_version_selector;             // 0x170
-    u32 unknown_016c[0x19];                     // 0x174
-    struct SCENE_FIXUP_NATIVE *native_scene;    // 0x1d8
+    i32 max_portals;                                           // 0x74
+    struct NUPORTAL *portals;                                  // 0x78
+    i32 num_rooms;                                             // 0x7c
+    struct NUGSCNROOM_s *rooms;                                // 0x80
+    u32 unknown_007c[8];                                       // 0x84
+    struct NUPORTAL_FRUSTUM *portal_frusta[16];                // 0xa4
+    i32 num_portal_frusta;                                     // 0xe4
+    i32 camera_room;                                           // 0xe8
+    i32 portal_depth;                                          // 0xec
+    u32 unknown_e8[2];                                         // 0xf0
+    i32 sphere_count;                                          // 0xf8
+    i32 portal_instance_count;                                 // 0xfc
+    struct NUPORTALSPHERE *portal_spheres;                     // 0x100
+    NUGSCN_INSTANCE_BOUNDS *portal_boxes;                      // 0x104
+    u32 unknown_100[4];                                        // 0x108
+    struct nudisplay_list_s *display_list;                     // 0x118
+    u32 unknown_0114[3];                                       // 0x11c
+    NUVISIBILITYRESULT visibility;                             // 0x128
+    u32 unknown_014c[3];                                       // 0x154
+    i32 shader_texture_animation_enabled;                      // 0x160
+    u32 unknown_015c[3];                                       // 0x164
+    i32 character_version_selector;                            // 0x170
+    u32 unknown_016c[0x19];                                    // 0x174
+    struct SCENE_FIXUP_NATIVE *native_scene;                   // 0x1d8
 
     struct {            // size 0xc
         u8 *data;       // 0x1d4

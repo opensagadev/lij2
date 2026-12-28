@@ -294,12 +294,15 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 int NuStrNICmp(const char *a, const char *b, int n);
 i32 NuGScnNumSpecials(NUGSCN *);
 
-i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
+i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene, nuhspecial_s *out) {
     if (scene != NULL) {
         for (i32 i = 0; i < NuGScnNumSpecials(scene); i++) {
             nuhspecial_s special;
             NuGScnGetSpecial(&special, scene, i);
             if (NuStrNICmp(NuSpecialGetName(&special), name, 0x13) == 0) {
+                if (out != NULL) {
+                    *out = special;
+                }
                 return i;
             }
         }

@@ -3,10 +3,11 @@
 #include "../nu2api/nucore/common.h"
 
 typedef struct LEVELDATA_s {
-    char dir[0x40];            // 0x00
-    char name[0x20];           // 0x40
-    i16 name_id;               // 0x60
-    i16 index;                 // 0x62
+    char dir[0x40];  // 0x00
+    char name[0x20]; // 0x40
+    u8 pad60[0xa6 - 0x60];
+    i16 name_id;               // 0xa6
+    i16 index;                 // 0xa8
     u32 flags;                 // 0x64
     void (*fns[10])(void);     // 0x68 ; per-level callbacks set by Levels_FixUp
     f32 farclip_hack;          // 0x90
@@ -94,21 +95,21 @@ typedef struct LEVELDATA_s {
     u8 max_bombgens;           // 0x119
     u8 max_plugs;              // 0x11a
     u8 max_railcreatures;
-    u8 pad11c[0x124 - 0x11c];
-    u8 max_whippers;        // 0x124
-    u8 maxdig_objects;      // 0x125
-    u8 maxdig;              // 0x126
-    u8 max_puzzles;         // 0x127
-    f32 wind_speed;         // 0x128
-    f32 wind_size;          // 0x12c
-    i32 music_tracks[3][2]; // 0x130
-    f32 slide_speed;        // 0x148
+    u8 max_whippers;   // 0x124
+    u8 maxdig_objects; // 0x125
+    u8 maxdig;         // 0x126
+    u8 max_puzzles;    // 0x127
+    f32 wind_speed;    // 0x128
+    f32 wind_size;     // 0x12c
+    f32 slide_speed;   // 0x148
     f32 lateral_slide_speed;
-    u8 pad150[0x17c - 0x150];
+    u8 pad178[4];
     i16 max_flock_creatures;
     u8 max_flocks;
     u8 max_flock_antinodes;
     i16 max_dynamic_flock_creatures; // 0x120
     u8 max_dynamic_flocks;
-    u8 max_dynamic_flock_antinodes; // 0x183
+    u8 max_dynamic_flock_antinodes; // 0x1c9
+    i32 music_tracks[3][2];
+    u8 pad19c[0x510 - 0x19c];
 } LEVELDATA;

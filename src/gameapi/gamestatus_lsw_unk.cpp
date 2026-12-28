@@ -392,7 +392,7 @@ extern LEVELDATA_s *NewLData;
 struct LEVELDATA_s;
 extern LEVELDATA_s *STATUS_LDATA;
 struct GameObject_s;
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 extern struct EPISODESAVE_s *EpisodeSave;
 extern TIMER SuperStoryTimer;
 extern TIMER ChallengeTimer;

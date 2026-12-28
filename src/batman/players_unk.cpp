@@ -76,7 +76,7 @@ f32 g_unk00ab370c = 0.0f;
 PLAYERSTARTENTRY PlayerStart[8] = {0};
 nuvec_s plr_lastpos = {0};
 char g_unk00ab37a0[8][0x38] = {0};
-GameObject_s *Player[8] = {0};
+GameObject_s *Player[32] = {0};
 GameObject_s *player = 0;
 GameObject_s *player2 = 0;
 i32 g_unk01056ac0 = 0;
@@ -1606,13 +1606,13 @@ struct InteractiveDisplay {
     void Unk005c3fd0(void *a, void *b);
     __declspec(noinline) void Unk0095b240(f32 x, f32 y, f32 z) const;
 
-    u8 pad4[0x10 - 4];
+    u8 pad4[0x14 - 4];
     char level_name[0x40];      // 0x010
     char transition_name[0x40]; // 0x050
     nuhspecial_s special90;     // 0x090
     f32 f9c;                    // 0x09c
     f32 fa0;                    // 0x0a0
-    u8 pad0a4[0xb0 - 0xa4];
+    u8 pad0a8[0xb0 - 0xa8];
     f32 vb0[4];    // 0x0b0
     f32 vc0[4];    // 0x0c0
     IDSub0 sub0d0; // 0x0d0
@@ -1624,19 +1624,20 @@ struct InteractiveDisplay {
     f32 m160[16];  // 0x160
     f32 f1a0;      // 0x1a0
     u8 pad1a4[0x1b0 - 0x1a4];
-    f32 v1b0[4];               // 0x1b0
-    f32 v1c0[4];               // 0x1c0
-    f32 v1d0[4];               // 0x1d0
-    f32 v1e0[4];               // 0x1e0
-    f32 v1f0[4];               // 0x1f0
-    IDVEC_s v200;              // 0x200
-    IDVEC_s v210;              // 0x210
-    f32 f220;                  // 0x220
-    i32 i224;                  // 0x224
-    i32 i228;                  // 0x228
-    f32 f22c;                  // 0x22c
-    i32 i230;                  // 0x230
-    f32 f234;                  // 0x234
+    f32 v1b0[4];  // 0x1b0
+    f32 v1c0[4];  // 0x1c0
+    f32 v1d0[4];  // 0x1d0
+    f32 v1e0[4];  // 0x1e0
+    f32 v1f0[4];  // 0x1f0
+    IDVEC_s v200; // 0x200
+    IDVEC_s v210; // 0x210
+    f32 f220;     // 0x220
+    i32 i224;     // 0x224
+    i32 i228;     // 0x228
+    f32 f22c;     // 0x22c
+    i32 i230;     // 0x230
+    u8 pad234[0x26c - 0x234];
+    f32 f234;                  // 0x26c
     f32 f238;                  // 0x238, strobe phase
     char texture_name_a[0x40]; // 0x23c
     char texture_name_b[0x40]; // 0x27c

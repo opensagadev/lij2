@@ -77,7 +77,7 @@ typedef struct SOCK_s {
     f32 two_player_pullback;        // 0x0d0
     f32 camera_height_above_ground; // 0x0d4
     f32 camera_shake;               // 0x0d8
-    u32 overlap_exclusion_mask[1];  // 0xdc
+    u32 overlap_exclusion_mask[4];  // 0xdc
     char name[0x10];                // 0xe0
     f32 overlap_blend_ratio;        // 0xf0
     struct SockObject *objects;     // 0xf4
@@ -103,7 +103,7 @@ typedef struct SOCK_s {
     f32 f130;
     i32 f134;
     i32 f138;
-    u8 pad4[0x184 - 0x13c];
+    u8 pad4[0x1a8 - 0x148];
 } SOCK;
 
 typedef struct SOCKSYS_s {
