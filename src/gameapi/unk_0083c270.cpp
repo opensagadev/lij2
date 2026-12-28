@@ -123,3 +123,23 @@ void SetZeroLights(void) {
 #undef SHADOW_WORLD
 
 #undef SHADOW_LIGHT
+
+struct WORLDINFO_s;
+
+struct RtlWorldView {
+    char pad0[0x2af4];
+    char *entries;
+};
+
+extern "C" i32 rtlFindByUserId(char *entries, u32 user_id);
+
+char *RtlFindEntryByUserId(u32 user_id) {
+    char *entries = ((RtlWorldView *)WorldInfo_CurrentlyActive())->entries;
+    i32 idx = rtlFindByUserId(((RtlWorldView *)WorldInfo_CurrentlyActive())->entries, user_id);
+    if (idx == -1) {
+        return 0;
+    }
+    return entries + idx * 0x8c + 4;
+}
+
+struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);

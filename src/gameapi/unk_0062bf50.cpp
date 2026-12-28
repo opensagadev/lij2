@@ -1,0 +1,550 @@
+// from lb1 gameapi/unk_0062bf50.cpp
+
+#include "../batman/pcsettings_unk.h"
+#include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
+#include "fadesys_unk.h"
+#include "gameapi_types.h"
+#include "gamemsg_unk.h"
+#include "gameobject_unk.h"
+#include "timer_unk.h"
+typedef struct MISSIONDATA_s MISSIONDATA;
+
+typedef struct MISSIONSYS_s {
+    int unk0;
+    // 0x00
+    MISSIONDATA *mission;
+    // 0x04
+    unsigned char timer[0x1d - 8];
+    u8 pad1d[0x21 - 0x1d];
+    // 0x08 TIMER_s
+    unsigned char active;
+    // 0x1d
+    unsigned char flags;
+    // 0x1e (bit 0 = pickups, saga-pc missions.h)
+    unsigned char party_count;
+    // 0x1f
+    short party[1]; // 0x20 characters required
+} MISSIONSYS;
+
+struct Unk0062c340Entry {
+    i32 a;
+    i32 b;
+    char *name;
+};
+
+struct MISSIONDATA_s { // saga-pc legoapi/world/mission.h
+    i16 find_character;
+};
+
+extern Unk0062c340Entry g_unk0062c340Table[39];
+
+MISSIONSYS *MissionSys = 0;
+
+struct Unk008b0440 {
+    char pad0[0xc];
+    i32 c;
+    i32 d;
+    f32 f14;
+    f32 f18;
+    f32 f1c;
+    char pad20[4];
+    f32 f24;
+};
+
+void Unk0062bf20_Init(Unk008b0440 *p) {
+    p->f14 = 0.0f;
+    p->f18 = 0.0f;
+    p->c = 0;
+    p->f24 = 0.0f;
+    p->d = 0;
+    p->f1c = 0.2f;
+}
+
+struct TIMER_s;
+void ResetTimer(TIMER_s *timer, float time);
+
+struct Unk_0062c5b0Entry {
+    i32 v[3];
+};
+
+struct Unk0062c340Entry;
+
+struct Unk0062c0f0Target {
+    u8 pad00[0x15c - 0x0];
+    u32 flags;
+};
+
+struct Unk0062c0f0Obj {
+    u8 pad00[0x9d4 - 0x0];
+    Unk0062c0f0Target *target;
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index;
+    u8 pad9f4[0xb84 - 0x9f4];
+};
+
+struct Unk0062bf60Target {
+    u8 pad00[0x4c - 0x0];
+    u32 flags;
+    u8 pad50[0x6e - 0x50];
+    u8 b257;
+    u8 pad6f[0x1e50 - 0x6f];
+    f32 f1544;
+};
+
+struct Unk0062bf60Obj {
+    u8 pad00[0x9d4 - 0x0];
+    Unk0062bf60Target *target;
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index;
+    u8 pad9f4[0xb84 - 0x9f4];
+};
+
+struct MoveGlowTarget *FUN_008b0480(struct MoveObj *object) {
+    Unk0062bf60Obj *o = (Unk0062bf60Obj *)object;
+    Unk0062bf60Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 1) {
+        if ((t->flags & 1) && (t->flags & 0x2000) && t->b257 == 0 && !(t->f1544 > 0.0f)) {
+            return (struct MoveGlowTarget *)t;
+        }
+        o->fb6c = 0.0f;
+        o->target = 0;
+        o->fb70 = 0.0f;
+        o->fb68 = 0;
+        o->fb7c = 0.0f;
+        o->fb74 = 0.2f;
+    }
+    return 0;
+}
+
+Unk0062c0f0Target *FUN_008b0500(Unk0062c0f0Obj *o) {
+    Unk0062c0f0Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 4) {
+        u32 f = t->flags;
+        if ((f & 1) == 0 || (f & 2) == 0) {
+            o->target = 0;
+            o->fb6c = 0.0f;
+            o->fb68 = 0;
+            o->fb70 = 0.0f;
+            o->fb7c = 0.0f;
+            o->fb74 = 0.2f;
+            return 0;
+        }
+        return t;
+    }
+    return 0;
+}
+
+struct Unk0062c540Target {
+    char pad0[0xb0];
+    u8 flags;
+};
+
+struct Unk0062c540Obj {
+    u8 pad00[0x9d4 - 0x0];
+    Unk0062c540Target *target;
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index;
+    u8 pad9f4[0xb84 - 0x9f4];
+};
+
+struct Unk0062c1d0Target {
+    u8 pad00[0x7f - 0x0];
+    u8 flags;
+};
+
+struct Unk0062c1d0Obj {
+    u8 pad00[0x9d4 - 0x0];
+    Unk0062c1d0Target *target;
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index;
+    u8 pad9f4[0xb84 - 0x9f4];
+};
+
+Unk0062c1d0Target *FUN_008b0650(Unk0062c1d0Obj *o) {
+    Unk0062c1d0Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 10) {
+        u8 f = t->flags;
+        if ((f & 1) == 0 || (f & 2) == 0 || (f & 0xc) != 0) {
+            o->target = 0;
+            o->fb6c = 0.0f;
+            o->fb68 = 0;
+            o->fb70 = 0.0f;
+            o->fb7c = 0.0f;
+            o->fb74 = 0.2f;
+            return 0;
+        }
+        return t;
+    }
+    return 0;
+}
+
+struct Unk0062c450Target {
+    u8 pad00[0x64 - 0x0];
+    u16 flags;
+};
+
+struct Unk0062c450Obj {
+    u8 pad00[0x9d4 - 0x0];
+    Unk0062c450Target *target;
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index;
+    u8 pad9f4[0xb84 - 0x9f4];
+};
+
+struct GameObject_s;
+
+Unk0062c450Target *FUN_008b0730(Unk0062c450Obj *o) {
+    Unk0062c450Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0xf) {
+        u16 f = t->flags;
+        if ((f & 1) == 0 || (f & 2) == 0 || (f & 4) != 0) {
+            o->target = 0;
+            o->fb6c = 0.0f;
+            o->fb68 = 0;
+            o->fb70 = 0.0f;
+            o->fb7c = 0.0f;
+            o->fb74 = 0.2f;
+            return 0;
+        }
+        return t;
+    }
+    return 0;
+}
+
+struct Unk0062c4c0Target {
+    char pad0[0x8b];
+    u8 flags;
+};
+
+struct Unk0062c4c0Obj {
+    u8 pad00[0x9d4 - 0x0];
+    Unk0062c4c0Target *target;
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index;
+    u8 pad9f4[0xb84 - 0x9f4];
+};
+
+i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
+
+Unk0062c4c0Target *FUN_008b0e60(Unk0062c4c0Obj *o) {
+    Unk0062c4c0Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0x10) {
+        u8 f = t->flags;
+        if ((f & 1) == 0 || (f & 2) == 0 || Unk5a7b30((struct Unk5a7b30Obj *)t) == 0) {
+            o->target = 0;
+            o->fb6c = 0.0f;
+            o->fb68 = 0;
+            o->fb70 = 0.0f;
+            o->fb7c = 0.0f;
+            o->fb74 = 0.2f;
+            return 0;
+        }
+        return t;
+    }
+    return 0;
+}
+
+Unk0062c540Target *FUN_008b0f50(Unk0062c540Obj *o) {
+    Unk0062c540Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0x11) {
+        u8 f = t->flags;
+        if ((f & 2) == 0 || (f & 4) != 0) {
+            o->target = 0;
+            o->fb6c = 0.0f;
+            o->fb68 = 0;
+            o->fb70 = 0.0f;
+            o->fb7c = 0.0f;
+            o->fb74 = 0.2f;
+            return 0;
+        }
+        return t;
+    }
+    return 0;
+}
+
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
+
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
+
+extern "C" i32 TerrainPlatId(void);
+
+static int FUN_0062c690(int target, int idx, char *obj) {
+    f32 scale = 1.0f;
+    i32 plat = -1;
+    char *t = (char *)target;
+    nuvec_s *p = 0;
+    switch (((Unk_0062c5b0Entry *)g_unk0062c340Table)[idx].v[0]) {
+        case 1:
+            if (t == 0) {
+                return 1;
+            }
+            p = (nuvec_s *)(t + 0x80);
+            break;
+        case 2:
+            if (t == 0) {
+                return 1;
+            }
+            if (*(u8 *)(t + 0x123) & 1) {
+                return 1;
+            }
+            plat = *(i16 *)(t + 0x10e);
+            p = (nuvec_s *)(t + 0x58);
+            {
+                char *item = *(char **)(t + 0xb0);
+                if (item != 0) {
+                    u8 ix = *(u8 *)(item + 0x106);
+                    if (ix != 0xff) {
+                        char *type = (char *)PlayerItemType_FindFromIx((i8)ix);
+                        if (type != 0 && (*(u64 *)(type + 0x30) & 0x80)) {
+                            scale = 0.8f;
+                        }
+                    }
+                }
+            }
+            break;
+        case 3:
+            if (t == 0) {
+                return 1;
+            }
+            p = (nuvec_s *)(t + 0x10);
+            break;
+        case 4:
+            if (t == 0) {
+                return 1;
+            }
+            p = (nuvec_s *)(t + 0x30);
+            break;
+        default:
+            return 1;
+    }
+    if (p == 0) {
+        return 1;
+    }
+    nuvec_s a;
+    nuvec_s d;
+    a.x = *(f32 *)(obj + 0x80);
+    a.y = (*(f32 *)(obj + 0x194) + *(f32 *)(obj + 0x84)) * 0.5;
+    a.z = *(f32 *)(obj + 0x88);
+    NuVecSub(&d, p, &a);
+    if (scale < 1.0f) {
+        NuVecScale(&d, &d, scale);
+    }
+    if (NewRayCastScaleYMask(&a, &d, 0.0f, 1.0f, 0, 0x1f) == 0) {
+        return 1;
+    }
+    if (plat == -1 || TerrainPlatId() != plat) {
+        return 0;
+    }
+    return 1;
+}
+
+void FUN_008b1680(char *obj, int a, int b) {
+    if (a != 0 && *(int *)(obj + 0x9d8) == 0) {
+        if ((((Unk_0062c5b0Entry *)g_unk0062c340Table)[b].v[1] & 16) && *(unsigned char *)(obj + 0x6c) != 0xff) {
+            if (FUN_0062c690(a, b, obj) == 0) {
+                return;
+            }
+        }
+        *(int *)(obj + 0x9d8) = a;
+        *(char *)(obj + 0x9f3) = (char)b;
+    }
+}
+
+// TCS layout, from saga-pc legoapi/render/core/gameliball.h
+typedef struct CHARACTER_SHADOW_RESET_SLOT { // size 0x14
+    NUVEC position;                          // 0x00
+    u16 x_rotation;                          // 0x0c
+    u16 z_rotation;                          // 0x0e
+    f32 opacity;                             // 0x10
+} CHARACTER_SHADOW_RESET_SLOT;
+
+// TCS layout, from saga-pc legoapi/characters/motion/charshadows.h
+typedef struct CHARACTER_SHADOW_PACKET {    // size 0x64
+    CHARACTER_SHADOW_RESET_SLOT shadows[5]; // 0x00
+} CHARACTER_SHADOW_PACKET;
+
+// from saga-pc legoapi/charshadows.cpp
+void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
+    packet->shadows[0].position.y = 2000000.0f;
+    packet->shadows[1].position.y = 2000000.0f;
+    packet->shadows[2].position.y = 2000000.0f;
+    packet->shadows[3].position.y = 2000000.0f;
+    packet->shadows[4].position.y = 2000000.0f;
+}
+
+struct GameObject_s;
+
+void Mission_Clear(MISSIONSYS *ms) {
+    if (ms == 0) {
+        ms = MissionSys;
+        if (ms == 0) {
+            return;
+        }
+    }
+    ms->mission = 0;
+    ms->active = 0;
+    ResetTimer((TIMER_s *)ms->timer, 0.0f);
+}
+
+MISSIONDATA *Mission_Active(MISSIONSYS *ms) {
+    if (ms == 0) {
+        ms = MissionSys;
+        if (ms == 0) {
+            return 0;
+        }
+    }
+    if (ms->active != 0 && ms->mission != 0) {
+        return ms->mission;
+    }
+    return 0;
+}
+
+// from saga legoapi/world/missions.cpp
+i32 Mission_CurrentState(MISSIONSYS *ms) {
+    if (ms == 0) {
+        ms = MissionSys;
+        if (ms == 0) {
+            return 0;
+        }
+    }
+    if (ms->active != 0 && ms->mission != 0) {
+        return (i32)ms->active;
+    }
+    return 0;
+}
+
+i32 Collection_Got(i32 id);
+
+i32 Missions_PartyAvailable(MISSIONSYS *ms) {
+    i32 i;
+    if (ms == 0) {
+        ms = MissionSys;
+    }
+    if (ms != 0) {
+        for (i = 0; i < ms->party_count; i++) {
+            if (!Collection_Got(ms->party[i])) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags, i32 alive_only, i32 vehicle_only, i32 non_level_only);
+
+struct UnkMissionEntry {
+    char pad[0x10];
+    u16 time;
+    char pad2[6];
+};
+
+struct UnkMissionSysView {
+    UnkMissionEntry *missions;
+    u8 pad04[0x20 - 0x4];
+    u8 count;
+};
+
+struct UnkMissionSave {
+    f32 best_times[20];
+    u8 completed[1];
+};
+
+i32 Missions_NumCompleted(UnkMissionSysView *system, UnkMissionSave *save, i32 complete) {
+    i32 total = 0;
+    i32 index;
+    if (system == 0) {
+        system = (UnkMissionSysView *)MissionSys;
+    }
+    if (system != 0) {
+        for (index = 0; index < system->count; ++index) {
+            if (complete != 0) {
+                save->completed[index] = 1;
+                if (save->best_times[index] == 0.0f) {
+                    save->best_times[index] = (f32)system->missions[index].time - 1.0f;
+                }
+            }
+            if (save->completed[index] != 0) {
+                ++total;
+            }
+        }
+    }
+    return total;
+}
+
+GameObject_s *Mission_FindTarget(MISSIONSYS *ms, u64 *mask) {
+    if (ms == 0) {
+        ms = MissionSys;
+    }
+    if (ms != 0) {
+        GameObject_s *target = FindGameObject(ms->mission->find_character, 0, 0, 1, 0);
+        if (mask != 0) {
+            u64 value;
+            if (target != 0) {
+                value = target->collide_mask;
+            } else {
+                value = 0;
+            }
+            *mask = value;
+        }
+        return target;
+    }
+    if (mask != 0) {
+        *mask = 0;
+    }
+    return 0;
+}
+
+// from saga-pc legoapi/missions.cpp
+i32 Missions_PickupsOff(MISSIONSYS *ms) {
+    if (ms == 0) {
+        ms = MissionSys;
+        if (ms == 0) {
+            return 0;
+        }
+    }
+    if (ms->active == 0 || ms->mission == 0 || (ms->flags & 1) != 0) {
+        return 0;
+    }
+    return 1;
+}

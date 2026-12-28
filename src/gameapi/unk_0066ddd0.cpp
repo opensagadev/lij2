@@ -29,9 +29,11 @@ typedef struct nuinstanim_s { // size 0x60
 } NUINSTANIM;
 
 struct numtl_cross_s {
-    u8 pad0[0x54];
-    f32 r; // 0x54
-    f32 g; // 0x58
+    u8 pad00[0x4a8 - 0x0];
+    f32 r;
+    // 0x54
+    f32 g;
+    // 0x58
     f32 b; // 0x5c
 };
 
@@ -71,3 +73,29 @@ extern "C" i32 EdFileReadInt(void);
 
 void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c, void *ptr, char *prefix, char *suffix, i32 d);
 void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set);
+
+// from saga-pc legoapi/edbobs.cpp
+i32 GetAnimDirection(NUINSTANIM *animation) {
+    f32 tfactor;
+    if (animation == NULL) {
+        return -1;
+    }
+    tfactor = animation->tfactor;
+    if (tfactor < 0.0f) {
+        return 1;
+    }
+    if (tfactor > 0.0f) {
+        return 0;
+    }
+    return -1;
+}
+
+// from saga-pc legoapi/edbobs.cpp
+extern "C" void DrawCross(NUVEC *position, f32 size, numtl_cross_s *material, i32 colour) {
+    if (material != NULL) {
+        colour = ((u8)(i32)(material->b * 255.0) << 8 | (u8)(i32)(material->g * 255.0)) << 8 | (u8)(i32)(material->r * 255.0);
+    }
+    NuRndrLine3dDbg(position->x - size, position->y, position->z, position->x + size, position->y, position->z, colour);
+    NuRndrLine3dDbg(position->x, position->y - size, position->z, position->x, position->y + size, position->z, colour);
+    NuRndrLine3dDbg(position->x, position->y, position->z - size, position->x, position->y, position->z + size, colour);
+}

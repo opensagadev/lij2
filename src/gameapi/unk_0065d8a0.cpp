@@ -430,3 +430,61 @@ void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node, 
     }
     return node;
 }
+
+// from saga-pc legoapi/gameantinode.cpp
+void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position, f32 radius_x, f32 radius_z, u8 *min_x, u8 *min_z, u8 *max_x,
+                                   u8 *max_z) {
+    AntWorld *world = (AntWorld *)opaque_world;
+    f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
+    f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
+    f32 offset;
+    if (min_x != NULL) {
+        offset = position->x - radius_x - world->level_min.x;
+        offset = NuFdiv(offset, cell_x);
+        *min_x = (u8)offset;
+        if (*min_x > 63) {
+            *min_x = 63;
+        }
+    }
+    if (max_x != NULL) {
+        offset = position->x + radius_x - world->level_min.x;
+        offset = NuFdiv(offset, cell_x);
+        *max_x = (u8)offset;
+        if (*max_x > 63) {
+            *max_x = 63;
+        }
+    }
+    if (min_z != NULL) {
+        offset = position->z - radius_z - world->level_min.z;
+        offset = NuFdiv(offset, cell_z);
+        *min_z = (u8)offset;
+        if (*min_z > 63) {
+            *min_z = 63;
+        }
+    }
+    if (max_z != NULL) {
+        offset = position->z + radius_z - world->level_min.z;
+        offset = NuFdiv(offset, cell_z);
+        *max_z = (u8)offset;
+        if (*max_z > 63) {
+            *max_z = 63;
+        }
+    }
+}
+
+// from saga-pc legoapi/gameantinode.cpp
+void GameAntiNodeData_Read(void *opaque_data) {
+    GAME_ANTI_NODE_DATA *data = (GAME_ANTI_NODE_DATA *)opaque_data;
+    if ((u8)EdFileReadChar() <= 0) {
+        return;
+    }
+    EdFileReadNuVec(&data->position);
+    data->radius = EdFileReadFloat();
+    data->min_y = EdFileReadFloat();
+    data->max_y = EdFileReadFloat();
+    data->extent_x = EdFileReadFloat();
+    data->extent_z = EdFileReadFloat();
+    data->angle = (u16)EdFileReadShort();
+    data->shape = (u8)EdFileReadChar();
+    data->mode = (u8)EdFileReadChar();
+}

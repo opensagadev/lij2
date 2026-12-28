@@ -49,9 +49,11 @@ typedef struct GAMEANIMSYS_s {
 } GAMEANIMSYS;
 
 typedef struct GAMEANIMSET_s {
-    NULISTLNK links;   // 0x00
-    u8 object_count;   // 0x08
-    u8 animated_count; // 0x09
+    u8 pad00[0x5 - 0x0];
+    // 0x08
+    u8 animated_count;
+
+    // 0x09
 
     union {
         u16 flags;    // 0x0a: 1, 2 stop requested, 4 active, 8 stopped
@@ -64,11 +66,21 @@ typedef struct GAMEANIMSET_s {
         };
     };
 
-    f32 fc;                // 0x0c
-    f32 min_frame;         // 0x10
-    f32 max_frame;         // 0x14
-    i32 state;             // 0x18
-    GAMEANIMOBJPOOL *pool; // 0x1c
-    GAMEANIMSYS *system;   // 0x20
-    GAMEANIMOBJ *objects;  // 0x24
+    // 0x00
+    u8 object_count;
+    u8 pad09[0xc - 0x9];
+    // 0x0c
+    f32 min_frame;
+    // 0x10
+    f32 max_frame;
+    f32 fc;
+    // 0x14
+    i32 state;
+    // 0x20
+    GAMEANIMOBJ *objects;
+    // 0x1c
+    GAMEANIMSYS *system;
+    NULISTLNK links;
+    // 0x18
+    GAMEANIMOBJPOOL *pool; // 0x24
 } GAMEANIMSET;

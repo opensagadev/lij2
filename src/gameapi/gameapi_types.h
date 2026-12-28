@@ -37,11 +37,19 @@ typedef struct AREASAVE_s {
 } AREASAVE_s;
 
 typedef struct COINPACKET_s {
-    u32 coins;              // 0x00
-    f32 scale;              // 0x04
-    u16 lastcoin;           // 0x08
-    u8 active;              // 0x0a
-    u8 field_0xb;           // 0x0b
+    u32 coins;
+    // 0x00
+    f32 scale;
+    // 0x04
+    u16 lastcoin;
+    u8 pad0a[0xb - 0xa];
+    // 0x0a
+    u8 field_0xb;
+    u8 pad0c[0xe - 0xc];
+    // 0x08
+    u8 active;
+    u8 pad0f[0x10 - 0xf];
+    // 0x0b
     f32 double_score_timer; // 0x0c
 } COINPACKET;
 

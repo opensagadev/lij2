@@ -158,3 +158,33 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength, GameObj
 }
 
 i32 qrand(void);
+
+extern f32 FRAMETIME;
+
+void UpdateExplosion_Generic(EXPLOSION *explosion);
+
+struct ExplOwner5f7710 {
+    u8 pad00[0x4c - 0x0];
+    u32 flags_1fc;
+    u8 pad50[0x200 - 0x50];
+};
+
+void UpdateExplosions(void) {
+    i32 i;
+    EXPLOSION *explosion = Explosion;
+    f32 time;
+    for (i = 0; i < 8; ++i, ++explosion) {
+        if (explosion->field_0x1c < explosion->field_0x20) {
+            time = FRAMETIME + explosion->field_0x1c;
+            explosion->field_0x1c = time;
+            if (explosion->field_0x1c >= explosion->field_0x20) {
+                explosion->field_0x1c = explosion->field_0x20;
+            } else {
+                if (explosion->object != 0 && (((ExplOwner5f7710 *)explosion->object)->flags_1fc & 1) == 0) {
+                    explosion->object = 0;
+                }
+                UpdateExplosion_Generic(explosion);
+            }
+        }
+    }
+}
