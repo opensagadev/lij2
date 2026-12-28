@@ -66,11 +66,11 @@ struct nugscn_s;
 struct nuhspecial_s;
 
 struct WORLDINFO_s {
-    char pad0[0x140];
-    nugscn_s *scene;
-    char pad144[0x481c - 0x144];
-    SpecialObj008ee1f0 *splines;
-    i32 spline_count;
+    u8 pad00[0x184 - 0x0];
+    nugscn_s *scene; // 0x184
+    u8 pad188[0x2060 - 0x188];
+    SpecialObj008ee1f0 *splines; // 0x2060
+    i32 spline_count;            // 0x2064
 };
 
 extern "C" void EdFileSetMedia(i32 media);
@@ -115,11 +115,11 @@ struct Unk0065ecb0Slot {
 };
 
 struct Unk0065ecb0Owner {
-    char pad0[0x140];
-    void *scene;
-    char pad144[0x4818 - 0x144 + 4];
-    Unk0065ecb0Slot *slots;
-    i32 slot_count;
+    u8 pad00[0x184 - 0x0];
+    void *scene; // 0x184
+    u8 pad188[0x2060 - 0x188];
+    Unk0065ecb0Slot *slots; // 0x2060
+    i32 slot_count;         // 0x2064
 };
 
 void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
@@ -155,9 +155,9 @@ void FUN_008ee800(char *obj) {
 }
 
 struct nugscn_s {
-    char pad0[0x30];
-    i32 spline_count;
-    VtxSet008ee1f0 *splines;
+    u8 pad00[0x34 - 0x0];
+    i32 spline_count;        // 0x34
+    VtxSet008ee1f0 *splines; // 0x38
 };
 
 // Stand-in for 0x0065e660 (lives in unk_0065d8a0.cpp): an empty callee that

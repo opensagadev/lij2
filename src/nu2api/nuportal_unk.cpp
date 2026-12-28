@@ -783,13 +783,13 @@ struct RiaDlist {
 };
 
 struct RiaScene {
-    char pad0[0x48];
-    u16 num_instance_animations;
-    char pad4a[2];
-    RiaAnim *animations;
-    void *matrices;
-    char pad54[0x110 - 0x54];
-    RiaDlist *display_list;
+    u8 pad00[0x48 - 0x0];
+    u16 num_instance_animations; // 0x48
+    u8 pad4a[0x4c - 0x4a];
+    RiaAnim *animations; // 0x4c
+    void *matrices;      // 0x50
+    u8 pad54[0x118 - 0x54];
+    RiaDlist *display_list; // 0x118
 };
 
 extern volatile i32 g_unk029f4004;

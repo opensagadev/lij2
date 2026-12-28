@@ -221,32 +221,33 @@ struct AIPACKET_s;
 
 // What GameObject_s starts with (saga-pc APIOBJECT).
 // Tag kept as tools/unchecked.tsv knows it.
-struct Unk_AIPacketObj {   // size 0x270
-    GameObject_s *obj;     // 0x00
-    struct AIPACKET_s *ai; // 0x04
-    u8 pad08[0x50 - 0x08];
-    struct AICHARMODEL_s *character_model; // 0x50, model id (i16) first
-    struct Unk_GameObject54 *character;    // 0x54
-    u8 pad58[0x5c - 0x58];
-    nuvec_s position; // 0x5c
-    u8 pad68[0x80 - 0x68];
-    nuvec_s collision_position; // 0x80
-    u8 pad8c[0xac - 0x8c];
-    f32 collision_radius; // 0xac
-    u8 padb0[0x178 - 0xb0];
-    nuvec_s collision_min; // 0x178
-    nuvec_s collision_max; // 0x184
-    u8 pad190[0x1b4 - 0x190];
-    nuvec_s last_safe_position; // 0x1b4
-    u8 pad1c0[0x1cc - 0x1c0];
-    nuvec_s respawn_position; // 0x1cc
-    f32 respawn_timer;        // 0x1d8
-    f32 bounds_radius;        // 0x1dc
-    f32 bounds_half_height;   // 0x1e0
-    u8 pad1e4[0x1e8 - 0x1e4];
-    unsigned __int64 collision_identity_mask; // 0x1e8
-    unsigned __int64 collision_contact_mask;  // 0x1f0
-    u32 motion_flags;                         // 0x1f8, Condition_Side
+struct Unk_AIPacketObj { // size 0x278
+    GameObject_s *obj;   // 0x00
+    u8 pad04[0xc - 0x4];
+    struct AIPACKET_s *ai; // 0x0c
+    f32 collision_radius;  // 0x10
+    nuvec_s position;      // 0x14
+    u8 pad20[0x58 - 0x20];
+    struct AICHARMODEL_s *character_model; // 0x58, model id (i16) first
+    struct Unk_GameObject54 *character;    // 0x5c
+    u8 pad60[0x6f - 0x60];
+    u8 object_id; // 0x6f, line-of-sight index
+    u8 pad70[0x88 - 0x70];
+    nuvec_s collision_position; // 0x88
+    u8 pad94[0x180 - 0x94];
+    nuvec_s collision_min; // 0x180
+    nuvec_s collision_max; // 0x18c
+    u8 pad198[0x1bc - 0x198];
+    nuvec_s last_safe_position; // 0x1bc
+    u8 pad1c8[0x1d4 - 0x1c8];
+    nuvec_s respawn_position; // 0x1d4
+    f32 respawn_timer;        // 0x1e0
+    f32 bounds_radius;        // 0x1e4
+    f32 bounds_half_height;   // 0x1e8
+    u8 pad1ec[0x1f0 - 0x1ec];
+    unsigned __int64 collision_identity_mask; // 0x1f0
+    unsigned __int64 collision_contact_mask;  // 0x1f8
+    u32 motion_flags;                         // 0x200, Condition_Side
 
     union {
         u32 flags; // 0x1fc, bit 0: in use
@@ -257,27 +258,25 @@ struct Unk_AIPacketObj {   // size 0x270
         };
     };
 
-    u8 pad200[0x20c - 0x200];
-    nuhspecial_s collision_special; // 0x20c
-    u8 pad218[0x230 - 0x218];
-    f32 view_distance;           // 0x230
-    f32 hear_distance;           // 0x234
-    f32 max_view_height;         // 0x238
-    f32 min_view_height;         // 0x23c
-    f32 ai_visibility_extension; // 0x240
-    u8 pad244[0x24a - 0x244];
-    i16 supporting_platform_id; // 0x24a
-    i8 locator_name_index;      // 0x24c, Action_SetLocator "indexed" suffix (-1: none)
-    u8 pad24d[0x257 - 0x24d];
-    u8 dead; // 0x257
-    u8 pad258;
-    u8 object_id; // 0x259, line-of-sight index
-    u8 pad25a[0x25e - 0x25a];
-    u16 collision_priority;          // 0x25e
-    u16 resolved_collision_priority; // 0x260
-    u8 pad262[0x264 - 0x262];
-    APIOBJECT_s *collision_link;               // 0x264
-    unsigned __int64 collision_exclusion_mask; // 0x268
+    u8 pad208[0x214 - 0x208];
+    nuhspecial_s collision_special; // 0x214
+    u8 pad220[0x238 - 0x220];
+    f32 view_distance;           // 0x238
+    f32 hear_distance;           // 0x23c
+    f32 max_view_height;         // 0x240
+    f32 min_view_height;         // 0x244
+    f32 ai_visibility_extension; // 0x248
+    u8 pad24c[0x252 - 0x24c];
+    i16 supporting_platform_id; // 0x252
+    i8 locator_name_index;      // 0x254, Action_SetLocator "indexed" suffix (-1: none)
+    u8 pad255[0x25f - 0x255];
+    u8 dead; // 0x25f
+    u8 pad260[0x266 - 0x260];
+    u16 collision_priority;          // 0x266
+    u16 resolved_collision_priority; // 0x268
+    u8 pad26a[0x26c - 0x26a];
+    APIOBJECT_s *collision_link;               // 0x26c
+    unsigned __int64 collision_exclusion_mask; // 0x270
 };
 
 struct AIROW_s {                  // size 0x38
@@ -361,29 +360,30 @@ struct AIANTINODE {              // size 0x58
     }; // 0x50
 };
 
-struct AISYS_s {                  // size 0x16a4
-    void *storage;                // 0x00
-    VARIPTR storage_end;          // 0x04
-    VARIPTR storage_cursor;       // 0x08
-    i32 storage_size;             // 0x0c
-    u8 pad10[0x21c - 0x10];       // 0x10
-    AIPATHSYS_s *path_sys;        // 0x21c
-    i32 creature_count;           // 0x220
-    AICREATURE_s *creatures;      // 0x224
-    NULISTHDR scripts;            // 0x228
-    i32 locator_count;            // 0x230
-    AILOCATOR_s *locators;        // 0x234
-    i32 locator_set_count;        // 0x238
-    AILOCATORSET_s *locator_sets; // 0x23c
-    i32 area_count;               // 0x240
-    AIAREA_s *areas;              // 0x244
-    AIGROUP_s groups[16];         // 0x248
-    i32 antinode_count;           // 0x1688
-    AIANTINODE *antinodes;        // 0x168c
-    u8 pad1690[0x1698 - 0x1690];
-    APIOBJECT_s *player_1; // 0x1698
-    APIOBJECT_s *player_2; // 0x169c
-    nugscn_s *scene;       // 0x16a0
+struct AISYS_s {            // size 0x172c
+    void *storage;          // 0x00
+    VARIPTR storage_end;    // 0x04
+    VARIPTR storage_cursor; // 0x08
+    i32 storage_size;       // 0x0c
+    u8 pad10[0x224 - 0x10];
+    AIPATHSYS_s *path_sys;   // 0x224
+    i32 creature_count;      // 0x228
+    AICREATURE_s *creatures; // 0x22c
+    u8 pad230[0x2b0 - 0x230];
+    NULISTHDR scripts;            // 0x2b0
+    i32 locator_count;            // 0x2b8
+    AILOCATOR_s *locators;        // 0x2bc
+    i32 locator_set_count;        // 0x2c0
+    AILOCATORSET_s *locator_sets; // 0x2c4
+    i32 area_count;               // 0x2c8
+    AIAREA_s *areas;              // 0x2cc
+    AIGROUP_s groups[16];         // 0x2d0
+    i32 antinode_count;           // 0x1710
+    AIANTINODE *antinodes;        // 0x1714
+    u8 pad1718[0x1720 - 0x1718];
+    APIOBJECT_s *player_1; // 0x1720
+    APIOBJECT_s *player_2; // 0x1724
+    nugscn_s *scene;       // 0x1728
 };
 
 typedef struct AISCRIPTPARAMS_s {
@@ -518,7 +518,7 @@ typedef struct AISCRIPTPROCESS_s {
 
 // saga-pc's AIPACKET with every AIPATHINFO 4 bytes larger, so the fields after
 // 0x158 sit +4 and after 0x1cc +8.
-struct AIPACKET_s {                  // size 0x29c
+struct AIPACKET_s {                  // size 0x2b0
     AISCRIPTPROCESS_s process;       // 0x00
     AIPACKET_s *alternate_processor; // 0xcc
     APIOBJECT_s *owner;              // 0xd0
@@ -544,30 +544,32 @@ struct AIPACKET_s {                  // size 0x29c
     u8 pad13e[0x13f - 0x13e];
     u8 goal_speed_mode; // 0x13f
     u8 pad140[0x144 - 0x140];
-    AIGROUP_s *group;                            // 0x144
-    u8 group_member_index;                       // 0x148
-    u8 group_column;                             // 0x149
-    u8 group_row;                                // 0x14a
-    u8 movement_target_direction;                // 0x14b
-    nuvec_s terrain_origin;                      // 0x14c, Action_SetLocator nearest origin
-    AIPATHINFO path_info;                        // 0x158
-    nuvec_s last_path_position;                  // 0x174, AIMoveInstruction target
-    AIPATHNODE_s *goal_path_node;                // 0x180
-    f32 movement_instruction_parameter;          // 0x184
-    void *path_target;                           // 0x188
-    AIPATHCNX_s *movement_target;                // 0x18c
-    f32 antinode_timer;                          // 0x190
-    AIPATHCNX_s *intersection_connection;        // 0x194
-    AIPATHCNX_s *intersection_target_connection; // 0x198
-    nuvec_s right_diversion;                     // 0x19c
-    nuvec_s left_diversion;                      // 0x1a8
-    u8 pad1b4[0x1b8 - 0x1b4];
-    nuvec_s fallback_destination;   // 0x1b8
-    f32 fallback_stopping_distance; // 0x1c4
-    f32 movement_parameter;         // 0x1c8
-    u8 pad1cc[0x1d0 - 0x1cc];
-    AIPATHINFO fallback_path_info; // 0x1d0
-    nuvec_s *movement_look_target; // 0x1ec
+    AIGROUP_s *group;                   // 0x144
+    u8 group_member_index;              // 0x148
+    u8 group_column;                    // 0x149
+    u8 group_row;                       // 0x14a
+    u8 movement_target_direction;       // 0x14b
+    nuvec_s terrain_origin;             // 0x14c, Action_SetLocator nearest origin
+    AIPATHINFO path_info;               // 0x158
+    nuvec_s last_path_position;         // 0x174, AIMoveInstruction target
+    AIPATHNODE_s *goal_path_node;       // 0x180
+    f32 movement_instruction_parameter; // 0x184
+    void *path_target;                  // 0x188
+    u8 pad18c[0x198 - 0x18c];
+    AIPATHCNX_s *movement_target;                // 0x198
+    f32 antinode_timer;                          // 0x19c
+    AIPATHCNX_s *intersection_connection;        // 0x1a0
+    AIPATHCNX_s *intersection_target_connection; // 0x1a4
+    nuvec_s right_diversion;                     // 0x1a8
+    nuvec_s left_diversion;                      // 0x1b4
+    u8 pad1c0[0x1c4 - 0x1c0];
+    nuvec_s fallback_destination;   // 0x1c4
+    f32 fallback_stopping_distance; // 0x1d0
+    f32 movement_parameter;         // 0x1d4
+    u8 pad1d8[0x1e0 - 0x1d8];
+    AIPATHINFO fallback_path_info; // 0x1e0
+    nuvec_s *movement_look_target; // 0x1fc
+    u8 pad200[0x204 - 0x200];
 
     union {
         u32 flags; // 0x1f0
@@ -583,15 +585,15 @@ struct AIPACKET_s {                  // size 0x29c
         };
     };
 
-    u32 navigation_flags;       // 0x1f4
-    f32 movement_target_radius; // 0x1f8
-    u32 capabilities;           // 0x1fc
-    i32 frame_state;            // 0x200
-    u8 pad204[0x210 - 0x204];
-    f32 time_off_path; // 0x210
-    f32 turn_x;        // 0x214
-    f32 turn_z;        // 0x218
-    i32 route_count;   // 0x21c
+    u32 navigation_flags;       // 0x208
+    f32 movement_target_radius; // 0x20c
+    u32 capabilities;           // 0x210
+    i32 frame_state;            // 0x214
+    u8 pad218[0x224 - 0x218];
+    f32 time_off_path; // 0x224
+    f32 turn_x;        // 0x228
+    f32 turn_z;        // 0x22c
+    i32 route_count;   // 0x230
 
     union {
         struct {
@@ -602,8 +604,8 @@ struct AIPACKET_s {                  // size 0x29c
         i32 route_nodes[15]; // 0x220
     };
 
-    i32 route_links[15]; // 0x25c
-    i32 reset_route;     // 0x298
+    i32 route_links[15]; // 0x270
+    i32 reset_route;     // 0x2ac
 };
 
 typedef APIOBJECT_s *AIGETNAMEDAPIOBJECT(AISYS_s *sys, char *name);

@@ -1844,12 +1844,12 @@ void Unk_JumpStartUser(JumpObj *obj) {
 }
 
 struct FlagView {
-    char pad0[0x9db];
-    i8 b9db;
-    char pad9dc[0x9e4 - 0x9dc];
-    u32 f9e4;
-    char pad9e8[0x1418 - 0x9e8];
-    u32 f1418;
+    u8 pad00[0x85c - 0x0];
+    u32 f9e4; // 0x85c
+    u8 pad860[0x9db - 0x860];
+    i8 b9db; // 0x9db
+    u8 pad9dc[0x1d00 - 0x9dc];
+    u32 f1418; // 0x1d00
 };
 
 struct Unk4c11f0B {
@@ -4999,21 +4999,22 @@ extern i16 id_MRFREEZE;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 struct Unk4cdef0Obj {
-    char pad0[0x80];
-    f32 v80[3];
-    char pad8c[0x200 - 0x8c];
-    nuvec_s velocity; // 0x200
-    char pad20c[0x244 - 0x20c];
-    u16 pitch_angle; // 0x244
-    u16 angle_246;
-    u16 roll_angle; // 0x248
-    char pad24a[0x94c - 0x24a];
-    u32 v94c[3];
-    char pad958[0x98c - 0x958];
-    f32 f98c;
-    f32 f990;
-    char pad994[0x9db - 0x994];
-    u8 b9db;
+    u8 pad00[0x64 - 0x0];
+    u16 angle_246; // 0x64
+    u8 pad66[0x80 - 0x66];
+    f32 v80[3]; // 0x80
+    u8 pad8c[0x7c4 - 0x8c];
+    u32 v94c[3]; // 0x7c4
+    u8 pad7d0[0x804 - 0x7d0];
+    f32 f98c; // 0x804
+    f32 f990; // 0x808
+    u8 pad80c[0x853 - 0x80c];
+    u8 b9db; // 0x853
+    u8 pad854[0x214c - 0x854];
+    nuvec_s velocity; // 0x214c
+    u8 pad2158[0x2180 - 0x2158];
+    u16 pitch_angle; // 0x2180
+    u16 roll_angle;  // 0x2182
 };
 
 void FUN_0057af60(Unk4cdef0Obj *o, void *p);
@@ -5887,7 +5888,7 @@ struct MoveVehCInfoEntry {
 extern CHARCONTEXTINFO *CInfo;
 
 struct MoveVehBladeInfo {
-    i16 glow; // 0x02 from table start
+    i16 glow; // 0x00 from table start
     i16 hit_effect;
     i16 effect_6;
     i16 effect_8;

@@ -2045,10 +2045,11 @@ struct LevelScriptView {
 };
 
 struct LevelScriptProcessView_s {
-    char name[0x10];         // 0x00
-    u8 processor[4];         // 0x10, AISCRIPTPROCESS
-    LevelScriptView *script; // 0x14
-    u8 pad18[0xb4 - 0x18];
+    u8 pad_name[0x4];
+    char name[0x10];         // 0x04
+    u8 processor[4];         // 0x14, AISCRIPTPROCESS
+    LevelScriptView *script; // 0x18
+    u8 pad18[0x98];
     char *trigger_area; // 0xb4
     char *locator;      // 0xb8
     char *locator_set;  // 0xbc
@@ -2801,10 +2802,10 @@ static void *Condition_TurretAliveInit(AISYS_s *sys, char *name, AISCRIPT_s *scr
 }
 
 struct GIZTURRET_s {
-    u8 pad0[0xe8];
-    GameObject_s *controller; // 0xe8
-    u8 padec[0x13a - 0xec];
-    u16 flags; // 0x13a, bits 4-5: dead
+    u8 pad00[0x14c - 0x0];
+    GameObject_s *controller; // 0x14c
+    u8 pad150[0x19e - 0x150];
+    u16 flags; // 0x19e, bits 4-5: dead
 };
 
 // from saga-pc legogame/gameaiscript.cpp
@@ -4146,8 +4147,8 @@ i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizmoGetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo);
 
 struct FLOWBOX_s {
-    u8 pad0[0xa];
-    u8 state_flags_low; // 0x0a
+    u8 pad00[0x12 - 0x0];
+    u8 state_flags_low; // 0x12
 };
 
 Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
@@ -7075,12 +7076,12 @@ struct AISysPathSys_s {
 };
 
 struct AssignLocatorAISys_s {
-    u8 pad0[0x21c];
-    AISysPathSys_s *path_sys; // 0x21c
-    u8 pad220[0x234 - 0x220];
-    AILOCATOR_s *locators;        // 0x234
-    i32 locator_set_count;        // 0x238
-    AILOCATORSET_s *locator_sets; // 0x23c
+    u8 pad00[0x224 - 0x0];
+    AISysPathSys_s *path_sys; // 0x224
+    u8 pad228[0x23c - 0x228];
+    AILOCATOR_s *locators;        // 0x23c
+    i32 locator_set_count;        // 0x240
+    AILOCATORSET_s *locator_sets; // 0x244
 };
 
 static i32 Action_SetLocatorSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
@@ -8898,9 +8899,9 @@ struct Unk0045c150Item {
 };
 
 struct Unk0045c150World {
-    char pad0[0x4798];
-    Unk0045c150Item *items;
-    i32 count;
+    u8 pad00[0x1fd8 - 0x0];
+    Unk0045c150Item *items; // 0x1fd8
+    i32 count;              // 0x1fdc
 };
 
 static Unk0045c150Item *LocalGetRandomSpawnZipUp(Unk0045c150Item **zipups, i32 count) {
@@ -9656,26 +9657,26 @@ static i32 Action_CopyMessage(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET
 // the disassembly).
 struct Unk0045ef10Part {
     nuvec_s mtx_rows[3]; // 0x00, transform rows
-    nuvec_s pad_rows;    // 0x24..0x30
-    nuvec_s position;    // 0x30
+    u8 pad24[0x30 - 0x24];
+    nuvec_s position; // 0x30
     u8 pad3c[0x80 - 0x3c];
     nuvec_s velocity; // 0x80
     u8 pad8c[0xd8 - 0x8c];
     GameObject_s *recipient; // 0xd8
-    u8 padd8[0xe8 - 0xdc];
+    u8 paddc[0xe8 - 0xdc];
     f32 gravity; // 0xe8
     u8 padec[0xfc - 0xec];
     f32 scale_time; // 0xfc
     u8 pad100[0x10c - 0x100];
     u32 flags; // 0x10c
-    u8 pad110[0x134 - 0x110];
-    i32 spin_rate; // 0x134
-    u8 pad138[0x13c - 0x138];
-    u16 rot_x; // 0x13c
-    u16 rot_y; // 0x13e
-    u16 rot_z; // 0x140
-    u8 pad142[0x148 - 0x142];
-    u32 active; // 0x148
+    u8 pad110[0x148 - 0x110];
+    i32 spin_rate; // 0x148
+    u8 pad14c[0x150 - 0x14c];
+    u16 rot_x; // 0x150
+    u16 rot_y; // 0x152
+    u16 rot_z; // 0x154
+    u8 pad156[0x15c - 0x156];
+    u32 active; // 0x15c
 };
 
 struct ADDPART_s {
@@ -10530,8 +10531,8 @@ struct SetPathAIPathSys_s {
 };
 
 struct SetPathAISys_s {
-    u8 pad0[0x21c];
-    SetPathAIPathSys_s *path_sys; // 0x21c
+    u8 pad00[0x224 - 0x0];
+    SetPathAIPathSys_s *path_sys; // 0x224
 };
 
 static i32 Action_SetLevelPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
@@ -11410,8 +11411,8 @@ static i32 Action_PlayGizObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPA
 struct GAMEANIMSET_s;
 
 struct GIZSPECIAL_s {
-    u8 pad0[0x20];
-    GAMEANIMSET_s *anim_set; // 0x20
+    u8 pad00[0x88 - 0x0];
+    GAMEANIMSET_s *anim_set; // 0x88
 };
 
 i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
@@ -15877,8 +15878,8 @@ struct Unk473da0Mid {
 };
 
 struct Unk473da0Obj {
-    char pad0[0x21c];
-    Unk473da0Mid *mid;
+    u8 pad00[0x224 - 0x0];
+    Unk473da0Mid *mid; // 0x224
 };
 
 char *Unk_FindEntryByName(Unk473da0Obj *obj, const char *name, i32 *out_index) {

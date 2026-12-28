@@ -432,7 +432,7 @@ struct cut_trigger_set_s {     // size 0x3c
     u32 flags;                 // 0x38
 };
 
-typedef struct instnugcutscene_s {      // size 0xf8
+typedef struct instnugcutscene_s {      // size 0x104
     struct instnugcutscene_s *next;     // 0x00
     struct instnugcutscene_s *previous; // 0x04
     char name[16];                      // 0x08
@@ -458,7 +458,7 @@ typedef struct instnugcutscene_s {      // size 0xf8
             i32 active_stream_buffer : 1; // 0x88:28
             u32 flags_88_bit_29 : 1;      // 0x88:29
         };
-    }; // 0x88
+    };
 
     union { // size 0x4
         u32 flags_8c;
@@ -469,19 +469,20 @@ typedef struct instnugcutscene_s {      // size 0xf8
             i32 flags_8c_bit_13 : 1;    // 0x8c:13
             u32 flags_8c_bit_14 : 1;    // 0x8c:14
         };
-    }; // 0x8c
+    };
 
-    f32 current_frame;                                           // 0x90
-    f32 render_frame;                                            // 0x94
-    f32 rate;                                                    // 0x98
-    CUT_LOAD_CAMERA_INSTANCE *camera_instance;                   // 0x9c
-    CUT_LOAD_RIGID_INSTANCE_SYSTEM *rigid_instance;              // 0xa0
-    CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *character_instance;      // 0xa4
-    struct cut_load_locator_instance_system_s *locator_instance; // 0xa8
-    CUT_LOAD_TRIGGER_INSTANCE *trigger_instance;                 // 0xac
-    struct instnugcutscene_s *chained_instance;                  // 0xb0
-    void (*end_callback)(struct instnugcutscene_s *);            // 0xb4
-    u32 unknown_b8;                                              // 0xb8
+    f32 current_frame;                         // 0x90
+    f32 render_frame;                          // 0x94
+    f32 rate;                                  // 0x98
+    CUT_LOAD_CAMERA_INSTANCE *camera_instance; // 0x9c
+    u8 pada0[0xac - 0xa0];
+    CUT_LOAD_RIGID_INSTANCE_SYSTEM *rigid_instance;              // 0xac
+    CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *character_instance;      // 0xb0
+    struct cut_load_locator_instance_system_s *locator_instance; // 0xb4
+    CUT_LOAD_TRIGGER_INSTANCE *trigger_instance;                 // 0xb8
+    struct instnugcutscene_s *chained_instance;                  // 0xbc
+    void (*end_callback)(struct instnugcutscene_s *);            // 0xc0
+    u32 unknown_b8;                                              // 0xc4
 
     union { // size 0x8
 
@@ -491,20 +492,20 @@ typedef struct instnugcutscene_s {      // size 0xf8
         };
 
         void *stream_buffers[2];
-    }; // 0xbc
+    };
 
-    struct nugscn_s *scene_owner;                     // 0xc4
-    CUT_LOAD_TRIGGER_OWNER *extra_scene_owner;        // 0xc8
-    u8 unknown_cc[12];                                // 0xcc
-    u16 skip_countdown;                               // 0xd8
-    u8 unknown_da[5];                                 // 0xda
-    u8 stream_index;                                  // 0xdf
-    f32 accumulated_duration;                         // 0xe0
-    f32 elapsed;                                      // 0xe4
-    f32 alpha;                                        // 0xe8
-    volatile VARIPTR pending_stream;                  // 0xec
-    u32 allocation_size;                              // 0xf0
-    struct instnugcutscene_s *queued_stream_instance; // 0xf4
+    struct nugscn_s *scene_owner;                     // 0xd0
+    CUT_LOAD_TRIGGER_OWNER *extra_scene_owner;        // 0xd4
+    u8 unknown_cc[12];                                // 0xd8
+    u16 skip_countdown;                               // 0xe4
+    u8 unknown_da[5];                                 // 0xe6
+    u8 stream_index;                                  // 0xeb
+    f32 accumulated_duration;                         // 0xec
+    f32 elapsed;                                      // 0xf0
+    f32 alpha;                                        // 0xf4
+    volatile VARIPTR pending_stream;                  // 0xf8
+    u32 allocation_size;                              // 0xfc
+    struct instnugcutscene_s *queued_stream_instance; // 0x100
 } INSTNUGCUTSCENE;
 
 /* A cut scene the defragmenter tracks (instNuGCutSceneAddCleanUpItem). */
@@ -534,11 +535,11 @@ struct LkScene {
 };
 
 struct LkHier {
-    char pad0[0xc];
-    i32 *materials;
-    char pad1[0x178 - 0x10];
-    i32 joint_override_map_count;
-    u8 *joint_override_map;
+    u8 pad00[0xc - 0x0];
+    i32 *materials; // 0x0c
+    u8 pad10[0x180 - 0x10];
+    i32 joint_override_map_count; // 0x180
+    u8 *joint_override_map;       // 0x184
 };
 
 struct LkInstance {
@@ -725,14 +726,14 @@ struct Unk006ca3c0Entry {
 };
 
 struct Unk0098f4f0 {
-    unsigned char pad[0x60];
-    int entryCount;
-    Unk006ca3c0Entry *entries;
+    u8 pad00[0x64 - 0x0];
+    Unk006ca3c0Entry *entries; // 0x64
+    int entryCount;            // 0x68
 };
 
 struct Unk006ca380Item {
-    unsigned char pad[0x9a];
-    unsigned char type;
+    u8 pad00[0x4d1 - 0x0];
+    unsigned char type; // 0x4d1
 };
 
 struct Unk0098f4b0 {
@@ -1475,8 +1476,8 @@ struct HgJointView {
 };
 
 struct HgObjView {
-    char pad0[0x16c];
-    HgJointView *joints;
+    u8 pad00[0x174 - 0x0];
+    HgJointView *joints; // 0x174
 };
 
 void NuMtxTransposeR(numtx_s *m, numtx_s *m0);
@@ -1924,10 +1925,10 @@ struct EndCharInstSys {
 };
 
 struct EndCharInstance {
-    char pad0[0x58];
-    EndCharScene *scene;
-    char pad1[0xa4 - 0x5c];
-    EndCharInstSys *character_instance;
+    u8 pad00[0x58 - 0x0];
+    EndCharScene *scene; // 0x58
+    u8 pad5c[0xb0 - 0x5c];
+    EndCharInstSys *character_instance; // 0xb0
 };
 
 typedef void (*EndCharEvalFn)(void *, void *, void *, void *, f32);

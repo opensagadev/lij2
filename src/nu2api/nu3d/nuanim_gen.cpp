@@ -260,10 +260,10 @@ struct GScnEndFrameEntry {
 };
 
 struct GScnEndFrameView {
-    char pad0[0x54];
-    void **instance_animation_data;
-    char pad58[0x1e0 - 0x58];
-    GScnEndFrameEntry *end_frame_lookup;
+    u8 pad00[0x5c - 0x0];
+    void **instance_animation_data; // 0x5c
+    u8 pad60[0x1e8 - 0x60];
+    GScnEndFrameEntry *end_frame_lookup; // 0x1e8
 };
 
 struct InstAnimEndFrameView {

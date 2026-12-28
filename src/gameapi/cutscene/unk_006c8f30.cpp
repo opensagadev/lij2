@@ -147,15 +147,15 @@ struct CsTimeScene {
 };
 
 struct CsTimeInst {
-    u8 pad0[0x58];
-    CsTimeScene *scene;
-    CsTimeScene *saved_scene;
+    u8 pad00[0x58 - 0x0];
+    CsTimeScene *scene;       // 0x58
+    CsTimeScene *saved_scene; // 0x5c
     u8 pad60[0x90 - 0x60];
-    f32 current_frame;
-    u8 pad94[4];
-    f32 rate;
-    u8 pad9c[0xe0 - 0x9c];
-    f32 accumulated_duration;
+    f32 current_frame; // 0x90
+    u8 pad94[0x9c - 0x94];
+    f32 rate; // 0x9c
+    u8 pada0[0xec - 0xa0];
+    f32 accumulated_duration; // 0xec
 };
 
 f32 instNuGCutSceneTimeLeft(CsTimeInst *instance) {
@@ -229,18 +229,19 @@ struct Unk006c93b0Aux {
 };
 
 struct Unk006c93b0CutScene {
-    u8 pad0[0x58];
-    Unk006c93b0Sub *sub;
-    u8 pad1[0x88 - 0x5c];
-    u32 flags88;
-    u32 flags8c;
-    f32 f90;
-    f32 f94;
-    u8 pad2[0x9c - 0x98];
-    Unk006c93b0Aux *aux;
-    u8 pad3[0xb0 - 0xa0];
-    void *chained;      // 0xb0
-    void *end_callback; // 0xb4
+    u8 pad00[0x58 - 0x0];
+    Unk006c93b0Sub *sub; // 0x58
+    u8 pad5c[0x88 - 0x5c];
+    u32 flags88; // 0x88
+    u32 flags8c; // 0x8c
+    f32 f90;     // 0x90
+    u8 pad94[0x98 - 0x94];
+    f32 f94; // 0x98
+    u8 pad9c[0xa8 - 0x9c];
+    Unk006c93b0Aux *aux; // 0xa8
+    u8 padac[0xbc - 0xac];
+    void *chained;      // 0xbc
+    void *end_callback; // 0xc0
 };
 
 void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
@@ -299,8 +300,8 @@ struct CsCamInst {
 };
 
 struct CsCamOwner {
-    u8 pad0[0x9c];
-    CsCamInst *camera_instance;
+    u8 pad00[0xa8 - 0x0];
+    CsCamInst *camera_instance; // 0xa8
 };
 
 void instNuGCutSceneAllocCameraTargets(CsCamOwner *instance, i32 count, CsVariptr *buffer) {
@@ -541,11 +542,11 @@ struct Unk006c9570Entry {
 };
 
 struct Unk006c9570Node {
-    Unk006c9570Node *next;
-    u8 pad4[0x58 - 0x4];
+    Unk006c9570Node *next; // 0x00
+    u8 pad04[0x58 - 0x4];
     Unk006c9570Scene *scene; // 0x58
-    u8 pad5c[0xa0 - 0x5c];
-    Unk006c9570Entry **entries; // 0xa0
+    u8 pad5c[0xac - 0x5c];
+    Unk006c9570Entry **entries; // 0xac
 };
 
 Unk006c9570Node *FUN_0098e740(CsUserView *key) {

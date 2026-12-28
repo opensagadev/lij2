@@ -320,9 +320,9 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void BackDrop_Draw(f32 alpha, i32 flag);
 
 struct Unk005a46b0Obj {
-    char pad0[0x53b8];
-    i32 count;
-    char *specials;
+    u8 pad00[0x3eb8 - 0x0];
+    i32 count;      // 0x3eb8
+    char *specials; // 0x3ebc
 };
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);

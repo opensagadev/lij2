@@ -12,8 +12,8 @@ struct EdRef;
 
 // The editor list links of an EdRef, cleared before its vtable pointer is set.
 struct EdRefLinks {
-    EdRef *next;     // 0x04
-    EdRef *previous; // 0x08
+    EdRef *next;     // 0x00
+    EdRef *previous; // 0x04
 
     EdRefLinks() {
         EdRef **link = &next;

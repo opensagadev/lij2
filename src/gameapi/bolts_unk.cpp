@@ -87,7 +87,8 @@ struct BoltCharData_s {
 };
 
 struct BoltObj_s {
-    u8 pad0[0x50 - 0x0];
+    u8 pad00[0x4c - 0x0];
+    u32 flags_1fc;             // 0x4c
     BoltModel_s *model;        // 0x50
     BoltCharData_s *char_data; // 0x54
     u8 pad58[0x68 - 0x58];
@@ -99,13 +100,9 @@ struct BoltObj_s {
     u8 padb0[0x178 - 0xb0];
     NUVEC bbox_min; // 0x178
     NUVEC bbox_max; // 0x184
-    u8 pad190[0x1dc - 0x190];
-    f32 bounds_radius;      // 0x1dc
-    f32 bounds_half_height; // 0x1e0
-    u8 pad1e4[0x1f8 - 0x1e4];
+    u8 pad190[0x1f8 - 0x190];
     u32 flags_1f8; // 0x1f8
-    u32 flags_1fc; // 0x1fc
-    u8 pad200[0x21c - 0x200];
+    u8 pad1fc[0x21c - 0x1fc];
     f32 floor_height; // 0x21c
     f32 f220;         // 0x220
     u8 pad224[0x246 - 0x224];
@@ -131,7 +128,7 @@ struct BoltObj_s {
     NUVEC attack_target_velocity; // 0x1114
     u8 pad1120[0x1158 - 0x1120];
     struct BoltObj_s *parent; // 0x1158
-    u8 pad115c[4];
+    u8 pad115c[0x1160 - 0x115c];
     struct BoltObj_s *f1160; // 0x1160
     u8 pad1164[0x11f4 - 0x1164];
     f32 hit_cooldown[5]; // 0x11f4
@@ -164,7 +161,9 @@ struct BoltObj_s {
     u8 pad15be[0x15c2 - 0x15be];
     u8 movement_mode;      // 0x15c2
     u8 reflection_enabled; // 0x15c3
-    u8 pad15c4[0x1648 - 0x15c4];
+    u8 pad15c4[0x212c - 0x15c4];
+    f32 bounds_radius;      // 0x212c
+    f32 bounds_half_height; // 0x2130
 };
 
 void BT_damage(NUFPAR *parser);

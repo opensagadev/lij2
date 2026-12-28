@@ -447,8 +447,8 @@ struct Pool0093a5b0 {
 };
 
 struct Owner0093a5b0 {
-    char pad0[0x4818];
-    Pool0093a5b0 *pool;
+    u8 pad00[0x205c - 0x0];
+    Pool0093a5b0 *pool; // 0x205c
 };
 
 Entry0093a5b0 *GizFlock_AddDynamicAntinodeSphere(Owner0093a5b0 *o, Entry0093a5b0 *src, f32 val) {
@@ -725,9 +725,9 @@ extern i32 (*g_unk010964dc)(i32 id);
 extern char *(*g_unk00ad6904)(i32 id);
 
 struct Rec0093aaa0 {
-    char pad0[0x1d0];
-    u8 mask;
-    char pad1d1[0x1d4 - 0x1d1];
+    u8 pad00[0x1e8 - 0x0];
+    u8 mask; // 0x1e8
+    u8 pad1e9[0x1ec - 0x1e9];
 };
 
 struct Set0093aaa0 {
@@ -1433,9 +1433,9 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count, sGizFlockSys *sys)
 void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys);
 
 struct FlockEntry {
-    u8 pad0[0x1d0];
-    u8 flags;
-    u8 pad1d1[3];
+    u8 pad00[0x1e8 - 0x0];
+    u8 flags; // 0x1e8
+    u8 pad1e9[0x1ec - 0x1e9];
 };
 
 void GizFlock_Draw(void *unused, u8 *sys) {

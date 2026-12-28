@@ -80,7 +80,7 @@ typedef struct NUDISPLAYSORTNODE {
     struct NUDISPLAYSORTNODE *next;
 } NUDISPLAYSORTNODE;
 
-typedef struct nuwind_s { // size 0x38
+typedef struct nuwind_s { // size 0x68
     u8 pad0[0x54];
     f32 phase;                   // 0x54
     f32 phase_speed_scale;       // 0x58
