@@ -12,21 +12,29 @@
 #include "../nu2api/nucore/common.h"
 
 typedef struct AREADATA_s {
-    char dir[0x40];   // 0x00
-    char file[0x20];  // 0x40
-    i16 levels[0xe];  // 0x60, level ids into LDataList
-    u32 flags;        // 0x7c, bit 0x40: keep area models in cutscenes
-    f32 object_scale; // 0x80, ScaleGameObject's radius multiplier
-    u8 index;         // 0x84
-    u8 pad85[0xc9 - 0x85];
-    u8 level_count; // 0xc9
+    char dir[0x40];
+    // 0x00
+    char file[0x20];
+    // 0x40
+    i16 levels[0xe];
+    // 0x60, level ids into LDataList
+    u32 flags;
+    // 0x7c, bit 0x40: keep area models in cutscenes
+    f32 object_scale;
+    u8 pad84[0xc8 - 0x84];
+    // 0x80, ScaleGameObject's radius multiplier
+    u8 index;
+    u8 level_count;
     u8 padca[0xd0 - 0xca];
-    u16 challenge_trial_time; // 0xd0
-    u8 episode_index;         // 0xd2, set by InitGameAfterConfig
-    u8 area_index;            // 0xd3, its place in that episode
+    u16 challenge_trial_time;
+    // 0xd0
+    u8 episode_index;
+    // 0xd2, set by InitGameAfterConfig
+    u8 area_index;
     u8 padd4[0xd6 - 0xd4];
-    i16 minikit_id; // 0xd6
+    i16 minikit_id;
     u8 padd8[0xdc - 0xd8];
-    i32 true_hero_targets[2]; // 0xdc, indexed by FreePlay (TrueHeroBarActive)
+    i32 true_hero_targets[2];
     u8 pade4[0x100 - 0xe4];
+    u8 pad_end[0x30];
 } AREADATA;

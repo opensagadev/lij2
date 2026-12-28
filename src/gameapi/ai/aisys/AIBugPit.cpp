@@ -1270,7 +1270,7 @@ void AIScriptInitConditions(AISYS_s *sys) {
 
             while (condition != NULL) {
                 if (condition->definition->init_fn != NULL) {
-                    if (sys == NULL || !(*((u8 *)sys + 0x1692) & 4) || condition->initialized_argument == NULL) {
+                    if (sys == NULL || !(*((u8 *)sys + 0x171a) & 4) || condition->initialized_argument == NULL) {
                         condition->initialized_argument = (*condition->definition->init_fn)(sys, condition->argument, script);
                     }
                 }
@@ -4317,7 +4317,7 @@ i32 RowMoveWander(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous, APIOBJECT_s
                 if (group->is_reversed) {
                     for (i = group->member_count - 1; i >= 0; --i) {
                         object = group->members[i];
-                        if (object != NULL && (object->flags & 1) && (object->flags & 0x1000) && object->dead == 0) {
+                        if (object != NULL && (object->flags & 1) && (object->flags & 0x2000) && object->dead == 0) {
                             group->leader = group->members[i];
                             return 1;
                         }
@@ -4325,7 +4325,7 @@ i32 RowMoveWander(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous, APIOBJECT_s
                 } else {
                     for (i = 0; i < group->member_count; ++i) {
                         object = group->members[i];
-                        if (object->obj != NULL && (object->flags & 1) && (object->flags & 0x1000) && object->dead == 0) {
+                        if (object->obj != NULL && (object->flags & 1) && (object->flags & 0x2000) && object->dead == 0) {
                             group->leader = group->members[i];
                             return 1;
                         }
@@ -4485,7 +4485,7 @@ i32 RowMoveTowards(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous, APIOBJECT_
                     if (group->is_reversed) {
                         for (i = group->member_count - 1; i >= 0; --i) {
                             object = group->members[i];
-                            if (object != NULL && (object->flags & 1) != 0 && (object->flags & 0x1000) != 0 && object->dead == 0) {
+                            if (object != NULL && (object->flags & 1) != 0 && (object->flags & 0x2000) != 0 && object->dead == 0) {
                                 group->leader = group->members[i];
                                 break;
                             }
@@ -4493,7 +4493,7 @@ i32 RowMoveTowards(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous, APIOBJECT_
                     } else {
                         for (i = 0; i < group->member_count; ++i) {
                             object = group->members[i];
-                            if (object->obj != NULL && (object->flags & 1) != 0 && (object->flags & 0x1000) != 0 && object->dead == 0) {
+                            if (object->obj != NULL && (object->flags & 1) != 0 && (object->flags & 0x2000) != 0 && object->dead == 0) {
                                 group->leader = group->members[i];
                                 break;
                             }
@@ -5116,9 +5116,10 @@ struct BPLink {
 };
 
 struct BPNode {
-    char pad0[0x18];
+    u8 pad00[0xc - 0x0];
     BPLink *link;
     int idx : 9;
+    u8 pad14[0x20 - 0x14];
 };
 
 struct BPEnt {
@@ -5134,9 +5135,10 @@ struct BPCtx {
 };
 
 struct BPSrc {
-    char pad0[0x18];
+    u8 pad00[0xc - 0x0];
     BPNode *node;
     int idx : 9;
+    u8 pad14[0x20 - 0x14];
 };
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -5688,7 +5690,7 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 struct AIReturnRoute {
-    char pad0[0x21c];
+    u8 pad00[0x23c - 0x0];
     i32 count;
     i32 ids[1];
 };
@@ -7615,16 +7617,6 @@ struct Unk006b93a0Grid : AIBugPitGrid48 {
     int IndexOfPos(const AIVec *pos);
 };
 
-int Unk006b93a0Grid::IndexOfPos(const AIVec *pos) {
-    AIVec d;
-    d.x = pos->x - originX;
-    d.z = pos->z - originZ;
-    float s = invCellSize;
-    d.x *= s;
-    d.z *= s;
-    return IndexOf((int)d.x, (int)d.z);
-}
-
 struct Unk006b9400Grid : AIBugPitGrid48 {
     int IndexAt(f32 x, f32 z);
 };
@@ -7633,41 +7625,9 @@ int Unk006b9400Grid::IndexAt(f32 x, f32 z) {
     return IndexOf((int)((x - originX) * invCellSize), (int)((z - originZ) * invCellSize));
 }
 
-AIVec AIBugPitGrid48::CellCenterOf(const AIBugPitCell48 *cell) {
-    int index = cell - cells;
-    if (index >= 0 && index < cellCount) {
-        int ix;
-        int iz;
-        CellOf(index, &ix, &iz);
-        return CellCenter(ix, iz);
-    }
-    return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
-}
-
 struct Unk006b94c0Grid : AIBugPitGrid32 {
     int IndexOfPos(const AIVec *pos);
 };
-
-int Unk006b94c0Grid::IndexOfPos(const AIVec *pos) {
-    AIVec d;
-    d.x = pos->x - originX;
-    d.z = pos->z - originZ;
-    float s = invCellSize;
-    d.x *= s;
-    d.z *= s;
-    return IndexOf((int)d.x, (int)d.z);
-}
-
-AIVec AIBugPitGrid32::CellCenterOf(const AIBugPitCell32 *cell) {
-    int index = cell - cells;
-    if (index >= 0 && index < cellCount) {
-        int ix;
-        int iz;
-        CellOf(index, &ix, &iz);
-        return CellCenter(ix, iz);
-    }
-    return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
-}
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
@@ -9411,3 +9371,549 @@ void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
     }
     g_memPool = saved;
 }
+
+extern i32 g_unk01094104;
+
+f32 Unk_VecDist_00969a70(f32 *a, f32 *b) {
+    AiVecXZ d;
+    NuVecSubInline(&d.x, a, b);
+    f32 squared = NuVecMagSqrInline(&d.x);
+    return NuFsqrt(squared);
+}
+
+// keyword "STATE" in table 0x00ed2628
+void xState(NUFPAR *parser) {
+    VARIPTR *buf;
+    VARIPTR *buf_end;
+    AISTATE *state;
+    char *name;
+
+    if (load_aiscript == NULL || NuFParGetWord(parser) == 0) {
+        return;
+    }
+
+    buf_end = load_endbuff;
+    buf = load_buff;
+    state = (AISTATE *)AIScriptBufferAlloc(buf, buf_end, sizeof(AISTATE));
+    g_unk00ad44fc = state;
+    g_unk010940e8 = (NULISTHDR *)&state->ref_scripts;
+    if (state == NULL) {
+        return;
+    }
+    memset(state, 0, sizeof(AISTATE));
+    name = AIScriptCopyString(parser->word_buf, buf, buf_end);
+    g_unk00ad44fc->name = name;
+    if (NuStrICmp(name, "Base") == 0) {
+        NuListInsert(&load_aiscript->states, &g_unk00ad44fc->list_node);
+    } else {
+        NuListAppend(&load_aiscript->states, &g_unk00ad44fc->list_node);
+    }
+
+    NuFParPushCom(parser, g_unk0099dcb8);
+    while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        load_conditionshdr = &g_unk00ad44fc->conditions;
+        load_actionshdr = &g_unk00ad44fc->actions;
+        NuFParInterpretWord(parser);
+    }
+    NuFParPopCom(parser);
+    g_unk010940e8 = NULL;
+    g_unk00ad44fc = NULL;
+    load_conditionshdr = NULL;
+    load_actionshdr = NULL;
+}
+
+// keyword "PARAM" in table 0x00ed2628
+void xParam(NUFPAR *parser) {
+    if (load_aiscript == NULL) {
+        return;
+    }
+    u32 param_idx = NuFParGetInt(parser);
+    if (param_idx > 3) {
+        return;
+    }
+    if (NuFParGetWord(parser) == 0) {
+        return;
+    }
+    load_aiscript->params[param_idx].name = AIScriptCopyString(parser->word_buf, load_buff, load_endbuff);
+    load_aiscript->params[param_idx].default_val = NuFParGetFloat(parser);
+}
+
+// keyword "CONST" in table 0x00ed2628
+void xConst(NUFPAR *parser) {
+    if (NuStrLen(parser->word_buf) >= 31) {
+        AIDebugUnk006a10a0(parser->word_buf);
+    }
+    NuFParGetWord(parser);
+    NuStrNCpy(aiscript_const[aiscript_const_curr].name, parser->word_buf, 0x20);
+    aiscript_const[aiscript_const_curr].default_val = NuFParGetFloat(parser);
+    aiscript_const_curr++;
+}
+
+f32 Condition_OnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
+    // 0x166 bit 0: on path.
+    if (packet != NULL && (((u8 *)packet)[0x166] & 1)) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+f32 Condition_PlayerOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
+    // 0x1698: player 1; its +4 is its AI packet.
+    u8 *player_1 = *(u8 **)((u8 *)sys + 0x1698);
+    if (player_1 != NULL && ((*(u8 **)(player_1 + 4))[0x166] & 1)) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+f32 Condition_OpponentOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
+    if (packet != NULL && packet->opponent != NULL) {
+        u8 *ai = (u8 *)packet->opponent->ai;
+        if (ai != NULL && (ai[0x166] & 1)) {
+            return 1.0f;
+        }
+    }
+    return 0.0f;
+}
+
+f32 Condition_TimeOffPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
+    if (packet != NULL) {
+        return *(f32 *)((u8 *)packet + 0x228);
+    }
+    return 0.0f;
+}
+
+f32 Condition_OpponentOnSamePath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
+    if (packet == NULL || packet->opponent == NULL || packet->path_info.path == NULL) {
+        return 0.0f;
+    }
+    APIOBJECT_s *opponent = packet->opponent;
+    if (opponent->ai != NULL && packet->path_info.path == ((AIPACKET_s *)opponent->ai)->path_info.path) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+i32 Action_SetState(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    if (flags != 0 && argc != 0) {
+        process->next_state = (AISTATE *)AIStateFind(args[0], (AISCRIPT_s *)process->script);
+        process->unknown_flag_4 = 0;
+        for (i32 i = 1; i < argc; i++) {
+            if (NuStrICmp(args[i], "KeepBlockedMessages") == 0) {
+                process->unknown_flag_4 = 1;
+            }
+        }
+        if (process->next_state == NULL) {
+            if (g_unk01094104 == 1) {
+                AIDebugUnk006a10b0(args[0], process->script->name, process->state->name);
+            } else {
+                AIDebugUnk006a10a0(args[0], process->script->name, process->state->name);
+            }
+        }
+    }
+    return 0;
+}
+
+i32 Action_SetCircleDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
+                              f32 time) {
+    if (packet == NULL || packet->owner == NULL) {
+        return 1;
+    }
+    if (first_time != 0 && param_count != 0) {
+        for (i32 i = 0; i < param_count; i++) {
+            if (NuStrICmp(params[i], "Clockwise") == 0) {
+                packet->circle_clockwise = 1;
+            } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
+                packet->circle_clockwise = 0;
+            } else if (NuStrICmp(params[i], "Reverse") == 0) {
+                packet->circle_clockwise = !packet->circle_clockwise;
+            } else if (NuStrICmp(params[i], "Random") == 0) {
+                if (NuRandFloat() > 0.5f) {
+                    packet->circle_clockwise = 1;
+                } else {
+                    packet->circle_clockwise = 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+i32 Action_SetReturnToState(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    AISTATE *state = NULL;
+    if (flags == 0 || process == NULL) {
+        return 1;
+    }
+    if (process->state != NULL) {
+        state = process->state;
+    }
+    for (i32 i = 0; i < argc; i++) {
+        char *value = NuStrIStr(args[i], "state");
+        if (value != NULL) {
+            state = (AISTATE *)AIStateFind(value + 6, (AISCRIPT_s *)process->script);
+            if (state == NULL) {
+                if (g_unk01094104 == 0) {
+                    AIDebugUnk006a10a0(args[0], process->script->name, process->state->name);
+                } else {
+                    AIDebugUnk006a10b0(args[0], process->script->name, process->state->name);
+                }
+            }
+        }
+    }
+    process->return_to_state = state;
+    return 1;
+}
+
+i32 FUN_00978270(AISYS_s *sys, char *name) {
+    char buf[0x40];
+    AISCRIPT *script;
+    AISCRIPT *other;
+    char *p;
+
+    if (name != NULL) {
+        NuStrCpy(buf, name);
+        p = NuStrIStr(buf, ".scp");
+        if (p != NULL) {
+            *p = 0;
+        }
+        if (sys != NULL) {
+            script = (AISCRIPT *)NuListGetHead(&sys->scripts);
+            while (script != NULL) {
+                if (NuStrICmp(buf, script->name) == 0) {
+                    NuListRemove(&sys->scripts, &script->list_node);
+                    return 1;
+                }
+                script = (AISCRIPT *)NuListGetNext(&sys->scripts, &script->list_node);
+            }
+        }
+        script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+        while (script != NULL) {
+            if (NuStrICmp(buf, script->name) == 0) {
+                *(u16 *)((u8 *)script + 0xc) = 1;
+                NuListRemove(&global_aiscripts, &script->list_node);
+                other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
+                while (other != NULL) {
+                    if (NuStrICmp(other->name, buf) == 0) {
+                        return 0;
+                    }
+                    other = (AISCRIPT *)NuListGetNext(&global_aiscripts2, &other->list_node);
+                }
+                NuListAppend(&global_aiscripts2, &script->list_node);
+                return 0;
+            }
+            script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+        }
+    }
+    return 1;
+}
+
+extern "C" {
+    i32 EdFileReadInt(void);
+    char EdFileReadChar(void);
+    u8 EdFileReadUnsignedChar(void);
+    i16 EdFileReadShort(void);
+    f32 EdFileReadFloat(void);
+    void EdFileRead(void *buffer, i32 length);
+    void EdFileMovePointer(i32 length);
+}
+
+void FUN_00979c80(AISYS_s *system, i32 object_count, APIOBJECT_s **objects, i32 *unused) {
+    AIANTINODE *active[192];
+    i32 count;
+    i32 index;
+    i32 obstacle;
+    AIANTINODE *antinode;
+    APIOBJECT_s *object;
+    NUVEC difference;
+    f32 radius;
+    if (system != NULL) {
+        count = 0;
+        antinode = system->antinodes;
+        for (index = 0; index < system->antinode_count && count < 192; ++index, ++antinode) {
+            if (antinode->enabled && (!antinode->has_special || NuSpecialGetVisibilityFn(&antinode->special_handle))) {
+                active[count++] = antinode;
+            }
+        }
+        antinode = dynamic_antinodes;
+        for (index = 0; index < 64 && count < 192; ++index, ++antinode) {
+            if (antinode->enabled && (!antinode->has_special || NuSpecialGetVisibilityFn(&antinode->special_handle))) {
+                active[count++] = antinode;
+            }
+        }
+        if (count != 0) {
+            for (index = 0; index < object_count; ++index) {
+                object = objects[index];
+                {
+                    u32 flags = object->flags;
+                    if (flags & 0x20000) {
+                        continue;
+                    }
+                    if (flags & 0x80) {
+                        continue;
+                    }
+                }
+                for (obstacle = 0; obstacle < count; ++obstacle) {
+                    antinode = active[obstacle];
+                    if (NuSpecialExistsFn(&object->collision_special) &&
+                        NuSpecialCompare(&object->collision_special, &antinode->special_handle)) {
+                        continue;
+                    }
+                    if (((u64)1 << object->object_id) & antinode->object_mask) {
+                        continue;
+                    }
+                    radius = object->ai->mover_height + antinode->radius;
+                    difference.x = object->ai->movement_position.x - antinode->position.x;
+                    if (difference.x > radius || difference.x < -radius) {
+                        continue;
+                    }
+                    difference.z = object->ai->movement_position.z - antinode->position.z;
+                    if (difference.z > radius || difference.z < -radius || object->collision_min.y > antinode->max_y) {
+                        continue;
+                    }
+                    if (!(antinode->min_y > object->collision_max.y)) {
+                        checkantinodefns[antinode->type](object, antinode, &difference, radius);
+                    }
+                }
+            }
+        }
+    }
+    AIAntinodeCullSingleFrame();
+}
+
+void FUN_0097a3b0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects, i32 *immovable, f32 delta_time) {
+    i32 index;
+    i32 first_index;
+    i32 second_index;
+    i32 first_fixed;
+    i32 second_fixed;
+    APIOBJECT_s *first;
+    APIOBJECT_s *second;
+    NUVEC difference;
+    f32 radius;
+    f32 distance;
+    f32 overlap;
+
+    for (index = 0; index < object_count; ++index) {
+        first = objects[index];
+        first->ai->antinode_timer -= delta_time;
+        if (first->ai->antinode_timer < 0.0f) {
+            first->ai->antinode_timer = 0.0f;
+        }
+    }
+    for (first_index = 0; first_index < object_count - 1; ++first_index) {
+        first = objects[first_index];
+        for (second_index = first_index + 1; second_index < object_count; ++second_index) {
+            second = objects[second_index];
+            radius = first->ai->mover_height + second->ai->mover_height;
+            difference.x = first->ai->movement_position.x - second->ai->movement_position.x;
+            if (difference.x > radius || difference.x < -radius) {
+                continue;
+            }
+            difference.z = first->ai->movement_position.z - second->ai->movement_position.z;
+            if (difference.z > radius || difference.z < -radius) {
+                continue;
+            }
+            if (first->collision_min.y > second->collision_max.y || second->collision_min.y > first->collision_max.y) {
+                continue;
+            }
+            if (first->collision_link == second || second->collision_link == first) {
+                continue;
+            }
+            if (immovable != NULL) {
+                first_fixed = immovable[first_index];
+                second_fixed = immovable[second_index];
+            } else {
+                first_fixed = 0;
+                second_fixed = 0;
+            }
+            if (first->ai->dont_avoid_character == second) {
+                first_fixed = 1;
+            }
+            if (second->ai->dont_avoid_character == first) {
+                second_fixed = 1;
+            }
+            if (first->flags & 0x80) {
+                first_fixed = 1;
+            }
+            if (second->flags & 0x80) {
+                second_fixed = 1;
+            }
+            if (second->collision_priority < first->collision_priority) {
+                first_fixed = 1;
+            } else if (second->collision_priority > first->collision_priority) {
+                second_fixed = 1;
+            } else {
+                continue;
+            }
+            if (first_fixed && second_fixed) {
+                continue;
+            }
+            distance = NuFsqrt(difference.x * difference.x + difference.z * difference.z);
+            if (!(distance < radius)) {
+                continue;
+            }
+            difference.y = 0.0f;
+            overlap = radius - distance;
+            if (first_fixed) {
+                if (first->collision_priority > second->resolved_collision_priority) {
+                    NuVecScale(&difference, &difference, NuFdiv(overlap, distance));
+                    NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
+                    second->resolved_collision_priority = first->collision_priority;
+                }
+            } else if (second_fixed) {
+                if (second->collision_priority > first->resolved_collision_priority) {
+                    NuVecScale(&difference, &difference, NuFdiv(overlap, distance));
+                    NuVecAdd(&first->ai->movement_position, &first->ai->movement_position, &difference);
+                    first->resolved_collision_priority = second->collision_priority;
+                }
+            } else {
+                AIDebugUnk006a10a0();
+                NuVecScale(&difference, &difference, NuFdiv(overlap, distance));
+                NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
+            }
+            if (first->ai->antinode_timer > g_unk0099e29c && second->ai->antinode_timer > g_unk0099e29c) {
+                if (first->ai->antinode_timer > second->ai->antinode_timer) {
+                    second->ai->antinode_timer = first->ai->antinode_timer;
+                    second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+                } else {
+                    first->ai->antinode_timer = second->ai->antinode_timer;
+                    first->ai->antinode_clockwise = second->ai->antinode_clockwise;
+                }
+            } else if (second->ai->antinode_timer > g_unk0099e29c) {
+                first->ai->antinode_timer = second->ai->antinode_timer;
+                first->ai->antinode_clockwise = second->ai->antinode_clockwise;
+            } else if (first->ai->antinode_timer > 0.0f) {
+                second->ai->antinode_timer = first->ai->antinode_timer;
+                second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+            }
+            if ((first->motion_flags ^ second->motion_flags) & 1) {
+                first->ai->flags |= 0x4000;
+                second->ai->flags |= 0x4000;
+            }
+        }
+    }
+    FUN_00979c80(system, object_count, objects, immovable);
+}
+
+int FUN_006ac760(void *list, Unk6ac760Ent *ent);
+
+i32 FUN_006acb00(Unk6acb00Hdr *list, int *target, Unk6acb00Ctx *ctx);
+
+void FUN_006ad700(AIPACKET_s *packet, APIOBJECT_s *object, i32 node_index, char force);
+
+void AISysReturnRoute(AIReturnRoute *route, char *name) {
+    char buffer[0x80];
+    i32 i;
+
+    if (name == 0) {
+        name = "Creature";
+    }
+    if (route->count != 0) {
+        sprintf(buffer, "Route (%s) - %i", name, route->ids[0]);
+    } else {
+        sprintf(buffer, "No Path (%s)", name);
+    }
+    for (i = 1; i < route->count; i++) {
+        sprintf(buffer, "%s, %i", buffer, route->ids[i]);
+    }
+}
+
+// Closest-segment search on a spline: returns segment index + parameter along
+// the segment, or -10000 when no segment qualifies.
+f32 FUN_00980f40(BioSpline *s, AIVec *p, i32 a) {
+    f32 t[100];
+    f32 u[100];
+    __declspec(align(16)) BioVec4 d;
+    f32 best_t = 0.0f;
+    i32 n = s->count - 1;
+    if (n > 100) {
+        AIDebugUnk006a10a0(s->name);
+    }
+    for (i32 i = 0; i < n; i++) {
+        BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
+        f32 dot = BioVec3Dot(s->dirs[i], d);
+        t[i] = (dot / s->length_sq[i]);
+        f32 c = -s->dirs[i].x * d.z + s->dirs[i].z * d.x;
+        c = NuFabs(c);
+        f32 len = s->length[i];
+        u[i] = c;
+        u[i] /= len;
+    }
+    f32 best = 100.0f;
+    i32 idx = -1;
+    for (i32 i = 0; i < n; i++) {
+        if (u[i] < best && t[i] >= 0.0f && t[i] <= 1.0f) {
+            best = u[i];
+            idx = i;
+            best_t = t[i];
+        }
+    }
+    // Past the end of one segment and before the start of the next: the corner
+    // between them is the closest point.
+    i32 prev = n - 1;
+    for (i32 i = 0; i < n; prev = i++) {
+        if (t[prev] > 1.0f && t[i] < 0.0f) {
+            BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
+            // Exact, but this spelling is a guess: x as a double orders the loads
+            // here and one address in the first loop.
+            f64 x = d.x;
+            f32 y = d.y;
+            f32 z = d.z;
+            f32 len = NuFsqrt(x * x + y * y + z * z);
+
+            if (len < best) {
+                best = len;
+                idx = i;
+                best_t = 0.0f;
+            }
+        }
+    }
+    if (idx != -1) {
+        f32 r = idx + best_t;
+        return r;
+    }
+    return -10000.0f;
+}
+
+i32 FUN_009815c0(BugPitPoly4 *v, i32 n, BugPitLerpVec *p) {
+    f32 px = p->x;
+    f32 pz = p->z;
+    i32 c = 0;
+    i32 cnt = n - 1;
+    if (cnt > 0) {
+        i32 i = cnt;
+        do {
+            if ((v[0].x < px && v[1].x >= px) || (v[0].x > px && v[1].x <= px)) {
+                if (v[0].z >= pz && v[1].z >= pz) {
+                    c++;
+                } else if (v[0].z >= pz || v[1].z >= pz) {
+                    f32 a = px - v[0].x;
+                    f32 b = v[1].x - v[0].x;
+                    f32 t;
+                    if (a != 0.0f && b != 0.0f) {
+                        t = a / b;
+                    } else {
+                        t = 0.0f;
+                    }
+                    f32 z = (v[1].z - v[0].z) * t + v[0].z;
+                    if (z >= pz) {
+                        c++;
+                    }
+                }
+            }
+            v++;
+        } while (--i != 0);
+    }
+    return c & 1;
+}
+
+extern "C" {
+    void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+}
+
+__declspec(align(16)) struct BugPitDrawMtx;
+
+f32 FUN_00980f40(BioSpline *s, AIVec *p, i32 a);
+
+i32 FUN_00978270(AISYS_s *sys, char *name);

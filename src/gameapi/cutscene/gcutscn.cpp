@@ -2535,9 +2535,9 @@ struct Unk006cd140Node {
 };
 
 struct Unk006cd140Scene {
-    u8 pad0[0x168];
-    i32 count; // 0x168
-    u8 pad16c[0x17c - 0x16c];
+    u8 pad00[0x170 - 0x0];
+    i32 count;
+    u8 pad174[0x184 - 0x174];
     u8 *remap; // 0x17c
 };
 
@@ -4210,4 +4210,42 @@ static __forceinline CutCleanupScene_s *CutSceneRelocate(CutCleanupScene_s *sour
     }
     *cursor += relocated->loaded_size;
     return relocated;
+}
+
+extern unsigned char g_unk_029f400c;
+
+extern unsigned char g_unk_029f400d;
+
+/* cut_load_locator_type_s.flags: what drives the locators of the type, from
+ * CutSceneLocatorFixUp and the locator update, which take the first bit set in
+ * this order: DEBRIS, FUNCTION, VFX, SFX, LOOK_AT. */
+#define CUTLOCATOR_DEBRIS 0x1  /* a debris effect by name (LookupDebrisEffectPage) */
+#define CUTLOCATOR_LOOK_AT 0x8 /* CutSceneLocatorLookAtUpdate */
+#define CUTLOCATOR_VFX 0x10    /* a visual effect (LookupLocatorVfxFn) */
+
+/* CUT_LOAD_RIGID.flags */
+#define CUTRIGID_VISIBLE 0x1   /* the state animation's visibility when it is instanced and found */
+#define CUTRIGID_INSTANCED 0x2 /* NuGCutRigidForceInstanced */
+#define CUTRIGID_FOUND 0x4     /* the fix-up found its special in the scene */
+
+/* cut_scene_load_s.flags, from the cut scene loader and the stream code; 0x2
+ * (kept over a reload) is not named yet. */
+
+/* cut_script_node_s.type: the cut scene script command each node holds
+ * (NuScriptLoadCommands keywords). */
+
+struct CUT_LOOKAT_LOCATOR_INFO;
+
+void FUN_00991be0(Unk006cd140Scene *scene, Unk006cd140Node *node, i32 index) {
+    g_unk_029f400c = node->b41;
+    if (g_unk_029f400c != 0) {
+        g_unk_029f400d = 0;
+        i32 character = node->triggers[index].character;
+        if ((u32)character <= 0xfe) {
+            i32 id = scene->remap[character];
+            if (id >= 0 && id < scene->count) {
+                g_unk_029f400d = (u8)id;
+            }
+        }
+    }
 }

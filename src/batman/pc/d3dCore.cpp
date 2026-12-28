@@ -215,3 +215,40 @@ struct RtView {
     u16 w;
     u16 h;
 };
+
+i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height, unsigned int depth) const {
+    u32 closest_width = 10000;
+    u32 closest_height = 10000;
+    u32 closest_refresh = 10000;
+    u32 selected = 0;
+    for (u32 i = 0; i != mode_count; ++i) {
+        if (abs((i32)(modes[i].Width - width)) <= abs((i32)(closest_width - width))) {
+            selected = i;
+            closest_width = modes[i].Width;
+        }
+    }
+    for (u32 i = 0; i != mode_count; ++i) {
+        if (modes[i].Width == closest_width && abs((i32)(modes[i].Height - height)) <= abs((i32)(closest_height - height))) {
+            selected = i;
+            closest_height = modes[i].Height;
+        }
+    }
+    if (depth != 0) {
+        for (u32 i = 0; i != mode_count; ++i) {
+            if (modes[i].Width == closest_width && modes[i].Height == closest_height &&
+                abs((i32)(modes[i].RefreshRate - depth)) <= abs((i32)(closest_refresh - depth))) {
+                selected = i;
+                closest_refresh = modes[i].RefreshRate;
+            }
+        }
+    }
+    if (requested_windowed != 0) {
+        if (modes[selected].Width != width) {
+            modes[selected].Width = width;
+        }
+        if (modes[selected].Height != height) {
+            modes[selected].Height = height;
+        }
+    }
+    return selected;
+}

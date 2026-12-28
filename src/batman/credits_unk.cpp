@@ -1161,8 +1161,8 @@ void FUN_00567880(WORLDINFO_s *world) {
             maximum.z = box_maximum.z;
         }
     }
-    *(nuvec_s *)((u8 *)world + 0x158) = maximum; // level_max
-    *(nuvec_s *)((u8 *)world + 0x14c) = minimum; // level_min
+    *(nuvec_s *)((u8 *)world + 0x19c) = maximum; // level_max
+    *(nuvec_s *)((u8 *)world + 0x190) = minimum; // level_min
 }
 
 struct LEVELFIXUP;
@@ -1651,3 +1651,22 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 #undef WF
 #undef LEVF
 #undef AREAF
+
+static void FUN_00567040(i32 area, Unk4a64e0Entry **list, Unk4a64e0Entry **story) {
+    if (area != -1 && (((Unk4a6580Area *)ADataList)[area].flags & 0x40)) {
+        *list = ((Unk4a64e0Entry *)Hub_ModelList);
+    } else if (FreePlay != 0) {
+        *list = ((Unk4a64e0Entry *)FreePlayModelList);
+    } else if (Mission_Active(NULL) != NULL) {
+        *list = ((Unk4a64e0Entry *)Area_MissionModelList);
+    } else {
+        *list = ((Unk4a64e0Entry *)Area_StoryModelList);
+    }
+    if (area != -1 && (((Unk4a6580Area *)ADataList)[area].flags & 0x40)) {
+        *story = ((Unk4a64e0Entry *)Hub_ModelList);
+    } else if (Mission_Active(NULL) != NULL) {
+        *story = ((Unk4a64e0Entry *)Area_MissionModelList);
+    } else {
+        *story = ((Unk4a64e0Entry *)Area_StoryModelList);
+    }
+}

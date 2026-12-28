@@ -103,7 +103,7 @@ struct Unk006c9110Target {
 };
 
 struct Unk006c9110CutScene {
-    u8 pad0[0x9c];
+    u8 pad00[0xa8 - 0x0];
     Unk006c9110Target *target;
 };
 
@@ -938,4 +938,10 @@ static void CutCameraSysStart(CsCamInst *state, CsCamStartSys *system) {
 void Unk_InlineUser_006c9d40(CsCamInst *a, CsCamStartSys *b, CsCamInst *c, CsCamStartSys *d) {
     CutCameraSysStart(a, b);
     CutCameraSysStart(c, d);
+}
+
+void instNuGCutSceneResetCamLock(Unk006c9110CutScene *cs) {
+    if (cs != NULL && cs->target != NULL && cs->target->unk9 >= 0) {
+        CutSceneCameraCTRL = 0;
+    }
 }

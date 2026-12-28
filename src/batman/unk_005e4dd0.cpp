@@ -99,3 +99,153 @@ int FUN_007f0e70(int key) {
     }
     return -1;
 }
+
+struct GameObject_s;
+
+struct HeadAnimCfg {
+    u32 pad0;
+    u32 flags; // 0x04
+    u32 pad8[7];
+    u8 event[4]; // 0x24
+};
+
+struct HeadModel {
+    u32 pad0[2];
+    HeadAnimCfg **configs; // 0x08
+    void **anims;          // 0x0c
+};
+
+struct HeadGameChar {
+    u32 pad0[0x39];
+    f32 head_yaw_limit;   // 0xe4
+    f32 head_pitch_limit; // 0xe8
+    f32 head_turn_rate;   // 0xec
+    f32 lean_max;         // 0xf0
+    f32 lean_min;         // 0xf4
+    u32 padf8[20];
+    u32 flags148; // 0x148
+    u32 pad14c[50];
+    i8 head_locator; // 0x214
+    i8 pad215[8];
+    i8 head_joint;    // 0x21d
+    i8 cloak_joint;   // 0x21e
+    i8 cloak_joint_2; // 0x21f
+};
+
+struct HeadCharData {
+    u32 pad0;
+    u32 model_flags; // 0x04
+    u32 pad8[7];
+    HeadGameChar *gc; // 0x24
+};
+
+struct HeadJoint {
+    f32 rx, ry, rz;
+    u32 pad0c[6];
+    i16 rot_max[3]; // 0x24
+    i16 rot_min[3]; // 0x2a
+    u8 joint;       // 0x30
+    u8 flags;       // 0x31
+    u16 pad32;
+};
+
+struct HeadObj {
+    u32 pad0[2];
+    f32 time_a; // 0x08
+    f32 time_b; // 0x0c
+    u32 pad10[10];
+    u8 pflags;     // 0x38
+    u8 blending;   // 0x39
+    i16 blend_src; // 0x3a
+    i16 blend_tgt; // 0x3c
+    i16 anim;      // 0x3e
+    u32 pad40[4];
+    HeadModel *model;    // 0x50
+    HeadCharData *cdata; // 0x54
+    u32 pad58[0x260];
+    u8 pad9d8[3];
+    i8 context; // 0x9db
+    u32 pad9dc[0x6f];
+    numtx_s loc[32]; // 0xb98
+    u32 pad1398[30];
+    u32 flags1410; // 0x1410
+    u32 pad1414[23];
+    HeadJoint ovr[3]; // 0x1470
+    nuvec_s *target;  // 0x150c
+    nuvec_s pos;      // 0x1510
+    f32 f151c;
+    f32 f1520;
+    u32 pad1524[27];
+    i8 pad1590;
+    i8 prio; // 0x1591
+    u8 pad1592[0x15c5 - 0x1592];
+    u8 count; // 0x15c5
+};
+
+void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5, f32 a6) {
+    if (target != 0) {
+        if (o->target == 0 || (target != o->target && prio >= o->prio)) {
+            i32 q = qrand();
+            o->target = target;
+            o->prio = prio;
+            f32 r = (f32)((f64)q * (f64)(1.0f / 65535.0f));
+            f32 v = (1.0f - r) * a5 + r * a6;
+            o->f151c = v + a4;
+            o->f1520 = v;
+        }
+        o->pos = *o->target;
+    } else {
+        o->f151c = 0.0f;
+        o->target = 0;
+        o->f1520 = 0.0f;
+        o->prio = 0;
+    }
+}
+
+struct Unk5e6220Inner {
+    u8 pad00[0x2c - 0x0];
+    char *p24;
+};
+
+struct Unk5e6220B {
+    u8 pad00[0x1fd0 - 0x0];
+    Unk5e6220Inner *p54;
+};
+
+void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, i32 priority, f32, f32, f32) {
+    HeadObj *a = (HeadObj *)object;
+    Unk5e6220B *b = (Unk5e6220B *)target;
+    if (a != 0 && b != 0 && b->p54 != 0) {
+        i32 idx = (i8)b->p54->p24[0x318];
+        if (idx != -1) {
+            SetHeadTarget(a, (nuvec_s *)((char *)b + idx * 64 + 0xa44), 4, 1.0f, 0.0f, 0.0f);
+        } else {
+            SetHeadTarget(a, (nuvec_s *)((char *)b + 0x1ff0), 4, 1.0f, 0.0f, 0.0f);
+        }
+    }
+}
+
+struct Unk5e7900Obj {
+    u8 pad00[0x8 - 0x0];
+    char packet[0x50 - 8];
+    u8 pad50[0x848 - 0x50];
+    i16 anim;
+    u8 pad84c[0x1fcc - 0x84c];
+    void *model;
+};
+
+i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {
+    f32 frame = AnimListFrame((CHARACTERMODEL_s *)c->model, c->anim, 2);
+    f32 *p;
+    if (out != NULL) {
+        *out = frame;
+    }
+    if (frame > 0.0f) {
+        p = AnimPlaying((ANIMPACKET_s *)c->packet, c->anim, 1, 0);
+        if (p != NULL && *p >= frame) {
+            return 2;
+        }
+        return 0;
+    }
+    return 1;
+}

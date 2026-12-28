@@ -53,13 +53,14 @@ struct BDSYS_s {
 };
 
 struct BDWORLD_s {
-    u8 pad0[0x104];
+    u8 pad00[0x104 - 0x0];
     u8 buf104[4];
     u8 bufEnd108[4];
-    u8 pad10c[0x140 - 0x10c];
-    nugscn_s *current_gscn; // 0x140
-    u8 pad144[0x52f4 - 0x144];
-    BDSYS_s *backdrop_sys; // 0x52f4
+    u8 pad10c[0x184 - 0x10c];
+    nugscn_s *current_gscn;
+    u8 pad188[0x3df4 - 0x188];
+    BDSYS_s *backdrop_sys;
+    u8 pad3df8[0x52f8 - 0x3df8]; // 0x52f4
 };
 
 typedef struct nufpcomjmp_s {
@@ -83,27 +84,8 @@ void Backdrop_piece2(NUFPAR *parser);
 void Backdrop_followed_by(NUFPAR *parser);
 void Backdrop_preceeded_by(NUFPAR *parser);
 
-nufpcomjmp_s g_unk009673a8[13] = {
-    {"obj", (void (*)(NUFPAR *))Backdrop_piece},
-    {"velx", (void (*)(NUFPAR *))Backdrop_velx},
-    {"vely", (void (*)(NUFPAR *))Backdrop_vely},
-    {"velz", (void (*)(NUFPAR *))Backdrop_velz},
-    {"startposx", (void (*)(NUFPAR *))Backdrop_posx},
-    {"startposy", (void (*)(NUFPAR *))Backdrop_posy},
-    {"startposz", (void (*)(NUFPAR *))Backdrop_posz},
-    {"useBB", (void (*)(NUFPAR *))Backdrop_useBB},
-    {"sizex", (void (*)(NUFPAR *))Backdrop_sizex},
-    {"sizey", (void (*)(NUFPAR *))Backdrop_sizey},
-    {"sizez", (void (*)(NUFPAR *))Backdrop_sizez},
-    {"deletedist", (void (*)(NUFPAR *))Backdrop_deletedist},
-    {0, 0},
-};
-nufpcomjmp_s g_unk00967410[4] = {
-    {"obj", (void (*)(NUFPAR *))Backdrop_piece2},
-    {"followed_by", (void (*)(NUFPAR *))Backdrop_followed_by},
-    {"preceeded_by", (void (*)(NUFPAR *))Backdrop_preceeded_by},
-    {0, 0},
-};
+extern nufpcomjmp_s g_unk009673a8[13];
+extern nufpcomjmp_s g_unk00967410[4];
 // The backdrop piece being configured.
 BACKDROP_s *g_unk0106179c = 0;
 // The piece being configured.
@@ -497,6 +479,80 @@ void FUN_00919050(BDSYS_s *sys) {
                 if (tail == 0) {
                     break;
                 }
+            }
+        }
+    }
+}
+
+void BackdropSys_Configure(BDWORLD_s *world, char *config) {
+    world->backdrop_sys = 0;
+    if (world->current_gscn == 0) {
+        return;
+    }
+    NUFPAR *parser = NuFParCreateMem("backdrop", config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    world->backdrop_sys = (BDSYS_s *)GameBufferAlloc((variptr_u *)world->buf104, (variptr_u *)world->bufEnd108, 0x3170);
+    if (world->backdrop_sys == 0) {
+        return;
+    }
+    g_unk00ad1c04 = world;
+    g_unk01061798 = 0;
+    g_unk0106179c = 0;
+    NuFParPushCom(parser, g_unk009673a8);
+    i32 inside = 0;
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser)) {
+            if (inside) {
+                if (NuStrICmp(parser->word_buf, "backdrop_end") == 0) {
+                    inside = 0;
+                } else {
+                    NuFParInterpretWord(parser);
+                }
+            } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0 && BackdropIsCurrentPlatform(parser)) {
+                g_unk0106179c = &world->backdrop_sys->backdrops[world->backdrop_sys->count];
+                inside = 1;
+                world->backdrop_sys->count++;
+                g_unk0106179c->pieces[0].special.scene = 0;
+                g_unk0106179c->velx = -1.0f;
+            }
+        }
+    }
+    NuFParDestroy(parser);
+    parser = NuFParCreateMem("backdrop", config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    NuFParPushCom(parser, g_unk00967410);
+    inside = 0;
+    i32 n = 0;
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser)) {
+            if (inside) {
+                if (NuStrICmp(parser->word_buf, "backdrop_end") == 0) {
+                    inside = 0;
+                } else {
+                    NuFParInterpretWord(parser);
+                }
+            } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0) {
+                inside = 1;
+                g_unk0106179c = &world->backdrop_sys->backdrops[n];
+                n++;
+            }
+        }
+    }
+    NuFParPopCom(parser);
+    NuFParDestroy(parser);
+    g_unk00ad1c04 = 0;
+}
+
+void Unk00919480(u8 *obj) {
+    if (obj) {
+        for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
+            NULISTHDR *list = (NULISTHDR *)(obj + 0xeb0 + i * 0x4ec);
+            for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
+                NuSpecialDrawAt((nuhspecial_s *)(*(void **)((u8 *)n + 8)), (numtx_s *)((u8 *)n + 0x10));
             }
         }
     }

@@ -243,3 +243,55 @@ extern "C" i32 EdFileBackup(char *source, char *destination) {
     }
     return 0;
 }
+
+extern "C" void EdFileFillBuffer(void);
+
+extern "C" void EdFileFlushBuffer(void);
+
+extern "C" void EdFileWrite(void *data, i32 len) {
+    i32 to_write;
+
+    while (len > 0) {
+        to_write = 0x1000 - edfile_buffer_pointer;
+        if (len < to_write) {
+            to_write = len;
+        }
+        memcpy(edfile_buffer + edfile_buffer_pointer, data, to_write);
+        edfile_buffer_pointer += to_write;
+        len -= to_write;
+        data = (char *)data + to_write;
+        if (edfile_buffer_pointer == 0x1000) {
+            EdFileFlushBuffer();
+        }
+    }
+}
+
+extern "C" void EdFileWriteStringV(char *fmt, ...) {
+    char buf[0x400];
+    va_list args;
+
+    va_start(args, fmt);
+    vsprintf(buf, fmt, args);
+    EdFileWrite(buf, strlen(buf));
+}
+
+extern "C" void EdFileRead(void *buf, i32 len) {
+    i32 to_read;
+
+    while (len > 0) {
+        to_read = 0x1000 - edfile_buffer_pointer;
+        if (len < to_read) {
+            to_read = len;
+        }
+        if (to_read <= 0) {
+            return;
+        }
+        memcpy(buf, edfile_buffer + edfile_buffer_pointer, to_read);
+        edfile_buffer_pointer += to_read;
+        len -= to_read;
+        buf = (char *)buf + to_read;
+        if (edfile_buffer_pointer == 0x1000) {
+            EdFileFillBuffer();
+        }
+    }
+}

@@ -88,30 +88,34 @@ struct BoltCharData_s {
 
 struct BoltObj_s {
     u8 pad00[0x4c - 0x0];
-    u32 flags_1fc;      // 0x4c
-    BoltModel_s *model; // 0x50
+    u32 flags_1fc;
+    // 0x4c
+    BoltModel_s *model;
+    // 0x50
     BoltCharData_s *char_data;
-    u8 pad58[0x68 - 0x58];
+    u8 pad58[0x6c - 0x58];
+    u8 player_index;
+    u8 pad6d[0x6e - 0x6d];
+    u8 dead;
+    u8 pad6f[0x70 - 0x6f];
     NUVEC velocity;
-    u8 pad74[0xac - 0x74];
+    u8 pad7c[0xac - 0x7c];
     f32 collision_radius;
     u8 padb0[0x178 - 0xb0];
-    NUVEC bbox_min; // 0x178
+    NUVEC bbox_min;
+    // 0x178
     NUVEC bbox_max;
     u8 pad190[0x1f8 - 0x190];
     u32 flags_1f8;
     u8 pad1fc[0x21c - 0x1fc];
-    f32 floor_height; // 0x21c
+    f32 floor_height;
+    // 0x21c
     f32 f220;
     u8 pad224[0x246 - 0x224];
     u16 yaw;
-    u8 pad248[0x24c - 0x248];
-    u8 player_index;
-    u8 pad24d[0x254 - 0x24d];
+    u8 pad248[0x254 - 0x248];
     u8 model_draw_result;
-    u8 pad255[0x257 - 0x255];
-    u8 dead;
-    u8 pad258[0x964 - 0x258];
+    u8 pad255[0x964 - 0x255];
     f32 f964;
     u8 pad968[0x9d0 - 0x968];
     u16 context_animation;
@@ -122,7 +126,8 @@ struct BoltObj_s {
     u8 padb38[0xb98 - 0xb38];
     NUMTX locator_matrices[16];
     u8 padf98[0x1108 - 0xf98];
-    NUVEC attack_target_position; // 0x1108
+    NUVEC attack_target_position;
+    // 0x1108
     NUVEC attack_target_velocity;
     u8 pad1120[0x1158 - 0x1120];
     struct BoltObj_s *parent;
@@ -130,20 +135,22 @@ struct BoltObj_s {
     struct BoltObj_s *f1160;
     u8 pad1164[0x11f4 - 0x1164];
     f32 hit_cooldown[5];
-    u8 pad1208[0x130c - 0x1208];
-    u32 flags_130c; // 0x130c
+    u8 pad1208[0x1310 - 0x1208];
+    // 0x130c
     u32 flags_1310;
     u8 pad1314[0x131b - 0x1314];
     u8 shot_flags;
     u8 pad131c[0x1329 - 0x131c];
     i8 item_ix;
     u8 pad132a[0x1364 - 0x132a];
-    NUVEC script_target_position; // 0x1364
+    NUVEC script_target_position;
+    // 0x1364
     NUVEC previous_script_target_position;
     u8 pad137c[0x13b8 - 0x137c];
     struct BoltObj_s *aim_target;
     u8 pad13bc[0x140c - 0x13bc];
-    u32 portal_flags; // 0x140c
+    u32 portal_flags;
+    // 0x140c
     u32 flags_1410;
     u8 pad1414[0x1420 - 0x1414];
     u8 use_action;
@@ -152,17 +159,22 @@ struct BoltObj_s {
     u8 pad1470[0x1548 - 0x1470];
     f32 reflection_height;
     u8 pad154c[0x159e - 0x154c];
-    u16 shadow_pitch; // 0x159e
+    u16 shadow_pitch;
+    // 0x159e
     u16 shadow_roll;
     u8 pad15a2[0x15bc - 0x15a2];
     i16 level_object_index;
     u8 pad15be[0x15c2 - 0x15be];
-    u8 movement_mode; // 0x15c2
+    u8 movement_mode;
+    // 0x15c2
     u8 reflection_enabled;
-    u8 pad15c4[0x1ff0 - 0x15c4];
+    u8 pad15c4[0x1a3c - 0x15c4];
+    u32 flags_130c;
+    u8 pad1a40[0x1ff0 - 0x1a40];
     NUVEC collision_position;
     u8 pad1ffc[0x212c - 0x1ffc];
-    f32 bounds_radius;      // 0x212c
+    f32 bounds_radius;
+    // 0x212c
     f32 bounds_half_height; // 0x2130
 };
 
@@ -188,12 +200,12 @@ struct BoltFlagName_s {
 };
 
 struct BTWorld_s {
-    u8 pad0[0x138];
-    i32 i138; // 0x138
-    u8 pad13c[0x140 - 0x13c];
-    nugscn_s *current_gscn; // 0x140
-    u8 pad144[0x2b0c - 0x144];
-    struct GIZMOSYS_s *gizmo_sys; // 0x2b0c
+    u8 pad00[0x138 - 0x0];
+    i32 i138;
+    u8 pad13c[0x184 - 0x13c];
+    nugscn_s *current_gscn;
+    u8 pad188[0x2b0c - 0x188];
+    struct GIZMOSYS_s *gizmo_sys;
     u8 pad2b10[0x4c28 - 0x2b10];
     BoltTypeKw_s bolt_types[8]; // 0x4c28
 };
@@ -442,14 +454,13 @@ void Bolt_PlayHitSfx(BOLT *bolt) {
 }
 
 struct BoltSlotFind {
-    char pad0[4];
+    u8 pad00[0x4 - 0x0];
     void *owner;
-    char pad8[0x88 - 8];
+    u8 pad08[0x88 - 0x8];
     nuvec_s pos;
-    char pad94[0x102 - 0x94];
+    u8 pad94[0x14c - 0x94];
     u8 active;
     u8 type;
-    char pad104[0x138 - 0x104];
 };
 
 extern i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
@@ -473,7 +484,7 @@ BOLT *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit) {
         if (bolt->active == 0) {
             continue;
         }
-        if (check_owner != 0 && bolt->owner != NULL && (bolt->owner->flags_1fc & 1) != 0 && (bolt->owner->flags_1fc & 0x1000) != 0 &&
+        if (check_owner != 0 && bolt->owner != NULL && (bolt->owner->flags_1fc & 1) != 0 && (bolt->owner->flags_1fc & 0x2000) != 0 &&
             bolt->owner->dead == 0 && bolt->owner->player_index != 0xff) {
             continue;
         }
@@ -490,7 +501,7 @@ BOLT *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit) {
         radius = (f32)((f64)object->bounds_radius * 0.75);
         radius = radius * radius;
         if (LineIntersectCircle(&result->position, &result->direction, &object->collision_position, radius)) {
-            object->flags_130c |= 0x4000;
+            object->flags_130c |= 0x8000;
         }
     }
     return result;
@@ -677,13 +688,6 @@ void BT_part_hit(NUFPAR *parser) {
         BT_bolttype->part_hit = PARTLookupType(parser->word_buf);
     }
 }
-
-class SfxTable {
-  public:
-    u16 GetSfxId(char *name);
-};
-
-extern SfxTable *g_unk01096610;
 
 void BT_sfx_shoot(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
@@ -1408,3 +1412,82 @@ GizForceBoltSys BoltSys_Default = {&GlobalBoltType_Default,
                                    (void (*)(struct BoltObj_s *, NUVEC *))Bolt_GetShootOrigin_Default,
                                    (i32(*)(struct BoltObj_s *, NUVEC *, struct BoltTypeKw_s *))Bolt_GetShootDirection_Default};
 GizForceBoltSys *BoltSys = &BoltSys_Default;
+
+BOLT *Bolt_Alloc() {
+    BOLT *bolt = NULL;
+    i32 attempts = 0;
+    while (Bolt[g_unk00ac9cc0].active != 0 && (Bolt[g_unk00ac9cc0].flags & 8) != 0 && attempts < 32) {
+        if (++g_unk00ac9cc0 == 32) {
+            g_unk00ac9cc0 = 0;
+        }
+        ++attempts;
+    }
+    if (attempts <= 32) {
+        bolt = &Bolt[g_unk00ac9cc0];
+        g_unk00ac9cc0 = (g_unk00ac9cc0 + 1) % 32;
+    }
+    return bolt;
+}
+
+BOLT *Unk_00860080() {
+    BOLT *bolt = NULL;
+    if (g_unk00ac9cc8 < 32) {
+        bolt = &Bolt[g_unk00ac9cc8];
+        if (g_unk00ac9cc8 == 31) {
+            g_unk00ac9cc8 = 0;
+        } else {
+            g_unk00ac9cc8 = (g_unk00ac9cc8 + 1) % 32;
+        }
+    }
+    return bolt;
+}
+
+BoltSlotFind *Bolt_Find(i32 type, nuvec_s *pos, void *owner) {
+    f32 best = 1000000.0f;
+    BoltSlotFind *found;
+    BoltSlotFind *s;
+    i32 i;
+    i = 0;
+    s = (BoltSlotFind *)Bolt;
+    found = 0;
+    for (; i < 32; i++, s++) {
+        if (s->active != 0 && (type == -1 || s->type == type) && (owner == 0 || s->owner == owner)) {
+            if (pos == 0) {
+                return s;
+            }
+            f32 d = NuVecDistSqr(&s->pos, pos, 0);
+            if (d < best) {
+                best = d;
+                found = s;
+            }
+        }
+    }
+    return found;
+}
+
+void BT_scaletime(NUFPAR *parser) {
+    BT_bolttype->scaletime = NuFabs(NuFParGetFloat(parser));
+}
+
+void BT_sceneconfig(NUFPAR *parser) {
+    nugscn_s *scene;
+    BT_scene = things_scene;
+    if (NuFParGetWord(parser) == 0) {
+        return;
+    }
+    if (NuStrICmp(parser->word_buf, "level") == 0) {
+        if (BT_worldinfo == 0) {
+            return;
+        }
+        scene = BT_worldinfo->current_gscn;
+    } else if (NuStrICmp(parser->word_buf, "area") == 0) {
+        scene = area_scene;
+    } else if (NuStrICmp(parser->word_buf, "vehicle") == 0) {
+        scene = vehicle_scene;
+    } else {
+        return;
+    }
+    if (scene != 0) {
+        BT_scene = scene;
+    }
+}

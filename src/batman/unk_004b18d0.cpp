@@ -179,3 +179,55 @@ typedef void (*LoadLevelFn004b4480)(LEVELDATA_s *, i32, i32, i32);
 extern "C" {
     extern i16 g_unk009cd878;
 }
+
+extern "C" {
+    extern i16 g_unk009cd850;
+}
+
+extern "C" {
+    extern i16 g_unk009cd854;
+}
+
+extern "C" {
+    extern i16 g_unk009cda8c;
+}
+
+extern "C" {
+    extern i16 g_unk009cda90;
+}
+
+extern "C" {
+    extern i16 g_unk009cd858;
+}
+
+extern "C" {
+    extern i16 g_unk009cd938;
+}
+
+extern "C" {
+    extern i16 g_unk009cda98;
+}
+
+extern "C" {
+    extern "C" i16 g_unk009cd884;
+}
+
+extern "C" {
+    extern i16 g_unk009cd894;
+}
+
+extern "C" {
+    extern i16 g_unk009cd8d0;
+}
+
+extern "C" {
+    extern i16 g_unk009cd928;
+}
+
+extern "C" {
+    extern i16 g_unk009cd86c;
+}
+
+extern "C" {
+    extern i16 g_unk009cd878;
+}

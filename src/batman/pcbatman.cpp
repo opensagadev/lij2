@@ -203,7 +203,7 @@ PC_CONTROL_ITEM g_unk009340b8[25] = {{0, 0, 7, 1},   {0, 1, 8, 2},   {0, 2, 9, 3
                                      {0, 8, 36, 0},  {0, 10, 37, 0}, {0, 11, 38, 0}, {0, 9, 39, 0},  {2, 0, 22, 0},
                                      {4, 0, 3, 0},   {4, 0, 40, 0},  {4, 0, 0, 0},   {4, 0, 1, 0},   {255, 255, 255, 0}};
 PC_CONTROL_ITEM *PcControlRows[2] = {g_unk009340b8};
-PC_CONTROL_SCREEN PcControlScreen;
+extern PC_CONTROL_SCREEN PcControlScreen;
 i32 CHARACTERBUFFERSIZE = 41943040;
 extern "C" u32 PcControlButtons = 0;
 extern "C" i32 PcControlPulseAngle = 0;
@@ -1782,4 +1782,19 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank, u8 i
     release_reset = 3;
     release_frames = 3;
     PcInputResetMouseMotion();
+}
+
+i32 PC_CtrlConfigGetPlayerPort(i32 player) {
+    if (player < 0) {
+        return -1;
+    }
+    return PcControlScreen.saved_ports[player];
+}
+
+i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {
+    return PcControlScreen.Update(first, second, elapsed);
+}
+
+void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
+    PcControlScreen.Initialize(a, b, c, d);
 }

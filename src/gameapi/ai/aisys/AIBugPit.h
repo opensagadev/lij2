@@ -32,6 +32,7 @@ extern GMemPool *g_memPool;
 
 struct AIBugPitCell48 {
     unsigned char pad[48];
+    u8 pad_end[0x4];
 };
 
 struct AIBugPitCell32 {
