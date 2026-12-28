@@ -265,3 +265,15 @@ void NuStrLwr(char *dst, const char *src) {
 
 extern int g_nuStrUnk0b038fc;
 extern int g_nuStrUnk0b038fc;
+
+void NuStrUpr(char *dst, const char *src) {
+    char c;
+    while ((c = *src) != 0) {
+        if (NU_IS_LOWER(c)) {
+            c -= 0x20;
+        }
+        src++;
+        *dst++ = c;
+    }
+    *dst = *src;
+}

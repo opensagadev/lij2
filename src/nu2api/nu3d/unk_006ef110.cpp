@@ -550,3 +550,70 @@ static __declspec(noinline) i32 ShadowSegmentClip(const SscVec *start, const Ssc
     f32 difference_squared = difference * difference;
     return difference_squared > distance ? 1 : 2;
 }
+
+void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
+
+void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+void NuQFntPrintU(VUFNT *font, char *text) {
+    u16 encoded[1024];
+    if (font == NULL) {
+        font = system_qfont;
+    }
+    if (font != NULL && text != NULL) {
+        NuQFntUTF8toQCode(font, text, encoded);
+        NuQFntPrintCharW(font, encoded, NuQFntMode);
+    }
+}
+
+f32 NuQFntStringWidthUTF8Unk(VUFNT *font, char *text);
+
+void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format, ...) {
+    char text[1024];
+    va_list arguments;
+    i32 width;
+    i32 left;
+
+    if (g_unk00fd6554 < 16) {
+        g_unk00f3c888[g_unk00fd6554++] = NuQFntMode;
+    }
+    NuQFntMode = 2;
+    va_start(arguments, format);
+    vsprintf(text, format, arguments);
+    va_end(arguments);
+    width = (i32)NuQFntStringWidthUTF8Unk(font, text);
+    switch (alignment) {
+        case 0x10:
+            left = x;
+            break;
+        case 0x20:
+            left = x - width;
+            break;
+        case 0x40:
+            left = x - width / 2;
+            break;
+        default:
+            left = x;
+            break;
+    }
+    {
+        VUFNT *f = font;
+        if (f == NULL) {
+            f = system_qfont;
+        }
+        if (f != NULL) {
+            void *stream;
+            if (NuQFntMode & 2) {
+                stream = NULL;
+            } else {
+                stream = (char *)*(void **)((char *)f + 0x40) + 4;
+            }
+            NuQFntMoveRS(stream, (vufnt_s *)f, (f32)left, (f32)y, 0.0f);
+        }
+    }
+    NuQFntPrintU(font, text);
+    if (g_unk00fd6554 > 0) {
+        NuQFntMode = g_unk00f3c888[--g_unk00fd6554];
+    }
+}

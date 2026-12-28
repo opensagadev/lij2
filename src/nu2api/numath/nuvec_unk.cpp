@@ -2816,3 +2816,178 @@ void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 
 i32 NuAtan2D(f32 dx, f32 dy);
 typedef i32 NUANG;
+
+void NuVecSinCosScale(f32 *out, f32 scale, i32 angle) {
+    out[0] = NuSinApprox(angle) * scale;
+    out[1] = 0.0f;
+    out[2] = NuCosApprox(angle) * scale;
+}
+
+void FUN_00618030(f32 *out, f32 scale, i32 angle) {
+    out[0] = NuCosApprox(angle) * scale;
+    out[1] = 0.0f;
+    out[2] = NuSinApprox(angle) * -scale;
+}
+
+void FUN_00619200(numtx_s *m, i32 angle, nuvec_s *axis) {
+    i32 half = angle >> 1;
+    f32 s = NuSinApprox(half);
+    f32 w = NuCosApprox(half);
+    f32 x = axis->x * s;
+    f32 x2 = x + x;
+    f32 y = axis->y * s;
+    f32 y2 = y + y;
+    f32 z = axis->z * s;
+    f32 z2 = z + z;
+    f32 wx = x2 * w;
+    f32 xx = x2 * x;
+    f32 wy = y2 * w;
+    f32 xy = y2 * x;
+    f32 yy = y2 * y;
+    f32 wz = z2 * w;
+    f32 xz = z2 * x;
+    f32 yz = z2 * y;
+    f32 zz = z2 * z;
+    m->m00 = 1.0f - (yy + zz);
+    m->m11 = 1.0f - (xx + zz);
+    m->m22 = 1.0f - (xx + yy);
+    m->m33 = 1.0f;
+    m->m01 = xy + wz;
+    m->m02 = xz - wy;
+    m->m03 = 0.0f;
+    m->m10 = xy - wz;
+    m->m12 = yz + wx;
+    m->m13 = 0.0f;
+    m->m20 = xz + wy;
+    m->m21 = yz - wx;
+    m->m30 = m->m31 = m->m32 = m->m23 = 0.0f;
+}
+
+nuvec_s NuMtxGetScale(numtx_s *m) {
+    nuvec_s scale;
+
+    scale.x = NuFsqrt(m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02);
+    scale.y = NuFsqrt(m->m10 * m->m10 + m->m11 * m->m11 + m->m12 * m->m12);
+    scale.z = NuFsqrt(m->m20 * m->m20 + m->m21 * m->m21 + m->m22 * m->m22);
+
+    return scale;
+}
+
+void FUN_0061c2b0(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
+    f32 sine = NuSinApprox(angle);
+    f32 cosine = NuCosApprox(angle);
+    *rx = x * cosine - z * sine;
+    *rz = x * sine + z * cosine;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
+    NUVEC ax;
+    NUVEC ay;
+    NUVEC az;
+
+    NuVecSub(&az, center, eye);
+    NuVecNorm(&az, &az);
+    // The const casts pick this file's NuVecCross, which gets inlined, over the
+    // non-const overload of nuinline_unk.h.
+    NuVecCross(&ax, (const nuvec_s *)up, (const nuvec_s *)&az);
+    NuVecNorm(&ax, &ax);
+    NuVecCross(&ay, (const nuvec_s *)&az, (const nuvec_s *)&ax);
+    NuVecNorm(&ay, &ay);
+
+    mtx->m00 = ax.x;
+    mtx->m01 = ay.x;
+    mtx->m02 = az.x;
+    mtx->m03 = 0.0f;
+    mtx->m10 = ax.y;
+    mtx->m11 = ay.y;
+    mtx->m12 = az.y;
+    mtx->m13 = 0.0f;
+    mtx->m20 = ax.z;
+    mtx->m21 = ay.z;
+    mtx->m22 = az.z;
+    mtx->m23 = 0.0f;
+    mtx->m30 = (-eye->x * ax.x - eye->y * ax.y) - eye->z * ax.z;
+    mtx->m31 = (-eye->x * ay.x - eye->y * ay.y) - eye->z * ay.z;
+    mtx->m32 = (-eye->x * az.x - eye->y * az.y) - eye->z * az.z;
+    mtx->m33 = 1.0f;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+void NuMtxLookAtInverseD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
+    NUVEC ax;
+    NUVEC ay;
+    NUVEC az;
+
+    NuVecSub(&az, center, eye);
+    NuVecNorm(&az, &az);
+    NuVecCross(&ax, (const nuvec_s *)up, (const nuvec_s *)&az);
+    NuVecNorm(&ax, &ax);
+    NuVecCross(&ay, (const nuvec_s *)&az, (const nuvec_s *)&ax);
+    NuVecNorm(&ay, &ay);
+
+    mtx->m00 = ax.x;
+    mtx->m01 = ax.y;
+    mtx->m02 = ax.z;
+    mtx->m03 = 0.0f;
+    mtx->m10 = ay.x;
+    mtx->m11 = ay.y;
+    mtx->m12 = ay.z;
+    mtx->m13 = 0.0f;
+    mtx->m20 = az.x;
+    mtx->m21 = az.y;
+    mtx->m22 = az.z;
+    mtx->m23 = 0.0f;
+    mtx->m30 = eye->x;
+    mtx->m31 = eye->y;
+    mtx->m32 = eye->z;
+    mtx->m33 = 1.0f;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+void NuMtxToQuat(NUMTX *m, NUQUAT *out) {
+    NuMtxIndexedView *indexed = (NuMtxIndexedView *)m;
+    i32 next[3];
+    f32 q[4];
+    f32 s;
+    f32 trace;
+    i32 i;
+    i32 j;
+    i32 k;
+
+    next[0] = 1;
+    next[1] = 2;
+    next[2] = 0;
+    trace = m->m00 + m->m11 + m->m22;
+
+    if (trace > 0.0f) {
+        s = NuFsqrt(trace + 1.0f);
+        out->w = s * 0.5f;
+        s = 0.5f / s;
+        out->x = (m->m12 - m->m21) * s;
+        out->y = (m->m20 - m->m02) * s;
+        out->z = (m->m01 - m->m10) * s;
+    } else {
+        i = 0;
+        if (m->m11 > m->m00) {
+            i = 1;
+        }
+        if (m->m22 > indexed->elements[i][i]) {
+            i = 2;
+        }
+        j = next[i];
+        k = next[j];
+        s = NuFsqrt((indexed->elements[i][i] - (indexed->elements[j][j] + indexed->elements[k][k])) + 1.0f);
+        q[i] = s * 0.5f;
+        if (s != 0.0f) {
+            s = 0.5f / s;
+        }
+        q[3] = (indexed->elements[j][k] - indexed->elements[k][j]) * s;
+        q[j] = (indexed->elements[i][j] + indexed->elements[j][i]) * s;
+        q[k] = (indexed->elements[i][k] + indexed->elements[k][i]) * s;
+        out->x = q[0];
+        out->y = q[1];
+        out->z = q[2];
+        out->w = q[3];
+    }
+}

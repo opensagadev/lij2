@@ -714,3 +714,13 @@ ShaderSlotEntry *ShaderSlotsRetr::Retrieve(nushadermtldesc_s const *desc, numtl_
     }
     return 0;
 }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
+    f32 x = a->x - b->x;
+    f32 y = a->y - b->y;
+    f32 z = a->z - b->z;
+    f32 squared = x * x + y * y + z * z;
+    return NuFsqrt(squared);
+}

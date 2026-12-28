@@ -281,3 +281,307 @@ extern "C" {
 
 extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
 DEBRIS_CHUNK_CONTROL **freechunkcontrols = 0;
+
+float NuRandFloatSeeded(unsigned int *seed);
+
+extern debris_key_s *debkeydata;
+
+float NuRandFloatSeeded(unsigned int *seed);
+
+extern i32 debrisseed;
+
+extern i32 debris_sort_this_stack;
+
+extern i32 debris_update_this_stack;
+
+extern i32 debris_update_delay;
+
+extern i32 g_unk0095df3c;
+
+void SortDebrisRenderStack(void) {
+    i32 stack_index;
+    i32 start;
+    DEBRIS_RENDER_CHUNK *chunk;
+    if (--g_unk0095df3c > 0) {
+        return;
+    }
+    g_unk0095df3c = 6;
+    stack_index = debris_sort_this_stack;
+    start = stack_index;
+    if (ParticleChunkRenderStack[stack_index] == NULL) {
+        do {
+            if (++stack_index >= 6) {
+                stack_index = 0;
+            }
+            if (stack_index == start) {
+                break;
+            }
+        } while (ParticleChunkRenderStack[stack_index] == NULL);
+        debris_sort_this_stack = stack_index;
+    }
+    chunk = ParticleChunkRenderStack[stack_index];
+    while (chunk != NULL) {
+        DEBRIS_RENDER_CHUNK *next = chunk->next;
+        if (next == NULL) {
+            return;
+        }
+        if (chunk->render_priority < next->render_priority ||
+            (chunk->render_priority == next->render_priority && (u32)chunk->effect > (u32)next->effect)) {
+            break;
+        }
+        chunk = chunk->next;
+    }
+    if (chunk != NULL) {
+        chunk = chunk->next;
+        if (chunk != NULL) {
+            RemoveChunkFromRenderStack(chunk, &ParticleChunkRenderStack[stack_index]);
+            AddChunkToRenderStack(chunk, &ParticleChunkRenderStack[stack_index]);
+        }
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void UpdateDebrisRenderStackPriority(void) {
+    i32 stack_index;
+    i32 start;
+    DEBRIS_RENDER_CHUNK *chunk;
+    if (--debris_update_delay > 0) {
+        return;
+    }
+    debris_update_delay = 6;
+    stack_index = debris_update_this_stack;
+    start = stack_index;
+    if (ParticleChunkRenderStack[stack_index] == NULL) {
+        do {
+            if (++stack_index >= 6) {
+                stack_index = 0;
+            }
+            if (stack_index == start) {
+                break;
+            }
+        } while (ParticleChunkRenderStack[stack_index] == NULL);
+        debris_update_this_stack = stack_index;
+        if (ParticleChunkRenderStack[stack_index] == NULL) {
+            return;
+        }
+    }
+    for (chunk = ParticleChunkRenderStack[debris_sort_this_stack]; chunk != NULL; chunk = chunk->next) {
+        DEBRISKEY *key = chunk->key;
+        if (key != NULL) {
+            if (key->timed_flags != 0) {
+                f32 priority = key->render_priority + key->cutoff_distance * 25.0;
+                if (priority > 65535.0) {
+                    priority = 65535.0f;
+                }
+                chunk->render_priority = (u16)(i32)priority;
+            } else {
+                chunk->render_priority = key->render_priority;
+            }
+        }
+    }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
+    while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
+        stack = &(*stack)->next;
+    }
+    control->next = *stack;
+    *stack = control;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+void RemoveChunkControlFromStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
+    DEBRIS_CHUNK_CONTROL **link = stack;
+    while (*link != NULL) {
+        if (*link == control) {
+            *link = control->next;
+            break;
+        }
+        link = &(*link)->next;
+    }
+    control->next = NULL;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisStatusAlwaysOff(i32 *handle) {
+    if (*handle != -1) {
+        debkeydata[*handle].status = 0;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisStatusAlwaysOn(i32 *handle) {
+    if (*handle != -1) {
+        debkeydata[*handle].status = 2;
+    }
+}
+
+void DebFreeChunksInstantly(i32 *);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisStatusNormal(i32 *handle) {
+    if (*handle != -1) {
+        debkeydata[*handle].status = 1;
+    }
+}
+
+void DebFreeChunksInstantly(i32 *handle);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebFreeAllChunksInstantly(void) {
+    i32 i;
+    for (i = 0; i < maxdebkeys; ++i) {
+        i32 handle;
+        if (debkeydata[i].effect_index == 0) {
+            continue;
+        }
+        handle = i;
+        DebFreeChunksInstantly(&handle);
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisPosOrientationMtx(i32 handle, NUMTX *source) {
+    if (handle != -1) {
+        debkeydata[handle].effect_orientation = *source;
+        debkeydata[handle].position.x = source->m30;
+        debkeydata[handle].position.y = source->m31;
+        debkeydata[handle].position.z = source->m32;
+        debkeydata[handle].effect_orientation.m30 = 0.0f;
+        debkeydata[handle].effect_orientation.m31 = 0.0f;
+        debkeydata[handle].effect_orientation.m32 = 0.0f;
+        debkeydata[handle].orientation_dirty = 0.0f;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisOrientationMtx(i32 handle, NUMTX *source) {
+    if (handle != -1) {
+        debkeydata[handle].effect_orientation = *source;
+        debkeydata[handle].effect_orientation.m30 = 0.0f;
+        debkeydata[handle].effect_orientation.m31 = 0.0f;
+        debkeydata[handle].effect_orientation.m32 = 0.0f;
+        debkeydata[handle].orientation_dirty = 0.0f;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisEmitterOrientationMtx(i32 handle, NUMTX *source) {
+    if (handle != -1) {
+        debkeydata[handle].emitter_orientation = *source;
+        debkeydata[handle].emitter_orientation.m30 = 0.0f;
+        debkeydata[handle].emitter_orientation.m31 = 0.0f;
+        debkeydata[handle].emitter_orientation.m32 = 0.0f;
+        debkeydata[handle].orientation_dirty = 0.0f;
+    }
+}
+
+#define DEBRIS_GENERATOR_RADIAL_ROTOR 7 /* GenDebIndexRadialRotor */
+
+#define DEBRIS_DRAW_PANEL 4 /* timed by panelglobaltime */
+
+float NuRandFloatSeeded(unsigned int *seed);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+i32 DebrisGetParticleCount(i32 handle) {
+    if (handle == -1) {
+        return 0;
+    }
+    return debkeydata[handle].allocated_chunk_count;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisStartOffsetEx(DEBRISKEY *key, f32 offset) {
+    i32 frame_count = (i32)(60.0 * offset);
+    DEBRIS_INFO *effect;
+    f32 now;
+    f32 start;
+    f32 interval;
+    if (key == NULL) {
+        return;
+    }
+    effect = debtab[key->effect_index];
+    now = effect->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
+
+    if (effect->emission_period_random == 0.0f && effect->emission_pause_random == 0.0f) {
+        interval = effect->emission_period + effect->emission_pause;
+        start = (f32)((i32)(now / interval)) * interval;
+        if (effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR && effect->emission_pause == 0.0f) {
+            key->emitter_rotation_x = (i16)((i32)(effect->rotor_speed_x * (f32)frame_count));
+            key->emitter_rotation_y = (i16)((i32)(effect->rotor_speed_y * (f32)frame_count));
+            key->emission_time = start + interval;
+        } else {
+            key->emission_time = start + offset + interval;
+        }
+        while (now < key->emission_time) {
+            key->emission_time -= interval;
+        }
+    } else {
+        key->emission_time = now;
+    }
+    key->emission_end_time =
+        NuRandFloatSeeded((u32 *)&debrisseed) * effect->emission_period_random + (effect->emission_period + key->emission_time);
+    key->previous_emission_time = -10.0f;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisStartOffset(i32 handle, f32 offset) {
+    DebrisStartOffsetEx(debkeydata + handle, offset);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisSetGroupID(i32 handle, i16 group) {
+    if (handle != -1) {
+        debkeydata[handle].render_group = group;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisSetPriority(i32 handle, i16 priority, u8 automatic) {
+    if (handle != -1) {
+        debkeydata[handle].timed_flags = automatic;
+        if (automatic == 0) {
+            debkeydata[handle].render_priority = priority;
+        }
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void DebrisSetDrawFlag(i32 handle, i8 draw_flag) {
+    if (handle != -1) {
+        debkeydata[handle].draw_enabled = draw_flag;
+    }
+}
+
+struct NUGSCN_s;
+
+i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
+
+void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
+    if (scene != NULL) {
+        debkeydata[handle].portal_room = NuPortalWhichRoom(scene, &debkeydata[handle].position);
+        debkeydata[handle].gscene = debkeydata[handle].portal_room != -1 ? scene : NULL;
+    } else {
+        debkeydata[handle].portal_room = -1;
+        debkeydata[handle].gscene = NULL;
+    }
+}
+
+extern "C" {
+    extern i32 g_numGroups;
+}

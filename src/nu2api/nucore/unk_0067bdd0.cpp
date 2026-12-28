@@ -159,3 +159,111 @@ void NuFileBeginBlkWrite(int file, int tag, int negative_size) {
 
 extern NUFILEDEVICE devices[16];
 extern NUFILEDEVICE devices[16];
+
+void Unk006d24b0(...);
+
+// ids 1..0x3ff: saga's FILEINFO (file_info[id - 1])
+struct FILEBUFINFO;
+
+typedef struct fileinfo_s {
+    int handle;              // 0x00
+    __int64 pos;             // 0x08, read position
+    __int64 file_pos;        // 0x10
+    __int64 file_len;        // 0x18
+    __int64 buf_start;       // 0x20
+    int buf_len;             // 0x28
+    int use_buf;             // 0x2c
+    int unused;              // 0x30
+    int i34;                 // 0x34
+    int mode;                // 0x38
+    struct FILEBUFINFO *buf; // 0x3c
+} FILEINFO;
+
+struct FILEBUFINFO {
+    FILEINFO *file_info;
+    int time;
+    char data[0x400];
+};
+
+// ids 0x2000..
+struct NuFileUnk0b00878 {
+    int i0;
+    int i4;
+    int i8;
+    int ic;
+};
+
+extern FILEINFO file_info[0x21];
+
+extern NuFileUnk0b00878 g_nuFileUnk0b00878[256];
+
+extern int g_nuFileUnk0b038a4;
+
+__int64 NuFileOpenSize(int id);
+
+void NuFileUnk006d9400(int id);
+
+int NuFileEOF(int file) {
+    __int64 position = NuFilePos(file);
+    __int64 size = NuFileOpenSize(file);
+    return position >= size;
+}
+
+int NuFileWrite(int file, void *data, int size);
+
+void NuFileClose(int file) {
+    FILEINFO *info;
+
+    if (file >= 0x2000) {
+        if (g_nuFileUnk0b038a4) {
+            g_nuFileUnk0b00878[file - 0x2000].i0 = -1;
+            g_nuFileUnk0b00878[file - 0x2000].i4 = -1;
+            g_nuFileUnk0b00878[file - 0x2000].i8 = -1;
+            g_nuFileUnk0b00878[file - 0x2000].ic = -1;
+        }
+        return;
+    }
+    if (file >= 0x1000) {
+        return;
+    }
+    if (file >= 0x400) {
+        NuFileUnk006d9400(file);
+        return;
+    }
+    file -= 1;
+    while (NuPSFileClose(file) < 0) {
+        Unk006d24b0();
+    }
+    info = &file_info[file];
+    if (info->buf != 0) {
+        info->buf->file_info = 0;
+    }
+    memset(info, 0, sizeof(FILEINFO));
+}
+
+int NuMemFileWrite(int file, void *data, int size);
+
+int NuFileWrite(int file, void *data, int size) {
+    if (file >= 0x1000) {
+        return 0;
+    }
+    if (file >= 0x400) {
+        return NuMemFileWrite(file, data, size);
+    }
+    file -= 1;
+    return NuPSFileWrite(file, data, size);
+}
+
+int NuFileWrite(int file, void *data, int size);
+
+int NuFileWrite(int file, void *data, int size);
+
+int NuFileWrite(int file, void *data, int size);
+
+extern NuFileUnk0b00878 g_nuFileUnk0b00878[256];
+
+extern int g_nuFileUnk0b038a4;
+
+extern NuFileUnk0b00878 g_nuFileUnk0b00878[256];
+
+extern int g_nuFileUnk0b038a4;

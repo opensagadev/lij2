@@ -529,3 +529,99 @@ extern int enum_numdevices;
 extern "C" unsigned char buffer[0x2000];
 extern int DontDoFileUpperCaseHack;
 extern int datsys_offset;
+
+NUFILEDEVICE *NuFileFindDevice(int id, int unit) {
+    if (id == -3) {
+        return (*(NUFILEDEVICE **)&g_unk00e6bfb4);
+    }
+    if (id == 1 || id == 3) {
+        id = 2;
+    }
+    for (int index = 0; index < numdevices; ++index) {
+        if (devices[index].id == id && (unit < 0 || unit == devices[index].unit_id)) {
+            return &devices[index];
+        }
+    }
+    return NULL;
+}
+
+int NuFileRefreshDevices(NUFILEDEVICE **result) {
+    for (int index = 0; index < numdevices; ++index) {
+        if (devices[index].id == 1) {
+            devices[index].id = -1;
+        }
+    }
+    if (result != NULL) {
+        *result = devices;
+    }
+    return numdevices;
+}
+
+__int64 NuDatFileSeek(int file, __int64 offset, int whence);
+
+__int64 NuFileSeek(int file, __int64 offset, int whence);
+
+__int64 NuDatFileSeek(int file, __int64 offset, int whence) {
+    NuFileUnk0ae3f80 *info;
+    NUDATOPENFILEINFO *open_info;
+    __int64 offset_in_dat;
+
+    file -= 0x800;
+    info = &g_nuFileUnk0ae3f80[file];
+    open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
+    switch (whence) {
+        default:
+            offset_in_dat = offset + info->i8;
+            break;
+        case 1:
+            offset_in_dat = offset + info->i10;
+            break;
+        case 2:
+            offset_in_dat = info->i8 + info->i18 - offset;
+            break;
+    }
+    info->i10 = NuFileSeek(open_info->dat_file, offset_in_dat, 0);
+    open_info->pos = info->i10;
+    return info->i10;
+}
+
+int NuMemFileOpen(void *buf, int buf_size, int mode) {
+    int i;
+
+    if (buf_size > 0 && (mode == 0 || mode == 1)) {
+        for (i = 0; i < 20; i++) {
+            if (!((NuFileUnk0afa0a8 *)memfiles)[i].i10) {
+                ((NuFileUnk0afa0a8 *)memfiles)[i].start = (int)buf;
+                ((NuFileUnk0afa0a8 *)memfiles)[i].end = (int)buf + buf_size - 1;
+                ((NuFileUnk0afa0a8 *)memfiles)[i].i8 = ((NuFileUnk0afa0a8 *)memfiles)[i].start;
+                ((NuFileUnk0afa0a8 *)memfiles)[i].ic = mode;
+                ((NuFileUnk0afa0a8 *)memfiles)[i].i10 = 1;
+                return i + 0x400;
+            }
+        }
+    }
+    return 0;
+}
+
+int NuMemFileWrite(int file, void *data, int size) {
+    file -= 0x400;
+    size = ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1 < size
+               ? ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1
+               : size;
+    if (size != 0) {
+        memcpy((void *)((NuFileUnk0afa0a8 *)memfiles)[file].i8, data, size);
+        ((NuFileUnk0afa0a8 *)memfiles)[file].i8 += size;
+    }
+    return size;
+}
+
+static unsigned int NameToHash(char *name) {
+    unsigned int hash = 0x811c9dc5;
+    while (*name != '\0') {
+        hash = (*name ^ hash) * 0x199933;
+        name++;
+    }
+    return hash;
+}
+
+__int64 NuFileSeek(int file, __int64 offset, int whence);

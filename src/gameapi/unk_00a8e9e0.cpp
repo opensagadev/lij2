@@ -198,3 +198,127 @@ extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
 extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
 extern unsigned short *apitxt_CONFIRMDELETE;
 extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
+
+extern i32 menu_flash;
+
+struct CD3DCore {
+    i32 HaveVideoChangesPending();
+    void FUN_0052a890();
+    void FUN_0052a9a0();
+    void FUN_0052aab0();
+    void FUN_0052ab20();
+    void FUN_0052ab90();
+    void SetNextDisplayMode(unsigned int width, unsigned int height, unsigned int depth);
+    void BuildDeviceFromResolution(i32 reposition);
+};
+
+struct CD3DCoreRes : CD3DCore {
+    void FUN_0052e230();
+};
+
+struct PC_DEVICE_BACKEND : CD3DCoreRes {
+    bool SupportsMultisample(i32 type);
+};
+
+struct CD3DCoreGrab;
+
+extern CD3DCoreGrab g_d3dCoreGrab;
+
+// The video options being edited by the menu.
+struct Unk6befa0 {
+    i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
+    void Fill();
+    bool Differs();
+    void Apply();
+};
+
+extern Unk6befa0 g_unk00ad7294;
+
+void DrawMenuEntryOk(MENU *menu) {
+    menu->draw_y = MENUBOTY;
+    _DrawMenuEntryEx(menu, (char *)g_txt_GEN_OK, (u8)MenuA);
+}
+
+extern const char *g_pcStringTable[40];
+
+extern i32 g_pcStringsInit;
+
+void PCInitStrings(void);
+
+static inline const char *MenuSettingsString(i32 index) {
+    if (!g_pcStringsInit) {
+        PCInitStrings();
+    }
+    return g_pcStringTable[index];
+}
+
+struct DisplayMode00a97160 {
+    i32 width;
+    i32 height;
+    i32 refresh_rate;
+    i32 fc;
+};
+
+struct NUDISPLAYMODE;
+
+extern f32 MenuAlpha;
+
+extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
+    char text[256];
+    DisplayMode00a97160 *mode = &((DisplayMode00a97160 *)((NUDISPLAYMODE *)g_d3dCoreGrab.modes))[g_d3dCoreGrab.next_mode];
+    NuSPrintf(text, "%s: %d x %d", MenuSettingsString(19), mode->width, mode->height);
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    NuSPrintf(text, "%s: %dHz", MenuSettingsString(20), mode->refresh_rate);
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    const char *value;
+    if (g_d3dCoreGrab.next_vsync) {
+        value = MenuSettingsString(15);
+    } else {
+        value = MenuSettingsString(16);
+    }
+    NuSPrintf(text, "%s: %s", MenuSettingsString(21), value);
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    switch (g_unk00ad7294.f0) {
+        case 0:
+            NuSPrintf(text, "%s: 4:3", MenuSettingsString(22));
+            break;
+        case 1:
+            NuSPrintf(text, "%s: 16:9", MenuSettingsString(22));
+            break;
+        case 2:
+            NuSPrintf(text, "%s: 16:10", MenuSettingsString(22));
+            break;
+        case 3: {
+            const char *automatic = MenuSettingsString(24);
+            NuSPrintf(text, "%s: %s", MenuSettingsString(22), automatic);
+            break;
+        }
+        default:
+            NuSPrintf(text, "%s: ERROR", MenuSettingsString(22));
+            break;
+    }
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    if (g_unk00ad7294.f1c) {
+        value = MenuSettingsString(6);
+    } else {
+        value = MenuSettingsString(4);
+    }
+    NuSPrintf(text, "%s: %s", MenuSettingsString(26), value);
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    if (g_unk00ad7294.f18) {
+        value = MenuSettingsString(15);
+    } else {
+        value = MenuSettingsString(16);
+    }
+    NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
+    _DrawMenuEntryEx(menu, text, (u8)((g_PCSettings.f47d ? 255 : 64) * MenuAlpha));
+    if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() && !g_unk00ad7294.Differs()) {
+        NuSPrintf(text, "%s", MenuSettingsString(10));
+        _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    } else {
+        NuSPrintf(text, "%s", MenuSettingsString(8));
+        _DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * MenuAlpha));
+    }
+    NuSPrintf(text, "%s", MenuSettingsString(17));
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+}

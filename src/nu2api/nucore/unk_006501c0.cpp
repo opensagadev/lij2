@@ -498,3 +498,54 @@ extern NuFileDevice_s *g_unk00e6bfb4;
 extern NUFILEDEVICE devices[16];
 extern numemfile_s memfiles[20];
 extern "C" unsigned char buffer[0x2000];
+
+void NuUnicodeToAscii(char *dst, const unsigned short *src);
+
+__int64 NuMemFileSeek(int file, __int64 offset, int whence);
+
+__int64 NuDatFileSeek(int file, __int64 offset, int whence);
+
+__int64 NuMemFileSeek(int file, __int64 offset, int whence) {
+    if (file >= 0x800) {
+        return NuDatFileSeek(file, offset, whence);
+    }
+    file -= 0x400;
+    switch (whence) {
+        default:
+            ((NuFileUnk0afa0a8 *)memfiles)[file].i8 = ((NuFileUnk0afa0a8 *)memfiles)[file].start + (int)offset;
+            break;
+        case 1:
+            ((NuFileUnk0afa0a8 *)memfiles)[file].i8 = ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + (int)offset;
+            break;
+        case 2:
+            ((NuFileUnk0afa0a8 *)memfiles)[file].i8 = ((NuFileUnk0afa0a8 *)memfiles)[file].end - (int)offset;
+            break;
+    }
+    return ((NuFileUnk0afa0a8 *)memfiles)[file].i8 - ((NuFileUnk0afa0a8 *)memfiles)[file].start;
+}
+
+__int64 NuDatFileSeek(int file, __int64 offset, int whence);
+
+f32 NuFParGetFloat(NUFPAR *parser) {
+    char buf[64];
+
+    NuFParGetWord(parser);
+    if (parser->is_utf16) {
+        NuUnicodeToAscii(buf, (u16 *)parser->word_buf);
+    } else {
+        char *dst = buf;
+        char *src = parser->word_buf;
+        if (src != 0) {
+            while (*src != '\0') {
+                *dst++ = *src++;
+            }
+        }
+        *dst = '\0';
+    }
+
+    if (buf[0] != '\0') {
+        return NuAToF(buf);
+    } else {
+        return 0.0f;
+    }
+}

@@ -97,68 +97,7 @@ static const char *tSockTRACKIN = "sock_trackin_";
 static const char *tSockLIMIT = "sock_limit_";
 i32 complexsockposition_forcesock = -1;
 i32 LastSingleSockWeWereIn = -1;
-NUFPCOMJMP SockSys_ConfigKeywords[] = {
-    {"circuit", (void (*)(NUFPAR *))SockParCircuit},
-    {"current_speed", (void (*)(NUFPAR *))Unk_009b8ad0},
-    {"mid_range_inner", (void (*)(NUFPAR *))SockParMidRangeInner},
-    {"mid_range_outer", (void (*)(NUFPAR *))SockParMidRangeOuter},
-    {"mid_force_yscale", (void (*)(NUFPAR *))Unk_009b8b50},
-    {"mid_force", SockParMidforce},
-    {"mid_force_down", (void (*)(NUFPAR *))SockParMidForceDown},
-    {"mid_force_yscale", (void (*)(NUFPAR *))Unk_009b8c10},
-    {"cam_scale_lateral", (void (*)(NUFPAR *))SockParCamScaleLateral},
-    {"cam_look_ratio", (void (*)(NUFPAR *))SockParCamLookRatio},
-    {"cam_look_ratio_y", (void (*)(NUFPAR *))SockParCamLockRatioY},
-    {"campos_seek", (void (*)(NUFPAR *))SockParCamPosSeek},
-    {"camang_seek", (void (*)(NUFPAR *))SockParCamAngSeek},
-    {"cam_segments_ahead", (void (*)(NUFPAR *))SockParCamSegAhead},
-    {"cam_lateral_ratio", (void (*)(NUFPAR *))SockParCamLateralRatio},
-    {"cam_vertical_ratio", (void (*)(NUFPAR *))Unk_009b8e10},
-    {"cam_offset", (void (*)(NUFPAR *))SockParCamOffset},
-    {"cam_x_offset", (void (*)(NUFPAR *))Unk_009b8e70},
-    {"cam_y_offset", (void (*)(NUFPAR *))Unk_009b8e90},
-    {"cam_z_offset", (void (*)(NUFPAR *))Unk_009b8eb0},
-    {"cam_rail_offset", (void (*)(NUFPAR *))Unk_009b8ed0},
-    {"cam_arena_offset", (void (*)(NUFPAR *))Unk_009b8ef0},
-    {"offset_blend_ratio", (void (*)(NUFPAR *))SockParOffsetBlendRatio},
-    {"offset_blend_x_ratio", (void (*)(NUFPAR *))Unk_009b8f50},
-    {"offset_blend_y_ratio", (void (*)(NUFPAR *))Unk_009b8f70},
-    {"offset_blend_z_ratio", (void (*)(NUFPAR *))Unk_009b8f90},
-    {"cam_dist_to_target_xz", (void (*)(NUFPAR *))SockParCamDistToTargetXZ},
-    {"cam_pullback_yref", (void (*)(NUFPAR *))SockParCamPullBackYRef},
-    {"cam_dist_to_target", (void (*)(NUFPAR *))SockParCamDistToTarget},
-    {"cam_dist_ratio", (void (*)(NUFPAR *))Unk_009b9020},
-    {"ignore_socks", (void (*)(NUFPAR *))FUN_009b91e0},
-    {"y_limits", (void (*)(NUFPAR *))SockParYLimits},
-    {"turn_off", (void (*)(NUFPAR *))SockParTurnOff},
-    {"name", (void (*)(NUFPAR *))SockParseName},
-    {"move_angle", (void (*)(NUFPAR *))SockParMoveAngle},
-    {"cam_behind_setting", (void (*)(NUFPAR *))SockParCamBehind},
-    {"cam_blend_time", (void (*)(NUFPAR *))Unk_006806c0},
-    {"cam_1player_zoom", (void (*)(NUFPAR *))Unk_009b9110},
-    {"cam_pullback_ratio", (void (*)(NUFPAR *))Unk_009b9130},
-    {"cam_pullback_ratio_xz", (void (*)(NUFPAR *))SockParPullbackRatioXZ},
-    {"cam_height_above_terrain", (void (*)(NUFPAR *))SockParCamHeightAboveTerrain},
-    {"cam_shake", (void (*)(NUFPAR *))Unk_009b91a0},
-    {"set_misc_1", (void (*)(NUFPAR *))SockParMisc1},
-    {"set_misc_2", (void (*)(NUFPAR *))SockParMisc2},
-    {"obj", (void (*)(NUFPAR *))SockParObj},
-    {"blend", (void (*)(NUFPAR *))SockParBlend},
-    {"CamCharCloseLift", (void (*)(NUFPAR *))Unk_00680a10},
-    {"CamMinDist", (void (*)(NUFPAR *))Unk_00680a30},
-    {"CamRangeOfEffect", (void (*)(NUFPAR *))Unk_00680a50},
-    {"CamTiltAngChange", (void (*)(NUFPAR *))Unk_00680a70},
-    {"CamTiltAngRate", (void (*)(NUFPAR *))Unk_00680a90},
-    {"CamTiltDist", (void (*)(NUFPAR *))Unk_00680ab0},
-    {"CamTiltHeight", (void (*)(NUFPAR *))SockCamATSTTILT},
-    {"ManCam_MAX_X", (void (*)(NUFPAR *))SockCamATSTTILTRATE},
-    {"ManCam_MAX_Y", (void (*)(NUFPAR *))Unk_00680b10},
-    {"TerrainCamInActive", (void (*)(NUFPAR *))Unk_00680b30},
-    {"MaxPoiCamBackoffDist", (void (*)(NUFPAR *))Unk_009b9460},
-    {"CamCutPlayerReset", (void (*)(NUFPAR *))SockParCamCutPlayerReset},
-    {"GAME", (void (*)(NUFPAR *))Unk_009b95f0},
-    {0, 0},
-};
+extern NUFPCOMJMP SockSys_ConfigKeywords[];
 NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
 NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
 NUVEC LightingUnitDirection = {1.0f};
@@ -1098,8 +1037,10 @@ void Unk_00680a90(NUFPAR *parser, void *);
 void Unk_00680ab0(NUFPAR *parser, void *);
 
 struct SockEdgeView {
-    char pad0[0x138];
-    i32 count; // 0x138
+    u8 pad00[0x15c - 0x0];
+    i32 count;
+
+    // 0x138
 
     struct {
         i32 id;
@@ -1141,6 +1082,7 @@ struct Unk681ca0Sock {
     char pad0[0x68];
     i16 flags;
     char pad6a[0x184 - 0x6a];
+    u8 pad_end[0x24];
 };
 
 struct Unk681ca0Sys {
@@ -1255,3 +1197,691 @@ struct SockCameraResult { // size 0x64
     f32 shake;            // 0x5c
     f32 separation;       // 0x60
 };
+
+void Unk_009b90f0(NUFPAR *parser, void *);
+
+void Unk_009b9440(NUFPAR *parser, void *);
+
+void Unk_009b9480(NUFPAR *parser, void *);
+
+void Unk_009b94a0(NUFPAR *parser, void *);
+
+void Unk_009b94c0(NUFPAR *parser, void *);
+
+void Unk_009b94e0(NUFPAR *parser, void *);
+
+void Unk_009b9540(NUFPAR *parser, void *);
+
+void Unk_009b9560(NUFPAR *, void *);
+
+f32 FUN_0067e5f0(NUVEC *a, NUVEC *b, NUVEC *c);
+
+// from saga-pc nu2api/socksysall.c
+void SockSysFindInScene(SOCKSYS *sock_sys, NUGSCN *gscn) {
+    i32 i;
+    i32 j;
+    SOCK *sock;
+    i32 len;
+    float extent_z;
+
+    char name[256];
+
+    if ((gscn != NULL) && (sock_sys != NULL)) {
+        sock = sock_sys->socks;
+        for (i = 0; i < 0x80; i++, sock++) {
+            if (sock->cam != NULL) {
+                continue;
+            }
+            sock->look_scale = 1.0f;
+            sock->look_width = 1.0f;
+            sock->look_height = 1.0f;
+            sock->look_ratio_xz = 1.0f;
+            sock->look_ratio_y = 1.0f;
+            sock->camera_position_seek = 5.0f;
+            sock->camera_angle_seek = 5.0f;
+            sprintf(sock->name, "%.2i", i);
+            sock->overlap_blend_ratio = 0.5f;
+            sprintf(name, "%s%.2i", tSockCAM, i);
+            sock->cam = NuSplineFind(gscn, name);
+            if (sock->cam == NULL) {
+                ((void (*)(char *))Unk_0067e260)(name);
+                continue;
+            }
+            len = sock->cam->length;
+            if (len >= 2) {
+                sock->length = len - 1;
+                sprintf(name, "%s%.2i", tSockA, i);
+                sock->a = NuSplineFind(gscn, name);
+                if (sock->a == NULL) {
+                    continue;
+                }
+                if (sock->a->length != len) {
+                    continue;
+                }
+                sprintf(name, "%s%.2i", tSockB, i);
+                sock->b = NuSplineFind(gscn, name);
+                if (sock->b == NULL) {
+                    continue;
+                }
+                if (sock->b->length != len) {
+                    continue;
+                }
+                sprintf(name, "%s%.2i", tSockC, i);
+                sock->c = NuSplineFind(gscn, name);
+                if (sock->c == NULL) {
+                    sock->flags |= SOCK_FLAG_NO_CD;
+                } else if (sock->c->length != len) {
+                    sock->flags |= SOCK_FLAG_NO_CD;
+                }
+                if ((sock->flags & SOCK_FLAG_NO_CD) == 0) {
+                    sprintf(name, "%s%.2i", tSockD, i);
+                    sock->d = NuSplineFind(gscn, name);
+                    if (sock->d == NULL) {
+                        sock->flags |= SOCK_FLAG_NO_CD;
+                    } else if (sock->d->length != len) {
+                        sock->flags |= SOCK_FLAG_NO_CD;
+                    }
+                }
+                sprintf(name, "%s%.2i", tSockMID, i);
+                sock->mid = NuSplineFind(gscn, name);
+                if ((sock->mid != NULL) && (sock->mid->length != len)) {
+                    sock->mid = NULL;
+                }
+                sprintf(name, "%s%.2i", tSockLEFT, i);
+                sock->left = NuSplineFind(gscn, name);
+                if ((sock->left != NULL) && (sock->left->length != len)) {
+                    sock->left = NULL;
+                }
+                sprintf(name, "%s%.2i", tSockRIGHT, i);
+                sock->right = NuSplineFind(gscn, name);
+                if ((sock->right != NULL) && (sock->right->length != len)) {
+                    sock->right = NULL;
+                }
+                sprintf(name, "%s%.2i", tSockLOOK, i);
+                sock->look = NuSplineFind(gscn, name);
+                if ((sock->look != NULL) && (sock->look->length != len)) {
+                    sock->look = NULL;
+                }
+                sprintf(name, "%s%.2i", tSockLATERAL, i);
+                sock->lateral = NuSplineFind(gscn, name);
+                if ((sock->lateral != NULL) && (sock->lateral->length != len)) {
+                    sock->lateral = NULL;
+                }
+                sprintf(name, "%s%.2i", tSockTRACKIN, i);
+                sock->trackin = NuSplineFind(gscn, name);
+                if ((sock->trackin != NULL) && (sock->trackin->length != len)) {
+                    sock->trackin = NULL;
+                }
+                sprintf(name, "%s%.2i", tSockLIMIT, i);
+                sock->limit = NuSplineFind(gscn, name);
+                sock->max = sock->a->pts[0];
+                sock->min = sock->max;
+                for (j = 0; j < len; j++) {
+                    AdjustMinMaxBox(&sock->a->pts[j], &sock->min, &sock->max);
+                    AdjustMinMaxBox(&sock->b->pts[j], &sock->min, &sock->max);
+                    if ((sock->flags & SOCK_FLAG_NO_CD) == 0) {
+                        AdjustMinMaxBox(&sock->c->pts[j], &sock->min, &sock->max);
+                        AdjustMinMaxBox(&sock->d->pts[j], &sock->min, &sock->max);
+                    }
+                }
+                sock->center.x = (sock->min.x + sock->max.x) * 0.5f;
+                sock->center.y = (sock->min.y + sock->max.y) * 0.5f;
+                sock->center.z = (sock->min.z + sock->max.z) * 0.5f;
+                sock->extent = sock->max.x - sock->center.x;
+                extent_z = sock->max.z - sock->center.z;
+                if (extent_z < sock->extent) {
+                    sock->extent = extent_z;
+                }
+                sock->valid = 1;
+                sock_sys->count++;
+            }
+        }
+    }
+}
+
+SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene) {
+    SockSysBlock *blk = (SockSysBlock *)(((u32)*cursor + 3) & ~3);
+    *cursor = (u8 *)blk;
+    if ((u8 *)blk + 0xd41c >= end) {
+        return NULL;
+    }
+    *cursor = (u8 *)blk + 28;
+    blk->data = *cursor;
+    *cursor += 0xd400;
+    blk->f4 = 0;
+    memset(blk->data, 0, 0xd400);
+    SockSysFindInScene((SOCKSYS *)blk, (NUGSCN *)scene);
+    return blk;
+}
+
+// from saga-pc nu2api/socksysall.c
+static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
+    f32 dx;
+    f32 dz;
+
+    dx = to->x - from->x;
+    dz = to->z - from->z;
+    *x = (u16)-NuAtan2D(to->y - from->y, NuFsqrt(dx * dx + dz * dz));
+    *y = (u16)NuAtan2D(dx, dz);
+}
+
+// from saga-pc nu2api/socksysall.c
+SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
+    i32 point;
+    i32 length;
+    for (point = 0; point < (length = sock->cam->length); ++point, ++rotations) {
+        i32 previous;
+        i32 next;
+        NUVEC previous_pos;
+        NUVEC position;
+        NUVEC next_pos;
+        f32 midpoint_scale;
+        u16 x[2];
+        u16 y[2];
+        i32 edge_count;
+
+        previous = point - 1;
+        if (previous < 0) {
+            previous = length - 1;
+        }
+        next = point + 1;
+        if (next >= length) {
+            next = 0;
+        }
+        if (spline != NULL) {
+            previous_pos = spline->pts[previous];
+            position = spline->pts[point];
+            next_pos = spline->pts[next];
+        } else {
+            NuVecAdd(&previous_pos, &sock->a->pts[previous], &sock->b->pts[previous]);
+            if ((sock->flags & 1) == 0) {
+                NuVecAdd(&previous_pos, &previous_pos, &sock->c->pts[previous]);
+                NuVecAdd(&previous_pos, &previous_pos, &sock->d->pts[previous]);
+                midpoint_scale = 0.25f;
+            } else {
+                midpoint_scale = 0.5f;
+            }
+            NuVecScale(&previous_pos, &previous_pos, midpoint_scale);
+            NuVecAdd(&position, &sock->a->pts[point], &sock->b->pts[point]);
+            if ((sock->flags & 1) == 0) {
+                NuVecAdd(&position, &position, &sock->c->pts[point]);
+                NuVecAdd(&position, &position, &sock->d->pts[point]);
+                midpoint_scale = 0.25f;
+            } else {
+                midpoint_scale = 0.5f;
+            }
+            NuVecScale(&position, &position, midpoint_scale);
+            NuVecAdd(&next_pos, &sock->a->pts[next], &sock->b->pts[next]);
+            if ((sock->flags & 1) == 0) {
+                NuVecAdd(&next_pos, &next_pos, &sock->c->pts[next]);
+                NuVecAdd(&next_pos, &next_pos, &sock->d->pts[next]);
+                midpoint_scale = 0.25f;
+            } else {
+                midpoint_scale = 0.5f;
+            }
+            NuVecScale(&next_pos, &next_pos, midpoint_scale);
+        }
+        x[0] = x[1] = 0;
+        y[0] = y[1] = 0;
+        edge_count = 2;
+        if (point == 0) {
+            if (sock->looping == 0) {
+                SockEdgeAnglesXY(&position, &next_pos, &x[0], &y[0]);
+                edge_count = 1;
+            }
+        } else if (point == sock->cam->length - 1 && sock->looping == 0) {
+            SockEdgeAnglesXY(&previous_pos, &position, &x[0], &y[0]);
+            edge_count = 1;
+        }
+        if (edge_count == 2) {
+            SockEdgeAnglesXY(&previous_pos, &position, &x[0], &y[0]);
+            SockEdgeAnglesXY(&position, &next_pos, &x[1], &y[1]);
+        }
+        rotations->x = x[0];
+        rotations->y = y[0];
+        if (edge_count > 1) {
+            rotations->x += SockAngleDifference(x[0], x[1]) / 2;
+            rotations->y += SockAngleDifference(y[0], y[1]) / 2;
+        }
+    }
+    return rotations;
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockParCamPosSeek(NUFPAR *parser, void *) {
+    sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockParCamAngSeek(NUFPAR *parser, void *) {
+    sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
+}
+
+void Unk_009b90f0(NUFPAR *parser, void *) {
+    sockpar_sock->overlap_blend_ratio = NuFParGetFloat(parser);
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockParObj(NUFPAR *parser, void *) {
+    if (sockpar_buffer_ptr == NULL) {
+        return;
+    }
+    if (sockpar_buffer_end == NULL) {
+        return;
+    }
+    if (sockpar_scene == NULL) {
+        return;
+    }
+    sockpar_buffer_ptr->addr = (sockpar_buffer_ptr->addr + 3) & ~3u;
+    sockpar_sock->objects = (SockObject *)sockpar_buffer_ptr->void_ptr;
+    sockpar_sock->object_count = 0;
+    while (NuFParGetWord(parser) != 0) {
+        if (NuSpecialFind(sockpar_scene, &((nuhspecial_s *)sockpar_sock->objects)[sockpar_sock->object_count], parser->word_buf, 1) != 0) {
+            ++sockpar_sock->object_count;
+        }
+    }
+    if (sockpar_sock->object_count > 0) {
+        sockpar_buffer_ptr->addr += sockpar_sock->object_count * sizeof(nuhspecial_s);
+    } else {
+        sockpar_sock->objects = NULL;
+    }
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockParBlend(NUFPAR *parser, void *) {
+    i32 value = NuFParGetInt(parser);
+    i32 edge;
+    NuFParGetWord(parser);
+    edge = GetSockEdgeEnum(parser->word_buf);
+    sockpar_sock->blend_entries[sockpar_sock->blend_count].edge = (i8)edge;
+    sockpar_sock->blend_entries[sockpar_sock->blend_count++].value = (u8)value;
+}
+
+void Unk_009b9440(NUFPAR *parser, void *) {
+    sockpar_sock->f108 = NuFParGetFloat(parser);
+}
+
+void Unk_009b9480(NUFPAR *parser, void *) {
+    sockpar_sock->f110 = NuFParGetFloat(parser);
+}
+
+void Unk_009b94a0(NUFPAR *parser, void *) {
+    sockpar_sock->f114 = NuFParGetFloat(parser);
+}
+
+void Unk_009b94c0(NUFPAR *parser, void *) {
+    sockpar_sock->f118 = NuFParGetFloat(parser);
+}
+
+void Unk_009b94e0(NUFPAR *parser, void *) {
+    sockpar_sock->f11c = NuFParGetFloat(parser);
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockCamATSTTILT(NUFPAR *parser, void *) {
+    sockpar_sock->camera_tilt_angle_change = NuFParGetFloat(parser);
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockCamATSTTILTRATE(NUFPAR *parser, void *) {
+    sockpar_sock->camera_tilt_angle_rate = NuFParGetFloat(parser);
+}
+
+void Unk_009b9540(NUFPAR *parser, void *) {
+    sockpar_sock->f128 = NuFParGetFloat(parser);
+}
+
+void Unk_009b9560(NUFPAR *, void *) {
+    sockpar_sock->f12c = 1;
+}
+
+i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
+    SockEdgeView *v = (SockEdgeView *)sockpar_sock;
+    v = (SockEdgeView *)sockpar_sock;
+    ((SockEdgeView *)sockpar_sock)->e[((SockEdgeView *)sockpar_sock)->count].id = NuFParGetInt(parser);
+    NuFParGetWord(parser);
+    return NuStrCpy(((SockEdgeView *)sockpar_sock)->e[((SockEdgeView *)sockpar_sock)->count++].name, parser->word_buf);
+}
+
+// from saga legoapi/props/system/socksysall.cpp (32 socks here, not 64)
+extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused, VARIPTR *buf, VARIPTR *buf_end, NUGSCN *gscn) {
+    NUFPAR *parser;
+    i32 inside_sock;
+    i32 sock_index;
+
+    if (sock_sys == NULL || config == NULL || gscn == NULL) {
+        return;
+    }
+
+    parser = NuFParCreateMem("socks", config, 0xffff);
+    if (parser == NULL) {
+        return;
+    }
+
+    sockpar_scene = gscn;
+    sockpar_buffer_ptr = buf;
+    sockpar_buffer_end = buf_end;
+    NuFParPushComCTX(parser, SockSys_ConfigKeywords);
+
+    inside_sock = 0;
+    while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (parser->word_buf[0] == '\0') {
+            continue;
+        }
+
+        if (inside_sock) {
+            if (NuStrICmp(parser->word_buf, "sock_end") == 0) {
+                inside_sock = 0;
+            } else {
+                NuFParInterpretWordCTX(parser, NULL);
+            }
+        } else if (NuStrICmp(parser->word_buf, "sock_start") == 0) {
+            sock_index = NuFParGetInt(parser);
+            if ((u32)sock_index <= 0x7f) {
+                inside_sock = 1;
+                sockpar_sock = &sock_sys->socks[sock_index];
+            }
+        }
+    }
+    NuFParDestroy(parser);
+}
+
+f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system) {
+    NUVEC flat = *position;
+    SOCK *sock = &system->socks[resolved->sock_index];
+    f32 distance = 0.0f;
+    NUVEC *first_a;
+    NUVEC *first_b;
+    NUVEC *last_a;
+    NUVEC *last_b;
+    f32 start_distance;
+    f32 along;
+    f32 ratio;
+    f32 end_distance;
+    f32 end_along;
+    f32 length;
+    f32 end_length;
+
+    union {
+        f32 value;
+        u32 bits;
+    } magnitude, end_magnitude;
+
+    NUVEC a;
+    NUVEC b;
+    NUVEC c;
+    NUVEC d;
+    NUVEC edge0;
+    NUVEC projected0;
+    NUVEC edge1;
+    NUVEC projected1;
+    NUVEC scaled0;
+    NUVEC scaled1;
+    NUVEC temporary;
+    NUVEC end_temporary;
+    flat.y = 0.0f;
+    first_a = sock->a->pts;
+    first_b = (sock->flags & SOCK_FLAG_NO_CD) ? sock->b->pts : sock->d->pts;
+    a = *first_a;
+    b = *first_b;
+    a.y = b.y = 0.0f;
+    last_a = &sock->a->pts[sock->a->length - 1];
+    last_b = (sock->flags & SOCK_FLAG_NO_CD) ? &sock->b->pts[sock->b->length - 1] : &sock->d->pts[sock->d->length - 1];
+    c = *last_a;
+    d = *last_b;
+    c.y = d.y = 0.0f;
+    start_distance = FUN_0067e5f0(position, first_a, first_b);
+    NuVecSub(&temporary, &flat, &a);
+    length = NuVecMagVU0(&temporary);
+    magnitude.bits = *(u32 *)&length & 0x7fffffffu;
+    along = NuFsqrt(magnitude.value * magnitude.value - start_distance * start_distance);
+    NuVecSub(&edge0, &b, &a);
+    edge0.y = 0.0f;
+    ratio = along / NuVecMagVU0(&edge0);
+    scaled0.x = edge0.x * ratio;
+    scaled0.y = edge0.y * ratio;
+    scaled0.z = edge0.z * ratio;
+    NuVecAdd(&projected0, &a, &scaled0);
+    end_distance = FUN_0067e5f0(position, last_a, last_b);
+    NuVecSub(&end_temporary, &flat, &c);
+    end_length = NuVecMagVU0(&end_temporary);
+    end_magnitude.bits = *(u32 *)&end_length & 0x7fffffffu;
+    end_along = NuFsqrt(end_magnitude.value * end_magnitude.value - end_distance * end_distance);
+    NuVecSub(&edge1, &d, &c);
+    edge1.y = 0.0f;
+    ratio = end_along / NuVecMagVU0(&edge1);
+    scaled1.x = edge1.x * ratio;
+    scaled1.y = edge1.y * ratio;
+    scaled1.z = edge1.z * ratio;
+    NuVecAdd(&projected1, &c, &scaled1);
+    distance = start_distance < end_distance ? start_distance : end_distance;
+    return distance;
+}
+
+void Unk_009b9dc0(Unk681ca0Sock **socks, u32 index) {
+    g_unk00ad39bc[0] = 0;
+    for (i32 i = 0; i < 0x80; i += 4) {
+        if (!((*socks)[i].flags & 0x100)) {
+            g_unk00ad39bc[(u32)(i) >> 5] |= 1 << ((i) & 0x1f);
+        }
+        (*socks)[i].flags |= 0x100;
+        if (!((*socks)[i + 1].flags & 0x100)) {
+            g_unk00ad39bc[(u32)(i + 1) >> 5] |= 1 << ((i + 1) & 0x1f);
+        }
+        (*socks)[i + 1].flags |= 0x100;
+        if (!((*socks)[i + 2].flags & 0x100)) {
+            g_unk00ad39bc[(u32)(i + 2) >> 5] |= 1 << ((i + 2) & 0x1f);
+        }
+        (*socks)[i + 2].flags |= 0x100;
+        if (!((*socks)[i + 3].flags & 0x100)) {
+            g_unk00ad39bc[(u32)(i + 3) >> 5] |= 1 << ((i + 3) & 0x1f);
+        }
+        (*socks)[i + 3].flags |= 0x100;
+    }
+    (*socks)[index].flags &= ~0x100;
+}
+
+void FUN_009b9f00(Unk681ca0Sock **socks) {
+    for (i32 i = 0; i < 0x80; i += 4) {
+        if (g_unk00ad39bc[(u32)i >> 5] & (1 << (i & 0x1f))) {
+            (*socks)[i].flags &= ~0x100;
+        }
+        if (g_unk00ad39bc[(u32)(i + 1) >> 5] & (1 << ((i + 1) & 0x1f))) {
+            (*socks)[i + 1].flags &= ~0x100;
+        }
+        if (g_unk00ad39bc[(u32)(i + 2) >> 5] & (1 << ((i + 2) & 0x1f))) {
+            (*socks)[i + 2].flags &= ~0x100;
+        }
+        if (g_unk00ad39bc[(u32)(i + 3) >> 5] & (1 << ((i + 3) & 0x1f))) {
+            (*socks)[i + 3].flags &= ~0x100;
+        }
+    }
+}
+
+#define SOCK_FLAG_SCALE_LATERAL_OFFSET 0x200
+
+void SockRotationMatrix(SOCKSYS *system, SOCKPOSITION *position, NUMTX *out, i32 stride, i32 mode) {
+    i32 first;
+    i32 last;
+    i32 i;
+    SOCK *sock;
+    i32 segment;
+    NUVEC *a;
+    NUVEC *b;
+    NUVEC *c;
+    NUVEC *d;
+    f32 base_width;
+    f32 base_height;
+    f32 ratio;
+    f32 first_width;
+    f32 second_width;
+    f32 width;
+    f32 first_height;
+    f32 second_height;
+    f32 height;
+    SOCKSEGMENT *segments[4];
+    i32 samples[4];
+    NUVEC right;
+    NUVEC up;
+    NUVEC forward;
+    NUQUAT result;
+    f32 widths[4];
+    f32 heights[4];
+    NUMTX matrices[4];
+    NUQUAT quats[4];
+
+    NuMtxSetIdentity(out);
+    if (position->sock_index == -1) {
+        return;
+    }
+    if (mode == 4 || mode == 5) {
+        first = 0;
+        last = 3;
+    } else {
+        first = 1;
+        last = 2;
+    }
+    sock = &system->socks[position->sock_index];
+    segment = position->segment;
+    samples[1] = position->segment;
+    samples[1] -= segment % stride;
+    samples[2] = samples[1] + stride;
+    samples[3] = samples[2] + stride;
+    samples[0] = samples[1] - stride;
+    if (samples[0] < 0) {
+        samples[0] = 0;
+    }
+    if (samples[2] > sock->length) {
+        samples[2] = sock->length;
+    }
+    if (samples[3] > sock->length) {
+        samples[3] = sock->length;
+    }
+    for (i = first; i <= last; ++i) {
+        segments[i] = &sock->segments[samples[i]];
+    }
+    for (i = first; i <= last; ++i) {
+        NuMtxSetIdentity(&matrices[i]);
+        a = &sock->a->pts[samples[i]];
+        b = &sock->b->pts[samples[i]];
+        c = &sock->c->pts[samples[i]];
+        d = &sock->d->pts[samples[i]];
+        right.x = (b->x - a->x) + (c->x - d->x);
+        right.y = (b->y - a->y) + (c->y - d->y);
+        right.z = (b->z - a->z) + (c->z - d->z);
+        up.x = (b->x - c->x) + (a->x - d->x);
+        up.y = (b->y - c->y) + (a->y - d->y);
+        up.z = (b->z - c->z) + (a->z - d->z);
+        widths[i] = NuVecMag(&right);
+        heights[i] = NuVecMag(&up);
+        NuVecNorm(&right, &right);
+        NuVecNorm(&up, &up);
+        NuVecCross(&forward, &right, &up);
+        NuVecNorm(&forward, &forward);
+        NuVecCross(&up, &forward, &right);
+        NuVecNorm(&up, &up);
+        *(NUVEC *)&matrices[i].m00 = right;
+        *(NUVEC *)&matrices[i].m10 = up;
+        *(NUVEC *)&matrices[i].m20 = forward;
+        NuMtxToQuat(&matrices[i], &quats[i]);
+    }
+    a = &sock->a->pts[0];
+    b = &sock->b->pts[0];
+    c = &sock->c->pts[0];
+    d = &sock->d->pts[0];
+    right.x = (b->x - a->x) + (c->x - d->x);
+    right.y = (b->y - a->y) + (c->y - d->y);
+    right.z = (b->z - a->z) + (c->z - d->z);
+    up.x = (b->x - c->x) + (a->x - d->x);
+    up.y = (b->y - c->y) + (a->y - d->y);
+    up.z = (b->z - c->z) + (a->z - d->z);
+    base_width = NuVecMag(&right);
+    base_height = NuVecMag(&up);
+    ratio = position->ratio;
+    ratio += (f32)(segment % stride);
+    ratio /= (f32)stride;
+    if (sock->flags & SOCK_FLAG_SCALE_LATERAL_OFFSET) {
+        first_width = widths[1] / base_width;
+        second_width = widths[2] / base_width;
+        width = (1.0f - ratio) * first_width + second_width * ratio;
+        if (width <= 1.0f) {
+            sock->camera_local_x_ratio = sock->camera_lateral_ratio * width;
+        } else {
+            sock->camera_local_x_ratio = sock->camera_lateral_ratio + (1.0f - sock->camera_lateral_ratio) * (1.0f - 1.0f / width);
+        }
+        first_height = heights[1] / base_height;
+        second_height = heights[2] / base_height;
+        height = (1.0f - ratio) * first_height + second_height * ratio;
+        if (height <= 1.0f) {
+            sock->camera_vertical_ratio = sock->camera_lateral_ratio * height;
+        } else {
+            sock->camera_vertical_ratio = sock->camera_lateral_ratio + (1.0f - sock->camera_lateral_ratio) * (1.0f - 1.0f / height);
+        }
+        if (width > 1.0f) {
+            sock->look_ratio_xz = sock->look_width / width;
+        }
+        if (height > 1.0f) {
+            sock->look_ratio_y = sock->look_height / height;
+        }
+    } else {
+        sock->camera_vertical_ratio = sock->camera_lateral_ratio;
+        sock->camera_local_x_ratio = sock->camera_vertical_ratio;
+    }
+    if (mode == 1) {
+        out->m00 = matrices[1].m00 + (matrices[2].m00 - matrices[1].m00) * ratio;
+        out->m01 = matrices[1].m01 + (matrices[2].m01 - matrices[1].m01) * ratio;
+        out->m02 = matrices[1].m02 + (matrices[2].m02 - matrices[1].m02) * ratio;
+        out->m10 = matrices[1].m10 + (matrices[2].m10 - matrices[1].m10) * ratio;
+        out->m11 = matrices[1].m11 + (matrices[2].m11 - matrices[1].m11) * ratio;
+        out->m12 = matrices[1].m12 + (matrices[2].m12 - matrices[1].m12) * ratio;
+        out->m20 = matrices[1].m20 + (matrices[2].m20 - matrices[1].m20) * ratio;
+        out->m21 = matrices[1].m21 + (matrices[2].m21 - matrices[1].m21) * ratio;
+        out->m22 = matrices[1].m22 + (matrices[2].m22 - matrices[1].m22) * ratio;
+        NuVecNorm((NUVEC *)&out->m00, (NUVEC *)&out->m00);
+        NuVecNorm((NUVEC *)&out->m10, (NUVEC *)&out->m10);
+        NuVecNorm((NUVEC *)&out->m20, (NUVEC *)&out->m20);
+    } else if (mode == 2) {
+        NuQuatLerp(&result, &quats[1], &quats[2], ratio);
+        NuQuatToMtx(&result, out);
+    } else if (mode == 3) {
+        NuQuatSlerp(&result, &quats[1], &quats[2], ratio);
+        NuQuatToMtx(&result, out);
+    } else if (mode == 4) {
+        NuQuatCubicInterpolation(&result, &quats[0], &quats[1], &quats[2], &quats[3], ratio);
+        NuQuatToMtx(&result, out);
+    } else if (mode == 5) {
+        NuQuatHermiteInterpolation(&result, &quats[0], &quats[1], &quats[2], &quats[3], ratio);
+        NuQuatToMtx(&result, out);
+    } else {
+        *out = matrices[1];
+    }
+}
+
+#define SOCK_FLAG_TURN_OFF 0x100
+
+void SockOn(SOCKSYS *sys, i32 index) {
+    if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) != 0) {
+        sys->socks[index].flags &= ~SOCK_FLAG_TURN_OFF;
+    }
+}
+
+void SockOff(SOCKSYS *sys, i32 index) {
+    if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) == 0) {
+        sys->socks[index].flags |= SOCK_FLAG_TURN_OFF;
+    }
+}
+
+// from saga-pc nu2api/socksysall.c
+void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
+    if (system != NULL) {
+        SOCK *sock = &system->socks[index];
+        if (sock->objects != NULL) {
+            i32 i;
+
+            for (i = 0; i < sock->object_count; ++i) {
+                NuSpecialSetVisibility(&sock->objects[i], visible);
+            }
+        }
+    }
+}

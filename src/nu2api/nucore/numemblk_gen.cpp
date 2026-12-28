@@ -59,3 +59,14 @@ void NuMemBlkFree(NUMEMBLK *pool, void *block) {
     link->next = pool->free_list;
     pool->free_list = link;
 }
+
+i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask) {
+    i32 header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
+    i32 stride = (element_size + alignment_mask) & ~alignment_mask;
+    return stride * count + header_size;
+}
+
+void NuMemBlkCheckFreeList(NUMEMBLK *pool) {
+    for (NUMEMBLKLINK *link = pool->free_list; link != NULL; link = link->next)
+        ;
+}

@@ -294,3 +294,426 @@ extern f32 g_unk00ed59a8;
 extern i32 memcard_cardchanged;
 extern struct vufnt_s *QFont2D;
 extern void *g_unk0109b380;
+
+extern struct vufnt_s *QFont2DLower;
+
+void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font);
+
+extern VUFNT *SmartTextFont;
+
+void Text3DStringEncode(char *source, u16 *destination);
+
+extern VUFNT *SmartTextFont;
+
+extern f32 QFONTSCALEY;
+
+extern f32 QFONTSCALEX;
+
+void NuQFntSet(VUFNT *font);
+
+void NuQFntSetScale(VUFNT *font, f32 x, f32 y);
+
+void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font);
+
+f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str);
+
+void TextDecode(char *text, u8 *destination);
+
+extern VUFNT *SmartTextFont;
+
+extern VUFNT *SmartTextFont;
+
+extern f32 TextScaleX;
+
+extern f32 TextScaleY;
+
+enum { TEXT_ALIGN_TOP = 1, TEXT_ALIGN_BOTTOM = 4 };
+
+extern i32 followon_line;
+
+f32 NuQFntHeight(VUFNT *font);
+
+f32 NuQFntBaseline(VUFNT *font);
+
+i32 NuStrLen(const char *text);
+
+i32 FindNextBreak(u8 *text, i32 index);
+
+i32 FindNearestBreak(u8 *text, i32 index);
+
+void NuQFntSet(VUFNT *font);
+
+extern f32 STCOORDSCALE;
+
+void TextDecode(char *text, u8 *destination);
+
+extern int NuStrLenU(u8 *str);
+
+int TextTrueCharLength(void *src);
+
+void NuQFntSet(VUFNT *font);
+
+void NuQFntSetScale(VUFNT *font, f32 x, f32 y);
+
+f32 NuQFntHeight(VUFNT *font);
+
+void DrawMenuButtonPromptsEx(i32, i32, i32, i32, u8, u8, u8, u8);
+
+void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
+    DrawMenuButtonPromptsEx(confirm, cancel, 0, enabled, red, green, blue, alpha);
+}
+
+extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                                 u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha, i32 limit, u8 a18);
+
+extern f32 SmartTextDefaultWidth;
+
+extern f32 SmartTextLongestWidth;
+
+i32 NuStrFindPosU(u8 *, i32);
+
+extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                                 u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha, i32 limit,
+                                 u8 a18) {
+    typedef struct box_geometry_s {
+        f32 reserved;
+        f32 x; // 0x4
+        f32 y; // 0x8
+        f32 z;
+        f32 width;  // 0x10
+        f32 height; // 0x14
+    } BOX_GEOMETRY;
+
+    BOX_GEOMETRY *box = (BOX_GEOMETRY *)message_box;
+    i32 widest_line = -1;
+    f32 saved_x_scale;
+    f32 saved_y_scale;
+    f32 draw_x_scale;
+    f32 width;
+    f32 longest;
+    f32 line_height;
+    f32 line_y;
+    i32 explicit_breaks;
+    i32 last_line;
+    i32 constrained;
+    i32 characters;
+    i32 bytes;
+    i32 begin;
+    i32 line;
+    i32 end;
+    i32 length;
+    i32 next;
+    i32 pos;
+    unsigned char decoded[512];
+    u16 encoded[512];
+    unsigned char candidate[512];
+    unsigned char lines[15][512];
+    if (limit == 0 || (SmartTextFont != NULL ? SmartTextFont : QFont2D) == NULL || text == NULL || text[0] == '\0' || MenuStopDraw != 0) {
+        return;
+    }
+
+    lines[0][0] = '\0';
+    x_scale = TextScaleX * x_scale;
+    y_scale = TextScaleY * y_scale;
+    saved_x_scale = TextScaleX;
+    saved_y_scale = TextScaleY;
+
+    TextScaleX = 1.0f;
+    TextScaleY = 1.0f;
+    x = STCOORDSCALE * x;
+    max_width = STCOORDSCALE * max_width;
+    TextDecode((char *)text, decoded);
+    Text3DStringEncode((char *)decoded, encoded);
+    NuQFntSet((SmartTextFont != NULL ? SmartTextFont : QFont2D));
+    NuQFntSetScale((SmartTextFont != NULL ? SmartTextFont : QFont2D), QFONTSCALEX * x_scale, QFONTSCALEY * y_scale);
+    width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+    line_height = NuQFntHeight((SmartTextFont != NULL ? SmartTextFont : QFont2D));
+    NuQFntBaseline((SmartTextFont != NULL ? SmartTextFont : QFont2D));
+
+    if (max_width <= 0.0f) {
+        max_width = SmartTextDefaultWidth;
+    }
+
+    explicit_breaks = 0;
+    for (line = 0; decoded[line] != '\0';) {
+        if (decoded[line] == '\\') {
+            ++line;
+            if (decoded[line] == 'n') {
+                ++explicit_breaks;
+            }
+        }
+        ++line;
+        while (decoded[line] >= 0x80 && decoded[line] <= 0xbf) {
+            ++line;
+        }
+    }
+    last_line = (i32)(width / max_width);
+    if (width / (last_line + 1) > max_width * (f64)0.9f) {
+        ++last_line;
+    }
+    constrained = 0;
+    if (max_lines > 15) {
+        max_lines = 15;
+    }
+    if (max_lines > 0 && last_line + 1 > max_lines) {
+        last_line = max_lines - 1;
+        constrained = 1;
+    }
+    characters = NuStrLenU(decoded);
+    bytes = NuStrLen((char *)(decoded));
+    longest = 0.0f;
+    if (explicit_breaks > 0) {
+        for (line = 0, end = 0; line <= explicit_breaks; ++line) {
+            begin = line == 0 ? 0 : end + 3;
+            while (decoded[begin] == ' ') {
+                ++begin;
+            }
+            for (end = begin; end < bytes; ++end) {
+                if (decoded[end] == '\\' && decoded[end + 1] == 'n') {
+                    break;
+                }
+            }
+            --end;
+            length = end - begin + 1;
+            if (length > 511) {
+                length = 511;
+            }
+            NuMemCpy(lines[line], decoded + begin, length);
+            lines[line][length] = '\0';
+            Text3DStringEncodeEx((u8 *)lines[line], encoded, (SmartTextFont != NULL ? SmartTextFont : QFont2D));
+            width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+            if (width > longest) {
+                longest = width;
+                widest_line = line;
+            }
+        }
+        last_line = explicit_breaks;
+    } else if (last_line > 0) {
+        if ((alignment & 10) != 0 && constrained == 0) {
+            for (line = 0, end = 0; line <= last_line; ++line) {
+                f64 break_width = 0.0;
+                begin = line == 0 ? 0 : end + 1;
+                while (decoded[begin] == ' ') {
+                    ++begin;
+                }
+                next = begin;
+                if (line == last_line) {
+                    end = bytes - 1;
+                } else {
+                    while (break_width < max_width) {
+                        end = next;
+                        ++next;
+                        while (decoded[next] == ' ') {
+                            ++next;
+                        }
+                        if (next == bytes) {
+                            end = next - 1;
+                            break;
+                        }
+                        next = FindNextBreak(decoded, next);
+                        if (decoded[next] != '-' && decoded[next] != '.' && decoded[next] != ',' && decoded[next] != '_') {
+                            --next;
+                        }
+                        while (decoded[next] == ' ') {
+                            --next;
+                        }
+                        length = next - begin + 1;
+                        if (length > 511) {
+                            length = 511;
+                        }
+                        NuMemCpy(candidate, decoded + begin, length);
+                        candidate[length] = '\0';
+                        Text3DStringEncodeEx((u8 *)candidate, encoded, (SmartTextFont != NULL ? SmartTextFont : QFont2D));
+                        break_width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+                    }
+                }
+                if (begin == end) {
+                    end = next;
+                }
+                length = end - begin + 1;
+                if (length > 511) {
+                    length = 511;
+                }
+                NuMemCpy(lines[line], decoded + begin, length);
+                lines[line][length] = '\0';
+                Text3DStringEncode((char *)(lines[line]), encoded);
+                width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+                if (width > longest) {
+                    longest = width;
+                    widest_line = line;
+                }
+            }
+        } else {
+            for (line = 0; line <= last_line; ++line) {
+                if (line == 0) {
+                    begin = 0;
+                } else {
+                    begin = FindNearestBreak(decoded, NuStrFindPosU(decoded, characters / (last_line + 1) * line));
+                }
+                if (line == last_line) {
+                    end = bytes;
+                } else {
+                    end = FindNearestBreak(decoded, NuStrFindPosU(decoded, characters / (last_line + 1) * (line + 1)));
+                }
+                if (decoded[end] >= 0xc0) {
+                    ++end;
+                    while (decoded[end] >= 0x80 && decoded[end] <= 0xbf) {
+                        ++end;
+                    }
+                }
+                if (decoded[end] != '-' && decoded[end] != '.' && decoded[end] != ',') {
+                    --end;
+                }
+                while (decoded[end] == ' ') {
+                    --end;
+                }
+                while (decoded[begin] == ' ' || decoded[begin] == '-' || decoded[begin] == '.' || decoded[begin] == ',') {
+                    ++begin;
+                }
+                if (end > begin) {
+                    length = end - begin + 1;
+                    if (length > 511) {
+                        length = 511;
+                    }
+                    NuMemCpy(lines[line], decoded + begin, length);
+                    lines[line][length] = '\0';
+                } else {
+                    lines[line][0] = '\0';
+                }
+                Text3DStringEncode((char *)(lines[line]), encoded);
+                width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+                if (width > longest) {
+                    longest = width;
+                    widest_line = line;
+                }
+            }
+        }
+    } else {
+        longest = width;
+    }
+    if (last_line > 0 && lines[last_line][0] == '\0') {
+        --last_line;
+    }
+    SmartTextLongestWidth = longest;
+    if (max_width < longest) {
+        draw_x_scale = max_width / longest * x_scale;
+        SmartTextLongestWidth = max_width;
+    } else {
+        draw_x_scale = x_scale;
+    }
+    if (box != NULL) {
+        NuQFntSetScale((SmartTextFont != NULL ? SmartTextFont : QFont2D), draw_x_scale, y_scale);
+        if (widest_line > -1) {
+            Text3DStringEncode((char *)(lines[widest_line]), encoded);
+            width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+        } else {
+            width = longest;
+        }
+        box->x = x;
+        box->y = y;
+        box->width = width;
+        box->height = (f32)((last_line + 1) * line_height * -1.0);
+    }
+    followon_line = 0;
+    if (suppress_draw == 0) {
+        if (last_line > 0) {
+            for (line = 0; line <= last_line; ++line) {
+                if ((alignment & TEXT_ALIGN_TOP) != 0) {
+                    line_y = y + line_height * line;
+                } else if ((alignment & TEXT_ALIGN_BOTTOM) != 0) {
+                    line_y = y - last_line * line_height + line_height * line;
+                } else {
+                    line_y = y - last_line * 0.5f * line_height + line_height * line;
+                }
+                if (line != 0) {
+                    followon_line = 1;
+                }
+                Text3DExLimit((char *)(lines[line]), x, line_y, z, draw_x_scale, y_scale, z_scale, alignment, red, green, blue, alpha,
+                              limit, a18);
+                if (limit != -1) {
+                    limit -= TextTrueCharLength(lines[line]);
+                    if (limit < 0) {
+                        limit = 0;
+                    }
+                }
+            }
+        } else {
+            Text3DExLimit((char *)(decoded), x, y, z, draw_x_scale, y_scale, z_scale, alignment, red, green, blue, alpha, limit, a18);
+        }
+    }
+    TextScaleX = saved_x_scale;
+    followon_line = 0;
+    TextScaleY = saved_y_scale;
+}
+
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                            u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha) {
+    SmartTextExLimit(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, max_width, max_lines, message_box,
+                     suppress_draw, alpha, -1, 0);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+void SmartTextEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
+                  i32 max_lines, void *box, i32 suppress, u32 alpha) {
+    VUFNT *saved_font = SmartTextFont;
+    if (QFont2DLower != NULL) {
+        SmartTextFont = QFont2DLower;
+    }
+    SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha);
+    SmartTextFont = saved_font;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+extern "C" void SmartTextExDrop(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                                u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha) {
+    SmartTextEx2(text, x - x_scale * 0.007f, y - y_scale * 0.01f, z, x_scale, y_scale, z_scale, alignment, 0, 0, 0, max_width, max_lines,
+                 message_box, suppress_draw, alpha);
+    SmartTextEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, max_width, max_lines, message_box, suppress_draw,
+                alpha);
+}
+
+void SmartTextEx2(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, u32);
+
+extern VUFNT *SmartTextFont;
+
+extern f32 TextScaleX;
+
+extern f32 TextScaleY;
+
+extern f32 QFONTSCALEX;
+
+extern f32 QFONTSCALEY;
+
+extern f32 SmartTextDefaultWidth;
+
+extern f32 STCOORDSCALE;
+
+extern struct vufnt_s *QFont2DLower;
+
+extern VUFNT *SmartTextFont;
+
+extern i32 followon_line;
+
+extern f32 TextScaleX;
+
+extern f32 TextScaleY;
+
+extern f32 QFONTSCALEX;
+
+extern f32 QFONTSCALEY;
+
+extern f32 SmartTextDefaultWidth;
+
+extern f32 STCOORDSCALE;
+
+extern struct vufnt_s *QFont2DLower;
+
+extern VUFNT *SmartTextFont;
+
+extern i32 followon_line;
