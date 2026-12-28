@@ -419,15 +419,17 @@ typedef struct nufilepakitem_s {
 extern i32 fpk_err;
 
 u32 NuFilePakGetSize(void *hdr_ptr) {
-    fpk_err = 0;
     NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
-    return hdr->file_size;
+    u32 size = hdr->file_size;
+    fpk_err = 0;
+    return size;
 }
 
 void NuFilePakRelocate(void *hdr_ptr, void *dest) {
-    fpk_err = 0;
     NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
-    NuMemCpy((unsigned char *)dest, (unsigned char *)hdr_ptr, hdr->file_size);
+    u32 size = hdr->file_size;
+    fpk_err = 0;
+    memcpy(dest, hdr_ptr, size);
 }
 
 static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {

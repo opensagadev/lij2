@@ -646,7 +646,7 @@ struct JumpLinkView {
 };
 
 struct TurnView;
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 
 struct AvgView {
     char pad0[0x1fc];
@@ -1071,7 +1071,6 @@ struct gameobject_s;
 i32 FUN_005a2640(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index);
 i32 Techno_FindOperator(void *target, GAMEPAD_s **pad, GameObject_s **operator_object);
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z);
-extern "C" f32 NuFsqrt(f32 f);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *out);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -1844,11 +1843,11 @@ void Unk_JumpStartUser(JumpObj *obj) {
 }
 
 struct FlagView {
-    u8 pad00[0x85c - 0x0];
+    u8 pad00[0x854 - 0x0];
+    i16 b9db; // 0x854
+    u8 pad856[0x85c - 0x856];
     u32 f9e4; // 0x85c
-    u8 pad860[0x9db - 0x860];
-    i8 b9db; // 0x9db
-    u8 pad9dc[0x1d00 - 0x9dc];
+    u8 pad860[0x1d00 - 0x860];
     u32 f1418; // 0x1d00
 };
 
@@ -2102,7 +2101,7 @@ u32 ObjBlocking(GameObject_s *object) {
     if ((f & 0x4000000) != 0 || ((f & 0x8000000) != 0 && (o->f9e4 & 0x20000)) || SpecialMove_VictimIgnoreAttacks((GameObject_s *)o) != 0) {
         return 1;
     }
-    return (o->f1418 >> 10) & 1;
+    return (o->f1418 >> 15) & 1;
 }
 
 static JObj *BlockFindAttack(JObj *object);
@@ -3868,7 +3867,6 @@ struct MovePart {
     u32 active; // 0x148
 };
 
-extern "C" f32 NuFsqrt(f32 f);
 i32 NuAngAdd(i32 a, i32 b);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -4118,8 +4116,6 @@ static inline i32 ForceBack_Ignores(MoveObj *object) {
     }
     return 0;
 }
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct CABLE_s;
 struct Unk418870Slot;
@@ -5001,16 +4997,16 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 struct Unk4cdef0Obj {
     u8 pad00[0x64 - 0x0];
     u16 angle_246; // 0x64
-    u8 pad66[0x80 - 0x66];
-    f32 v80[3]; // 0x80
-    u8 pad8c[0x7c4 - 0x8c];
+    u8 pad66[0x7c4 - 0x66];
     u32 v94c[3]; // 0x7c4
     u8 pad7d0[0x804 - 0x7d0];
     f32 f98c; // 0x804
     f32 f990; // 0x808
     u8 pad80c[0x853 - 0x80c];
     u8 b9db; // 0x853
-    u8 pad854[0x214c - 0x854];
+    u8 pad854[0x1ff0 - 0x854];
+    f32 v80[3]; // 0x1ff0
+    u8 pad1ffc[0x214c - 0x1ffc];
     nuvec_s velocity; // 0x214c
     u8 pad2158[0x2180 - 0x2158];
     u16 pitch_angle; // 0x2180
@@ -5184,7 +5180,6 @@ void TractorBeamCode(GameObject_s *object);
 
 static f32 InverseLerpFactor(f32 a, f32 b, f32 c);
 i32 RotDiff(u16 current, u16 target);
-extern "C" f32 NuFsqrt(f32 f);
 void AddVariableShotDebrisEffectTimed5(i32 effect_index, nuvec_s *position, nuvec_s *momentum, nuvec_s *position_delta, i32 count,
                                        f32 duration, numtx_s *emitter_orientation, numtx_s *particle_orientation, u16 a, i8 b);
 f32 *AnimPlaying(struct ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
@@ -5231,7 +5226,6 @@ struct Unk4cfbb0Res {
 };
 
 i32 RotDiff(u16 current, u16 target);
-extern "C" f32 NuFsqrt(f32 f);
 
 void Cheat_SpecialHits(float damage, nuvec_s *position) {
     char *hits[14] = {"Pow!",    "Smack!", "Bing!", "KaPow!", "Krakt!", "Zowie!", "Clank!",
@@ -5742,7 +5736,6 @@ i32 Techno_FindOperator(void *target, GAMEPAD_s **pad, GameObject_s **operator_o
 i32 MovingBackwards(GameObject_s *object);
 i32 GameAudio_GetSfxId(i32 sfx);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-extern "C" f32 NuFsqrt(f32 f);
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 i32 RotatingSameDirection(u16 a, u16 b, u16 c);

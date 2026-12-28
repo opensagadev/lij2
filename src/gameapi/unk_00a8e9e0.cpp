@@ -32,11 +32,11 @@ void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
 void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
                      i32 max_lines, void *box, i32 suppress, i32 alpha);
 
-static i32 header_b = 0;
+extern i32 header_b;
 
-static i32 header_g = 0;
+extern i32 header_g;
 
-static i32 header_r = 0;
+extern i32 header_r;
 
 void MenuDrawTextColoured(char *text, i32 red, i32 green, i32 blue);
 
@@ -47,11 +47,11 @@ void Unk_00a1b070(void);
 extern i32 Menu_Overwriteflag;
 void Unk_006c7300(void);
 
-static u8 MENUHEADERB = 0xff;
+extern u8 MENUHEADERB;
 
-static u8 MENUHEADERG = 0x7f;
+extern u8 MENUHEADERG;
 
-static u8 MENUHEADERR = 0;
+extern u8 MENUHEADERR;
 
 extern char MenuHeader[];
 extern char MenuHeader[64];

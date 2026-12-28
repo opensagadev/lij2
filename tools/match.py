@@ -52,7 +52,9 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
 # The libvorbis core library was built with /GS-; libvorbisfile (vorbisfile.c, its own library upstream) and libogg use
 # the game's flags.
-EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"}, "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"}}
+# job_occlusion.cpp was built without optimization: each function keeps its variables on the stack.
+EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"}, "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
+              "batman/job_occlusion.cpp": {"/O2": "/Od"}}
 LIBRARIES = SRC / "lib"  # what tools/dependencies.py fetches
 dependencies.ready()
 

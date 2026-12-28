@@ -721,7 +721,6 @@ i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t) {
                 if (*idx != 0) {
                     *out = tbl->values[*idx - 1];
                 } else {
-                    Hook_006fced0();
                     *out = tbl->values[0];
                 }
                 changed = 1;
@@ -808,10 +807,10 @@ void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx) {
         if (dl != NULL && idx < *(i32 *)(dl + 0x6c)) {
             out->scene = scene;
             out->a = NULL;
-            out->b = (char *)(idx * 0xd0 + *(i32 *)(*(char **)((char *)scene + 0x110) + 0x70));
-        } else if (idx < *(i32 *)((char *)scene + 0x24)) {
+            out->b = (char *)(idx * 0xd0 + *(i32 *)(*(char **)((char *)scene + 0x118) + 0x70));
+        } else if (idx < *(i32 *)((char *)scene + 0x28)) {
             out->scene = scene;
-            out->a = (char *)(idx * 0x50 + *(i32 *)((char *)scene + 0x28));
+            out->a = (char *)(idx * 0x50 + *(i32 *)((char *)scene + 0x2c));
             out->b = NULL;
         }
     }

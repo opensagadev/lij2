@@ -5099,13 +5099,13 @@ struct PC_INPUT_HASHBIND {
 };
 
 struct PC_INPUT_RUNTIME_HASHVIEW {
-    char pad0[0x6358];
+    char pad0[0x6360];
     PC_INPUT_HASHBIND auxiliary_bindings[4][32];
     i32 HashAuxiliaryBindings();
 };
 
 struct ThresholdView {
-    char pad0[0x6568];
+    char pad0[0x6570];
     i32 axis_threshold;
     i32 motion_threshold;
     f32 ramp_seconds;
@@ -5133,8 +5133,8 @@ i32 Unk_0051c7c0_s::Get() {
 }
 
 struct Unk_0051c7d0_s {
-    u8 unk_00[0x4e12];
-    u8 value; // 0x4e12
+    u8 unk_00[0x4e1a];
+    u8 value; // 0x4e1a
     void Set(u8 v);
 };
 
@@ -5143,12 +5143,12 @@ void Unk_0051c7d0_s::Set(u8 v) {
 }
 
 struct Unk_0051c7e0_s {
-    u8 unk_00[0x4e5c];
+    u8 unk_00[0x4e64];
 
     struct {
         u8 action_keys_active;
         u8 pad[0x17c - 1];
-    } devices[14]; // 0x4e5c
+    } devices[14]; // 0x4e64
 
     void SetActionKeysActive(i32 port, u8 active);
 };
@@ -5158,8 +5158,8 @@ void Unk_0051c7e0_s::SetActionKeysActive(i32 port, u8 active) {
 }
 
 struct Unk_0051c800_s {
-    u8 unk_00[0x6608];
-    i32 value; // 0x6608
+    u8 unk_00[0x6610];
+    i32 value; // 0x6610
     void Set(i32 v);
 };
 
@@ -5168,8 +5168,8 @@ void Unk_0051c800_s::Set(i32 v) {
 }
 
 struct Unk_0051c810_s {
-    u8 unk_00[0x6608];
-    i32 value; // 0x6608
+    u8 unk_00[0x6610];
+    i32 value; // 0x6610
     i32 Get();
 };
 
@@ -5178,8 +5178,8 @@ i32 Unk_0051c810_s::Get() {
 }
 
 struct Unk_0051c820_s {
-    u8 unk_00[0x67e4];
-    i32 value; // 0x67e4
+    u8 unk_00[0x67ec];
+    i32 value; // 0x67ec
     void Set();
 };
 
@@ -5239,21 +5239,21 @@ struct PC_INPUT_RECORD { // size 0x6
 };
 
 struct PC_INPUT_RUNTIME {
-    u8 pad0[0x4e13];
-    char blocked_keys[0x4e34 - 0x4e13];
+    u8 pad0[0x4e1b];
+    char blocked_keys[0x4e3c - 0x4e1b];
     PC_INPUT_DEVICE devices[14];
-    u8 pad[0x6308 - 0x4e34 - 14 * 0x17c];
+    u8 pad[0x6308 - 0x4e3c - 14 * 0x17c];
     f32 mouse_accumulated[3]; // 0x6308
-    u8 pad3[0x6358 - 0x6314];
+    u8 pad3[0x6360 - 0x6314];
     PC_INPUT_BINDING auxiliary_bindings[4][32];
-    u8 pad1[0x6608 - 0x6558];
-    i32 captured_port; // 0x6608
-    u8 pad4[0x67e0 - 0x660c];
-    i8 keyboard_ui_override; // 0x67e0
+    u8 pad1[0x6610 - 0x6560];
+    i32 captured_port; // 0x6610
+    u8 pad4[0x67e8 - 0x6614];
+    i8 keyboard_ui_override; // 0x67e8
     u8 pad5[3];
     i32 record_count;
     u8 pad2[4];
-    i32 replay_length; // 0x67ec
+    i32 replay_length; // 0x67f4
     PC_INPUT_RECORD records[32];
     void SetBlockedKeys(const char *keys);
     void SetKeyboardUiOverride(i32 value);
@@ -5338,10 +5338,10 @@ struct PC_INPUT_CMD {
 };
 
 struct PC_INPUT_RUNTIME_CMDVIEW {
-    char pad0[0x67e4];
-    i32 record_count; // 0x67e4
-    char pad1[0x10];
-    PC_INPUT_CMD commands[32]; // 0x67f8
+    char pad0[0x67ec];
+    i32 record_count; // 0x67ec
+    char pad1[0x8];
+    PC_INPUT_CMD commands[32]; // 0x6800
     i32 FindButtonCommand(i32 button);
     i32 FindAxisCommand(i32 axis, i32 active);
     i32 GetCommand(i32 action, i32 *active, i32 *axis, i32 *button, i32 *value);
@@ -5375,6 +5375,7 @@ struct XIRuntimeView {
 };
 
 struct PC_INPUT_RUNTIME_PRIMARYVIEW {
+    u8 pad0[4];
     PC_INPUT_CONFIG primary[64];
     i32 FindPrimaryConfig(PC_INPUT_CONFIG *config);
 };
@@ -5536,7 +5537,7 @@ void pcfull::PC_INPUT_RUNTIME::FormatConfigText(char *destination, PC_INPUT_CONF
     NuStrCat(destination, text);
 }
 
-PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
+PC_INPUT_CONFIG PcStaticInputConfigs[26] = {
     {"USB Joystick     ",
      0x30e8f,
      {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
@@ -5562,7 +5563,7 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {1, 131}}},
     {"XBOX 360 For Windows (Controller)",
      0x28e045e,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 16},
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 32},
      0,
      "",
      {{2}, {2, 1, 1}, {2, 3, 3}, {2, 4, 4}},
@@ -5570,7 +5571,7 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      {{0}, {0}, {1, 4}, {1, 5}, {1, 3}, {1, 1}, {1}, {1, 2}, {1, 6}, {1, 8}, {1, 9}, {1, 7}, {1, 128}, {1, 129}, {1, 130}, {1, 131}}},
     {"Controller (Xbox 360 Wireless Receiver for Windows)",
      0x719045e,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 16},
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 32},
      0,
      "",
      {{2}, {2, 1, 1}, {2, 3, 3}, {2, 4, 4}},
@@ -5669,8 +5670,8 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {1, 130},
       {1, 131}}},
     {"Keyboard",
-     1,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0, 5},
+     0x1,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 255, 0, 0, 0, 0, 0, 0, 0, 5},
      0,
      "",
      {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
@@ -5692,8 +5693,8 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {7, 208},
       {7, 203}}},
     {"Keyboard",
-     2,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0, 5},
+     0x2,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 255, 0, 0, 0, 0, 0, 0, 0, 5},
      1,
      "",
      {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
@@ -5715,8 +5716,8 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {7, 208},
       {7, 203}}},
     {"Keyboard",
-     3,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0, 5},
+     0x3,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 255, 0, 0, 0, 0, 0, 0, 0, 5},
      0,
      "",
      {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
@@ -5738,8 +5739,8 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {7, 34},
       {7, 33}}},
     {"Keyboard",
-     4,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0, 5},
+     0x4,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 255, 0, 0, 0, 0, 0, 0, 0, 5},
      1,
      "",
      {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
@@ -6028,7 +6029,54 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {1, 128},
       {1, 129},
       {1, 130},
-      {1, 131}}}};
+      {1, 131}}},
+    {"Dual Trigger 3-in-1",
+     0xb323044f,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 12, 0, 1, 0, 6, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
+     {{0}},
+     {{0, 6},
+      {0, 7},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 2},
+      {1, 1},
+      {1},
+      {0, 8},
+      {0, 10},
+      {0, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"FireStorm Dual Power 2 ",
+     0xb304044f,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 73, 68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
+     {{0}},
+     {{0, 5},
+      {0, 7},
+      {1, 4},
+      {1, 6},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 1},
+      {0, 8},
+      {0, 10},
+      {0, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+};
 
 PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfig(u8 mask, i32 port, i32 key) {
     if (port < 0) {
@@ -6059,8 +6107,8 @@ PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfig(u8 mask, i32 port, i32 key
 }
 
 struct Unk_0051d7f0_s {
-    u8 unk_00[0x6604];
-    i32 value; // 0x6604
+    u8 unk_00[0x660c];
+    i32 value; // 0x660c
     void Set(i32 v);
 };
 
@@ -6102,11 +6150,11 @@ struct PC_CAPTURE_REC {
 };
 
 struct PC_INPUT_RUNTIME_CAPVIEW {
-    char pad0[0x4e0c];
+    char pad0[0x4e14];
     i32 completed_mask;
-    char pad1[0x6345 - 0x4e10];
+    char pad1[0x634d - 0x4e18];
     u8 port_activity[14];
-    char pad2[0x6576 - 0x6353];
+    char pad2[0x657e - 0x635b];
     PC_CAPTURE_REC staged_capture[14];
     char pad3[10];
     PC_CAPTURE_REC captures[14];
@@ -6172,7 +6220,7 @@ struct Unk0051dc90Device {
 };
 
 struct Unk0051dc90View {
-    char pad0[0x4ea2];
+    char pad0[0x4eaa];
     Unk0051dc90Device devices[14];
     u32 Fn(i32 port, u32 buttons);
 };
@@ -6223,10 +6271,10 @@ void Unk0051ddb0View::CopyCapture(i32 idx, i32 flag, i32 slot) {
     char *base = (char *)this;
     if (idx >= 0) {
         if (flag != 0) {
-            *(i32 *)(base + slot * 4 + 0x6558) = idx;
-            NuMemCpy(base + slot * 0x80 + 0x6358, base + idx * 0x17c + 0x4ea2, 0x80);
+            *(i32 *)(base + slot * 4 + 0x6560) = idx;
+            NuMemCpy(base + slot * 0x80 + 0x6360, base + idx * 0x17c + 0x4eaa, 0x80);
         } else {
-            NuMemCpy(base + idx * 0x17c + 0x4ea2, base + slot * 0x80 + 0x6358, 0x80);
+            NuMemCpy(base + idx * 0x17c + 0x4eaa, base + slot * 0x80 + 0x6360, 0x80);
         }
     }
 }
@@ -6301,8 +6349,8 @@ extern "C" i32 PcInput_SetValue_0062f150(i32 value) {
 }
 
 struct Unk_0051e020_s {
-    u8 unk_00[0x6354];
-    i32 value; // 0x6354
+    u8 unk_00[0x635c];
+    i32 value; // 0x635c
     void Set(i32 v);
 };
 
@@ -6318,8 +6366,8 @@ void Unk_0051e020_s::Set(i32 v) {
 }
 
 struct Unk_0051e030_s {
-    u8 unk_00[0x67e4];
-    i32 value; // 0x67e4
+    u8 unk_00[0x67ec];
+    i32 value; // 0x67ec
     i32 Get();
 };
 
@@ -6328,8 +6376,8 @@ i32 Unk_0051e030_s::Get() {
 }
 
 struct Unk_0051e040_s {
-    u8 unk_00[0x67e8];
-    i32 value; // 0x67e8
+    u8 unk_00[0x67f0];
+    i32 value; // 0x67f0
     i32 Get();
 };
 
@@ -6339,7 +6387,7 @@ i32 Unk_0051e040_s::Get() {
 
 // from saga-pc nu2api/PCInput.cpp
 i32 PC_INPUT_RUNTIME::GetReplayLength() {
-    return replay_length;
+    return record_count;
 }
 
 // from saga-pc nu2api/PCInput.cpp
@@ -6777,9 +6825,9 @@ void Unk0062fab0::Reset() {
 
 i32 NuPadGetPort(i32 player);
 
-// from saga-pc nu2api/PCInput.cpp; mouse.position[0] at 0x62fc+0x30 (PCInput.h)
+// from saga-pc nu2api/PCInput.cpp; mouse.position[0] at 0x6304+0x30 (PCInput.h)
 struct Unk0051ee50MouseRuntime {
-    u8 pad[0x632c];
+    u8 pad[0x6334];
     f32 position_x;
     f32 position_y;
 };
@@ -6902,7 +6950,7 @@ u32 FUN_0062fc90(i32 button) {
 }
 
 struct Unk0051eb10View {
-    u8 pad[0x67e4];
+    u8 pad[0x67ec];
     i32 shutdown_state;
     void *ScalarDelete(u32 flags);
 };
@@ -7163,7 +7211,7 @@ extern "C" i32 PcInputFindActionForMasks(u32 buttons, u32 axes) {
         for (action = 0; action < 32; ++action) {
             i32 a = -1;
             if ((u32)action <= 0x1f) {
-                a = *((i8 *)g_inputRemap + 0x67f1 + action * 6);
+                a = *((i8 *)g_inputRemap + 0x67f9 + action * 6);
             }
             if (a >= 0 && (axes & (1 << a))) {
                 if (axes & ~(1 << a)) {
@@ -7278,8 +7326,10 @@ extern "C" void PcInputSeekFloat(f32 *value, f32 target, f32 rate) {
 
 f32 NuTimeGetFrameTime(void);
 
+extern f32 g_unk01049824;
+
 void PcMouseUpdateInterpolation(void) {
-    f32 elapsed = NuTimeGetFrameTime();
+    f32 elapsed = g_unk01049824;
     PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, (f32)(elapsed * 4.0));
 }
 
@@ -7305,7 +7355,7 @@ struct PcBindView {
 };
 
 struct PcInputView {
-    char pad0[0x4ea2];
+    char pad0[0x4eaa];
     PcBindView dev[1];
 };
 
@@ -7334,12 +7384,12 @@ struct StageCfgRuntime {
 
 extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary, i32 bank) {
     if (auxiliary) {
-        if (*(u8 *)((u8 *)g_inputRemap + (bank * 32 + action) * 4 + 0x6358)) {
+        if (*(u8 *)((u8 *)g_inputRemap + (bank * 32 + action) * 4 + 0x6360)) {
             return 1;
         }
         return 0;
     }
-    if (*(u8 *)((u8 *)g_inputRemap + (port * 0x5f + action) * 4 + 0x4ea2)) {
+    if (*(u8 *)((u8 *)g_inputRemap + (port * 0x5f + action) * 4 + 0x4eaa)) {
         return 1;
     }
     return 0;
@@ -7453,8 +7503,8 @@ struct PC_INPUT_AVAILBIND {
 };
 
 struct PC_INPUT_RUNTIME_AVAILVIEW {
-    char pad0[0x4e13];
-    char blocked_keys[0x6358 - 0x4e13];
+    char pad0[0x4e1b];
+    char blocked_keys[0x6360 - 0x4e1b];
     PC_INPUT_AVAILBIND auxiliary_bindings[4][32];
     i32 auxiliary_ports[4];
     i32 BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value);
@@ -7464,12 +7514,10 @@ extern "C" i32 PcInput_GetValue_006310c0() {
     return (i32)g_PcInputValue_0094aa98;
 }
 
-void PcInput_SetValue_006310d0(i32 v) {
-    (*(i32 *)&PcInputCommandFilter) = v;
-}
+i32 g_unk00fd7c70 = 0;
 
-extern "C" i32 PcInput_GetValue_00631ed0() {
-    return (*(i32 *)&PcInputCommandFilter);
+void PcInput_SetValue_006310d0(i32 v) {
+    g_unk00fd7c70 = v;
 }
 
 // from saga-pc nu2api/PCInput.cpp
@@ -7589,7 +7637,7 @@ struct PC_INPUT_BANKBIND {
 };
 
 struct PC_INPUT_RUNTIME_BANKVIEW {
-    char pad0[0x6358];
+    char pad0[0x6360];
     PC_INPUT_BANKBIND auxiliary_bindings[4][32];
     i32 auxiliary_ports[4];
     void ClearOtherBankConflicts(i32 bank, i32 bank_count);
@@ -7641,8 +7689,8 @@ u8 Unk00520530View::Fn(i32 port, i32 player_index) {
         if (linked_port < 0) {
             continue;
         }
-        *(i32 *)(base + 0x6558 + bank * 4) = linked_port;
-        NuMemCpy(base + 0x6358 + bank * 0x80, base + 0x4ea2 + linked_port * 0x17c, 0x80);
+        *(i32 *)(base + 0x6560 + bank * 4) = linked_port;
+        NuMemCpy(base + 0x6360 + bank * 0x80, base + 0x4eaa + linked_port * 0x17c, 0x80);
     }
     pcfull::PC_INPUT_RUNTIME *v = (pcfull::PC_INPUT_RUNTIME *)this;
     PC_INPUT_CONFIG *config = NULL;
@@ -7718,18 +7766,18 @@ struct ShutDevice {
 };
 
 struct ShutRuntime {
-    char p0[0x4e34];
+    char p0[0x4e3c];
     ShutDevice devices[14];
-    char p1[0x67e4 - 0x4e34 - 14 * 0x17c];
+    char p1[0x67ec - 0x4e3c - 14 * 0x17c];
     i32 shutdown_state;
 };
 
 struct Unk00521550Obj {
-    char p0[0x4e12];
+    char p0[0x4e1a];
     u8 b4e12;
-    char p1[0x631c - 0x4e13];
+    char p1[0x6324 - 0x4e1b];
     f32 f631c;
-    char p2[0x6334 - 0x6320];
+    char p2[0x633c - 0x6328];
     u8 b6334;
     u8 b6335;
     u8 b6336;
@@ -7737,9 +7785,9 @@ struct Unk00521550Obj {
 };
 
 struct Unk00520b40Obj {
-    char p0[0x4e10];
+    char p0[0x4e18];
     u8 b4e10;
-    char p1[0x68b0 - 0x4e11];
+    char p1[0x68b8 - 0x4e19];
     i32 i68b0;
     i32 Poll();
 };
@@ -8057,13 +8105,13 @@ void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
 }
 
 struct SvcCaptureView {
-    char p0[0x4e04];
+    char p0[0x4e0c];
     u32 read_mask;
     u32 action_mask;
-    char p1[0x4e10 - 0x4e0c];
+    char p1[0x4e18 - 0x4e14];
     u8 keyboard_polled;
-    char p2[0x671c - 0x4e11];
-    char raw_sample[0x68b0 - 0x671c];
+    char p2[0x6724 - 0x4e19];
+    char raw_sample[0x68b8 - 0x6724];
     i32 keyboard_state;
     void ServicePendingCapture();
 };
@@ -8113,11 +8161,11 @@ struct AssignBindingDevice {
 };
 
 struct Fwd521f40View {
-    char pad0[0x4e34];
+    char pad0[0x4e3c];
     AssignBindingDevice devices[14];
-    char pad62fc[0x6358 - 0x62fc];
+    char pad62fc[0x6360 - 0x6304];
     AssignBindingBinding auxiliary_bindings[4][32];
-    char pad6558[0x67f0 - 0x6558];
+    char pad6558[0x67f8 - 0x6560];
     AssignBindingCommand commands[32];
     void AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded);
 };
@@ -8287,11 +8335,11 @@ struct Unk522300Entry {
 };
 
 struct Unk522300View {
-    char pad0[0x4e08];
+    char pad0[0x4e10];
     i32 f4e08;
-    char pad4e0c[0x6345 - 0x4e0c];
+    char pad4e0c[0x634d - 0x4e14];
     u8 skip[14];
-    char pad6353[0x6576 - 0x6353];
+    char pad6353[0x657e - 0x635b];
     Unk522300Entry e[14];
 };
 
@@ -8311,7 +8359,7 @@ struct XVIB {
 extern "C" u32 __stdcall XInputSetState(u32 user, XVIB *vibration);
 
 static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
-    return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
+    return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e3c) + port;
 }
 
 struct NuKbRecView {
@@ -8320,9 +8368,9 @@ struct NuKbRecView {
 };
 
 struct NuKeyboardActionState {
-    char pad0[0x4e5c];
+    char pad0[0x4e64];
     NuKbRecView records[14];
-    char pad1[0x6608 - 0x4e5c - 14 * 0x17c];
+    char pad1[0x6610 - 0x4e64 - 14 * 0x17c];
     i32 fallback_action;
 };
 
@@ -8354,7 +8402,7 @@ struct RsDevice {
 };
 
 struct RsRuntime {
-    char p0[0x4e34];
+    char p0[0x4e3c];
     RsDevice devices[14];
 };
 
@@ -8371,12 +8419,12 @@ struct DiInstance;
 extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused);
 
 struct EndFrameView {
-    char p0[0x4e04];
+    char p0[0x4e0c];
     i32 i4e04;
-    char p1[0x4e10 - 0x4e08];
+    char p1[0x4e18 - 0x4e10];
     u8 b4e10;
     u8 b4e11;
-    char p2[0x6574 - 0x4e12];
+    char p2[0x657c - 0x4e1a];
     u8 b6574;
 
     void EndFrame() {
@@ -8422,7 +8470,7 @@ i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {
 }
 
 struct BindCfgView {
-    char pad[0x6604];
+    char pad[0x660c];
     i32 preferred_key;
     void BindPreferredConfig(i32 mask, i32 port);
 };
@@ -9014,7 +9062,7 @@ int NuPadGetPlayer(int pad);
 // pcapi.cpp by link order, file name unproven.
 
 struct PadAutoCfgRuntime {
-    char pad0[0x4e34];
+    char pad0[0x4e3c];
 
     struct Dev {
         i32 kind;
@@ -9023,7 +9071,7 @@ struct PadAutoCfgRuntime {
         char pad29[0x17c - 0x29];
     } devices[14];
 
-    char pad_after[0x6604 - 0x4e34 - 14 * 0x17c];
+    char pad_after[0x660c - 0x4e3c - 14 * 0x17c];
     i32 preferred_key;
     void AutoConfigurePads(i32 count);
 };

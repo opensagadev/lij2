@@ -101,11 +101,11 @@ void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK 
     chunk->next = NULL;
 }
 
-extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
+extern struct debris_render_chunk_s *ParticleChunkRenderStack[6];
 
 void RemoveParticleChunkFromRenderStack(struct debris_render_chunk_s *chunk) {
     struct debris_render_chunk_s **p;
-    for (p = ParticleChunkRenderStack; (i32)p < (i32)(ParticleChunkRenderStack + 5); p++) {
+    for (p = ParticleChunkRenderStack; (i32)p < (i32)(ParticleChunkRenderStack + 6); p++) {
         if (*p == chunk) {
             *p = chunk->next;
             if (*p != NULL) {

@@ -834,6 +834,8 @@ void FUN_005e9de0(NUGLOBALRNDRSTATE *p) {
     p->camera_packet_cache = 0;
     p->light_packet_cache = 0;
     p->konst_packet_cache = 0;
+    p->reflection_packet_cache = 0;
+    p->p1dc = 0;
 }
 
 extern i32 nuspecial_vertex_noffsets;

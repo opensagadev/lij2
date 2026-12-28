@@ -191,15 +191,17 @@ struct Unk5e7600Obj {
     i32 *flags;
 };
 
-typedef struct edanim_param_s { // size 0x2d4
+typedef struct edanim_param_s { // size 0x2f8
     i32 instance_id;            // 0x000
+    u8 pad04[4];                // 0x004
     i32 effect_count;           // 0x004
     i32 sound_count;            // 0x008
     i32 control_mode;           // 0x00c
     i32 control_switch;         // 0x010
     f32 control_distance;       // 0x014
     f32 switch_delay;           // 0x018
-    char effect_names[8][16];   // 0x01c
+    u8 pad20[0x20];             // 0x020
+    char effect_names[8][16];   // 0x040
     i32 effect_ids[8];          // 0x09c
     i32 effect_intervals[8];    // 0x0bc
     i32 effect_flags[8];        // 0x0dc

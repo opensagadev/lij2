@@ -49,7 +49,7 @@ class PreInterpretor { // size 0xa94
 
     char pad0[0x578];
     i32 macro_count;                // 0x578
-    Variable *vars[0x104];          // 0x57c
+    Variable *vars[0x200];          // 0x57c
     i32 count;                      // 0x98c
     PreInterpretorEntry entries[8]; // 0x990
     i32 entry_count;                // 0xa30

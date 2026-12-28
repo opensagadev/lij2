@@ -172,7 +172,7 @@ struct Unk65dc50Box {
     f32 z1; // 0x1a4
 };
 
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 
 void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
 

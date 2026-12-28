@@ -237,7 +237,8 @@ struct Unk006c93b0CutScene {
     f32 f90;     // 0x90
     u8 pad94[0x98 - 0x94];
     f32 f94; // 0x98
-    u8 pad9c[0xa8 - 0x9c];
+    u8 pad9c[0xa4 - 0x9c];
+    f32 fa4;             // 0xa4
     Unk006c93b0Aux *aux; // 0xa8
     u8 padac[0xbc - 0xac];
     void *chained;      // 0xbc
@@ -247,7 +248,8 @@ struct Unk006c93b0CutScene {
 void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
     cs->f90 = cs->sub->f8;
     cs->f94 = cs->sub->f8;
-    cs->flags8c &= ~0x40;
+    cs->flags8c &= ~0x8040;
+    cs->fa4 = -1.0f;
     cs->flags88 = (cs->flags88 & ~2) | 0x1000;
     if (cs->aux && cs->aux->b9 >= 0) {
         CutSceneCameraCTRL = 0;
@@ -491,7 +493,7 @@ struct SwInstance {
     u8 pad60[0x88 - 0x60];
     i32 pad_bits : 28;
     i32 active_stream_buffer : 1;
-    u8 pad8c[0xbc - 0x8c];
+    u8 pad8c[0xc8 - 0x8c];
     SwScene *stream_buffers[2];
 };
 
@@ -513,7 +515,6 @@ ActInst *instNuGCutSceneFindActive(char *name) {
             return instance;
         }
     }
-    Unk_006c8d40(name);
     return NULL;
 }
 
@@ -538,7 +539,7 @@ struct Unk006c9570Scene {
 };
 
 struct Unk006c9570Entry {
-    u8 pad0[0x10];
+    u8 pad0[0x14];
 };
 
 struct Unk006c9570Node {

@@ -31,7 +31,6 @@ struct numtl_s *g_unk029f3e64 = 0;
 struct numtl_s *g_unk029f3e68 = 0;
 struct numtl_s *g_unk029f3e6c = 0;
 
-extern "C" f32 NuFsqrt(f32 f);
 extern f32 PostShadowPlaneExtrusion;
 
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {

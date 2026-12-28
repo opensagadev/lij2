@@ -149,7 +149,7 @@ typedef void (*DEBRISMOMENTUMADJUSTER)(struct debris_key_s *, struct debris_info
 typedef struct debris_particle_s *(*DEBRISGENERATOR)(struct debris_key_s *, struct debris_info_s *, f32);
 
 // TCS layout, from saga-pc gameapi/edptl.h
-struct debris_key_s {                                    // size 0x330
+struct debris_key_s {                                    // size 0x340
     NUMTX clip_matrix;                                   // 0x000
     NUMTX effect_orientation;                            // 0x040
     NUMTX emitter_orientation;                           // 0x080
@@ -218,6 +218,7 @@ struct debris_key_s {                                    // size 0x330
     u16 render_priority;  // 0x328
     i16 allocation_index; // 0x32a
     void *user_data;      // 0x32c
+    u8 pad330[0x340 - 0x330];
 };
 
 struct debris_particle_chunk_s {

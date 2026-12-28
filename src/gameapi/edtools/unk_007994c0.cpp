@@ -570,7 +570,8 @@ inline EditorSettings::EditorSettings() {
 
 class SpecialObject : public Placeable { // size 0x24
   public:
-    nuhspecial_s special; // 0x18
+    u8 pad18[0x24 - 0x18];
+    nuhspecial_s special; // 0x24
     virtual const char *GetName() const;
     virtual f32 GetRadius() const;
     virtual void GetInitialTransform(struct VuMtx *out) const;
@@ -710,7 +711,7 @@ static inline void EdCopyVec4(EdVec4 &dst, const EdVec4 &src) {
 // instead of returning a pointer.
 class SceneInstance : public SpecialObject { // size 0xd0
   public:
-    u32 unknown_24[7];                               // 0x24
+    u32 unknown_30[4];                               // 0x30
     __declspec(align(16)) f32 initial_transform[16]; // 0x40
 
     union {
@@ -827,8 +828,8 @@ void Unk0079a230View::Unk_0079a230(i32 a) {
 }
 
 struct Unk0079a240View {
-    u8 unknown_00[0x128];
-    char name[1]; // 0x128
+    u8 unknown_00[0x10];
+    char name[1]; // 0x10
     void Unk_00994ff0(const char *text);
 };
 

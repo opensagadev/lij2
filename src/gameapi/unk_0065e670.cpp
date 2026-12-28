@@ -140,9 +140,9 @@ void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
 }
 
 void FUN_008ee800(char *obj) {
-    char *e = *(char **)(obj + 0x481c);
+    char *e = *(char **)(obj + 0x2060);
     if (e != 0) {
-        for (int i = 0; i < *(int *)(obj + 0x4820); i++) {
+        for (int i = 0; i < *(int *)(obj + 0x2064); i++) {
             if (NuSpecialExistsFn((nuhspecial_s *)(e + 8))) {
                 char *anim = (char *)NuSpecialGetInstAnim((nuhspecial_s *)(e + 8));
                 if ((*(u8 *)(e + 0x16) & 1) || (anim != 0 && (*(u8 *)(anim + 0x50) & 1))) {
@@ -248,7 +248,7 @@ struct Unk65efe0Entry {
 };
 
 struct Unk65efe0Obj {
-    char pad0[0x30];
+    char pad0[0x34];
     i32 count;
     Unk65efe0Entry *entries;
 };
@@ -300,10 +300,10 @@ struct Unk65f0d0Elem {
 void FUN_008eeb30(char *obj) {
     Unk65efe0Vtx v[2];
     g_unk00ad1fe8--;
-    char *base = *(char **)(obj + 0x140);
-    if (*(char **)(obj + 0x481c) != 0) {
-        for (i32 j = 0; j < *(i32 *)(obj + 0x4820); j++) {
-            Unk65f0d0Hdr *h = (*(Unk65f0d0Elem **)(obj + 0x481c))[j].hdr;
+    char *base = *(char **)(obj + 0x184);
+    if (*(char **)(obj + 0x2060) != 0) {
+        for (i32 j = 0; j < *(i32 *)(obj + 0x2064); j++) {
+            Unk65f0d0Hdr *h = (*(Unk65f0d0Elem **)(obj + 0x2060))[j].hdr;
             char *p = h->data;
             v[0].x = ((u32 *)p)[0];
             v[0].y = ((u32 *)p)[1];
@@ -322,7 +322,7 @@ void FUN_008eeb30(char *obj) {
     }
     if (g_unk009cac60 != 0) {
         FUN_008eea40((Unk65efe0Obj *)base);
-        Unk65efe0Obj *o = *(Unk65efe0Obj **)(obj + 0x144);
+        Unk65efe0Obj *o = *(Unk65efe0Obj **)(obj + 0x188);
         if (o != 0) {
             FUN_008eea40(o);
         }

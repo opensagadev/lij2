@@ -95,13 +95,13 @@ VirtualStackAllocator::VirtualStackAllocator(i32 size) {
 
 VirtualStackAllocator::~VirtualStackAllocator() {
     if (owns_memory && base) {
-        delete base;
+        delete[] base;
     }
 }
 
 void VirtualStackAllocator::setExternalMemoryPool(void *pool, unsigned long size) {
     if (owns_memory && base) {
-        delete base;
+        delete[] base;
     }
     cursor = (u8 *)pool;
     base = (u8 *)pool;

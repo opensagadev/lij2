@@ -31,13 +31,6 @@ typedef struct nuglobalrndrstate_s { // size 0x29c
     nuvec_s light_intensity[3];      // 0x058
     nuvec_s light_direction2[3];     // 0x07c
     nuvec_s light_intensity2[3];     // 0x0a0
-    RNDRSTATELIGHT_s lights[5];      // 0x0c4
-    nuvec_s light_colours[5];        // 0x114
-    nuvec_s unknown_150;             // 0x150
-    nuvec_s unknown_15c;             // 0x15c
-    f32 unknown_168;                 // 0x168
-    nuvec_s unknown_16c;             // 0x16c
-    f32 unknown_178;                 // 0x178
     f32 global_specular;             // 0x17c
     numtx_s specular_mtx;            // 0x180
     nuvec_s specular_colour;         // 0x1c0
@@ -56,6 +49,7 @@ typedef struct nuglobalrndrstate_s { // size 0x29c
     f32 projection_m23;              // 0x240
     f32 projection_m32;              // 0x244
     f32 projection_m33;              // 0x248
+    u8 pad194[8];                    // 0x194
     void *fog_packet_cache;          // 0x24c
     u32 fog_state_word;              // 0x250
     f32 fog_values[2];               // 0x254
@@ -65,11 +59,8 @@ typedef struct nuglobalrndrstate_s { // size 0x29c
     f32 viewport[4];                 // 0x270
     i32 reflection_state;            // 0x280
     void *reflection_packet_cache;   // 0x284
-    f32 fog_far;                     // 0x288
-    f32 unknown_28c;                 // 0x28c
-    f32 unknown_290;                 // 0x290
-    i32 unknown_294;                 // 0x294
-    void *unknown_298;               // 0x298
+    u8 pad1d8[4];                    // 0x1d8
+    void *p1dc;                      // 0x1dc
 } NUGLOBALRNDRSTATE;
 
 extern NUGLOBALRNDRSTATE render_state;

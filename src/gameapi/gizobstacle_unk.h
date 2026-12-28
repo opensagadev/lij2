@@ -60,16 +60,21 @@ typedef struct GIZOBSTACLE_s {
             u32 b4 : 7;
             u32 b11 : 1; // bit 11
             u32 b12 : 1;
-            u32 stay_open : 1; // bit 13
-            u32 stay_shut : 1; // bit 14
-            u32 b15 : 1;       // bit 15
-            u32 b16 : 1;       // bit 16
-            u32 b17 : 1;       // bit 17
-            u32 b18 : 1;       // bit 18
-            u32 b19 : 1;       // bit 19
-            u32 b20 : 1;       // bit 20
+            u32 b13 : 1;
+            u32 b14 : 1;
+            u32 b15 : 1; // bit 15
+            u32 b16 : 1; // bit 16
+            u32 b17 : 1; // bit 17
+            u32 b18 : 1; // bit 18
+            u32 b19 : 1; // bit 19
+            u32 b20 : 1; // bit 20
             u32 b21 : 1;
             u32 b22 : 1; // bit 22
         };
     };
+
+    u8 padcc[0x163 - 0xcc];
+    u8 bits163 : 2; // 0x163
+    u8 stay_open : 1;
+    u8 stay_shut : 1;
 } GIZOBSTACLE;

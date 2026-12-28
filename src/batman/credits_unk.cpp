@@ -469,7 +469,7 @@ extern EXTRAMODEL_s *g_unk009363ac;
 struct HubCollectionView;
 extern HubCollectionView MiniKitCollection;
 struct GameObject_s;
-extern GameObject_s *Player[8];
+extern GameObject_s *Player[32];
 extern i32 Collection_Got(i32 id);
 i32 FUN_00640aa0(struct Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first, i32 *second, i32 unused);
 i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability, i32 *index);
@@ -696,7 +696,7 @@ extern char g_credits_flags[0x80];
 void Credits_FillFlags(char *p) {
     if (p != NULL) {
         for (int i = 0; i < 0x80; i++) {
-            g_credits_flags[i] = (((u32 *)(p + 0x2e7c))[(u32)i >> 5] & (1u << (i & 0x1f))) == 0;
+            g_credits_flags[i] = (((u32 *)(p + 0x4e0))[(u32)i >> 5] & (1u << (i & 0x1f))) == 0;
         }
     } else {
         memset(g_credits_flags, 1, 0x80);
@@ -741,7 +741,7 @@ i32 FUN_00566880(Unk4a7630Progress *progress, char *name, i32 visible) {
 
 void CreditsClearDebris(char *obj) {
     if (obj) {
-        char *p = obj + 0x2dbc;
+        char *p = obj + 0x420;
         for (int i = 0; i < 12; i++) {
             if (*p) {
                 Particles_SetDebrisAlwaysOn(p, 0);

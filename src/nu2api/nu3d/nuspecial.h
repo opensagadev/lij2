@@ -112,12 +112,12 @@ struct NUDISPLAYSPECIAL {
 
 struct nugscn_s {
     u8 pad00[0x18 - 0x0];
-    nugobject_s **objects;   // 0x18, indexed by nuinstance_s::object_index
-    int instance_count;      // 0x1c
-    nuinstance_s *instances; // 0x20
-    int numspecial;          // 0x24
-    u8 pad28[0x2c - 0x28];
-    nuspecial_s *specials; // 0x2c
+    nugobject_s **objects; // 0x18, indexed by nuinstance_s::object_index
+    u8 pad1c[4];
+    int instance_count;      // 0x20
+    nuinstance_s *instances; // 0x24
+    int numspecial;          // 0x28
+    nuspecial_s *specials;   // 0x2c
     u8 pad30[0x34 - 0x30];
     int numsplines;       // 0x34
     nugspline_s *splines; // 0x38

@@ -33,11 +33,26 @@ NUFILE NuMemFileOpen(void *buf, i32 buf_size, i32 mode);
 i32 NuFilePakGetItem(void *pak, char *name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
 
-extern "C" void EdFileSwapEndianess16(void *data);
+static void EdFileSwapEndianess16(void *data) {
+    u8 *bytes = (u8 *)data;
+    u8 first = bytes[0];
+    bytes[0] = bytes[1];
+    bytes[1] = first;
+}
 
-extern "C" void EdFileSwapEndianess32(void *data);
+static void EdFileSwapEndianess32(void *data) {
+    u8 *bytes = (u8 *)data;
+    u8 swap = bytes[0];
+    bytes[0] = bytes[3];
+    bytes[3] = swap;
+    swap = bytes[1];
+    bytes[1] = bytes[2];
+    bytes[2] = swap;
+}
 
-extern "C" void EdFileSetMedia(i32 media);
+static void EdFileSetMedia(i32 media) {
+    edfile_media = media;
+}
 
 extern "C" void EdFileResetBuffers(void) {
     memset(edfile_buffer, 0, sizeof(edfile_buffer));

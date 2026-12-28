@@ -821,7 +821,7 @@ CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {
     if (delta != 0) {
         source->string_delta = delta;
         source->relocation_delta = delta;
-        NuMemCpy(scene, source, source->loaded_size);
+        memcpy(scene, source, source->loaded_size);
         NuGCutSceneFixPtrs((CutSceneFixView *)scene, delta, 1);
     }
     buffer->addr += scene->loaded_size;
