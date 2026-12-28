@@ -225,7 +225,7 @@ void CharScenes_LevelLoad(CSWORLD *world) {
 
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 
-i32 NuSpecialDrawAt(NUHSPECIAL *sp, struct numtx_s *mtx);
+i32 NuSpecialDrawAt(NUHSPECIAL *sp, struct numtx_s *mtx, i32 unk);
 
 void NuGScnRemove(nugscn_s *obj_);
 
@@ -277,10 +277,10 @@ void CharScene_Draw(CSWORLD *world, i32 id, struct numtx_s *mtx, struct numtx_s 
     NUHSPECIAL *special = CharScene_FindHSpecial((struct WORLDINFO_s *)world, id);
     if (special != NULL) {
         if (mtx != NULL) {
-            NuSpecialDrawAt(special, mtx);
+            NuSpecialDrawAt(special, mtx, 0);
         }
         if (reflection_mtx != NULL) {
-            NuSpecialDrawAt(special, reflection_mtx);
+            NuSpecialDrawAt(special, reflection_mtx, 0);
         }
     }
 }
@@ -334,13 +334,13 @@ void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value, u32 g
     }
 }
 
-i32 Collection_Got(i32 id);
+i32 Collection_Got(i32 id, i32 unk);
 
 i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability, i32 *index) {
     if (list != NULL) {
         i32 i = 0;
         for (; list->model_id != -1; list++, i++) {
-            if ((((GCDATA *)GCDataList)[list->model_id].abilities & ability) == ability && Collection_Got(list->model_id)) {
+            if ((((GCDATA *)GCDataList)[list->model_id].abilities & ability) == ability && Collection_Got(list->model_id, -1)) {
                 if (index != NULL) {
                     *index = i;
                 }
