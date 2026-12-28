@@ -45,15 +45,16 @@ LABEL = ""
 
 # The flags of most games of the time; /Gy only changes packaging: one COMDAT section per function, so each function's
 # size is exact. docs/setup.md#flags says how to tell which flags the original had.
-CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/Gy", "/Z7",
+CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS-", "/EHsc", settings.CRT, "/Gd", "/Gy", "/Z7",
           "/D_WIN32_WINNT=0x0501"]  # Windows XP: the headers hide its newer functions otherwise
 
-# Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
+# Files and folders of src/ that need other flags, proven by matching: {"batman/pc/x.cpp": {"/GS-": "/GS"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
-# The libvorbis core library was built with /GS-; libvorbisfile (vorbisfile.c, its own library upstream) and libogg use
-# the game's flags.
+# The game and the libvorbis core were built with /GS-. libvorbisfile (vorbisfile.c, its own library upstream) and some of
+# the code behind it were not: the game's /GS cookies are all in 0x00713df0-0x00720670.
 # job_occlusion.cpp was built without optimization: each function keeps its variables on the stack.
-EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"}, "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
+EXCEPTIONS = {"lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
+              "batman/pc/unk_00531ff0.cpp": {"/GS-": "/GS"},
               "batman/job_occlusion.cpp": {"/O2": "/Od"}}
 LIBRARIES = SRC / "lib"  # what tools/dependencies.py fetches
 dependencies.ready()

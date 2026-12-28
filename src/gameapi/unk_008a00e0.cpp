@@ -318,7 +318,6 @@ struct CCAnim00628a70 {
     u8 pada[0x28 - 0xa];
 };
 
-// No byte arrays here: /GS would move the array of these up beside the cookie.
 struct CCEffect00628a70 {
     i16 character_id; // 0x00
     i16 f2;

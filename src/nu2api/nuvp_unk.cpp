@@ -34,8 +34,7 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material
     return FUN_0071d6a0((RndrStripVtx_s *)vertices, material, matrix, count);
 }
 
-// Same layout as RndrVtx3d_s, without its char array (which would add a
-// security cookie).
+// Same layout as RndrVtx3d_s, without its char array.
 struct Unk71dce0Vtx {
     f32 x, y, z;
     u32 pad0[3];

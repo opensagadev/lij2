@@ -474,7 +474,7 @@ extern i32 memcard_loadneeded;
 extern i32 MenuLoadStarted;
 
 i32 SAVESIZE = 50;
-i32 SAVESIZE_ADDITIONAL = 3;
+i32 SAVESIZE_ADDITIONAL = 0;
 extern i32 saveload_freespace;
 extern i32 saveload_cardtype;
 extern i32 saveload_cardformatted;

@@ -13,7 +13,7 @@ struct nuvec_s;
 struct APICHARACTERMODELLIST_s {
     i16 model_id;
     u8 load;
-    u8 pad03;
+    u8 flags; // 0x03
 };
 
 struct APIDEBRISENTRY_s {

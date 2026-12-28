@@ -2031,7 +2031,7 @@ struct MtlShaderDescBlob {
     u32 w[0x82];
 };
 
-// The same 0x208 bytes; the char arrays give Init its /GS cookie.
+// The same 0x208 bytes.
 struct OccluderShaderDesc {
     u32 flags;          // 0x000
     u32 diffuse_map_id; // 0x004
