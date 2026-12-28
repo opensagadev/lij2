@@ -127,7 +127,7 @@ extern f32 g_unk009a195c;
 // Stand-in for 0x006e5bb0 (lives in nutex_pc.cpp): gives FUN_006ebe80 its
 // register convention.
 static void FUN_006e5bb0(i32 mode, u32 arg) {
-    if (PCDeviceStateCacheEnabled != 0 && g_unk00fda2f0.state_key == mode && mode != 10) {
+    if (PCDeviceStateCacheEnabled != 0 && g_unk00fda2d0.state_key == mode && mode != 10) {
         return;
     }
     PCDeviceSetRenderState(0xce, 0);
@@ -161,7 +161,7 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
             PCDeviceSetRenderState(0x19, 7);
             break;
     }
-    g_unk00fda2f0.state_key = mode;
+    g_unk00fda2d0.state_key = mode;
 }
 
 struct Unk6ebe80Mat {

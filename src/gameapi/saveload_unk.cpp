@@ -499,7 +499,7 @@ void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot);
 void Unk_00a1afe0(void) {
 }
 
-static void MenuDrawNotEnoughSpaceMessage(void) {
+void MenuDrawNotEnoughSpaceMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx((char *)apitxt_NOTENOUGHSPACE, 0.0f, 0.3f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3,
                     NULL, 0, MenuA);

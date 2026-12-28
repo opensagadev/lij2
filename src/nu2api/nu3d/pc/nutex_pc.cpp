@@ -247,3 +247,29 @@ void FUN_005e82b0(i32 *x, i32 *y, i32 *width, i32 *height) {
     *width = g_nutex_viewport.Width;
     *height = g_nutex_viewport.Height;
 }
+
+struct Unk_006e5ff0_Target {
+    u8 unk_00[0x1c];
+};
+
+struct Unk_006e5ff0_Frame {
+    Unk_006e5ff0_Target targets[5];
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+Unk_006e5ff0_Target *PCGraphicsFramebufferTarget(Unk_006e5ff0_Frame *frame, i32 index) {
+    return &frame->targets[index];
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+int NuQFntMapCompare(const void *a, const void *b) {
+    u16 left = ((const VUCHARIDX *)a)->unicode;
+    u16 right = ((const VUCHARIDX *)b)->unicode;
+
+    if (left < right) {
+        return -1;
+    }
+    return left != right;
+}

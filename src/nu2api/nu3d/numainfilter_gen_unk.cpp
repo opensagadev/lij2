@@ -356,3 +356,14 @@ void FUN_005da2e0(i32 a, f32 b, f32 c, i32 d) {
 struct nueffecttex_s;
 
 struct UnkRenderTexFilter;
+
+void NuDataPortEntry::Push(i32 v, i32 k) {
+    ++refs;
+    u04 = v;
+    u00 = k;
+}
+
+void NuPostFilterGen::releaseAllResources() {
+    destroyTextureResources();
+    destroyResources();
+}

@@ -7561,14 +7561,6 @@ void InputRemapClass::DebugSaveMappingAsText(char *dir, KNOWNJOYPADMAPPINGS *m) 
     }
 }
 
-void PC_INPUT_RUNTIME::ExportPortConfig(i32 port, PC_INPUT_CONFIG *config) {
-    ((pcfull::PC_INPUT_RUNTIME *)this)->ExportConfig(port, config, 0, 0, 0);
-}
-
-PC_INPUT_CONFIG *PC_INPUT_RUNTIME::FindPortConfig(u8 mask, i32 port) {
-    return ((pcfull::PC_INPUT_RUNTIME *)this)->FindConfig(mask, port, 0);
-}
-
 void InstallConfigView::InstallConfigFor(u8 mask, i32 port, i32 key, i32 auxiliary, i32 auxiliary_port, i32 fallback) {
     pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)this;
     PC_INPUT_CONFIG *config = runtime->FindConfig(mask, port, key);
@@ -7714,34 +7706,6 @@ u8 Unk00520530View::Fn(i32 port, i32 player_index) {
 
 i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
     return ((SelectCfgView *)this)->SelectConfiguration(port, key, key);
-}
-
-void PC_INPUT_RUNTIME_BANKVIEW::ClearOtherBankConflicts(i32 bank, i32 bank_count) {
-    PC_INPUT_BANKBIND *source;
-    PC_INPUT_BANKBIND *target;
-    i32 port;
-    i32 other;
-    i32 action;
-
-    port = auxiliary_ports[bank];
-    if (port < 10 || port > 13) {
-        return;
-    }
-    source = auxiliary_bindings[bank];
-    for (other = 0; other < bank_count; ++other) {
-        if (other != bank) {
-            port = auxiliary_ports[other];
-            if (port >= 10 && port <= 13) {
-                target = auxiliary_bindings[other];
-                for (action = 0; action < 32; ++action) {
-                    if (source[action].value == target[action].value && source[action].kind == target[action].kind) {
-                        target[action].value = 0;
-                        target[action].kind = 0;
-                    }
-                }
-            }
-        }
-    }
 }
 
 struct ShutCom;
@@ -8174,13 +8138,6 @@ int NuStrLen(const char *s);
 int NuLanguageGet(void);
 extern "C" int sprintf(char *, const char *, ...);
 
-void PC_INPUT_RUNTIME::AddInputRecord(i32 a, i32 b, i32 c, u16 d) {
-    if (record_count < 32) {
-        ((PC_INPUT_RUNTIME_CMDVIEW *)this)->InsertInputRecord(record_count, a, b, c, d);
-        record_count++;
-    }
-}
-
 void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
     AssignBindingBinding *bindings;
     i32 simple;
@@ -8283,48 +8240,6 @@ void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32
             bindings[i].kind = (u8)kind;
             bindings[i].value = (u16)value;
         }
-    }
-}
-
-void NuKeyboardOwner::Shutdown() {
-    if ((ShutRuntime *)g_inputRemap == NULL) {
-        return;
-    }
-    ShutDevice *devices = ((ShutRuntime *)g_inputRemap)->devices;
-    if (keyboard != NULL) {
-        keyboard->methods->unacquire(keyboard);
-        if (keyboard != NULL) {
-            keyboard->methods->release(keyboard);
-            keyboard = NULL;
-        }
-    }
-    for (u16 index = 10; index < 14; ++index) {
-        devices[index].device = NULL;
-    }
-    for (i32 index = 4; index < 14; ++index) {
-        if (devices[index].device != NULL) {
-            devices[index].device->methods->unacquire(devices[index].device);
-            if (devices[index].device != NULL) {
-                devices[index].device->methods->release(devices[index].device);
-                devices[index].device = NULL;
-            }
-        }
-        devices[index].kind = 0;
-        devices[index].capabilities_valid = 0;
-    }
-    if (mouse != NULL) {
-        mouse->methods->unacquire(mouse);
-        mouse->methods->release(mouse);
-        mouse = NULL;
-    }
-    if (factory != NULL) {
-        factory->methods->release(factory);
-        factory = NULL;
-    }
-    ShutRuntime *released = (ShutRuntime *)g_inputRemap;
-    if (released != NULL) {
-        released->shutdown_state = 0;
-        ::operator delete(released);
     }
 }
 
@@ -8437,38 +8352,6 @@ struct EndFrameView {
     }
 };
 
-void PC_INPUT_RUNTIME::InitializeDefaultRecords() {
-    ResetInputRecords();
-    AddInputRecord(1, 0, -1, 0);
-    AddInputRecord(2, 0, -1, 0);
-    AddInputRecord(1, 1, -1, 0);
-    AddInputRecord(2, 1, -1, 0);
-    AddInputRecord(1, 2, -1, 0);
-    AddInputRecord(2, 2, -1, 0);
-    AddInputRecord(1, 3, -1, 0);
-    AddInputRecord(2, 3, -1, 0);
-    AddInputRecord(3, -1, 12, 0);
-    AddInputRecord(3, -1, 13, 0);
-    AddInputRecord(3, -1, 14, 0);
-    AddInputRecord(3, -1, 15, 0);
-    AddInputRecord(3, -1, 4, 0);
-    AddInputRecord(3, -1, 5, 0);
-    AddInputRecord(3, -1, 6, 0);
-    AddInputRecord(3, -1, 7, 0);
-    AddInputRecord(2, 4, 2, 0);
-    AddInputRecord(2, 5, 0, 0);
-    AddInputRecord(2, 6, 3, 0);
-    AddInputRecord(2, 7, 1, 0);
-    AddInputRecord(3, -1, 9, 0);
-    AddInputRecord(3, -1, 10, 0);
-    AddInputRecord(3, -1, 8, 0);
-    AddInputRecord(3, -1, 11, 0);
-}
-
-i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {
-    return ((pcfull::PC_INPUT_RUNTIME *)this)->FindConfig(mask, port, 0) != 0;
-}
-
 struct BindCfgView {
     char pad[0x660c];
     i32 preferred_key;
@@ -8503,17 +8386,6 @@ void Unk522be0View::FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count, char *
                 ((InputRemapClass *)this)->DebugSaveMappingAsText(directory, &records[i]);
             }
         }
-    }
-}
-
-void BindCfgView::BindPreferredConfig(i32 mask, i32 port) {
-    pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)this;
-    PC_INPUT_CONFIG *config = runtime->FindConfig((u8)mask, port, preferred_key);
-    if (!config) {
-        config = runtime->FindConfig((u8)mask, port, -1);
-    }
-    if (config) {
-        runtime->InstallConfig(config, port, config->key, 0, 0);
     }
 }
 
@@ -8775,64 +8647,6 @@ extern "C" i32 PcInputXInputBackPressed(void) {
         }
     }
     return 0;
-}
-
-i32 pcfull::PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_count) {
-    i32 missing = 0;
-    if (!PcInput_PortIsKeyboard(auxiliary_ports[auxiliary_index])) {
-        return 0;
-    }
-    PC_INPUT_BINDING *bindings = auxiliary_bindings[auxiliary_index];
-    for (i32 bank = 0; bank < bank_count; ++bank) {
-        if (bank == auxiliary_index || !PcInput_PortIsKeyboard(auxiliary_ports[bank])) {
-            continue;
-        }
-        PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[bank];
-        if (PcInputActionOrder[0] >= 0) {
-            i8 *first_order = PcInputActionOrder;
-            i32 first;
-            while ((first = *first_order++) >= 0) {
-                if (!bindings[first].kind) {
-                    continue;
-                }
-                i8 *second_order = PcInputActionOrder;
-                i32 second;
-                while ((second = *second_order++) >= 0) {
-                    if (bindings[second].kind && bindings[second].value != 255 && bindings[first].value == peer_bindings[second].value &&
-                        bindings[first].kind == peer_bindings[second].kind) {
-                        bindings[first].value = 0;
-                        bindings[first].kind = PC_BINDING_NONE;
-                    }
-                }
-            }
-        } else {
-            for (i32 first = 0; first < 32; ++first) {
-                if (!bindings[first].kind) {
-                    continue;
-                }
-                for (i32 second = 0; second < 32; ++second) {
-                    if (bindings[second].kind && bindings[first].value == peer_bindings[second].value &&
-                        bindings[first].kind == peer_bindings[second].kind) {
-                        bindings[first].value = 0;
-                        bindings[first].kind = PC_BINDING_NONE;
-                    }
-                }
-            }
-        }
-    }
-    i8 *order = PcInputActionOrder;
-    i32 command;
-    while ((command = *order++) >= 0) {
-        i32 allowed = 1;
-        if (PcInputCommandFilter != NULL) {
-            allowed = PcInputCommandFilter(auxiliary_ports[auxiliary_index], command);
-        }
-        if (allowed && bindings[command].kind == PC_BINDING_NONE) {
-            missing = 1;
-            break;
-        }
-    }
-    return missing;
 }
 
 i32 pcfull::PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
@@ -9784,9 +9598,7 @@ void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     sample->analog[1] = (u8)(i32)scaled_x;
 }
 
-extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 auxiliary, i32 bank) {
-    ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->InstallConfig((PC_INPUT_CONFIG *)config, port, key, auxiliary, bank);
-}
+extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 auxiliary, i32 bank);
 
 extern "C" i32 PcKeyboardKeyAutoRepeat(i32 key);
 
@@ -9818,22 +9630,6 @@ void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
 }
 
 // namespace pcfull
-
-// from saga-pc nu2api/PCInput.cpp
-u32 pcfull::PC_INPUT_RUNTIME::MergeKeyMouseButton(i32 port, u32 buttons, i32 key, i32 mouse_button, i32 axis, i32 direction, u32 bit) {
-    if (key >= 0 && g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + key]) {
-        buttons |= bit;
-    }
-    if (mouse_button >= 0 && mouse.buttons[mouse_button]) {
-        buttons |= bit;
-    }
-    if (axis >= 0) {
-        if ((direction > 0 && mouse.delta[axis] > 0.0f) || (direction < 0 && mouse.delta[axis] < 0.0f)) {
-            buttons |= bit;
-        }
-    }
-    return buttons;
-}
 
 i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
     Unk522300View *runtime = (Unk522300View *)g_inputRemap;
@@ -9890,34 +9686,10 @@ void PcInputForward521f40(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g, i32 h
     ((Fwd521f40View *)g_inputRemap)->AssignBinding(a, b, c, d, e, f, g, h);
 }
 
-// from saga-pc nu2api/PCInput.cpp
-extern "C" void PcInputAssignButtonBinding(i32 button, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
-    PC_INPUT_RUNTIME_CMDVIEW *runtime = (PC_INPUT_RUNTIME_CMDVIEW *)g_inputRemap;
-    i32 command_button;
-    for (i32 action = 0; action < 32; ++action) {
-        runtime->GetCommand(action, NULL, NULL, &command_button, NULL);
-        if (command_button == button) {
-            ((Fwd521f40View *)runtime)->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
-            return;
-        }
-    }
-}
+extern "C" void PcInputAssignButtonBinding(i32 button, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded);
 
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/PCInput.cpp
 extern "C" void PcInputAssignAxisBinding(i32 axis, i32 active, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank,
-                                         u32 excluded) {
-    PC_INPUT_RUNTIME_CMDVIEW *runtime = (PC_INPUT_RUNTIME_CMDVIEW *)g_inputRemap;
-    i32 command_active;
-    i32 command_axis;
-    for (i32 action = 0; action < 32; ++action) {
-        runtime->GetCommand(action, &command_active, &command_axis, NULL, NULL);
-        if (command_axis == axis && command_active == active) {
-            ((Fwd521f40View *)runtime)->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
-            return;
-        }
-    }
-}
+                                         u32 excluded);
 
 extern "C" void NuKeyboardRead(void) {
     ((Unk00520b40Obj *)g_inputRemap)->Poll();
@@ -9973,37 +9745,13 @@ extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
     return port;
 }
 
-void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
-    NuKeyboardActionState *state;
-    i32 i;
-    i32 recognized;
-
-    state = (NuKeyboardActionState *)g_inputRemap;
-    recognized = 0;
-    for (i = 0; i < count; ++i) {
-        i32 key;
-        key = keys[i];
-        if ((u32)(key - 10) <= 3) {
-            recognized = 1;
-            state->records[key].active = 1;
-        }
-    }
-    if (!recognized) {
-        i32 key = 10;
-        if (state->fallback_action != 0) {
-            key = 11;
-        }
-        state->records[key].active = 1;
-    }
-}
+void PcInput_EnableKeyboards(const i16 *keys, i32 count);
 
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c) {
     ((SelectCfgView *)g_inputRemap)->SelectConfiguration(a, b, c);
 }
 
-i32 PcInput_BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value) {
-    return ((PC_INPUT_RUNTIME_AVAILVIEW *)g_inputRemap)->BindingAvailable(bank, bank_count, kind, value);
-}
+i32 PcInput_BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value);
 
 i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g, char *h) {
     return ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->ButtonName(a, b, c, d, e, f, g, h);
@@ -10011,12 +9759,4 @@ i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g, char
 
 // namespace pcfull
 
-// from saga-pc nu2api/PCInput.cpp
-i32 pcfull::PC_INPUT_RUNTIME::ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index) {
-    return ButtonName(device, button, destination, custom, custom_index, 1, 1, "()");
-}
-
-extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
-    ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->ButtonName(pad, ctrl, g_pcInputName, a3, a4, 1, 1, "()");
-    return g_pcInputName;
-}
+extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4);

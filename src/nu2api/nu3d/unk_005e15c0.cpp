@@ -306,3 +306,32 @@ static __declspec(noinline) Unk714f20Light **Unk_006ff530(void) {
     }
     return 0;
 }
+
+struct NuTexAnm {
+    int f0;
+    int f4;
+    unsigned char pad0[0x88 - 8];
+    int f88;
+    unsigned char pad1[0xcc - 0x8c];
+    int fcc;
+    int fd0;
+    int fd4;
+    int fd8;
+    int fdc;
+    int fe0;
+    int fe4;
+    int flags;
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+void NuTexAnimEnvReset(NuTexAnm *anm) {
+    if (anm != NULL) {
+        anm->f4 = 0;
+        anm->f88 = 0;
+        anm->fcc = 0;
+        anm->fd0 = 0;
+        anm->fd4 = 0;
+        anm->fd8 = 0;
+        anm->fe4 = 0;
+    }
+}

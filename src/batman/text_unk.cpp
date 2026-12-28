@@ -74,3 +74,36 @@ i32 Text_StripComments(char *text, char *dest, i32 separators) {
     *dest = '\0';
     return count;
 }
+
+typedef struct vufnt_s VUFNT;
+
+extern f32 INTROTEXT_SCALE;
+
+extern f32 INTROTEXT_Y;
+
+f32 NuQFntPrintJustifiedW(VUFNT *, u16 *, f32, f32, f32, f32, f32, f32, f32, u32, struct numtx_s *);
+
+void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
+
+void Text3DStringEncode(char *source, u16 *destination);
+
+void NuQFntSetSpaceWidth(VUFNT *, f32);
+
+void SetQFont2D(void);
+
+// from saga-pc legoapi/text.cpp
+void IntroText_Draw(f32 alpha) {
+    u16 encoded[128];
+    u32 colour;
+    if (INTROTEXT_ID == -1) {
+        return;
+    }
+    SetQFont2D();
+    NuQFntSetSpaceWidth(QFont2D, 8.0f);
+    Text3DStringEncode(TTab[INTROTEXT_ID], encoded);
+    NuQFntSetJustifiedTolerances(1.0f, 1.0f);
+    colour = ((u32)((f64)alpha * 128.0) << 24) | 0x7f5f00;
+    NuQFntPrintJustifiedW(QFont2D, encoded, -0.85f, INTROTEXT_Y, 1.0f, INTROTEXT_SCALE, INTROTEXT_SCALE, 1.7f, 1.0f, colour, NULL);
+}
+
+extern struct vufnt_s *QFont2D;

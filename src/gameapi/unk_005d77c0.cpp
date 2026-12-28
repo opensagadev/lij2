@@ -107,7 +107,7 @@ static void StreakHeaderFree(Unk5d7ee0Node *header) {
 }
 
 // from saga-pc legoapi/streaks.cpp StreakHeaderAlloc
-static Unk5d7ee0Node *StreakHeaderAlloc(void) {
+Unk5d7ee0Node *StreakHeaderAlloc(void) {
     Unk5d7ee0Node *header = (Unk5d7ee0Node *)g_unk01061970;
     if (header != 0) {
         g_unk01061970 = (Unk5d83f0A *)header->next;

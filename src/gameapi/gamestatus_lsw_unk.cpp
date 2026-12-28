@@ -965,3 +965,12 @@ void FUN_008efe30(StatusPacket64 *packet, f32 position, i32 alpha) {
         Text3DEx(previous, 0.0f, previous_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, (u8)alpha >> 1);
     }
 }
+
+void Unk_008ef4b0(Unk0064ce10Obj *obj) {
+    if (obj) {
+        obj->f20 = -1;
+        obj->f24 = 0.0f;
+        obj->f1c = 0;
+        obj->f28 = 1.0f;
+    }
+}

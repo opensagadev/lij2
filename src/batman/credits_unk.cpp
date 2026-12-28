@@ -611,7 +611,7 @@ static void Titles_Init(WORLDINFO_s *world) {
     BackDrop_ResetColours();
 }
 
-static void Titles_Update(WORLDINFO_s *world) {
+void Titles_Update(WORLDINFO_s *world) {
     if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
         i32 menu = GetMenuID();
         f32 target = (menu == -1 || menu == 0 || menu == 1) ? 1.0f : 0.0f;

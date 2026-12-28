@@ -20,7 +20,7 @@
 #include "pcsettings_unk.h"
 #include "tempoptions_unk.h"
 #include "windowoptions_unk.h"
-static void FUN_0056fbd0(MENU *menu);
+void FUN_0056fbd0(MENU *menu);
 
 void MenuEnterNewGame(MENU *menu);
 
@@ -147,7 +147,7 @@ void Text_SetLanguage(i32 language, i32 unused);
 void BackupMenu(void);
 
 // from saga-pc legogame/menu.cpp
-static void FUN_0056fbd0(MENU *menu) {
+void FUN_0056fbd0(MENU *menu) {
     if (menu->confirm_pressed || menu->time_04 >= 10.0f) {
         Text_SetLanguage(Text_LanguageList[menu->selected_item].language, 1);
         BackupMenu();
@@ -175,6 +175,58 @@ extern "C" i16 g_unk009cd884;
 struct LEVELDATA_s;
 struct LEVELDATA_s;
 typedef void (*LoadLevelFn004b4480)(LEVELDATA_s *, i32, i32, i32);
+
+extern "C" {
+    extern i16 g_unk009cd878;
+}
+
+extern "C" {
+    extern i16 g_unk009cd850;
+}
+
+extern "C" {
+    extern i16 g_unk009cd854;
+}
+
+extern "C" {
+    extern i16 g_unk009cda8c;
+}
+
+extern "C" {
+    extern i16 g_unk009cda90;
+}
+
+extern "C" {
+    extern i16 g_unk009cd858;
+}
+
+extern "C" {
+    extern i16 g_unk009cd938;
+}
+
+extern "C" {
+    extern i16 g_unk009cda98;
+}
+
+extern "C" {
+    extern "C" i16 g_unk009cd884;
+}
+
+extern "C" {
+    extern i16 g_unk009cd894;
+}
+
+extern "C" {
+    extern i16 g_unk009cd8d0;
+}
+
+extern "C" {
+    extern i16 g_unk009cd928;
+}
+
+extern "C" {
+    extern i16 g_unk009cd86c;
+}
 
 extern "C" {
     extern i16 g_unk009cd878;

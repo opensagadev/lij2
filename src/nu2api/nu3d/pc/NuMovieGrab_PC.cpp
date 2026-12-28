@@ -892,3 +892,9 @@ void NuRndrStateSetTransform(const NUMTX *matrix) {
 }
 
 void FUN_006eb840(char *p);
+
+i32 NuInstSurfGeom::DestroyPS() {
+    NuEffectTexDestroy(g_nuInstSurfGeomUnk029f1b38);
+    NuEffectTexDestroy(g_nuInstSurfGeomUnk029f1b3c);
+    return 1;
+}

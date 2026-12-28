@@ -1857,3 +1857,245 @@ struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
 
 void FUN_009fe1e0(BugPitScriptOwner *self, char *owner);
+
+extern "C" {
+    i32 EdFileReadInt(void);
+    char EdFileReadChar(void);
+    u8 EdFileReadUnsignedChar(void);
+    i16 EdFileReadShort(void);
+    f32 EdFileReadFloat(void);
+    void EdFileRead(void *buffer, i32 length);
+    void EdFileMovePointer(i32 length);
+}
+
+extern "C" {
+    void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+}
+
+i32 Action_Else(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_EndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+extern void (*ScriptProcessFirstTimeActionFn)(AISYS_s *, AIPACKET_s *, AISCRIPTPROCESS_s *);
+
+void AIScriptRelinkGlobal(AISCRIPT **ref);
+
+i32 Action_Else(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_EndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+extern "C" {
+    i32 EdFileReadInt(void);
+    char EdFileReadChar(void);
+    u8 EdFileReadUnsignedChar(void);
+    i16 EdFileReadShort(void);
+    f32 EdFileReadFloat(void);
+    void EdFileRead(void *buffer, i32 length);
+    void EdFileMovePointer(i32 length);
+}
+
+void AIScriptProcess(AISYS_s *system_, GameObject_s *object, AIPACKET_s *packet_, AISCRIPTPROCESS_s *processor, f32 elapsed);
+
+extern "C" {
+    void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+}
+
+i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+
+struct BugPitScriptEntry {
+    u8 pad0[4];
+    void *fn;
+};
+
+struct BugPitScriptLink {
+    u8 pad0[0x10];
+    BugPitScriptEntry *entry;
+};
+
+static __forceinline NULISTLNK *BugPitSkipToElse(BugPitScriptOwner *self, NULISTLNK *node) {
+    if ((self->flagsb5 & 3) != 0) {
+        do {
+            void *fn = ((BugPitScriptLink *)node)->entry->fn;
+            if (fn == (void *)Action_Else || fn == (void *)Action_ElseIf || fn == (void *)Action_OrIf || fn == (void *)Action_AndIf ||
+                fn == (void *)Action_EndIf) {
+                return node;
+            }
+            node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), node);
+        } while (node != 0);
+    }
+    return node;
+}
+
+static i32 FUN_006b9670(BugPitScriptOwner *self) {
+    NULISTLNK *node;
+    if (self != 0) {
+        if (self->cur != 0) {
+            node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), self->cur);
+        } else {
+            node = NuListGetHead((NULISTHDR *)(self->list_owner + 0x10));
+        }
+        if (node != 0) {
+            node = BugPitSkipToElse(self, node);
+            if (node != 0) {
+                self->flags50 |= 1;
+                self->cur = node;
+                return 1;
+            }
+        }
+        self->cur = 0;
+        return 1;
+    }
+    return 0;
+}
+
+void AIScriptRelinkGlobal(AISCRIPT **ref);
+
+struct AIACTIONDEF {
+    char pad0[4];
+    i32 (*eval_fn)(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char **, i32, i32, f32); // 0x04
+};
+
+struct AIACTION {
+    NULISTLNK link;          // 0x00
+    char **params;           // 0x08
+    i32 param_count;         // 0x0c
+    AIACTIONDEF *definition; // 0x10
+};
+
+static inline void BugPitVecClear(NUVEC *v) {
+    v->z = 0.0f;
+    v->y = 0.0f;
+    v->x = 0.0f;
+}
+
+static NULISTLNK *NuListGetHead(NULISTHDR *list) {
+    return list->head;
+}
+
+void AIScriptProcess(AISYS_s *system_, GameObject_s *object, AIPACKET_s *packet_, AISCRIPTPROCESS_s *processor, f32 elapsed) {
+    i32 index;
+    AIREFSCRIPT *reference;
+    AIREFSCRIPT **reference_p;
+    AICREATURE_s *creature;
+    AIACTION *action;
+    i32 first_time;
+    f32 old_interrupt_timer;
+    AICONDITION *transition;
+
+    if (processor == NULL || processor->script == NULL) {
+        return;
+    }
+    if (*(u16 *)((u8 *)processor->script + 0xc) == 1) {
+        AIScriptRelinkGlobal(&processor->script);
+        FUN_006b9720((BugPitScriptOwner *)processor, (char *)NuListGetHead(&processor->script->states));
+    }
+    processor->script_timer += elapsed;
+    for (index = 0; index < processor->active_ref_count; index++) {
+        reference = processor->active_refs[index];
+        if (NuListGetHead(&reference->conditions) != NULL &&
+            FUN_006b3ba0(1, (AISYS_s *)system_, &reference->conditions, (AIPACKET_s *)packet_, processor) == NULL) {
+            processor->active_ref_count = index;
+            if (index != 0) {
+                AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_, (AISCRIPTPROCESS_s *)processor, NULL, NULL, NULL, 0,
+                                      (AISCRIPT_s *)processor->active_refs[index - 1]->script, (AISTATE_s *)reference->return_state);
+            } else {
+                creature = packet_->creature_index == 0xff ? NULL : &system_->creatures[packet_->creature_index];
+                AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_, (AISCRIPTPROCESS_s *)processor, (AICREATURE_s *)creature,
+                                      NULL, NULL, 0, (AISCRIPT_s *)processor->base_script, (AISTATE_s *)reference->return_state);
+            }
+            break;
+        }
+    }
+    if (processor->active_ref_count != 0 && processor->next_state == NULL && processor->script->base_state == processor->state) {
+        index = processor->active_ref_count - 1;
+        reference = processor->active_refs[index];
+        processor->active_ref_count = index;
+        if (index != 0) {
+            AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_, (AISCRIPTPROCESS_s *)processor, NULL, NULL, NULL, 0,
+                                  (AISCRIPT_s *)processor->active_refs[index - 1]->script, (AISTATE_s *)reference->return_state);
+        } else {
+            creature = packet_->creature_index == 0xff ? NULL : &system_->creatures[packet_->creature_index];
+            AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_, (AISCRIPTPROCESS_s *)processor, (AICREATURE_s *)creature, NULL,
+                                  NULL, 0, (AISCRIPT_s *)processor->base_script, (AISTATE_s *)reference->return_state);
+        }
+    }
+    if (processor->next_state != NULL) {
+        FUN_006b9720((BugPitScriptOwner *)processor, (char *)processor->next_state);
+        processor->next_state = NULL;
+    } else if (processor->state == NULL) {
+        FUN_006b9720((BugPitScriptOwner *)processor, (char *)NuListGetHead(&processor->script->states));
+    }
+    if (processor->state != NULL) {
+        while (processor->action_node != NULL) {
+            action = (AIACTION *)processor->action_node;
+            if (action->definition != NULL && action->definition->eval_fn != NULL) {
+                first_time = 0;
+                if (processor->is_first_time_action) {
+                    processor->action_data_1 = 0;
+                    processor->action_data_2 = 0;
+                    processor->action_data_3 = NULL;
+                    processor->action_data_6 = 0;
+                    processor->action_data_4 = 0.0f;
+                    processor->action_data_5 = 0.0f;
+                    processor->action_data_7 = 0;
+                    processor->action_timer = 0.0f;
+                    BugPitVecClear(&processor->action_pos);
+                    memset(&processor->path_info, 0, sizeof(processor->path_info));
+                    if (packet_ != NULL) {
+                        *((u8 *)packet_ + 0x13f) = 0;
+                        packet_->goal_path_node = NULL;
+                        packet_->movement_instruction_parameter = 0.0f;
+                        packet_->movement_look_target = NULL;
+                        if (ScriptProcessFirstTimeActionFn != NULL) {
+                            ScriptProcessFirstTimeActionFn((AISYS_s *)system_, (AIPACKET_s *)packet_, processor);
+                        }
+                    }
+                    processor->is_first_time_action = 0;
+                    first_time = 1;
+                }
+                if (action->definition->eval_fn((AISYS_s *)system_, processor, (AIPACKET_s *)packet_, action->params, action->param_count,
+                                                first_time, elapsed) == 0) {
+                    break;
+                }
+            } else {
+                processor->is_first_time_action = 0;
+            }
+            if (processor->is_first_time_action) {
+                continue;
+            }
+            if (FUN_006b9670((BugPitScriptOwner *)processor) == 0) {
+                break;
+            }
+        }
+    }
+    if (FUN_009fe400(processor, (AISYS_s *)system_, (AIPACKET_s *)packet_) != 0) {
+        return;
+    }
+    old_interrupt_timer = processor->interrupt_timer;
+    if (processor->interrupt_timer > 0.0f) {
+        processor->interrupt_timer -= elapsed;
+    }
+    if (old_interrupt_timer > 0.0f && processor->interrupt_timer <= 0.0f && processor->interrupt_state != NULL) {
+        FUN_006b9720((BugPitScriptOwner *)processor, (char *)processor->interrupt_state);
+        processor->interrupt_priority = 0;
+        processor->interrupt_state = NULL;
+        return;
+    }
+    if (processor->state != NULL) {
+        transition = FUN_006b3ba0(0, (AISYS_s *)system_, &processor->state->conditions, (AIPACKET_s *)packet_, processor);
+        if (transition != NULL) {
+            processor->unknown_flag_4 = transition->flags >> 1;
+            FUN_006b9720((BugPitScriptOwner *)processor, (char *)transition->next_state);
+        }
+    }
+}

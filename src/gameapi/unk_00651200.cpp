@@ -182,3 +182,210 @@ void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha) {
         *alpha = CreditsAlpha;
     }
 }
+
+extern i32 CreditsThreeColumns;
+
+extern CreditsEntry *g_unk00ad1a58;
+
+extern i32 g_unk00ad1a5c;
+
+NUFPAR *NuFParCreate(char *filename);
+
+i32 NuFParGetLine(NUFPAR *parser);
+
+f32 NuFParGetFloat(NUFPAR *parser);
+
+void NuFParDestroy(NUFPAR *parser);
+
+char *Text_GetLanguagePath(i32 language);
+
+void Unk_006511f0(char *line);
+
+extern i32 Text_Language; // language
+
+static f32 CreditsFabs(f32 f) {
+    f32 rv;
+    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+    return rv;
+}
+
+// 0: not a condition, 1: the condition holds, 2: it does not.
+static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
+    if (NuStrICmp(parser->word_buf, "360_only") == 0) {
+        return 2;
+    }
+    if (NuStrICmp(parser->word_buf, "pc_only") == 0) {
+        return 1;
+    }
+    if (NuStrICmp(parser->word_buf, "ps2_only") == 0) {
+        return 2;
+    }
+    if (NuStrICmp(parser->word_buf, "ps3_only") == 0) {
+        return 2;
+    }
+    if (NuStrICmp(parser->word_buf, "psp_only") == 0) {
+        return 2;
+    }
+    if (NuStrICmp(parser->word_buf, "wii_only") == 0) {
+        return 2;
+    }
+    if (NuStrICmp(parser->word_buf, "english_only") == 0) {
+        return Text_Language == 2 ? 1 : 2;
+    }
+    if (NuStrICmp(parser->word_buf, "american_only") == 0) {
+        return Text_Language == 3 ? 1 : 2;
+    }
+    if (NuStrICmp(parser->word_buf, "french_only") == 0) {
+        return Text_Language == 5 ? 1 : 2;
+    }
+    if (NuStrICmp(parser->word_buf, "german_only") == 0) {
+        return Text_Language == 4 ? 1 : 2;
+    }
+    if (NuStrICmp(parser->word_buf, "italian_only") == 0) {
+        return Text_Language == 7 ? 1 : 2;
+    }
+    if (NuStrICmp(parser->word_buf, "spanish_only") == 0) {
+        return Text_Language == 6 ? 1 : 2;
+    }
+    if (NuStrICmp(parser->word_buf, "danish_only") == 0) {
+        return Text_Language == 10 ? 1 : 2;
+    }
+    return 0;
+}
+
+void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
+    char filename[256];
+    CreditsEntry *credit;
+    CreditsEntry *previous;
+    NUFPAR *parser;
+    CreditsType *type;
+    f32 y;
+    i32 column;
+    i32 i;
+    CreditsSize = 0.0f;
+    Credits_Duration = 120.0f;
+    for (i = 0; i < 6; ++i) {
+        CreditsTypes[i].type = (u8)i;
+        CreditsTypes[i].colour[0] = CreditsTypes[i].default_colour[0];
+        CreditsTypes[i].colour[1] = CreditsTypes[i].default_colour[1];
+        CreditsTypes[i].colour[2] = CreditsTypes[i].default_colour[2];
+        CreditsTypes[i].colour[3] = CreditsTypes[i].default_colour[3];
+    }
+    NuStrCpy(filename, "stuff\\text\\");
+    NuStrCat(filename, Text_GetLanguagePath(Text_Language));
+    NuStrCat(filename, "_credits.txt");
+    g_unk00ad1a58 = (CreditsEntry *)GameBufferAlloc(buffer, end, 24000);
+    credit = g_unk00ad1a58;
+    g_unk00ad1a5c = 0;
+    previous = NULL;
+    if (credit == NULL) {
+        return;
+    }
+    parser = NuFParCreate(filename);
+    if (parser == NULL) {
+        return;
+    }
+    y = 0.0f;
+    column = 0;
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser)) {
+            i32 condition = CreditsCheckCondition(parser);
+            if (condition == 1 && NuFParGetWord(parser) == 0) {
+                condition = 2;
+            }
+            if (condition == 2) {
+                Unk_006511f0(parser->line_buf);
+            } else if (NuStrICmp(parser->word_buf, "duration") == 0) {
+                if (NuFParGetWord(parser) && Credits_Duration == 120.0) {
+                    f32 duration = NuAToF(parser->word_buf);
+                    if (duration > 0.0f) {
+                        Credits_Duration = duration;
+                    }
+                }
+            } else {
+                type = CreditsFindType(parser->word_buf);
+                if (type != NULL && NuFParGetWord(parser)) {
+                    if (NuStrICmp(parser->word_buf, "colour") == 0) {
+                        FUN_008f2cc0(parser, &type->colour[0], 255);
+                        FUN_008f2cc0(parser, &type->colour[1], 255);
+                        FUN_008f2cc0(parser, &type->colour[2], 255);
+                        FUN_008f2cc0(parser, &type->colour[3], 128);
+                    } else if (NuStrICmp(parser->word_buf, "scale") == 0) {
+                        type->scale = CreditsFabs(NuFParGetFloat(parser));
+                    } else if (g_unk00ad1a5c < 1000) {
+                        credit->type = type->type;
+                        if (previous != NULL && previous->type == 5 && (column >= 3 || credit->type != 5)) {
+                            column = 0;
+                            y = (f32)(y + CreditsTypes[5].scale / CreditsTypes[1].scale * (f64)0.2f);
+                        }
+                        switch (credit->type) {
+                            case 0:
+                                if (previous == NULL || previous->type != 1) {
+                                    y = (f32)(y + CreditsTypes[0].scale / CreditsTypes[1].scale * (f64)0.2f);
+                                }
+                                FUN_008f2db0(credit, parser->word_buf, 0.0f, y, type->scale, type->colour[0], type->colour[1],
+                                             type->colour[2], type->colour[3], 1, buffer, end);
+                                y = (f32)(y + CreditsTypes[0].scale / CreditsTypes[1].scale * (f64)0.2f);
+                                y = (f32)(y + (f64)0.1f);
+                                break;
+                            case 1:
+                                if (previous != NULL && previous->type != 0 && previous->type != 1) {
+                                    y = (f32)(y + CreditsTypes[1].scale / CreditsTypes[1].scale * (f64)0.2f);
+                                }
+                                FUN_008f2db0(credit, parser->word_buf, 0.0f, y, type->scale, type->colour[0], type->colour[1],
+                                             type->colour[2], type->colour[3], 1, buffer, end);
+                                y = (f32)(y + CreditsTypes[1].scale / CreditsTypes[1].scale * (f64)0.2f);
+                                credit->flags |= 1;
+                                break;
+                            case 2:
+                                FUN_008f2db0(credit, parser->word_buf, -0.015f, y, type->scale, type->colour[0], type->colour[1],
+                                             type->colour[2], type->colour[3], 9, buffer, end);
+                                break;
+                            case 3:
+                                FUN_008f2db0(credit, parser->word_buf, 0.015f, y, type->scale, type->colour[0], type->colour[1],
+                                             type->colour[2], type->colour[3], 3, buffer, end);
+                                y = (f32)(y + CreditsTypes[3].scale / CreditsTypes[1].scale * (f64)0.2f);
+                                break;
+                            case 4:
+                                FUN_008f2db0(credit, parser->word_buf, 0.0f, y, type->scale, type->colour[0], type->colour[1],
+                                             type->colour[2], type->colour[3], 1, buffer, end);
+                                y = (f32)(y + CreditsTypes[4].scale / CreditsTypes[1].scale * (f64)0.2f);
+                                break;
+                            case 5: {
+                                f32 x;
+                                i32 alignment;
+                                if (column == 0) {
+                                    if (CreditsThreeColumns != 0) {
+                                        x = -0.6f;
+                                        alignment = 1;
+                                    } else {
+                                        x = -0.85f;
+                                        alignment = 3;
+                                    }
+                                } else if (column == 1) {
+                                    x = 0.0f;
+                                    alignment = 1;
+                                } else if (CreditsThreeColumns != 0) {
+                                    x = 0.6f;
+                                    alignment = 1;
+                                } else {
+                                    x = 0.85f;
+                                    alignment = 9;
+                                }
+                                FUN_008f2db0(credit, parser->word_buf, x, y, type->scale, type->colour[0], type->colour[1], type->colour[2],
+                                             type->colour[3], alignment, buffer, end);
+                                ++column;
+                                break;
+                            }
+                        }
+                        previous = credit;
+                        ++credit;
+                        ++g_unk00ad1a5c;
+                    }
+                }
+            }
+        }
+        CreditsSize = (f32)(y + (f64)2.2f);
+    }
+    NuFParDestroy(parser);
+}

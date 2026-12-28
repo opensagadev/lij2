@@ -57,3 +57,10 @@ extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
     device->GetGammaRamp(0, ramp);
 }
+
+extern "C" void PCDeviceReleaseTexture(IDirect3DBaseTexture9 **texture) {
+    if (*texture != NULL) {
+        (*texture)->Release();
+        *texture = NULL;
+    }
+}
