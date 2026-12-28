@@ -3087,7 +3087,7 @@ extern int g_nuPadUnk0b03940;
 int g_unk0099f270 = -1;
 char *iop_image_name = "ioprp300.img";
 int nufile_lsn_allowed = 1;
-NuFileDevice_s *g_unk00e6bfb4 = (NuFileDevice_s *)&g_unk0099f4a0;
+extern NuFileDevice_s *g_unk00e6bfb4;
 char *rdp_multichar_tokens = rdp_default_multichar_tokens;
 int nuapi_padrec_buffersize = 5242880;
 int nuapi_min_delay = 20;

@@ -88,80 +88,80 @@ struct BoltCharData_s {
 
 struct BoltObj_s {
     u8 pad00[0x4c - 0x0];
-    u32 flags_1fc;             // 0x4c
-    BoltModel_s *model;        // 0x50
-    BoltCharData_s *char_data; // 0x54
+    u32 flags_1fc;      // 0x4c
+    BoltModel_s *model; // 0x50
+    BoltCharData_s *char_data;
     u8 pad58[0x68 - 0x58];
-    NUVEC velocity; // 0x68
-    u8 pad74[0x80 - 0x74];
-    NUVEC collision_position; // 0x80
-    u8 pad8c[0xac - 0x8c];
-    f32 collision_radius; // 0xac
+    NUVEC velocity;
+    u8 pad74[0xac - 0x74];
+    f32 collision_radius;
     u8 padb0[0x178 - 0xb0];
     NUVEC bbox_min; // 0x178
-    NUVEC bbox_max; // 0x184
+    NUVEC bbox_max;
     u8 pad190[0x1f8 - 0x190];
-    u32 flags_1f8; // 0x1f8
+    u32 flags_1f8;
     u8 pad1fc[0x21c - 0x1fc];
     f32 floor_height; // 0x21c
-    f32 f220;         // 0x220
+    f32 f220;
     u8 pad224[0x246 - 0x224];
-    u16 yaw; // 0x246
+    u16 yaw;
     u8 pad248[0x24c - 0x248];
-    u8 player_index; // 0x24c
+    u8 player_index;
     u8 pad24d[0x254 - 0x24d];
-    u8 model_draw_result; // 0x254
+    u8 model_draw_result;
     u8 pad255[0x257 - 0x255];
-    u8 dead; // 0x257
+    u8 dead;
     u8 pad258[0x964 - 0x258];
-    f32 f964; // 0x964
+    f32 f964;
     u8 pad968[0x9d0 - 0x968];
-    u16 context_animation; // 0x9d0
+    u16 context_animation;
     u8 pad9d2[0x9db - 0x9d2];
-    u8 character_context; // 0x9db
+    u8 character_context;
     u8 pad9dc[0xb2c - 0x9dc];
-    NUVEC hand_position; // 0xb2c
+    NUVEC hand_position;
     u8 padb38[0xb98 - 0xb38];
-    NUMTX locator_matrices[16]; // 0xb98
+    NUMTX locator_matrices[16];
     u8 padf98[0x1108 - 0xf98];
     NUVEC attack_target_position; // 0x1108
-    NUVEC attack_target_velocity; // 0x1114
+    NUVEC attack_target_velocity;
     u8 pad1120[0x1158 - 0x1120];
-    struct BoltObj_s *parent; // 0x1158
+    struct BoltObj_s *parent;
     u8 pad115c[0x1160 - 0x115c];
-    struct BoltObj_s *f1160; // 0x1160
+    struct BoltObj_s *f1160;
     u8 pad1164[0x11f4 - 0x1164];
-    f32 hit_cooldown[5]; // 0x11f4
+    f32 hit_cooldown[5];
     u8 pad1208[0x130c - 0x1208];
     u32 flags_130c; // 0x130c
-    u32 flags_1310; // 0x1310
+    u32 flags_1310;
     u8 pad1314[0x131b - 0x1314];
-    u8 shot_flags; // 0x131b
+    u8 shot_flags;
     u8 pad131c[0x1329 - 0x131c];
-    i8 item_ix; // 0x1329
+    i8 item_ix;
     u8 pad132a[0x1364 - 0x132a];
-    NUVEC script_target_position;          // 0x1364
-    NUVEC previous_script_target_position; // 0x1370
+    NUVEC script_target_position; // 0x1364
+    NUVEC previous_script_target_position;
     u8 pad137c[0x13b8 - 0x137c];
-    struct BoltObj_s *aim_target; // 0x13b8
+    struct BoltObj_s *aim_target;
     u8 pad13bc[0x140c - 0x13bc];
     u32 portal_flags; // 0x140c
-    u32 flags_1410;   // 0x1410
+    u32 flags_1410;
     u8 pad1414[0x1420 - 0x1414];
-    u8 use_action; // 0x1420
+    u8 use_action;
     u8 pad1421[0x1464 - 0x1421];
-    NUVEC facing_direction; // 0x1464
+    NUVEC facing_direction;
     u8 pad1470[0x1548 - 0x1470];
-    f32 reflection_height; // 0x1548
+    f32 reflection_height;
     u8 pad154c[0x159e - 0x154c];
     u16 shadow_pitch; // 0x159e
-    u16 shadow_roll;  // 0x15a0
+    u16 shadow_roll;
     u8 pad15a2[0x15bc - 0x15a2];
-    i16 level_object_index; // 0x15bc
+    i16 level_object_index;
     u8 pad15be[0x15c2 - 0x15be];
-    u8 movement_mode;      // 0x15c2
-    u8 reflection_enabled; // 0x15c3
-    u8 pad15c4[0x212c - 0x15c4];
+    u8 movement_mode; // 0x15c2
+    u8 reflection_enabled;
+    u8 pad15c4[0x1ff0 - 0x15c4];
+    NUVEC collision_position;
+    u8 pad1ffc[0x212c - 0x1ffc];
     f32 bounds_radius;      // 0x212c
     f32 bounds_half_height; // 0x2130
 };

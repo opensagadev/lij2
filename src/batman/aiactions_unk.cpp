@@ -4116,7 +4116,6 @@ static f32 Condition_EitherPlayerOnLedge(AISYS_s *sys, AISCRIPTPROCESS_s *proces
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 
 // parked (no annotation, does not compile): LEGOBATMAN 0x0044cfb0
-// does not compile yet: C2143: syntax error : missing ';' before '*'
 
 static f32 Condition_PrefersBrawling(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     if (packet != NULL && packet->owner != NULL) {

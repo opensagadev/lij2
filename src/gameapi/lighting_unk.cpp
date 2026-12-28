@@ -167,11 +167,7 @@ f32 g_unk008515b0 = 20.0f;
 f32 g_unk009657e0 = 1.0f;
 f32 g_unk009657e4 = 1.0f;
 nuvec_s PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
-NUVEC g_unk00eca74c[3] = {
-    {-1.0f, 0.0f, 0.0f},
-    {0.0f, 1.0f, 1.0f},
-    {0.0f, 0.0f, -1.0f},
-};
+extern NUVEC g_unk00eca74c[3];
 nuvec_s PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
 i32 g_unk0096583c = 1;
 i32 g_unk00965840 = 1;

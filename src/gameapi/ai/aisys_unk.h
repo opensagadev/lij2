@@ -222,28 +222,31 @@ struct AIPACKET_s;
 // What GameObject_s starts with (saga-pc APIOBJECT).
 // Tag kept as tools/unchecked.tsv knows it.
 struct Unk_AIPacketObj { // size 0x278
-    GameObject_s *obj;   // 0x00
-    u8 pad04[0xc - 0x4];
+    GameObject_s *obj;   // 0x58, model id (i16) first
+    struct Unk_GameObject54 *character;
+    u8 pad08[0xc - 0x8];
     struct AIPACKET_s *ai; // 0x0c
     f32 collision_radius;  // 0x10
-    nuvec_s position;      // 0x14
-    u8 pad20[0x58 - 0x20];
-    struct AICHARMODEL_s *character_model; // 0x58, model id (i16) first
-    struct Unk_GameObject54 *character;    // 0x5c
-    u8 pad60[0x6f - 0x60];
-    u8 object_id; // 0x6f, line-of-sight index
+    nuvec_s position;
+    u8 pad20[0x44 - 0x20]; // 0x1d4
+    f32 respawn_timer;
+    u8 pad48[0x58 - 0x48];
+    struct AICHARMODEL_s *character_model;
+    u8 pad5c[0x6e - 0x5c];
+    u8 dead;
+    u8 object_id;
     u8 pad70[0x88 - 0x70];
-    nuvec_s collision_position; // 0x88
+    nuvec_s collision_position;
     u8 pad94[0x180 - 0x94];
     nuvec_s collision_min; // 0x180
-    nuvec_s collision_max; // 0x18c
+    nuvec_s collision_max;
     u8 pad198[0x1bc - 0x198];
-    nuvec_s last_safe_position; // 0x1bc
+    nuvec_s last_safe_position;
     u8 pad1c8[0x1d4 - 0x1c8];
-    nuvec_s respawn_position; // 0x1d4
-    f32 respawn_timer;        // 0x1e0
+    nuvec_s respawn_position;
+    u8 pad1e0[0x1e4 - 0x1e0]; // 0x1e0
     f32 bounds_radius;        // 0x1e4
-    f32 bounds_half_height;   // 0x1e8
+    f32 bounds_half_height;
     u8 pad1ec[0x1f0 - 0x1ec];
     unsigned __int64 collision_identity_mask; // 0x1f0
     unsigned __int64 collision_contact_mask;  // 0x1f8
@@ -259,21 +262,19 @@ struct Unk_AIPacketObj { // size 0x278
     };
 
     u8 pad208[0x214 - 0x208];
-    nuhspecial_s collision_special; // 0x214
+    nuhspecial_s collision_special;
     u8 pad220[0x238 - 0x220];
-    f32 view_distance;           // 0x238
-    f32 hear_distance;           // 0x23c
-    f32 max_view_height;         // 0x240
-    f32 min_view_height;         // 0x244
-    f32 ai_visibility_extension; // 0x248
+    f32 view_distance;   // 0x238
+    f32 hear_distance;   // 0x23c
+    f32 max_view_height; // 0x240
+    f32 min_view_height; // 0x244
+    f32 ai_visibility_extension;
     u8 pad24c[0x252 - 0x24c];
     i16 supporting_platform_id; // 0x252
-    i8 locator_name_index;      // 0x254, Action_SetLocator "indexed" suffix (-1: none)
-    u8 pad255[0x25f - 0x255];
-    u8 dead; // 0x25f
-    u8 pad260[0x266 - 0x260];
-    u16 collision_priority;          // 0x266
-    u16 resolved_collision_priority; // 0x268
+    i8 locator_name_index;
+    u8 pad255[0x266 - 0x255];
+    u16 collision_priority; // 0x266
+    u16 resolved_collision_priority;
     u8 pad26a[0x26c - 0x26a];
     APIOBJECT_s *collision_link;               // 0x26c
     unsigned __int64 collision_exclusion_mask; // 0x270

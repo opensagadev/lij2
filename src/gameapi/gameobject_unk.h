@@ -110,10 +110,10 @@ struct GameObjectLight_s {
 };
 
 struct GameObject_s {
-    GameObject_s *objptr;       // 0x00, AddGameObject: itself
-    struct Unk_GameObject4 *p4; // 0x04, AddGameObject: &process290
+    GameObject_s *objptr; // 0x00, AddGameObject: itself
+    struct Unk_GameObject4 *p4;
     u8 pad08[0x42 - 0x8];
-    i16 requested_anim; // 0x42, anim packet: animation to play
+    i16 requested_anim;
     u8 pad44[0x48 - 0x44];
     u32 flags1f8; // 0x48
 
@@ -133,15 +133,21 @@ struct GameObject_s {
         u8 b1fc; // 0x1fc low byte; bit 7 = active player (PlayerIdToGameObj)
     };
 
-    Unk_GameObject50 *p50; // 0x50
+    Unk_GameObject50 *p50;
     u8 pad54[0x58 - 0x54];
-    u16 yaw58;                 // 0x58, Action_SetCurrentSpeed rotates velocity by it
-    i16 facing_angle;          // 0x5a
-    nuvec_s position;          // 0x5c
-    nuvec_s velocity;          // 0x68
-    nuvec_s previous_velocity; // 0x74, GameObjectOrigin: times FRAMETIME
-    u8 pad80[0x1fd0 - 0x80];
-    Unk_GameObject54 *p54; // 0x1fd0
+    u16 yaw58;        // 0x58, Action_SetCurrentSpeed rotates velocity by it
+    i16 facing_angle; // 0x5a
+    nuvec_s position; // 0x5c
+    nuvec_s velocity; // 0x68
+    nuvec_s previous_velocity;
+    u8 pad80[0x1730 - 0x80];
+    Unk_GameObject112c *p112c;
+    u8 pad1734[0x1768 - 0x1734];
+    GameObject_s *p1158;
+    u8 pad176c[0x1ec8 - 0x176c];
+    i16 character_id;
+    u8 pad1eca[0x1fd0 - 0x1eca];
+    Unk_GameObject54 *p54;
     u8 pad1fd4[0x1ff0 - 0x1fd4];
     nuvec_s v80;          // 0x1ff0
     nuvec_s v8c;          // 0x1ffc, SnapToOrigin: copy of v80
@@ -150,7 +156,7 @@ struct GameObject_s {
     f32 scale;            // 0x2018
     f32 collision_radius; // 0x201c, ScaleGameObject
     f32 collision_height; // 0x2020, ScaleGameObject
-    f32 scaled_height;    // 0x2024, ScaleGameObject
+    f32 scaled_height;
     u8 pad2028[0x20e8 - 0x2028];
     // GameObjectOrigin: v80 -/+ radius and height, then the three points below
     // (saga names).
@@ -161,39 +167,39 @@ struct GameObject_s {
     nuvec_s collision_origin;   // 0x2118
     nuvec_s last_safe_position; // 0x2124, SetToLastSafePos
     nuvec_s v1c0;               // 0x2130, UpdateLastSafePosition: copy of position
-    nuvec_s respawn_position;   // 0x213c, SnapCreaturePos (saga respawn_position)
+    nuvec_s respawn_position;
     u8 pad2148[0x214c - 0x2148];
     f32 radius; // 0x214c, PartyMemberInWay: sphere radius - 0.125
-    f32 height; // 0x2150, GameObjectDimensions
+    f32 height;
     u8 pad2154[0x2158 - 0x2154];
     unsigned __int64 collide_mask; // 0x2158, CollidingWithObject: what I am
-    unsigned __int64 collide_with; // 0x2160, CollidingWithObject: what I touch
+    unsigned __int64 collide_with;
     u8 pad2168[0x2185 - 0x2168];
-    i8 b24f; // 0x2185, 9 = in swamp (Condition_InSwamp)
+    i8 b24f;
     u8 pad2186[0x218c - 0x2186];
-    f32 f21c;                          // 0x218c, AddGameObject: 2000000
-    f32 f220;                          // 0x2190, AddGameObject: 2000000
-    f32 f224;                          // 0x2194, AddGameObject: 2000000
-    f32 velocity_magnitude;            // 0x2198, APIObjectVelocities
-    f32 horizontal_velocity_magnitude; // 0x219c, APIObjectVelocities
+    f32 f21c;               // 0x218c, AddGameObject: 2000000
+    f32 f220;               // 0x2190, AddGameObject: 2000000
+    f32 f224;               // 0x2194, AddGameObject: 2000000
+    f32 velocity_magnitude; // 0x2198, APIObjectVelocities
+    f32 horizontal_velocity_magnitude;
     u8 pad21a0[0x21b6 - 0x21a0];
-    u16 u246; // 0x21b6, MovingBackwards: facing compared with pad input
+    u16 u246;
     u8 pad21b8[0x21ba - 0x21b8];
     i16 supporting_platform_id; // 0x21ba, UpdateLastSafePosition (saga name)
     char b24c;                  // 0x21bc
-    i8 b24d;                    // 0x21bd, AISysGetCharacterPathPos last argument
+    i8 b24d;
     u8 pad21be[0x21c0 - 0x21be];
-    i8 b250;    // 0x21c0, AddGameObject: -1
-    i8 surface; // 0x21c1, SurfaceTypes index (Hub_CanStartMenu)
+    i8 b250; // 0x21c0, AddGameObject: -1
+    i8 surface;
     u8 pad21c2[0x21c4 - 0x21c2];
-    u8 b254; // 0x21c4, Action_FollowDirection: drawn (fire only if set)
+    u8 b254;
     u8 pad21c5[0x21c7 - 0x21c5];
     char b257; // 0x21c7
     u8 b258;   // 0x21c8, GameObjectDimensions
-    u8 b259;   // 0x21c9, object index (bit in collide_mask)
+    u8 b259;
     u8 pad21ca[0x21e0 - 0x21ca];
-    unsigned __int64 mask270;   // 0x21e0, bit per object (RemoveGameObject)
-    unsigned __int64 area_mask; // 0x21e8, bit per AI trigger area
+    unsigned __int64 mask270; // 0x21e0, bit per object (RemoveGameObject)
+    unsigned __int64 area_mask;
     u8 pad21f0[0x2200 - 0x21f0];
 
     union {
@@ -209,20 +215,20 @@ struct GameObject_s {
         };
     };
 
-    u8 b3c8; // 0x2338
+    u8 b3c8;
     u8 pad2339[0x233c - 0x2339];
-    u8 b3cc;               // 0x233c, Action_UpdatePathInfo reset_route: 0xff
-    u8 b3cd;               // 0x233d, Action_UpdatePathInfo reset_route: 0
-    u8 b3ce;               // 0x233e
-    u8 goal_speed_mode;    // 0x233f, its packet's goal_speed_mode
-    u8 control_rotational; // 0x2340, Action_SetControlSystem
+    u8 b3cc;            // 0x233c, Action_UpdatePathInfo reset_route: 0xff
+    u8 b3cd;            // 0x233d, Action_UpdatePathInfo reset_route: 0
+    u8 b3ce;            // 0x233e
+    u8 goal_speed_mode; // 0x233f, its packet's goal_speed_mode
+    u8 control_rotational;
     u8 pad2341[0x2366 - 0x2341];
-    u16 path_flags3f6; // 0x2366, bit 0: on path (SnapToOrigin clears)
+    u16 path_flags3f6;
     u8 pad2368[0x2388 - 0x2368];
-    u32 u418; // 0x2388, ResetPlayerAI: 0
+    u32 u418;
     u8 pad238c[0x2394 - 0x238c];
     void *p424; // 0x2394, ResetPlayerAI: NULL
-    void *p428; // 0x2398, ResetPlayerAI: NULL
+    void *p428;
     u8 pad239c[0x23ec - 0x239c];
     nuvec_s *look_target; // 0x23ec, AI look target (process290 + 0x1ec)
 
@@ -254,44 +260,44 @@ struct GameObject_s {
     u8 pad23f4[0x23f8 - 0x23f4];
     f32 move_range;   // 0x23f8
     u32 capabilities; // 0x23fc, Action_SetCapability
-    u32 u490;         // 0x2400, ResetPlayerAI: 0
+    u32 u490;
     u8 pad2404[0x27e0 - 0x2404];
     SOCKPOSITION_s sock_position; // 0x27e0, ComplexSockPosition out
     nuvec_s contact_position;     // 0x2818
     nuvec_s contact_normal;       // 0x2824
     i8 contact_material[4];       // 0x2830
-    i32 contact_platform;         // 0x2834, TerrainPlatId
+    i32 contact_platform;
     u8 pad2838[0x28bc - 0x2838];
     f32 f94c; // 0x28bc
-    f32 f950; // 0x28c0, GameObjectOrigin: terrain origin y for one context
+    f32 f950;
     u8 pad28c4[0x28c8 - 0x28c4];
-    nuvec_s v958; // 0x28c8, GameObjectOrigin: terrain origin for one context
+    nuvec_s v958;
     u8 pad28d4[0x28f8 - 0x28d4];
     f32 f988; // 0x28f8
-    f32 f98c; // 0x28fc
+    f32 f98c;
     u8 pad2900[0x2908 - 0x2900];
-    f32 f998; // 0x2908
+    f32 f998;
     u8 pad290c[0x2918 - 0x290c];
     GameObject_s *force_target;    // 0x2918
     BlowupTarget_s *blowup_target; // 0x291c
     void *p9b0;                    // 0x2920, Action_ThrowDetonator clears
-    void *p9b4;                    // 0x2924
+    void *p9b4;
     u8 pad2928[0x292c - 0x2928];
-    struct TECHNO_s *techno; // 0x292c
+    struct TECHNO_s *techno;
     u8 pad2930[0x2940 - 0x2930];
     i16 s9d0; // 0x2940
-    i16 s9d2; // 0x2942
+    i16 s9d2;
     u8 pad2944[0x2948 - 0x2944];
-    u8 b9d8;   // 0x2948
-    u8 b9d9;   // 0x2949
-    u8 b9da;   // 0x294a
-    char b9db; // 0x294b
+    u8 b9d8; // 0x2948
+    u8 b9d9; // 0x2949
+    u8 b9da; // 0x294a
+    char b9db;
     u8 pad294c[0x294d - 0x294c];
     u8 b9dd;           // 0x294d, GameObjectOrigin: 5 with context 0x960494 = use v958
     char special_move; // 0x294e, -1 = none
     u8 b9df;           // 0x294f
     u8 b9e0;           // 0x2950
-    u8 b9e1;           // 0x2951
+    u8 b9e1;
     u8 pad2952[0x2954 - 0x2952];
 
     union {
@@ -309,111 +315,108 @@ struct GameObject_s {
     u8 tag_disabled : 1;
     u8 b9ed_hi : 6;
     u8 pad295e[0x2964 - 0x295e];
-    SOCKROT_s sock_angles; // 0x2964, ComplexSockAngles out
+    SOCKROT_s sock_angles;
     u8 pad2968[0x2aa8 - 0x2968];
-    unsigned __int64 carried_item_flags; // 0x2aa8, PlayerItems_GetAllCarriedItemFlags
+    unsigned __int64 carried_item_flags;
     u8 pad2ab0[0x2ab8 - 0x2ab0];
-    unsigned __int64 ub48; // 0x2ab8, Condition_GotGun
+    unsigned __int64 ub48;
     u8 pad2ac0[0x2af8 - 0x2ac0];
-    struct SCOREMULTIPLIER_s *score_multiplier; // 0x2af8
+    struct SCOREMULTIPLIER_s *score_multiplier;
     u8 pad2afc[0x2b08 - 0x2afc];
 
     struct {
         f32 m[16];
-    } locator_mtx[21]; // 0x2b08
+    } locator_mtx[21];
 
     u8 pad3048[0x306c - 0x3048];
-    nuvec_s last_safe_camera_position; // 0x306c, UpdateLastSafePosition
-    u8 pad3078[0x309c - 0x3078];
-    Unk_GameObject112c *p112c; // 0x309c
-    u8 pad30a0[0x30b4 - 0x30a0];
-    struct Unk_GameObject1144 *p1144; // 0x30b4, byte 0x14 bit 2: Player_HasDeflectBolts
+    nuvec_s last_safe_camera_position;
+    u8 pad3078[0x30b4 - 0x3078];
+    struct Unk_GameObject1144 *p1144;
     u8 pad30b8[0x30bc - 0x30b8];
     struct TORPEDOPACKET_s *torpedo; // 0x30bc
-    GameObject_s *target1150;        // 0x30c0, TargetGameObject: kept only as fallback
-    u8 pad30c4[0x30c8 - 0x30c4];
-    GameObject_s *p1158;           // 0x30c8
+    GameObject_s *target1150;
+    u8 pad30c4[0x30cc - 0x30c4];   // 0x30c8
     GameObject_s *last_takeover;   // 0x30cc, Action_TakeOver "last"
     GameObject_s *coupled_trailer; // 0x30d0, Action_UncoupleVehicles
-    i32 i1164;                     // 0x30d4, TargetGameObject: 1 or 2 = skip coupled vehicles
+    i32 i1164;
     u8 pad30d8[0x3120 - 0x30d8];
-    i32 i11b0; // 0x3120
+    i32 i11b0;
     u8 pad3124[0x312c - 0x3124];
     i32 i11bc; // 0x312c
     f32 f11c0; // 0x3130
-    f32 f11c4; // 0x3134
+    f32 f11c4;
     u8 pad3138[0x313c - 0x3138];
-    f32 f11cc;             // 0x313c
-    f32 f11d0;             // 0x3140
-    f32 f11d4;             // 0x3144
-    f32 weapon_scale;      // 0x3148
-    f32 weapon_scale_rate; // 0x314c
+    f32 f11cc;        // 0x313c
+    f32 f11d0;        // 0x3140
+    f32 f11d4;        // 0x3144
+    f32 weapon_scale; // 0x3148
+    f32 weapon_scale_rate;
     u8 pad3150[0x3160 - 0x3150];
-    f32 f11f0; // 0x3160
+    f32 f11f0;
     u8 pad3164[0x3174 - 0x3164];
     f32 f1204; // 0x3174
     f32 f1208; // 0x3178
-    f32 f120c; // 0x317c, PauseGame clears
+    f32 f120c;
     u8 pad3180[0x3194 - 0x3180];
     f32 terrain_origin_floor_offset; // 0x3194, GameObjectOrigin (saga name)
     f32 f1228;                       // 0x3198
-    f32 fall_recovery_timer;         // 0x319c, UpdateLastSafePosition (saga name)
+    f32 fall_recovery_timer;
     u8 pad31a0[0x31a4 - 0x31a0];
     f32 f1234; // 0x31a4, PauseGame sets the toggle hold time
     f32 f1238; // 0x31a8, UpdateLastSafePosition: camera copy needs <= 0
-    f32 f123c; // 0x31ac
+    f32 f123c;
     u8 pad31b0[0x31b4 - 0x31b0];
-    f32 fall_hover_height; // 0x31b4, UpdateLastSafePosition (saga name)
+    f32 fall_hover_height;
     u8 pad31b8[0x31c0 - 0x31b8];
     f32 f1250; // 0x31c0
-    f32 f1254; // 0x31c4, Action_SetCurrentSpeed sets 1 for RUN
+    f32 f1254;
     u8 pad31c8[0x31d4 - 0x31c8];
-    f32 f1264; // 0x31d4
+    f32 f1264;
     u8 pad31d8[0x31e0 - 0x31d8];
-    f32 f1270;        // 0x31e0
-    f32 f1274;        // 0x31e4
-    f32 powerup_time; // 0x31e8, > 0 grants every Player_Has* power
+    f32 f1270; // 0x31e0
+    f32 f1274; // 0x31e4
+    f32 powerup_time;
     u8 pad31ec[0x31fc - 0x31ec];
-    nuvec_s reset_velocity;      // 0x31fc, SnapCreaturePos: v000, then velocity
-    i32 dynamic_light_id;        // 0x3208
-    GameObjectLight_s lights[2]; // 0x320c
+    nuvec_s reset_velocity; // 0x31fc, SnapCreaturePos: v000, then velocity
+    i32 dynamic_light_id;   // 0x3208
+    GameObjectLight_s lights[2];
     u8 pad3264[0x326c - 0x3264];
-    i16 s12fc; // 0x326c
+    i16 s12fc;
     u8 pad326e[0x3270 - 0x326e];
     i16 s1300; // 0x3270
-    i16 s1302; // 0x3272
+    i16 s1302;
     u8 pad3274[0x327a - 0x3274];
     u16 looping_sfx; // 0x327a
     u32 flags130c;   // 0x327c
-    u32 flags1310;   // 0x3280
+    u32 flags1310;
     u8 pad3284[0x328c - 0x3284];
-    u8 b131c;              // 0x328c
-    u8 weapon_scale_state; // 0x328d
+    u8 b131c; // 0x328c
+    u8 weapon_scale_state;
     u8 pad328e[0x3291 - 0x328e];
     u8 shield_hitpoints; // 0x3291
-    u8 shield_state;     // 0x3292, ResetAIOverrideCharacter: 4
+    u8 shield_state;
     u8 pad3293[0x329b - 0x3293];
-    u8 b132b; // 0x329b
+    u8 b132b;
     u8 pad329c[0x32cc - 0x329c];
-    f32 f135c; // 0x32cc
+    f32 f135c;
     u8 pad32d0[0x32d4 - 0x32d0];
-    nuvec_s aim_target; // 0x32d4, EngageBlowup
+    nuvec_s aim_target;
     u8 pad32e0[0x32ec - 0x32e0];
-    void *movement_spline; // 0x32ec
+    void *movement_spline;
     u8 pad32f0[0x32f3 - 0x32f0];
-    u8 movement_spline_finished; // 0x32f3
+    u8 movement_spline_finished;
     u8 pad32f4[0x3328 - 0x32f4];
     GameObject_s *fire_target13b8; // 0x3328, Action_FollowDirection
-    GameObject_s *takeover_target; // 0x332c
+    GameObject_s *takeover_target;
     u8 pad3330[0x3338 - 0x3330];
     unsigned __int64 mask13c8;  // 0x3338, bit per object (RemoveGameObject)
     unsigned __int64 mask13d0;  // 0x3340, bit per object (RemoveGameObject)
     GameObject_s *alert_target; // 0x3348, Action_SetSide clears
     f32 alert_target_timer;     // 0x334c
-    f32 current_speed_mul;      // 0x3350
+    f32 current_speed_mul;
     u8 pad3354[0x335c - 0x3354];
-    f32 run_speed_override;  // 0x335c, Action_SetRunSpeed (1e9 = none)
-    f32 walk_speed_override; // 0x3360
+    f32 run_speed_override; // 0x335c, Action_SetRunSpeed (1e9 = none)
+    f32 walk_speed_override;
     u8 pad3364[0x3370 - 0x3364];
     f32 f1400;               // 0x3370, PauseGame clears
     f32 max_y_rot_seek;      // 0x3374
@@ -611,9 +614,9 @@ struct GameObject_s {
 
     u32 u1428;               // 0x3398
     u32 invulnerable_except; // 0x339c, Action_SetInvulnerable hit-type mask
-    u32 flags1430;           // 0x33a0
+    u32 flags1430;
     u8 pad33a4[0x33ac - 0x33a4];
-    struct AILOCATOR_s *doomed_escape_locator; // 0x33ac
+    struct AILOCATOR_s *doomed_escape_locator;
     u8 pad33b0[0x3494 - 0x33b0];
     f32 bottom1524;        // 0x3494, GetTopBot
     f32 top1528;           // 0x3498, GetTopBot
@@ -621,57 +624,55 @@ struct GameObject_s {
     f32 f1530;             // 0x34a0
     f32 f1534;             // 0x34a4
     f32 collision_y_scale; // 0x34a8, GetTopBot
-    f32 f153c;             // 0x34ac, ResetAIOverrideCharacter: 0
+    f32 f153c;
     u8 pad34b0[0x34b4 - 0x34b0];
-    f32 f1544;           // 0x34b4, ResetAIOverrideCharacter: 0
-    f32 f1548;           // 0x34b8, AddGameObject: 2000000
-    f32 flicker_time;    // 0x34bc
-    f32 camera_distance; // 0x34c0, GameObjectToCameraDistances
+    f32 f1544;        // 0x34b4, ResetAIOverrideCharacter: 0
+    f32 f1548;        // 0x34b8, AddGameObject: 2000000
+    f32 flicker_time; // 0x34bc
+    f32 camera_distance;
     u8 pad34c4[0x34cc - 0x34c4];
-    f32 hover_height_override; // 0x34cc
+    f32 hover_height_override;
     u8 pad34d0[0x34d8 - 0x34d0];
-    f32 anim_speed_mul; // 0x34d8
+    f32 anim_speed_mul;
     u8 pad34dc[0x34e4 - 0x34dc];
-    void *hat; // 0x34e4, LoseHat clears it
+    void *hat;
     u8 pad34e8[0x34ec - 0x34e8];
     CABLE_s *cable157c; // 0x34ec
     u32 flags1580;      // 0x34f0, 4 = can shoot off screen
-    u32 u1584;          // 0x34f4, AddGameObject: 1
-    u8 pad34f8[0x3520 - 0x34f8];
-    i16 character_id; // 0x3520
-    u8 pad3522[0x3526 - 0x3522];
-    i16 room;  // 0x3526, PortalGameObject
-    i16 s15b8; // 0x3528, platform id compared with LevSafePlatID
+    u32 u1584;
+    u8 pad34f8[0x3526 - 0x34f8];
+    i16 room; // 0x3526, PortalGameObject
+    i16 s15b8;
     u8 pad352a[0x352c - 0x352a];
-    i16 platform_id; // 0x352c, -1 = none (PlatOnOff index)
+    i16 platform_id;
     u8 pad352e[0x352f - 0x352e];
-    u8 dont_draw_frames; // 0x352f
+    u8 dont_draw_frames;
     u8 pad3530[0x3531 - 0x3530];
     u8 b15c1; // 0x3531, GameObjectDimensions
-    u8 b15c2; // 0x3532, AddGameObject: 2
+    u8 b15c2;
     u8 pad3533[0x3536 - 0x3533];
-    u8 hitpoints;  // 0x3536, max
-    i8 current_hp; // 0x3537
+    u8 hitpoints; // 0x3536, max
+    i8 current_hp;
     u8 pad3538[0x3539 - 0x3538];
     u8 attack_override; // 0x3539, Action_AttackOpponent
     u8 b15ca;           // 0x353a, ResetPlayerAI: 0
     u8 b15cb;           // 0x353b
-    u8 b15cc;           // 0x353c
+    u8 b15cc;
     u8 pad353d[0x353e - 0x353d];
     i16 safe_platform_id; // 0x353e, SetToLastSafePos: -1 = none
     u32 u15d0;            // 0x3540
-    f32 f15d4;            // 0x3544
+    f32 f15d4;
     u8 pad3548[0x3558 - 0x3548];
-    GameObject_s *opponent;      // 0x3558, Action_SetOpponent
-    GameObject_s *last_attacker; // 0x355c, Condition_BeenHitBy
+    GameObject_s *opponent; // 0x3558, Action_SetOpponent
+    GameObject_s *last_attacker;
     u8 pad3560[0x3578 - 0x3560];
-    nuvec_s saved_position; // 0x3578
+    nuvec_s saved_position;
     u8 pad3584[0x3588 - 0x3584];
     struct GIZFORCE_s *gizforce_target; // 0x3588
-    struct GIZDIG_s *dig;               // 0x358c
+    struct GIZDIG_s *dig;
     u8 pad3590[0x3598 - 0x3590];
     struct AITRIGGERSET_s *active_trigger_set; // 0x3598, Action_UseTriggerSet
-    i16 s162c;                                 // 0x359c
+    i16 s162c;
     u8 pad359e[0x35b8 - 0x359e];
 };
 

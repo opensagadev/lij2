@@ -1,0 +1,529 @@
+// from lb1 nu2api/nucore/nupad_gen.cpp
+
+#include "../nu3d/shader_alloc_unk.h"
+#include "../nufile/nufpar.h"
+#include "../nufile/nupsfile.h"
+#include "../numath/nufloat.h"
+#include "nuapi_unk.h"
+#include "nufile.h"
+#include "numem.h"
+#include "nupad.h"
+#include "nustring.h"
+#include "nuthread.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+// ids 1..0x3ff: saga's FILEINFO (file_info[id - 1])
+struct FILEBUFINFO;
+
+typedef struct fileinfo_s {
+    int handle;              // 0x00
+    __int64 pos;             // 0x08, read position
+    __int64 file_pos;        // 0x10
+    __int64 file_len;        // 0x18
+    __int64 buf_start;       // 0x20
+    int buf_len;             // 0x28
+    int use_buf;             // 0x2c
+    int unused;              // 0x30
+    int i34;                 // 0x34
+    int mode;                // 0x38
+    struct FILEBUFINFO *buf; // 0x3c
+} FILEINFO;
+
+struct FILEBUFINFO {
+    FILEINFO *file_info;
+    int time;
+    char data[0x400];
+};
+
+// ids 0x400..0x7ff
+struct NuFileUnk0afa0a8 {
+    int start;
+    int end;
+    int i8;
+    int ic;
+    int i10;
+};
+
+// ids 0x800..0xfff
+struct NuFileUnk0ae3f80 {
+    int *p0;
+    int i4;
+    __int64 i8;
+    __int64 i10;
+    int i18;
+    int i1c;
+    int i20;
+    volatile int i24; // is_used
+    int i28;
+    unsigned char pad[0x30 - 0x2c];
+};
+
+extern FILEINFO file_info[0x21];
+
+struct numemfile_s {
+    char *buffer;
+    char *end;
+    char *ptr;
+    i32 mode;
+    i32 used;
+};
+
+extern numemfile_s memfiles[20];
+extern NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20];
+
+struct NUFILEDEVICE {
+    int id;      // 0x0
+    int unit_id; // 0x4
+    int f08;
+    int f0c;
+    char separator; // 0x10
+    unsigned char pad11[3];
+    int f14;
+    int f18;
+    int f1c;
+    int f20;
+    unsigned char pad24[0x34 - 0x24];
+    char name[16];      // 0x34
+    int match_len;      // 0x44
+    int name_len;       // 0x48
+    char root[0x20];    // 0x4c
+    char desc[0x40];    // 0x6c
+    char app_dir[0x80]; // 0xac (saga cur_dir)
+    char sys_dir[0x80]; // 0x12c
+    char dll_dir[0x80]; // 0x1ac
+    int (*format_name_fn)(NUFILEDEVICE *device, char *dst, char *path,
+                          int size);             // 0x22c
+    int (*interrogate_fn)(NUFILEDEVICE *device); // 0x230
+};
+
+struct NuFileDevice_s;
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NUFILEDEVICE devices[16];
+extern int numdevices;
+extern NUFILEDEVICE enum_devices[16];
+extern int enum_numdevices;
+
+int NuFileEnumerateDevices(NUFILEDEVICE **result) {
+    int count = 0;
+    for (int index = 0; index < numdevices; ++index) {
+        if ((devices[index].interrogate_fn(&devices[index]) & 2) != 0) {
+            continue;
+        }
+        enum_devices[count] = devices[index];
+        ++count;
+    }
+    *result = enum_devices;
+    enum_numdevices = count;
+    return count;
+}
+
+int NuFileGetDevices(NUFILEDEVICE **result) {
+    if (result != NULL) {
+        *result = enum_devices;
+    }
+    return enum_numdevices;
+}
+
+int NuFileFormatName(char *dest, char *name, int capacity) {
+    return (*(NUFILEDEVICE **)&g_unk00e6bfb4)->format_name_fn((*(NUFILEDEVICE **)&g_unk00e6bfb4), dest, name, capacity);
+}
+
+int NuMemFileOpenSize(int file) {
+    file -= 0x400;
+    return ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].start;
+}
+
+void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
+
+struct NUDATOPENFILEINFO {
+    int dat_file; // 0x0
+    int info_idx; // 0x4
+    __int64 pos;  // 0x8
+};
+
+void *NuMemFileAddr(int file) {
+    return (void *)((NuFileUnk0afa0a8 *)memfiles)[file - 0x400].i8;
+}
+
+// Copies the directory part of path (up to the last '\\' or '/', inclusive)
+// into dest; returns its length.
+int NuFileExtractPath(char *dest, char *path) {
+    char *p;
+    char *q;
+    int len;
+
+    p = strrchr(path, '\\');
+    q = strrchr(path, '/');
+    if (q > p) {
+        p = q;
+    }
+    if (p != NULL) {
+        p++;
+    } else {
+        p = path;
+    }
+    len = p - path;
+    strncpy(dest, path, len);
+    dest[len] = '\0';
+    return len;
+}
+
+// Copies the file name of path without its extension into dest; returns its
+// length.
+int NuFileExtractFile(char *dest, char *path) {
+    char *start;
+    char *q;
+    char *end;
+    int len;
+
+    start = strrchr(path, '\\');
+    q = strrchr(path, '/');
+    if (q > start) {
+        start = q;
+    }
+    if (start != NULL) {
+        start++;
+    } else {
+        start = path;
+    }
+    end = strrchr(path, '.');
+    if (end == NULL) {
+        end = path + strlen(path);
+    }
+    len = end - start;
+    strncpy(dest, start, len);
+    dest[len] = '\0';
+    return len;
+}
+
+__int64 NuDatFilePos(int file) {
+    NuFileUnk0ae3f80 *info;
+
+    file -= 0x800;
+    info = g_nuFileUnk0ae3f80 + file;
+    return info->i10 - info->i8;
+}
+
+void NuDatFileClose(int file) {
+    NuFileUnk0ae3f80 *info;
+
+    file -= 0x800;
+    info = g_nuFileUnk0ae3f80 + file;
+    if (info->i20 >= 0) {
+        info->p0[info->i20 * 4 + 0xd] = -1;
+    }
+    info->i24 = 0;
+}
+
+int NuDatFileOpenSize(int file) {
+    NuFileUnk0ae3f80 *info;
+
+    file -= 0x800;
+    info = &g_nuFileUnk0ae3f80[file];
+    if (info->i28 != 0) {
+        return info->i1c;
+    }
+    return info->i18;
+}
+
+struct NUDATHDR;
+int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
+
+struct NUDATFILEINFO {
+    int i0;
+    int i4;
+    int len; // 0x8
+    int ic;
+};
+
+struct NUDFNODE {
+    short child_idx;   // 0x0
+    short sibling_idx; // 0x2
+    char *name;        // 0x4
+};
+
+struct NUDATHDR {
+    int version;
+    int file_count;
+    NUDATFILEINFO *file_info;        // 0x8
+    int tree_node_count;             // 0xc
+    NUDFNODE *file_tree;             // 0x10
+    int leaf_names_len;              // 0x14
+    char *leaf_names;                // 0x18
+    unsigned int *hash_idxs;         // 0x1c
+    int hash_count;                  // 0x20
+    int hashes_len;                  // 0x24
+    char *hashes;                    // 0x28
+    NUDATOPENFILEINFO open_files[8]; // 0x30
+    short unknown;                   // 0xb0
+    short mode;                      // 0xb2
+    int unknown2;                    // 0xb4
+    int unknown3;                    // 0xb8
+    char *name;                      // 0xbc
+};
+
+int NuFileStatus(int file) {
+    int _unused = 0;
+
+    if (file >= 0x400) {
+        return 0;
+    }
+    if (file >= 0x800) {
+        file -= 0x800;
+        NuFileUnk0ae3f80 *info = g_nuFileUnk0ae3f80 + file;
+        NUDATOPENFILEINFO *open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
+        return NuFileStatus(open_info->dat_file);
+    }
+    file -= 1;
+    return _unused;
+}
+
+int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
+
+extern int DontDoFileUpperCaseHack;
+
+void NuFileUpCase(NUFILEDEVICE *device, char *filepath) {
+    char separator;
+
+    if (device != NULL) {
+        separator = device->separator;
+    } else {
+        separator = '\\';
+    }
+
+    if (DontDoFileUpperCaseHack) {
+        for (; *filepath != '\0'; filepath++) {
+            if (*filepath == '\\' || *filepath == '/') {
+                *filepath = separator;
+            }
+        }
+    } else {
+        for (; *filepath != '\0'; filepath++) {
+            switch (*filepath) {
+                case 'a':
+                case 'b':
+                case 'c':
+                case 'd':
+                case 'e':
+                case 'f':
+                case 'g':
+                case 'h':
+                case 'i':
+                case 'j':
+                case 'k':
+                case 'l':
+                case 'm':
+                case 'n':
+                case 'o':
+                case 'p':
+                case 'q':
+                case 'r':
+                case 's':
+                case 't':
+                case 'u':
+                case 'v':
+                case 'w':
+                case 'x':
+                case 'y':
+                case 'z':
+                    *filepath -= 0x20;
+                    break;
+                case '/':
+                case '\\':
+                    *filepath = separator;
+                    break;
+            }
+        }
+    }
+}
+
+void NuFileReldirFix(NUFILEDEVICE *device, char *path) {
+    char *cursor;
+    char *inner;
+
+    cursor = inner = path;
+    while (*cursor != '\0') {
+        if (*cursor == device->separator && cursor[1] == '.' && cursor[2] == '.' && cursor[3] == device->separator) {
+            inner = cursor;
+            while (inner > path) {
+                inner--;
+                if (*inner == device->separator) {
+                    cursor += 3;
+                    break;
+                }
+                if (*inner == ':') {
+                    inner++;
+                    cursor += 4;
+                    break;
+                }
+            }
+        }
+        *inner = *cursor;
+        inner++;
+        cursor++;
+    }
+    *inner = '\0';
+}
+
+extern int datsys_offset;
+
+__int64 NuDatCalcPos(NUDATHDR *header, int index) {
+    __int64 pos = index;
+
+    if (header->version <= -2) {
+        pos <<= 8;
+    }
+    pos += datsys_offset;
+    return pos;
+}
+
+static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
+    NUDATOPENFILEINFO *open_file;
+
+    open_file = hdr->open_files + file_idx;
+    if (open_file->dat_file == 0) {
+        open_file->dat_file = NuFileOpenDF(hdr->name, hdr->mode, NULL, 0);
+        open_file->pos = 0;
+    }
+    return open_file->dat_file;
+}
+
+// Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
+typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
+
+typedef struct nufilepakhdr_s {
+    u32 type;
+    u32 item_count;
+    u32 file_size;
+    u32 checksum;
+    u32 flags;
+    u32 decrypted_checksum;
+} NUFILEPAKHDR;
+
+typedef struct nufilepakitemattr_s {
+    u32 required : 1;
+    u32 removed : 1;
+} NUFILEPAKITEMATTR;
+
+typedef struct nufilepakitem_s {
+    i32 name_offset;
+    i32 data_offset;
+    i32 size;
+    i32 alignment;
+    NUFILEPAKITEMATTR attr;
+    void *pre_move_fn;
+    void *post_move_fn;
+} NUFILEPAKITEM;
+
+extern i32 fpk_err;
+
+u32 NuFilePakGetSize(void *hdr_ptr) {
+    fpk_err = 0;
+    NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
+    return hdr->file_size;
+}
+
+void NuFilePakRelocate(void *hdr_ptr, void *dest) {
+    fpk_err = 0;
+    NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
+    NuMemCpy((unsigned char *)dest, (unsigned char *)hdr_ptr, hdr->file_size);
+}
+
+static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
+    switch (hdr->type) {
+        case 0x12345678:
+            return (NUFILEPAKITEM *)((char *)hdr + 0xc);
+        default:
+            return (NUFILEPAKITEM *)((char *)hdr + 0x14);
+        case 0x1234567a:
+            return (NUFILEPAKITEM *)(hdr + 1);
+    }
+}
+
+i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf) {
+    NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
+    NUFILEPAKITEM *items;
+    u32 i;
+
+    if (hdr->item_count == 0) {
+        return 0;
+    }
+    items = GetItems(hdr);
+    fpk_err = 0;
+    for (i = 0; i < hdr->item_count; i++) {
+        if (!items[i].attr.removed) {
+            if (items[i].attr.required) {
+                if (items[i].alignment != 0) {
+                    buf->addr = (buf->addr + items[i].alignment - 1) & ~(items[i].alignment - 1);
+                }
+                if (buf->addr != (u32)items[i].data_offset) {
+                    NuMemCpy(buf->u8_ptr, (unsigned char *)hdr + items[i].data_offset, items[i].size);
+                    items[i].data_offset = buf->addr - (u32)hdr;
+                }
+                buf->addr += items[i].size;
+            } else {
+                items[i].attr.removed = 1;
+            }
+        }
+    }
+    return 1;
+}
+
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size) {
+    NUFILEPAKHDR *hdr;
+    NUFILEPAKITEM *item;
+
+    fpk_err = 0;
+    hdr = (NUFILEPAKHDR *)hdr_ptr;
+    item_handle -= 1;
+    if (item_handle >= 0 && item_handle < hdr->item_count) {
+        item = GetItems(hdr);
+        item = &item[item_handle];
+        if (!item->attr.removed) {
+            if (addr != NULL) {
+                *addr = (void *)((char *)hdr_ptr + item->data_offset);
+            }
+            if (size != NULL) {
+                *size = item->size;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required) {
+    fpk_err = 0;
+    NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
+    --item_handle;
+    if (item_handle >= 0 && item_handle < hdr->item_count) {
+        NUFILEPAKITEM *items = GetItems(hdr);
+        items = &items[item_handle];
+        if (!items->attr.removed) {
+            items->attr.required = required;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int NuFileStatus(int file);
+
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NUFILEDEVICE enum_devices[16];
+extern NUFILEDEVICE devices[16];
+extern numemfile_s memfiles[20];
+extern int enum_numdevices;
+extern "C" unsigned char buffer[0x2000];
+extern int DontDoFileUpperCaseHack;
+extern int datsys_offset;
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NUFILEDEVICE enum_devices[16];
+extern NUFILEDEVICE devices[16];
+extern numemfile_s memfiles[20];
+extern int enum_numdevices;
+extern "C" unsigned char buffer[0x2000];
+extern int DontDoFileUpperCaseHack;
+extern int datsys_offset;

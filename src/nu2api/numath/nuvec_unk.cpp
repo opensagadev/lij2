@@ -1832,7 +1832,6 @@ i32 NuPlnLine(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out) {
     return 0;
 }
 
-// does not compile yet: C2039: 'normal' : is not a member of 'nuplane_s'
 // from saga-pc nu2api/numath_includes.cpp
 f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out) {
     NUVEC *pln;

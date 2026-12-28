@@ -1,0 +1,500 @@
+// from lb1 nu2api/nucore/nupad_gen.cpp
+
+#include "../nu3d/shader_alloc_unk.h"
+#include "../nufile/nufpar.h"
+#include "../nufile/nupsfile.h"
+#include "../numath/nufloat.h"
+#include "nuapi_unk.h"
+#include "nufile.h"
+#include "numem.h"
+#include "nupad.h"
+#include "nustring.h"
+#include "nuthread.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+f32 NuAToF(char *string);
+
+void NuStrCat(char *dst, const char *src);
+
+int NuStrCpy(char *dst, const char *src);
+
+char *NuStrChr(char *s, char c);
+
+int NuStrLen(const char *s);
+
+// ids 0x400..0x7ff
+struct NuFileUnk0afa0a8 {
+    int start;
+    int end;
+    int i8;
+    int ic;
+    int i10;
+};
+
+// ids 0x800..0xfff
+struct NuFileUnk0ae3f80 {
+    int *p0;
+    int i4;
+    __int64 i8;
+    __int64 i10;
+    int i18;
+    int i1c;
+    int i20;
+    volatile int i24; // is_used
+    int i28;
+    unsigned char pad[0x30 - 0x2c];
+};
+
+struct numemfile_s {
+    char *buffer;
+    char *end;
+    char *ptr;
+    i32 mode;
+    i32 used;
+};
+
+extern numemfile_s memfiles[20];
+extern NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20];
+
+__int64 NuMemFilePos(int id) {
+    if (id >= 0x800) {
+        NuFileUnk0ae3f80 *e = &g_nuFileUnk0ae3f80[id - 0x800];
+        return e->i10 - e->i8;
+    }
+    id -= 0x400;
+    return ((NuFileUnk0afa0a8 *)memfiles)[id].i8 - ((NuFileUnk0afa0a8 *)memfiles)[id].start;
+}
+
+void NuFileUnk00650540(int id) {
+    if (id >= 0x800) {
+        NuFileUnk0ae3f80 *e = &g_nuFileUnk0ae3f80[id - 0x800];
+        int i = e->i20;
+        if (i >= 0) {
+            e->p0[i * 4 + 0xd] = -1;
+        }
+        e->i24 = 0;
+        return;
+    }
+    ((NuFileUnk0afa0a8 *)memfiles)[id - 0x400].i10 = 0;
+}
+
+struct NUFILEDEVICE {
+    int id;      // 0x0
+    int unit_id; // 0x4
+    int f08;
+    int f0c;
+    char separator; // 0x10
+    unsigned char pad11[3];
+    int f14;
+    int f18;
+    int f1c;
+    int f20;
+    unsigned char pad24[0x34 - 0x24];
+    char name[16];      // 0x34
+    int match_len;      // 0x44
+    int name_len;       // 0x48
+    char root[0x20];    // 0x4c
+    char desc[0x40];    // 0x6c
+    char app_dir[0x80]; // 0xac (saga cur_dir)
+    char sys_dir[0x80]; // 0x12c
+    char dll_dir[0x80]; // 0x1ac
+    int (*format_name_fn)(NUFILEDEVICE *device, char *dst, char *path,
+                          int size);             // 0x22c
+    int (*interrogate_fn)(NUFILEDEVICE *device); // 0x230
+};
+
+struct NuFileDevice_s;
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NUFILEDEVICE devices[16];
+extern int numdevices;
+void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
+
+void NuFileGetCurrentDllPath(char *dest) {
+    NuStrCpy(dest, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->root);
+    NuStrCat(dest, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir);
+    NuFileUpCase((*(NUFILEDEVICE **)&g_unk00e6bfb4), dest + NuStrLen((*(NUFILEDEVICE **)&g_unk00e6bfb4)->root));
+}
+
+void NuFileSetCurrentDllDirectory(char *path) {
+    char *separator = "\\";
+    if (*path != '\0') {
+        NuStrCpy((*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir, path);
+        NuStrCat((*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir, separator);
+    } else {
+        (*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir[0] = '\0';
+    }
+}
+
+int NuFileExtractFilename(char *dest, char *path) {
+    char *start = strrchr(path, '\\');
+    char *slash = strrchr(path, '/');
+    if (slash > start) {
+        start = slash;
+    }
+    if (start != NULL) {
+        ++start;
+    } else {
+        start = path;
+    }
+    NuStrCpy(dest, start);
+    return NuStrLen(dest);
+}
+
+int NuFileExtractExt(char *dest, char *path) {
+    char *start = strrchr(path, '.');
+    if (start != NULL) {
+        ++start;
+    } else {
+        start = path;
+    }
+    NuStrCpy(dest, start);
+    return NuStrLen(dest);
+}
+
+NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
+    devices[numdevices] = *device;
+    NuStrCpy(devices[numdevices].app_dir, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->app_dir);
+    NuStrCpy(devices[numdevices].sys_dir, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->sys_dir);
+    NuStrCpy(devices[numdevices].dll_dir, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir);
+    ++numdevices;
+    return &devices[numdevices - 1];
+}
+
+extern "C" void NuFileGetAppDirectory(char *dest) {
+    NuStrCpy(dest, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->app_dir);
+}
+
+extern "C" void NuFileSetAppDirectory(char *path) {
+    int length;
+    char separator[2] = "\\";
+    if (*path != '\0') {
+        length = NuStrCpy((*(NUFILEDEVICE **)&g_unk00e6bfb4)->app_dir, path);
+        if (length != 0 && path[length - 1] != '\\' && path[length - 1] != '/') {
+            separator[0] = (*(NUFILEDEVICE **)&g_unk00e6bfb4)->separator;
+            NuStrCat((*(NUFILEDEVICE **)&g_unk00e6bfb4)->app_dir, separator);
+        }
+    } else {
+        (*(NUFILEDEVICE **)&g_unk00e6bfb4)->app_dir[0] = '\0';
+    }
+}
+
+#define NU_IS_UPPER(c) ((unsigned char)((c) - 'A') <= 'Z' - 'A' || (unsigned char)((c) + 0x40) <= 0x1f)
+
+// File extension table (saga nu2api/nufile/nufile.cpp, PC order).
+typedef struct fileextinfo_s {
+    char extension[13];
+    char type;
+    char platform;
+    char len;
+} FILEEXTINFO;
+
+extern FILEEXTINFO extensions[0x60];
+extern "C" int num_extensions;
+
+static int MatchExtension(char *extension, char *path_end, int path_len) {
+    while (*extension != '\0') {
+        --path_end;
+        if (path_len == 0) {
+            return 0;
+        }
+        char c = *path_end;
+        if (NU_IS_UPPER(c)) {
+            c += 0x20;
+        }
+        if (*extension != c) {
+            return 0;
+        }
+        ++extension;
+        --path_len;
+    }
+    return 1;
+}
+
+static void AddExtension(char *extension, int type, int platform) {
+    FILEEXTINFO *next = &extensions[num_extensions];
+    int len = NuStrLen(extension);
+    next->len = len;
+    char *ext = next->extension;
+    while (len != 0) {
+        len--;
+        *ext = extension[len];
+        ext++;
+    }
+    *ext = '\0';
+    next->type = type;
+    next->platform = platform;
+    num_extensions++;
+}
+
+static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
+    if (path_len == 0) {
+        path_len = NuStrLen(path);
+    }
+    char *path_end = path + path_len;
+    FILEEXTINFO *info = extensions;
+    while (info->extension[0] != '\0') {
+        if (MatchExtension(info->extension, path_end, path_len) != 0) {
+            return info;
+        }
+        ++info;
+    }
+    return 0;
+}
+
+extern "C" int NuFileExtGetType(char *path, int path_len) {
+    FILEEXTINFO *info = NuFileExtGetInfo(path, path_len);
+    if (info != 0) {
+        return info->type;
+    }
+    return -1;
+}
+
+extern "C" int NuFileExtConvert(char *dest, char *path) {
+    int path_len = NuStrCpy(dest, path);
+    FILEEXTINFO *source = NuFileExtGetInfo(path, path_len);
+    if (source != 0) {
+        int source_type = source->type;
+        if (source->platform == 4) {
+            return 1;
+        }
+        FILEEXTINFO *target;
+        for (target = extensions; target != 0; target++) {
+            if (target->platform == 4 && target->type == source_type) {
+                char *out = &dest[path_len - source->len];
+                char *ext = &target->extension[target->len - 1];
+                int i;
+                for (i = 0; i < target->len; i++) {
+                    *out++ = *ext--;
+                }
+                *out = '\0';
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern "C" int NuFileExtRemove(char *dest, char *path) {
+    int length = NuStrCpy(dest, path);
+    FILEEXTINFO *info = NuFileExtGetInfo(path, length);
+    if (info != 0) {
+        dest[length - info->len] = '\0';
+        return info->type;
+    }
+    return -1;
+}
+
+// Static: NuFParGetWordW keeps line_pos in a register across the store. So
+extern int old_line_pos;
+
+#define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
+
+#define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
+
+int NuFParGetWordW(NUFPAR *parser) {
+    unsigned short *line = (unsigned short *)parser->line_buf;
+    unsigned short *word = (unsigned short *)parser->word_buf;
+    int len = 0;
+    int in_quoted_text = 0;
+    unsigned short c;
+
+    old_line_pos = parser->line_pos;
+    while (line[CLAMP_WIDE_LINE(parser->line_pos)] != 0) {
+        c = line[parser->line_pos];
+        if (parser->separator_tokens != NULL && !in_quoted_text) {
+            if (NuStrChr((char *)parser->separator_tokens, c) != NULL) {
+                if (len == 0) {
+                    word[len] = c;
+                    len++;
+                    parser->line_pos++;
+                }
+                word[CLAMP_WIDE_WORD(len)] = '\0';
+                return len;
+            }
+        }
+        if (parser->separator_list != NULL && !in_quoted_text) {
+            if (NuStrChr((char *)parser->separator_list, c) != NULL) {
+                c = ' ';
+            }
+        }
+        switch (c & 0xff) {
+            case ' ':
+            case ',':
+            case '\t':
+                if (!in_quoted_text) {
+                    if (len != 0) {
+                        word[CLAMP_WIDE_WORD(len)] = '\0';
+                        return len;
+                    }
+                    break;
+                }
+            default:
+                if (c == '"') {
+                    if (in_quoted_text && line[parser->line_pos + 1] == '"') {
+                        word[CLAMP_WIDE_WORD(len)] = c;
+                        len++;
+                        parser->line_pos++;
+                    } else {
+                        in_quoted_text = 1 - in_quoted_text;
+                    }
+                } else {
+                    word[CLAMP_WIDE_WORD(len)] = c;
+                    len++;
+                }
+                break;
+        }
+        parser->line_pos++;
+    }
+    word[CLAMP_WIDE_WORD(len)] = '\0';
+    return len;
+}
+
+#define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
+
+#define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
+
+int NuFParGetWord(NUFPAR *parser) {
+    int len;
+    int in_quoted_text;
+    int found_quotes = 0;
+
+    if (parser->is_utf16) {
+        return NuFParGetWordW(parser);
+    }
+    len = 0;
+    in_quoted_text = 0;
+    old_line_pos = parser->line_pos;
+    while (parser->line_buf[CLAMP_LINE(parser->line_pos)] != 0) {
+        char c = parser->line_buf[parser->line_pos];
+
+        if (parser->separator_tokens != NULL && !in_quoted_text) {
+            if (NuStrChr((char *)parser->separator_tokens, c) != NULL) {
+                if (len == 0) {
+                    parser->word_buf[len] = c;
+                    len++;
+                    parser->line_pos++;
+                }
+                parser->word_buf[CLAMP_WORD(len)] = '\0';
+                return len;
+            }
+        }
+        if (parser->separator_list != NULL && !in_quoted_text) {
+            if (NuStrChr((char *)parser->separator_list, c) != NULL) {
+                c = ' ';
+            }
+        }
+        switch (c) {
+            case ' ':
+            case ',':
+            case '\t':
+                if (!in_quoted_text) {
+                    if (len != 0) {
+                        parser->word_buf[CLAMP_WORD(len)] = '\0';
+                        return len;
+                    }
+                    break;
+                }
+            default:
+                if (c == '"') {
+                    if (in_quoted_text && len == 0) {
+                        parser->word_buf[0] = ' ';
+                        len = 1;
+                    }
+                    in_quoted_text = 1 - in_quoted_text;
+                    found_quotes = 1;
+                } else {
+                    parser->word_buf[CLAMP_WORD(len)] = c;
+                    len++;
+                }
+                break;
+        }
+        parser->line_pos++;
+        if (found_quotes && in_quoted_text == 0 && len == 0) {
+            break;
+        }
+    }
+    parser->word_buf[CLAMP_WORD(len)] = '\0';
+    return len;
+}
+
+void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
+
+// Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
+typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
+
+typedef struct nufilepakhdr_s {
+    u32 type;
+    u32 item_count;
+    u32 file_size;
+    u32 checksum;
+    u32 flags;
+    u32 decrypted_checksum;
+} NUFILEPAKHDR;
+
+typedef struct nufilepakitemattr_s {
+    u32 required : 1;
+    u32 removed : 1;
+} NUFILEPAKITEMATTR;
+
+typedef struct nufilepakitem_s {
+    i32 name_offset;
+    i32 data_offset;
+    i32 size;
+    i32 alignment;
+    NUFILEPAKITEMATTR attr;
+    void *pre_move_fn;
+    void *post_move_fn;
+} NUFILEPAKITEM;
+
+static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
+    switch (hdr->type) {
+        case 0x12345678:
+            return (NUFILEPAKITEM *)((char *)hdr + 0xc);
+        default:
+            return (NUFILEPAKITEM *)((char *)hdr + 0x14);
+        case 0x1234567a:
+            return (NUFILEPAKITEM *)(hdr + 1);
+    }
+}
+
+i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
+
+i32 NuFilePakCondense(void *hdr_ptr) {
+    NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
+    VARIPTR buf;
+    i32 size;
+    i32 removed;
+
+    if (hdr->item_count == 0) {
+        return 0;
+    }
+    buf.addr = (u32)hdr + GetItems(hdr)->data_offset;
+    NuFilePakCondenseTo(hdr, &buf);
+    size = buf.addr - (u32)hdr;
+    removed = hdr->file_size - size;
+    hdr->file_size = size;
+    return removed;
+}
+
+extern NuFileDevice_s *g_unk00e6bfb4;
+
+void NuFParGetOptionalFloat2(NUFPAR *parser, f32 *value) {
+    NuFParGetWord(parser);
+    if (value != 0 && parser->word_buf[0] >= '0' && parser->word_buf[0] <= '9') {
+        *value = NuAToF(parser->word_buf);
+    } else {
+        parser->line_pos = old_line_pos;
+    }
+}
+
+typedef void nufpcomctxfn(NUFPAR *parser, void *ctx);
+
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NUFILEDEVICE devices[16];
+extern numemfile_s memfiles[20];
+extern "C" unsigned char buffer[0x2000];
+extern NuFileDevice_s *g_unk00e6bfb4;
+extern NUFILEDEVICE devices[16];
+extern numemfile_s memfiles[20];
+extern "C" unsigned char buffer[0x2000];

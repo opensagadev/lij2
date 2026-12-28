@@ -471,7 +471,6 @@ i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 dev
     return 0;
 }
 
-// does not compile yet: C2065: 'PC_CONTROL_ITEM_UNBOUND_PLAYER1' : undeclared
 // identifier from saga-pc legoapi/control_setup.cpp
 void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
     PC_CONTROL_ITEM *items = row->items;

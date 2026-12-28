@@ -1,0 +1,61 @@
+// from lb1 nu2api/nucore/numemblk_gen.cpp
+
+#include "common.h"
+#include <string.h>
+
+typedef struct numemblklink_s {
+    struct numemblklink_s *next;
+} NUMEMBLKLINK;
+
+typedef struct numemblk_s {
+    NUMEMBLKLINK *free_list; // 0x00
+    u32 stride;              // 0x04
+    i32 capacity;            // 0x08
+    u16 flags;               // 0x0c, 1 = external storage
+    i16 free_count;          // 0x0e
+} NUMEMBLK;
+
+NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void *storage) {
+    if (element_size < (i32)sizeof(NUMEMBLKLINK)) {
+        element_size = sizeof(NUMEMBLKLINK);
+    }
+    u32 stride = (element_size + alignment_mask) & ~alignment_mask;
+    NUMEMBLK *pool = (NUMEMBLK *)storage;
+    u32 data = (u32)pool;
+    data += (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
+    pool->stride = stride;
+    pool->capacity = count;
+    pool->free_count = count;
+    pool->flags = 1;
+    if (count != 0) {
+        pool->free_list = (NUMEMBLKLINK *)data;
+        NUMEMBLKLINK *link = pool->free_list;
+        u32 stride_words = stride / sizeof(u32);
+        for (i32 i = 0; i < count - 1; i++) {
+            link->next = (NUMEMBLKLINK *)((u32 *)link + stride_words);
+            link = link->next;
+        }
+        link->next = NULL;
+    } else {
+        pool->free_list = NULL;
+    }
+    return pool;
+}
+
+void *NuMemBlkAlloc(NUMEMBLK *pool) {
+    NUMEMBLKLINK *block;
+    if ((block = pool->free_list) != NULL) {
+        pool->free_list = pool->free_list->next;
+        pool->free_count--;
+        memset(block, -1, pool->stride);
+    }
+    return block;
+}
+
+void NuMemBlkFree(NUMEMBLK *pool, void *block) {
+    NUMEMBLKLINK *link = (NUMEMBLKLINK *)block;
+    pool->free_count++;
+    memset(block, -2, pool->stride);
+    link->next = pool->free_list;
+    pool->free_list = link;
+}

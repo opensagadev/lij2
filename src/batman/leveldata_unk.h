@@ -93,26 +93,22 @@ typedef struct LEVELDATA_s {
     u8 max_turrets;            // 0x118
     u8 max_bombgens;           // 0x119
     u8 max_plugs;              // 0x11a
-    u8 max_railcreatures;      // 0x11b
-    u8 pad11c[0x11e - 0x11c];
-    u8 max_flocks; // 0x11e
-    u8 pad11f[0x120 - 0x11f];
-    i16 max_dynamic_flock_creatures; // 0x120
-    u8 max_dynamic_flocks;           // 0x122
-    u8 pad123[0x124 - 0x123];
-    u8 max_whippers;         // 0x124
-    u8 maxdig_objects;       // 0x125
-    u8 maxdig;               // 0x126
-    u8 max_puzzles;          // 0x127
-    f32 wind_speed;          // 0x128
-    f32 wind_size;           // 0x12c
-    i32 music_tracks[3][2];  // 0x130
-    f32 slide_speed;         // 0x148
-    f32 lateral_slide_speed; // 0x14c
+    u8 max_railcreatures;
+    u8 pad11c[0x124 - 0x11c];
+    u8 max_whippers;        // 0x124
+    u8 maxdig_objects;      // 0x125
+    u8 maxdig;              // 0x126
+    u8 max_puzzles;         // 0x127
+    f32 wind_speed;         // 0x128
+    f32 wind_size;          // 0x12c
+    i32 music_tracks[3][2]; // 0x130
+    f32 slide_speed;        // 0x148
+    f32 lateral_slide_speed;
     u8 pad150[0x17c - 0x150];
-    i16 max_flock_creatures; // 0x17c
-    u8 pad17e[0x17f - 0x17e];
-    u8 max_flock_antinodes; // 0x17f
-    u8 pad180[0x183 - 0x180];
+    i16 max_flock_creatures;
+    u8 max_flocks;
+    u8 max_flock_antinodes;
+    i16 max_dynamic_flock_creatures; // 0x120
+    u8 max_dynamic_flocks;
     u8 max_dynamic_flock_antinodes; // 0x183
 } LEVELDATA;
