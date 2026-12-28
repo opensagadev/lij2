@@ -126,7 +126,7 @@ i32 FUN_008d2930(Unk5cc900Obj *obj) {
     if (WORLD->area != NULL && (WORLD->area->flags & 0x40)) {
         return 0;
     }
-    return FUN_005cae80(WorldInfo_CurrentlyActive()) != NULL;
+    return FUN_005cae80(WORLD) != NULL;
 }
 
 void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GameObject_s *player) {

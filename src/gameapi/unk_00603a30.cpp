@@ -36,12 +36,12 @@ void GameAnimSet_GetFrameRangeUnk00912cb0(GAMEANIMSET *set) {
     }
 }
 
-void GameAnimSet_RemoveObject(GAMEANIMSET *set, GAMEANIMOBJ *object);
+void GameAnimSet_RemoveObject(GAMEANIMSET *set, GAMEANIMOBJ *object, i32 unk);
 
 void GameAnimSet_RemoveAllObjects(GAMEANIMSET *set) {
     if (set != NULL) {
         while (set->objects != NULL) {
-            GameAnimSet_RemoveObject(set, set->objects);
+            GameAnimSet_RemoveObject(set, set->objects, 0);
         }
     }
 }
@@ -57,6 +57,6 @@ void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
         object = object->next;
     }
     if (object != NULL) {
-        GameAnimSet_RemoveObject(set, object);
+        GameAnimSet_RemoveObject(set, object, 1);
     }
 }

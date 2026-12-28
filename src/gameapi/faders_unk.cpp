@@ -84,12 +84,12 @@ struct Unk00655990Obj {
     u8 pad3d78[0x51b0 - 0x3d78];
 };
 
-extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible, i32 unk);
 
 void HideAllFaderSpecials(Unk00655990Obj *obj) {
     if (obj->specials != 0) {
         for (i32 i = 0; i < obj->count; i++) {
-            NuSpecialSetVisibility(obj->specials + i * 0x28, 0);
+            NuSpecialSetVisibility(obj->specials + i * 0x28, 0, 0);
         }
     }
 }

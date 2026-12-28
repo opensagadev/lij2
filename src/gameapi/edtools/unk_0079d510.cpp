@@ -201,8 +201,8 @@ struct Unk_0079e130_Entry {
 };
 
 struct Unk_0079e130_s {
-    u8 pad0[0x18];
-    Unk_0079e130_Entry *first; // 0x18
+    u8 pad0[0x40];
+    Unk_0079e130_Entry *first; // 0x40
 
     Unk_0079e130_Entry *Unk_009e0ba0(const char *name);
 };

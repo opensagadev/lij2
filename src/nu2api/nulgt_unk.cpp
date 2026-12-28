@@ -987,7 +987,7 @@ void *NuScratchAlloc128(i32 size);
 extern "C" void NuScratchRelease(void);
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
 void Unk_00691d80(NUVEC4 *out, NUVEC4 *input, f32 scale);
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 extern NUMTX g_unk009a70d0;
 extern i32 g_unk029e6408;

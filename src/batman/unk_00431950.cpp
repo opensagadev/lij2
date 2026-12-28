@@ -24,7 +24,7 @@ struct EpisodeCheckGame {
     char pad0[0x7bd4];
     u16 v;
     u8 gold_bricks; // 0x7bd6
-    char pad1[0x7be1 - 0x7bd7];
+    char pad1[0x19406];
     u8 flag;
 };
 
@@ -273,7 +273,7 @@ extern LEVELDATA_s *TITLES_LDATA;
 extern GameObject_s *Player[8];
 
 struct EpisodeCheckEntry {
-    char pad0[4];
+    char pad0[0xc];
     u16 id;
 };
 

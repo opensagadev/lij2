@@ -226,11 +226,11 @@ void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, i32 priority
 }
 
 struct Unk5e7900Obj {
-    u8 pad00[0x8 - 0x0];
-    char packet[0x50 - 8];
-    u8 pad50[0x848 - 0x50];
+    u8 pad00[0x848 - 0x0];
     i16 anim;
-    u8 pad84c[0x1fcc - 0x84c];
+    u8 pad84a[0x1fa8 - 0x84a];
+    char packet[0x50 - 8];
+    u8 pad1ff0[0x3f6c - 0x1ff0];
     void *model;
 };
 

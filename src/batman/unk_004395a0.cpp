@@ -142,7 +142,7 @@ void FUN_00484980(char *obj) {
     i32 b;
     FUN_005cfc30((struct Unk5cfc30Obj *)obj, (nuvec_s *)pos, NULL);
     flags = 0x17;
-    if ((obj[0x1fc] & 0x80) && Cheat_IsOn(&g_unk00dfb180[CHEAT_SUPERJEDISLAM])) {
+    if ((*(u32 *)(obj + 0x4c) & 0x100) && Cheat_IsOn(&g_unk00dfb180[CHEAT_SUPERJEDISLAM])) {
         radius = 1.0f;
         flags = 0x37;
         b = flags - 0x35;

@@ -2302,7 +2302,7 @@ static __declspec(noinline) void RtlProcessLightPrivate(RTL_LIGHT *light, f32 el
 }
 
 struct RtlUpdView {
-    char pad0[4];
+    char pad0[0x10];
     RtlUpdItem items[0x80];
 };
 

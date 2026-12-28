@@ -98,22 +98,21 @@ i32 CharVariant_Find(char *name) {
 }
 
 typedef struct CHARACTERDATA {
-    u8 pad00[0x8 - 0x0];
+    u8 pad00[0x10 - 0x0];
+    u32 model_flags;
     // 0x04
     char *dir;
-    u8 pad0c[0x10 - 0xc];
-    u32 model_flags;
-    u8 pad14[0x16 - 0x14];
-    i16 level_index;
     // 0x08
     char *file;
+    i16 level_index;
+    u8 pad1e[0x20 - 0x1e];
+    // 0x16
+    void *move_fn;
     // 0x18
     void *animate_fn;
     // 0x1c
     void *draw_fn;
-    // 0x16
-    void *move_fn;
-    u8 pad28[0x48 - 0x28];
+    u8 pad2c[0x48 - 0x2c];
 } CHARACTERDATA;
 
 struct GAMECHARACTERDATA_s;
@@ -231,9 +230,8 @@ i32 NuSpecialDrawAt(NUHSPECIAL *sp, struct numtx_s *mtx);
 void NuGScnRemove(nugscn_s *obj_);
 
 struct CharSysView {
-    char pad0[0x10];
+    char pad0[0xc];
     i32 count;
-    char pad14[4];
     char *chars;
 };
 

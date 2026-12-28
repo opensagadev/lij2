@@ -18,10 +18,10 @@ typedef struct AREADATA_s {
     // 0x40
     i16 levels[0xe];
     // 0x60, level ids into LDataList
+    u8 pad_flags[0x44];
     u32 flags;
     // 0x7c, bit 0x40: keep area models in cutscenes
     f32 object_scale;
-    u8 pad84[0xc8 - 0x84];
     // 0x80, ScaleGameObject's radius multiplier
     u8 index;
     u8 level_count;

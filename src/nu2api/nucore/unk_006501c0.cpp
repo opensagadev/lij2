@@ -518,7 +518,7 @@ __int64 NuMemFileSeek(int file, __int64 offset, int whence) {
             ((NuFileUnk0afa0a8 *)memfiles)[file].i8 = ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + (int)offset;
             break;
         case 2:
-            ((NuFileUnk0afa0a8 *)memfiles)[file].i8 = ((NuFileUnk0afa0a8 *)memfiles)[file].end - (int)offset;
+            ((NuFileUnk0afa0a8 *)memfiles)[file].i8 = ((NuFileUnk0afa0a8 *)memfiles)[file].end + (int)offset;
             break;
     }
     return ((NuFileUnk0afa0a8 *)memfiles)[file].i8 - ((NuFileUnk0afa0a8 *)memfiles)[file].start;

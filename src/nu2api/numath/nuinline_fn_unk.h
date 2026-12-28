@@ -181,7 +181,7 @@ struct numtx_s;
 #ifdef __cplusplus
 extern "C" {
 #endif
-    f32 NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
+    void NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
     void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left, const struct nuvec_s *right);
 #ifdef __cplusplus
 }

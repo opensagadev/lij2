@@ -184,11 +184,11 @@ struct Unk0063a2f0Inner {
 };
 
 struct Unk0063a2f0Obj {
-    u8 pad00[0x858 - 0x0];
+    u8 pad00[0x854 - 0x0];
+    i16 b9db;
+    u8 pad856[0x858 - 0x856];
     u8 b9df;
-    u8 pad859[0x9db - 0x859];
-    i8 b9db;
-    u8 pad9dc[0x1fd0 - 0x9dc];
+    u8 pad859[0x1fd0 - 0x859];
     Unk0063a2f0Inner *inner;
 };
 

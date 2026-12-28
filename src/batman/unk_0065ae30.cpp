@@ -496,7 +496,6 @@ extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 mini
 
 extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
-    PcFrameStats.primitive_calls++;
     PCDeviceLastResult = device->DrawPrimitive(type, start, count);
 }
 

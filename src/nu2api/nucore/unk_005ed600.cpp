@@ -429,7 +429,7 @@ void NuFilePakRelocate(void *hdr_ptr, void *dest) {
     NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
     u32 size = hdr->file_size;
     fpk_err = 0;
-    memcpy(dest, hdr_ptr, size);
+    memcpy(dest, hdr, size);
 }
 
 static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
@@ -534,7 +534,7 @@ NUFILEDEVICE *NuFileFindDevice(int id, int unit) {
     if (id == -3) {
         return (*(NUFILEDEVICE **)&g_unk00e6bfb4);
     }
-    if (id == 1 || id == 3) {
+    if (id == -2 || id == -1) {
         id = 2;
     }
     for (int index = 0; index < numdevices; ++index) {

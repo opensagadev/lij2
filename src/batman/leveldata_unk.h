@@ -30,17 +30,15 @@ typedef struct LEVELDATA_s {
     u8 backb_bottom;
     // 0xa6
     i16 index;
+    // 0x9f
+    i16 sfx_ambient;
     // 0xa0
     u16 max_ter_platforms;
-    // 0xa2
     u16 max_ter_groups;
     // 0x64
     void (*fns[10])(void);
     i16 name_id;
-    u8 padda[0xe8 - 0xda];
-    // 0x9f
-    i16 sfx_ambient;
-    u8 padea[0xee - 0xea];
+    u8 padda[0xee - 0xda];
     // 0xa4
     i16 music_other_index;
     u8 padf0[0xf2 - 0xf0];

@@ -108,7 +108,7 @@ struct World00916760 {
 
 int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *out, char *name, i32 unused);
 
-extern "C" void NuSpecialSetVisibility(Special00916760 *special, int visible);
+extern "C" void NuSpecialSetVisibility(Special00916760 *special, int visible, i32 unk);
 
 struct SpecialList00916760 {
     char pad0[2];
@@ -190,12 +190,12 @@ void List009166e0::Reset() {
     f3d0 = 0.0f;
     pad1 = 0;
     for (i = 0; i < count2; i++) {
-        NuSpecialSetVisibility(&a[i], 0);
+        NuSpecialSetVisibility(&a[i], 0, 0);
     }
     for (i = 0; i < count3; i++) {
         b[i].b0 = 0;
         if (NuSpecialExistsFn((struct nuhspecial_s *)&b[i].sp)) {
-            NuSpecialSetVisibility(&b[i].sp, 0);
+            NuSpecialSetVisibility(&b[i].sp, 0, 0);
         }
     }
 }
@@ -203,7 +203,7 @@ void List009166e0::Reset() {
 void SpecialList00916760::AddHidden(World00916760 *world, char *name) {
     if (count < 16) {
         NuSpecialFind((struct nugscn_s *)world->scn140, (struct nuhspecial_s *)&specials[count], name, 0);
-        NuSpecialSetVisibility(&specials[count], 0);
+        NuSpecialSetVisibility(&specials[count], 0, 0);
         count++;
     }
 }
@@ -230,7 +230,7 @@ int LightningManager::Add(void *id, Special00916760 *sp) {
     }
     e[count].id = id;
     e[count].sp = *sp;
-    NuSpecialSetVisibility(sp, 0);
+    NuSpecialSetVisibility(sp, 0, 0);
     count += 1;
     return 1;
 }
@@ -263,7 +263,7 @@ void Obj00916880::Start(Obj00656ab0Arg *arg) {
     if (NuSpecialExistsFn((struct nuhspecial_s *)&arg->sp)) {
         special = &arg->sp;
     }
-    NuSpecialSetVisibility(special, 0);
+    NuSpecialSetVisibility(special, 0, 0);
     arg->b0 = 1;
     f3c8 = 0.1f;
     NuRandFloat();
@@ -354,7 +354,7 @@ void Obj00916ef0::Trigger() {
                     if (NuSpecialExistsFn((struct nuhspecial_s *)&e[j].sp)) {
                         cur = &e[j].sp;
                     }
-                    NuSpecialSetVisibility(cur, 0);
+                    NuSpecialSetVisibility(cur, 1, 0);
                     e[j].on = 1;
                     f3c8 = 0.1f;
                     NuRandFloat();
@@ -381,7 +381,7 @@ void Obj00916ef0::Unk_00916fb0() {
     }
     if (b0 != 0 && f3c8 <= 0.0f && f3d0 <= 0.0f) {
         if (cur != 0) {
-            NuSpecialSetVisibility(cur, 0);
+            NuSpecialSetVisibility(cur, 0, 0);
             cur = 0;
         }
         if (!(flags & 1)) {
@@ -409,14 +409,14 @@ void Obj00916ef0::Unk_00916fb0() {
         if (f3c8 == f3cc) {
             cur = (Special00916760 *)((Pick00656a70 *)this)->Pick();
             if (cur != 0) {
-                NuSpecialSetVisibility(cur, 0);
+                NuSpecialSetVisibility(cur, 1, 0);
             }
         }
         f3c8 = f3c8 - FRAMETIME;
         return;
     }
     if (cur != 0) {
-        NuSpecialSetVisibility(cur, 0);
+        NuSpecialSetVisibility(cur, 0, 0);
         cur = 0;
     }
 }

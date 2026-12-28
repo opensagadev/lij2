@@ -953,7 +953,7 @@ extern Cam716b20 *g_cam29f3fb8;
 
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out);
-extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
+extern "C" void NuVecNorm(NUVEC *out, NUVEC *v);
 extern i32 NuPortalDebugEnabled;
 
 // Partial view of the scene (TCS NUGSCN layout, offsets checked against

@@ -1077,9 +1077,9 @@ struct InstCutView {
     CutScnView *scene;
     u8 pad5c[0x88 - 0x5c];
     u32 flags_88;
-    u8 pad8c[0x9c - 0x8c];
+    u8 pad8c[0x1c];
     CutCamView *camera_instance;
-    u8 pada0[0xb0 - 0xa0];
+    u8 pada0[0x4];
     CutCharInstSys *character_instance;
 };
 

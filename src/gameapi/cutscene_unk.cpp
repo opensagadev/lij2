@@ -56,16 +56,17 @@ struct CUTINFO_s {
     u8 unknown_4d;
     u8 pad4e[0x4f - 0x4e];
     u8 end_flags;
-    // 0x4f
-    u32 flags;
+    u8 pad50[0x54 - 0x50];
     // 0x48
     u8 state_count;
     u8 pad55[0x58 - 0x55];
     // 0x54: the instance's frame at the last update
     f32 previous_frame;
+    // 0x4f
+    u32 flags;
     // 0x50
     f32 instance_frame;
-    u8 pad60[0x68 - 0x60];
+    u8 pad64[0x68 - 0x64];
     // 0x58
     f32 current_frame;
     // 0x5c
@@ -1134,9 +1135,8 @@ void LocatorFunction_Blaster(void *owner, void *system, void *instance, CUT_LOAD
 struct CutResetState {
     u8 pad00[0x4 - 0x0];
     f32 blend_progress;
-    u8 pad08[0x14 - 0x8];
+    u8 pad08[0x14];
     u8 flags;
-    u8 pad15[0x1d - 0x15];
     // 0x14
     u8 current_animation;
 };
@@ -1465,9 +1465,8 @@ struct CutFadeCut {
     CutFadeInst *inst;
     u8 pad08[0x6c - 0x8];
     f32 fps;
-    u8 pad70[0x170 - 0x70];
+    u8 pad70[0x11c];
     f32 fades[2][4];
-    u8 pad190[0x1ac - 0x190];
     u8 types[2];
     u8 pad1ae[0x1c0 - 0x1ae];
     f32 up;
@@ -1502,7 +1501,7 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
-extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible, i32 unk);
 
 struct Unk61d8d0Ent {
     i16 area;
@@ -2294,9 +2293,9 @@ void CutScenePlayer_SetObjects(CUTINFO *owner) {
     for (i = 0; i < owner->state_count; ++i) {
         u8 flags = owner->state_entries[i].flags;
         if ((flags & 1) != 0) {
-            NuSpecialSetVisibility(&owner->state_entries[i].special, 0);
+            NuSpecialSetVisibility(&owner->state_entries[i].special, 1, 0);
         } else if ((flags & 2) != 0) {
-            NuSpecialSetVisibility(&owner->state_entries[i].special, 0);
+            NuSpecialSetVisibility(&owner->state_entries[i].special, 0, 0);
         } else if ((flags & 4) != 0) {
             f32 time = NuSpecialGetAnimEndFrame(&owner->state_entries[i].special);
             CUT_PLAYER_INST_ANIM *animation = (CUT_PLAYER_INST_ANIM *)NuSpecialGetInstAnim(&owner->state_entries[i].special);
