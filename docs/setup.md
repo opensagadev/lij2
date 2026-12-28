@@ -33,6 +33,9 @@ Only for some tools:
 
 ## The compiler
 
+If your time zone is not UTC and `make match` says `0/0 bytes matched`, run `export TZ=UTC` first: in some zones the
+compiler calls a Windows function that wibo 1.3.0 lacks, and stops.
+
 `compiler` in `config/game.json` names what built the original:
 
 | `compiler` | `cl.exe` | folder |
@@ -86,12 +89,23 @@ Only for a game on the engine of the LEGO games (Traveller's Tales): `make refer
 `build/reference/`. Run it again to update them. `make new` then inserts their body of a function, and `make refresh` finds the
 functions that are the same. Copy, never include: this game has its own layouts.
 
-## Third-party code
+## Ogg and Vorbis
 
-If the game has open source libraries built into it, do not commit them: write a script that downloads the right release into
-the ignored `src/lib/`, and run it in `make setup` and in [build.yml](../.github/workflows/build.yml).
-[lij1's](https://github.com/opensagadev/lij1/blob/main/tools/dependencies.py) does that for Ogg and Vorbis. Their code counts
-as the game's until `code` in `config/game.json` leaves it out.
+The game links the Xiph Ogg and Vorbis libraries statically, so their code is part of what LIJ2 has to
+match. Their sources are not tracked: `tools/dependencies.py` (`make dependencies`, a part of `make setup`) downloads
+the two releases and puts the files that `config/ogg-vorbis.json` lists into `src/lib/`, unchanged. The archives stay in
+`build/downloads/`, so later runs need no network. Without one, put them there by hand.
+
+| folder | release | archive sha256 |
+|---|---|---|
+| `src/lib/libogg/` | [libogg 1.1.3](https://downloads.xiph.org/releases/ogg/libogg-1.1.3.tar.gz) | `bae29e79fbc50bbedf1235852094b71c8c910a1ef0cd42fe4163b7b545630b65` |
+| `src/lib/libvorbis/` | [libvorbis 1.2.0](https://downloads.xiph.org/releases/vorbis/libvorbis-1.2.0.tar.gz) | `6eb7040048e35448fe224fa3fd993eb4e49a905c57893886082f1674d43b0e73` |
+
+The exe names its version itself: `Xiph.Org libVorbis I 20070622` is 1.2.0. The licenses are in each folder's `COPYING`.
+
+The libvorbis core is compiled with `/GS-`; `vorbisfile.c` and libogg use the game's flags
+(`EXCEPTIONS` in `tools/match.py`). `lib/os.h` holds the one piece of inline assembly the checks allow,
+pinned by hash in `tools/manifest.py`.
 
 ## Editor
 
