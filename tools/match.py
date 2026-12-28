@@ -24,6 +24,7 @@ import pefile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import dependencies  # noqa: E402
 import progress  # noqa: E402  (puts wibo and the shared tools on their paths)
 import settings  # noqa: E402
 from vc8 import compilers  # noqa: E402
@@ -48,7 +49,11 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/
 
 # Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
-EXCEPTIONS = {}
+# The libvorbis core library was built with /GS-; libvorbisfile (vorbisfile.c, its own library upstream) and libogg use
+# the game's flags.
+EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"}, "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"}}
+LIBRARIES = SRC / "lib"  # what tools/dependencies.py fetches
+dependencies.ready()
 
 
 def vc8_bin(src):
@@ -62,7 +67,8 @@ def cflags(src):
     for place, other in EXCEPTIONS.items():
         if src.is_relative_to((SRC / place).resolve()):
             flags = [new for x in flags for new in other.get(x, x).split()]
-    return flags + [f"/IZ:{d}" for d in (SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
+    own = [LIBRARIES / "libogg/include", LIBRARIES / "libvorbis/include"] if LIBRARIES in src.parents else []
+    return flags + [f"/IZ:{d}" for d in (*own, SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 
 
 def open_exe():

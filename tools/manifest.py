@@ -43,7 +43,13 @@ PRAGMAS = set()
 SWITCH = None
 # Third-party code the game really was built from, asm and all, and its license: {path: sha256 of the file}. Pinned by
 # content: an edit to one of these files is checked like any other file.
-ALLOWED = {}
+ALLOWED = {
+    "src/lib/libvorbis/lib/os.h":  # libvorbis 1.2.0 vorbis_ftoi (x87 fistp)
+        "cb8ecc2fb374d421915d6749492e099aee0461d6383bad5bc85893b504dbb32e",
+    # the licenses of both libraries
+    "src/lib/libogg/COPYING": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814",
+    "src/lib/libvorbis/COPYING": "045268414de7e90eb43968f749e99b9d463d64a4c3b2029087043e2686eccec6",
+}
 # The game's own functions that were asm in its source. Each entry pins one
 # function, from its first line to the closing brace, so asm can neither
 # grow nor sit in an inexact function, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".
