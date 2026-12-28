@@ -1,0 +1,233 @@
+// from lb1 nu2api/nucore/implode_unk.cpp
+
+#include "common.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int bytes_to_copy = 0;
+int file_criticalsection = 0;
+extern "C" char read_buffer[0x8000] = {0};
+unsigned char *implode_inbuffer = 0;
+char _fparbuffers[4 * 0x1000] = {0};
+unsigned char *implode_outbuffer = 0;
+unsigned int implode_bitbuf = 0;
+extern "C" int decode_buffer_pos = 0;
+static unsigned short offset_table[0x100] = {0};
+static unsigned int subbitbuf = 0;
+static int heapsize = 0;
+// Both buffers end where the next global starts.
+extern "C" char decode_buffer[0x8000] = {0};
+static unsigned char literal_len[0x1fe] = {0};
+static unsigned int bitcount = 0;
+static unsigned short *sortptr = 0;
+static short heap[0x1fe + 1] = {0};
+static unsigned short literal_table[0x1000] = {0};
+// The encoder's Huffman tree builder: ar002's maketree.c (Okumura), with the
+// make_len overflow message compiled out.
+
+static int n = 0;
+int numdevices = 0;
+static unsigned int blocksize = 0;
+static int g_implodeUnk00af41b4 = 0; // bytes left in implode_inbuffer
+static unsigned char *len = 0;
+static unsigned short *freq = 0;
+
+// from saga nu2api/nucore/implode.cpp
+void ImplodeError(char *msg, ...) {
+    va_list args;
+    va_start(args, msg);
+
+    putc('\n', stderr);
+    vfprintf(stderr, msg, args);
+    putc('\n', stderr);
+
+    exit(1);
+}
+
+extern "C" unsigned int getmasktbl[5];
+
+// from saga nu2api/nucore/implode.cpp
+int ImplodeGetI(void *buf, int size) {
+    unsigned char *char_ptr;
+    unsigned int buf_reversed;
+
+    char_ptr = (unsigned char *)buf;
+    buf_reversed = *char_ptr | *(char_ptr + 1) << 0x8 | *(char_ptr + 2) << 0x10 | *(char_ptr + 3) << 0x18;
+
+    return buf_reversed & getmasktbl[size];
+}
+
+void *ImplodePutI(void *buf, unsigned int value, int size) {
+    unsigned char *p = (unsigned char *)buf;
+    for (; size != 0; size--) {
+        *p++ = value;
+        value >>= 8;
+    }
+    return buf;
+}
+
+unsigned char ImplodeGetByteFromMem(void) {
+    return *implode_inbuffer++;
+}
+
+void ImplodePutByteToMem(unsigned char c) {
+    *implode_outbuffer++ = c;
+}
+
+extern unsigned int implode_compsize;
+
+// from saga nu2api/nucore/implode.cpp
+void ImplodeFillBuf(int count) {
+    implode_bitbuf <<= count;
+
+    while (count > bitcount) {
+        implode_bitbuf |= subbitbuf << (count -= bitcount);
+
+        if (implode_compsize != 0) {
+            implode_compsize--;
+
+            subbitbuf = ImplodeGetByteFromMem() & 0xff;
+        } else {
+            subbitbuf = 0;
+        }
+
+        bitcount = 8;
+    }
+
+    implode_bitbuf |= subbitbuf >> (bitcount -= count);
+}
+
+unsigned int ImplodeGetBits(int count) {
+    unsigned int value;
+
+    if (count == 0) {
+        return 0;
+    }
+
+    value = implode_bitbuf >> (0x20u - count);
+
+    ImplodeFillBuf(count);
+
+    return value;
+}
+
+extern unsigned int implode_origsize;
+
+void ImplodeInitGetBits(void) {
+    implode_bitbuf = 0;
+    subbitbuf = 0;
+    bitcount = 0;
+
+    ImplodeFillBuf(0x20);
+}
+
+extern "C" int gExplodeInitialised;
+
+extern "C" unsigned char offset_len[0x13];
+extern unsigned short implode_left[0x3fb];
+extern unsigned short implode_right[0x3fb];
+
+// from saga nu2api/nucore/implode.cpp
+unsigned int ImplodeDecodeOffset(void) {
+    unsigned int offset;
+
+    offset = offset_table[implode_bitbuf >> 0x18];
+    if (offset >= 0xe) {
+        unsigned int mask = 0x800000;
+
+        do {
+            if ((implode_bitbuf & mask) != 0) {
+                offset = implode_right[offset];
+            } else {
+                offset = implode_left[offset];
+            }
+            mask >>= 1;
+        } while (offset >= 0xe);
+    }
+    ImplodeFillBuf(offset_len[offset]);
+
+    if (offset != 0) {
+        offset = (1u << (offset - 1)) + ImplodeGetBits(offset - 1);
+    }
+
+    return offset;
+}
+
+void ImplodeHufDecodeStart(void) {
+    ImplodeInitGetBits();
+
+    blocksize = 0;
+}
+
+extern "C" unsigned short len_cnt[17];
+
+static void count_len(int i) {
+    static int depth = 0;
+
+    if (i < n) {
+        len_cnt[(depth < 16) ? depth : 16]++;
+    } else {
+        depth++;
+        count_len(implode_left[i]);
+        count_len(implode_right[i]);
+        depth--;
+    }
+}
+
+static void make_len(int root) {
+    int i;
+    int k;
+    unsigned int cum;
+
+    for (i = 0; i <= 16; i++) {
+        len_cnt[i] = 0;
+    }
+    count_len(root);
+    cum = 0;
+    for (i = 16; i > 0; i--) {
+        cum += len_cnt[i] << (16 - i);
+    }
+    while (cum != (1U << 16)) {
+        len_cnt[16]--;
+        for (i = 15; i > 0; i--) {
+            if (len_cnt[i] != 0) {
+                len_cnt[i]--;
+                len_cnt[i + 1] += 2;
+                break;
+            }
+        }
+        cum--;
+    }
+    for (i = 16; i > 0; i--) {
+        k = len_cnt[i];
+        while (--k >= 0) {
+            len[*sortptr++] = i;
+        }
+    }
+}
+
+static void downheap(int i) {
+    int j;
+    int k;
+
+    k = heap[i];
+    while ((j = 2 * i) <= heapsize) {
+        if (j < heapsize && freq[heap[j]] > freq[heap[j + 1]]) {
+            j++;
+        }
+        if (freq[k] <= freq[heap[j]]) {
+            break;
+        }
+        heap[i] = heap[j];
+        i = j;
+    }
+    heap[i] = k;
+}
+
+// The decoder's table readers (saga implode.cpp); they sit after the
+// string/file code in the exe, inside the same nupad_gen.cpp TU span.
+
+extern "C" unsigned char buffer[0x2000];
+extern unsigned int implode_origsize;

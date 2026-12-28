@@ -1,0 +1,1130 @@
+// from lb1 gameapi/utilities_unk.cpp
+
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nucore/common.h"
+#include "emptystring_unk.h"
+#include "gamelib/terrain_init.h"
+#include "gamemsg_unk.h"
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct NuTexAnmProg;
+
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/numath_types.h"
+#include "../nu2api/numath/nutrig.h"
+#include "gameapi_types.h"
+#define NuFsign NuFsignStaticCopy
+#include "../nu2api/numath/nuinline_unk.h"
+#undef NuFsign
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "splinepos_unk.h"
+// The camera position is its matrix row 3 (+0x30).
+#include "../nu2api/nu3d/nucamera.h"
+#include "../nu2api/nufile/nufpar.h"
+
+struct USEFULMTL_s {
+    u8 pad0[0x40];
+    u32 filter_mode : 4; // 0x40
+    u32 attrib4 : 10;
+    u32 z_mode : 2;
+    u32 attrib16 : 2;
+    u32 attrib18 : 1;
+    u32 attrib19 : 13;
+};
+
+struct DcoModel {
+    u8 pad0[0x14];
+    void *points_of_interest[1]; // 0x14
+};
+
+typedef struct FLOORTARGETOBJ_s {
+    nuhspecial_s special; // 0x00
+    f32 period;           // 0x0c
+    u16 angle;            // 0x10
+    u16 pad12;
+} FLOORTARGETOBJ;
+
+typedef struct FLOORTARGET_s {
+    FLOORTARGETOBJ obj[2]; // 0x00
+    f32 cycle;             // 0x28
+    f32 timer;             // 0x2c
+} FLOORTARGET;
+
+struct NURAND_s {
+    i32 value;
+};
+struct OPTIONSSAVE_s;
+
+nuvec_s v100 = {1.0f};
+nuvec_s v010 = {0.0f, 1.0f};
+nuvec_s v001 = {0.0f, 0.0f, 1.0f};
+nuvec_s g_unk0095fd38 = {1.0f, 1.0f, 1.0f};
+u32 LAYER_HOVERIGNORE = 0xffffffff;
+// annotated in batman/aiactions_unk.cpp (0x010964cc)
+u64 CharacterMaskAll = 18446744073709551615LL;
+NURAND_s GAMERAND = {0x1f3ad27f};
+i32 dco_id = -1;
+f32 dco_reflectcoord = 2000000.0f;
+static FLOORTARGET FloorTarget = {{}, 0.5f};
+i32 g_unk0095fe40 = 3;
+f32 g_unk0095fe44 = 0.5f;
+i32 i_temp_xrot = 0;
+i16 temp_zrot = 0;
+// Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
+// is x then z, so pairing its names by address is off by a slot.
+u16 temp_xrot = 0;
+char ConfigBuffer[65536] = {0};
+u16 temp_yrot = 0;
+nuvec_s v000 = {0};
+OPTIONSSAVE_s *Game_OptionsSave = 0;
+APIDEBRISSYS_s *perm_debrissys = 0;
+// Saga's name; the Mac target is the static MatrixReflection_CanOverride(),
+// which takes no arguments.
+i32 (*MatrixReflection_CanOverrideFn)(void) = 0;
+i32 texanimbits = 0;
+void *dco_gcdata = 0;
+DcoModel *dco_cmodel = 0;
+i32 dco_reflectaxis = 0;
+u16 dco_prerotatez = 0;
+i32 dco_locatorposonly = 0;
+i32 dco_normalize = 0;
+i32 DisguiseAdjustFn = 0;
+USEFULMTL_s *SolidMtl = 0;
+USEFULMTL_s *SolidMtl3D = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static f32 NuFabs(f32 f);
+static f32 NuFdiv(f32 a, f32 b);
+static f32 NuSinApprox(i32 angle);
+static f32 NuCosApprox(i32 angle);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+
+struct Unk005ae130Vec4 {
+    f32 x, y, z, w;
+    Unk005ae130Vec4 &SetPoint(const NUVEC *v);
+};
+
+Unk005ae130Vec4 &Unk005ae130Vec4::SetPoint(const NUVEC *v) {
+    f32 new_y = v->y;
+    f32 new_z = v->z;
+    x = v->x;
+    y = new_y;
+    z = new_z;
+    w = 1.0f;
+    return *this;
+}
+
+i32 qseed = 0x3039;
+
+// from saga legoapi/core/input/qrand.cpp
+i32 qrand(void) {
+    qseed = qseed * 0x24cd + 1 & 0xffff;
+
+    return qseed;
+}
+
+i32 getqseed(void) {
+    return qseed;
+}
+
+struct NURAND;
+
+struct NURAND_s;
+
+extern "C" void srand(unsigned int seed);
+void NuRandSeed(unsigned int seed);
+void DebrisSetSeed(i32 seed);
+void NuRandSetSeed(NURAND *rand, int seed);
+void NuPartSetSeed(u32 seed);
+
+// from saga legoapi/misc/utilities.cpp (srand48 on PC is srand)
+void ResetSeeds(void) {
+    srand(0);
+    qseed = 0x3039;
+    (*(i32 *)&GAMERAND) = 0x1f3ad27f;
+    NuRandSeed(0);
+    DebrisSetSeed(0);
+    NuRandSetSeed(NULL, 0);
+    NuPartSetSeed(0);
+}
+
+// from saga legoapi/characters/motion/move.cpp
+float SeekLinearF(float current, float target, float step) {
+    if (current > target) {
+        current -= step;
+        if (current < target) {
+            current = target;
+        }
+    } else if (current < target) {
+        current += step;
+        if (current > target) {
+            current = target;
+        }
+    }
+    return current;
+}
+
+extern f32 FRAMETIME;
+
+i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b) {
+    f32 x = b->x - a->x;
+    f32 y = b->y - a->y;
+    f32 z = b->z - a->z;
+    f32 radius = radius_b + radius_a;
+    return x * x + y * y + z * z <= radius * radius;
+}
+
+i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a, float y_radius_a, nuvec_s *position_b, float radius_b,
+                              float y_radius_b) {
+    f32 dx = position_b->x - position_a->x;
+    f32 dz = position_b->z - position_a->z;
+    f32 dy = position_b->y - position_a->y;
+    if (radius_a != y_radius_a || radius_b != y_radius_b) {
+        dy *= (radius_b + radius_a) / (y_radius_b + y_radius_a);
+    }
+    f32 radius = radius_b + radius_a;
+    return dx * dx + dy * dy + dz * dz <= radius * radius;
+}
+
+i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal, nuvec_s *corrected_point, float normal_offset,
+                    float *distance_out) {
+    NUVEC test_point;
+    if (normal_offset == 0.0f) {
+        test_point = *point;
+    } else {
+        NuVecScale(&test_point, plane_normal, normal_offset);
+        NuVecAdd(&test_point, &test_point, point);
+    }
+
+    f32 distance = (test_point.x - plane_point->x) * plane_normal->x + (test_point.y - plane_point->y) * plane_normal->y +
+                   (test_point.z - plane_point->z) * plane_normal->z;
+    if (distance_out != NULL) {
+        *distance_out = distance;
+    }
+    if (distance <= 0.0f) {
+        if (corrected_point != NULL) {
+            NuVecScale(corrected_point, plane_normal, -(distance - 0.5f));
+            NuVecAdd(corrected_point, corrected_point, point);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+i32 OnOrOutsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *normal) {
+    return (point->x - plane_point->x) * normal->x + (point->y - plane_point->y) * normal->y + (point->z - plane_point->z) * normal->z >=
+           0.0f;
+}
+
+// from saga legoapi/misc/utilities.cpp
+i32 RotDiff(u16 current, u16 target) {
+    i32 difference = static_cast<u32>(target) - static_cast<u32>(current);
+    if (difference > 0x8000) {
+        difference -= 0x10000;
+    } else if (difference < -0x8000) {
+        difference += 0x10000;
+    }
+    return difference;
+}
+
+u16 SeekRot(u16 current, u16 target, f32 rate) {
+    rate = FRAMETIME * rate;
+    if (rate > 1.0f) {
+        rate = 1.0f;
+    }
+    return (u16)(current + RotDiff(current, target) * rate);
+}
+
+u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference) {
+    if (target == current) {
+        return target;
+    }
+    i32 step = (i32)(rate * FRAMETIME);
+    if (step == 0) {
+        return current;
+    }
+    i32 diff = RotDiff(current, target);
+    if (difference != NULL) {
+        *difference = diff;
+    }
+    if (diff > 0) {
+        if (diff <= step) {
+            return target;
+        }
+        return current + step;
+    }
+    if (diff >= -step) {
+        return target;
+    }
+    return current - step;
+}
+
+u16 TurnRotClockwise(u16 current, u16 target, i32 rate) {
+    if (target == current) {
+        return target;
+    }
+    rate = abs(rate);
+    i32 step = (i32)(rate * FRAMETIME);
+    if (step == 0) {
+        return current;
+    }
+    i32 from = current;
+    i32 to = target;
+    if (to < from) {
+        to += 0x10000;
+    }
+    if (to - from > step) {
+        return from + step;
+    }
+    return to;
+}
+
+u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
+    if (target == current) {
+        return target;
+    }
+    rate = abs(rate);
+    i32 step = (i32)(rate * FRAMETIME);
+    if (step == 0) {
+        return current;
+    }
+    i32 from = current;
+    i32 to = target;
+    if (from < to) {
+        to -= 0x10000;
+    }
+    if (abs(to - from) <= step) {
+        return to;
+    }
+    return from - step;
+}
+
+f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
+    NUVEC input;
+    NUVEC target;
+    NuVecRotateY(&input, &v001, input_angle);
+    NuVecRotateY(&target, &v001, direction);
+    return input.x * target.x + input.z * target.z;
+}
+
+i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
+    NUVEC va = v100;
+    NuVecRotateY(&va, &va, a);
+    NUVEC vb = v100;
+    NuVecRotateY(&vb, &vb, b);
+    NUVEC cross_b;
+    NuVecCross(&cross_b, &va, &vb);
+    NUVEC vc = v100;
+    NuVecRotateY(&vc, &vc, c);
+    NUVEC cross_c;
+    NuVecCross(&cross_c, &va, &vc);
+    return (cross_b.y < 0.0f && cross_c.y < 0.0f) || (cross_b.y >= 0.0f && cross_c.y >= 0.0f);
+}
+
+void RotateGameMatrix(numtx_s *matrix, i32 order, u16 x, u16 y, u16 z) {
+    switch (order) {
+        case 0:
+            if (x != 0) {
+                NuMtxRotateX(matrix, x);
+            }
+            if (y != 0) {
+                NuMtxRotateY(matrix, y);
+            }
+            if (z != 0) {
+                NuMtxRotateZ(matrix, z);
+            }
+            break;
+        case 1:
+            if (y != 0) {
+                NuMtxRotateY(matrix, y);
+            }
+            if (x != 0) {
+                NuMtxRotateX(matrix, x);
+            }
+            if (z != 0) {
+                NuMtxRotateZ(matrix, z);
+            }
+            break;
+        case 2:
+            if (y != 0) {
+                NuMtxRotateY(matrix, y);
+            }
+            if (z != 0) {
+                NuMtxRotateZ(matrix, z);
+            }
+            if (x != 0) {
+                NuMtxRotateX(matrix, x);
+            }
+            break;
+        case 3:
+            if (z != 0) {
+                NuMtxRotateZ(matrix, z);
+            }
+            if (x != 0) {
+                NuMtxRotateX(matrix, x);
+            }
+            if (y != 0) {
+                NuMtxRotateY(matrix, y);
+            }
+            break;
+    }
+}
+
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *result) {
+    switch (axis) {
+        case 1:
+            *result = *matrix;
+            result->m00 = -result->m00;
+            result->m10 = -result->m10;
+            result->m20 = -result->m20;
+            result->m30 = plane - (result->m30 - plane);
+            return 1;
+        case 2:
+            if (override_plane != 2000000.0f && (MatrixReflection_CanOverrideFn == NULL || MatrixReflection_CanOverrideFn() != 0)) {
+                plane = override_plane;
+            }
+            *result = *matrix;
+            result->m01 = -result->m01;
+            result->m11 = -result->m11;
+            result->m21 = -result->m21;
+            result->m31 = plane - (result->m31 - plane);
+            return 1;
+        case 3:
+            *result = *matrix;
+            result->m02 = -result->m02;
+            result->m12 = -result->m12;
+            result->m22 = -result->m22;
+            result->m32 = plane - (result->m32 - plane);
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+void NuMtxToQuat(numtx_s *m, nuquat_s *q);
+void NuQuatSlerp(nuquat_s *out, nuquat_s *from, nuquat_s *to, f32 t);
+void NuQuatToMtx(nuquat_s *quat, numtx_s *out);
+
+void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second, f32 fraction) {
+    NUQUAT a;
+    NUQUAT b;
+    NUQUAT interpolated;
+    NuMtxToQuat(second, &b);
+    NuMtxToQuat(first, &a);
+    NuQuatSlerp(&interpolated, &a, &b, fraction);
+    NuQuatToMtx(&interpolated, result);
+}
+
+struct CHARPLATFORM_s {
+    nuhspecial_s special; // 0x00
+    i16 object_id;        // 0x0c
+    i16 platform_id;      // 0x0e
+    GameObject_s *object; // 0x10
+};
+
+struct CHARPLATFORMSYS_s {
+    i32 field_0x00;
+    i32 platform_count;          // 0x04
+    CHARPLATFORM_s platforms[1]; // 0x08
+};
+
+extern i32 VehicleArea;
+
+extern "C" void PlatOnOff(i32 index, i32 enabled);
+extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above, f32 height_below, i32 terrain_mask);
+
+extern NUCAMERA *pNuCam;
+
+f32 SplineLength(nugspline_s *spline, i32 closed) {
+    if (spline == NULL) {
+        return 0.0f;
+    }
+    if (spline->length < 2) {
+        return 0.0f;
+    }
+    i32 segment_count = closed != 0 ? spline->length : spline->length - 1;
+    f32 length = 0.0f;
+    NUVEC *previous = spline->pts;
+    for (i32 segment = 0; segment < segment_count; ++segment) {
+        NUVEC *point = &spline->pts[segment == spline->length - 1 ? 0 : segment + 1];
+        NUVEC difference;
+        NuVecSub(&difference, point, previous);
+        length += NuVecMag(&difference);
+        previous = point;
+    }
+    return length;
+}
+
+i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
+    return (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f;
+}
+
+// from saga-pc legoapi/utilities.cpp
+i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx, f32 dz) {
+    i32 result;
+    if (!((bx - cx) * (dz - cz) + (bz - cz) * (cx - dx) >= 0.0f) && (ax - cx) * (dz - cz) + (az - cz) * (cx - dx) >= 0.0f) {
+        result = 1;
+        if ((bx - ax) * (cz - az) + (bz - az) * (ax - cx) >= 0.0f && (bx - dx) * (az - dz) + (bz - dz) * (dx - ax) >= 0.0f) {
+            result = 2;
+        }
+    } else {
+        result = 0;
+    }
+    return result;
+}
+
+// from saga-pc legoapi/utilities.cpp
+i32 LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first, NUVEC *second) {
+    f32 t_numerator = (d->x - c->x) * (a->y - c->y) - (d->y - c->y) * (a->x - c->x);
+    f32 t_denominator = (d->y - c->y) * (b->x - a->x) - (d->x - c->x) * (b->y - a->y);
+    f32 u_numerator = (b->x - a->x) * (a->y - c->y) - (b->y - a->y) * (a->x - c->x);
+    f32 u_denominator = (d->y - c->y) * (b->x - a->x) - (d->x - c->x) * (b->y - a->y);
+    f32 t;
+    f32 u;
+
+    if (t_numerator == 0.0f && t_denominator == 0.0f && u_numerator == 0.0f && u_denominator == 0.0f) {
+        return 0;
+    }
+    if (t_denominator == 0.0f || u_denominator == 0.0f) {
+        return 0;
+    }
+    t = t_numerator / t_denominator;
+    u = u_numerator / u_denominator;
+    if (first != NULL) {
+        first->x = (b->x - a->x) * t + a->x;
+        first->y = (b->y - a->y) * t + a->y;
+    }
+    if (second != NULL) {
+        second->x = (d->x - c->x) * u + c->x;
+        second->y = (d->y - c->y) * u + c->y;
+    }
+    return t >= 0.0f && t <= 1.0f && u >= 0.0f && u <= 1.0f;
+}
+
+static __inline f32 UtilitiesFabs(f32 value) {
+    u32 bits = *(u32 *)&value & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
+extern "C" f32 NuFsign(f32 value);
+
+f32 XZLinesClosest(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, f32 *first, f32 *second);
+
+// from saga legoapi/misc/utilities.cpp
+i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center, f32 radius_squared, f32 *distance_squared) {
+    NUVEC v;
+    v.x = center->x - origin->x;
+    v.y = center->y - origin->y;
+    v.z = center->z - origin->z;
+    f32 projection = direction->x * v.x + direction->y * v.y + direction->z * v.z;
+    if (projection < 0.0f) {
+        return 0;
+    }
+    f32 distance = v.x * v.x + v.y * v.y + v.z * v.z;
+    projection *= projection;
+    distance -= projection;
+    if (distance <= radius_squared) {
+        if (distance_squared != NULL) {
+            *distance_squared = distance;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// name is a Mac pairing hint (order): verify
+// from saga legoapi/misc/utilities.cpp
+// from saga-pc legoapi/utilities.cpp
+i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center, f32 radius_squared) {
+    NUVEC delta;
+    f32 projection;
+    f32 point_squared;
+    f32 projection_squared;
+    f32 distance;
+    delta.x = center->x - origin->x;
+    delta.z = center->z - origin->z;
+    projection = direction->x * delta.x + direction->z * delta.z;
+    if (projection < 0.0f) {
+        return 0;
+    }
+    point_squared = delta.x * delta.x + delta.z * delta.z;
+    projection_squared = projection * projection;
+    distance = point_squared - projection_squared;
+    if (distance <= radius_squared) {
+        return 1;
+    }
+    return 0;
+}
+
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+// from saga-pc legoapi/utilities.cpp
+void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
+    i32 points;
+    NUVEC offset;
+    NUVEC *current;
+    NUVEC *next;
+    f32 fraction;
+
+    if (position == NULL || position->spline == NULL || position->spline->length <= 1) {
+        return;
+    }
+    if (position->looping) {
+        points = position->spline->length + 1;
+    } else {
+        points = position->spline->length;
+    }
+    if (position->segment >= points - 1) {
+        return;
+    }
+
+    if (distance >= 0.0f) {
+        if (distance > 0.0f) {
+            do {
+                position->distance += distance;
+                if (!(position->distance >= position->segment_length)) {
+                    current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+                    next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                     ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
+                    NuVecSub(&offset, next, current);
+                    fraction = position->segment_length != 0.0f ? position->distance / position->segment_length : 0.0f;
+                    NuVecScale(&offset, &offset, fraction);
+                    NuVecAdd(&position->position, current, &offset);
+                    break;
+                }
+                distance = position->distance - position->segment_length;
+                position->segment++;
+                if (position->segment >= points - 1) {
+                    if (!position->looping) {
+                        position->finished = 1;
+                        position->position = *((NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size));
+                        position->segment--;
+                        position->along = 1.0f;
+                        position->distance = position->segment_length;
+                        return;
+                    }
+                    position->segment = 0;
+                }
+                current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+                next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                 ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
+                position->distance = 0.0f;
+                position->segment_length = NuVecDist(next, current, &offset);
+                if (distance == 0.0f) {
+                    position->position = *current;
+                }
+            } while (distance > 0.0f);
+        }
+    } else if (position->segment >= 0 && distance < 0.0f) {
+        do {
+            position->distance += distance;
+            if (!(position->distance < 0.0f)) {
+                current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+                next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                 ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
+                NuVecSub(&offset, next, current);
+                fraction = position->segment_length != 0.0f ? position->distance / position->segment_length : 0.0f;
+                NuVecScale(&offset, &offset, fraction);
+                NuVecAdd(&position->position, current, &offset);
+                break;
+            }
+            distance = position->distance;
+            position->segment--;
+            if (position->segment < 0) {
+                if (!position->looping) {
+                    position->finished = 1;
+                    position->position = *((NUVEC *)((u8 *)(position->spline)->pts + 0 * (position->spline)->pt_size));
+                    position->segment++;
+                    position->along = 0.0f;
+                    position->distance = 0.0f;
+                    return;
+                }
+                position->segment = (i16)(points - 2);
+            }
+            current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+            next = (NUVEC *)((u8 *)(position->spline)->pts +
+                             ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
+            position->segment_length = NuVecDist(next, current, &offset);
+            position->distance = position->segment_length;
+            if (distance == 0.0f) {
+                position->position = *next;
+            }
+        } while (distance < 0.0f);
+    }
+    fraction = position->distance / position->segment_length;
+    position->along = (fraction + position->segment) / (points - 1);
+}
+
+f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta, f32 *tb);
+
+i32 OutSideSplineArea(NUVEC *position, nugspline_s *spline, NUVEC *edge_end, NUVEC *edge_start, i32 inside) {
+    f32 best = 1000000000.0f;
+    i32 closest_index;
+    i32 count;
+    i32 i;
+    NUVEC closest;
+
+    if (position == 0 || spline == 0) {
+        return 0;
+    }
+    {
+        NUVEC ray_start;
+        NUVEC ray_end;
+        NUVEC end;
+        f32 start_y;
+        f32 end_y;
+        i32 intersections;
+        i32 odd;
+        ray_end = *position;
+        ray_start = *position;
+        start_y = ray_start.y;
+        ray_start.y = -ray_start.z;
+        ray_start.z = start_y;
+        ray_end.z = ray_end.y;
+        ray_end.y = 100000.0f;
+        end = spline->pts[0];
+        end_y = end.y;
+        end.y = -end.z;
+        end.z = end_y;
+        intersections = 0;
+        for (i = 1; i < spline->length; ++i) {
+            NUVEC start = end;
+            f32 next_y;
+            end = spline->pts[i];
+            next_y = end.y;
+            end.y = -end.z;
+            end.z = next_y;
+            intersections += LineIntersectXY(&ray_start, &ray_end, &start, &end, 0, 0);
+        }
+        odd = intersections & 1;
+        if (inside == 0) {
+            if (odd != 0) {
+                return 0;
+            }
+        } else if (odd == 0) {
+            return 0;
+        }
+    }
+    closest_index = 0;
+    closest = spline->pts[0];
+    count = spline->length;
+    for (i = 0; i < count - 1; ++i) {
+        NUVEC point = spline->pts[i];
+        NUVEC delta;
+        f32 distance;
+        delta.x = point.x - position->x;
+        delta.z = point.z - position->z;
+        distance = delta.x * delta.x + delta.z * delta.z;
+        if (distance < best) {
+            closest = point;
+            closest_index = i;
+            best = distance;
+        }
+    }
+    {
+        NUVEC next_point;
+        NUVEC previous_point;
+        NUVEC start_point;
+        i32 previous;
+        i32 next;
+        NUVEC to_next;
+        NUVEC to_previous;
+        f32 next_distance;
+        f32 previous_distance;
+        if (closest_index == 0) {
+            next = closest_index + 1;
+            previous = count - 2;
+        } else if (closest_index == count - 2) {
+            next = 0;
+            previous = count - 3;
+        } else {
+            next = closest_index + 1;
+            previous = closest_index - 1;
+        }
+        next_point = spline->pts[next];
+        previous_point = spline->pts[previous];
+        to_next.x = next_point.x - position->x;
+        to_next.z = next_point.z - position->z;
+        to_previous.x = previous_point.x - position->x;
+        to_previous.z = previous_point.z - position->z;
+        next_distance = to_next.x * to_next.x + to_next.z * to_next.z;
+        previous_distance = to_previous.x * to_previous.x + to_previous.z * to_previous.z;
+        if (next_distance < previous_distance) {
+            start_point = closest;
+            closest = next_point;
+        } else {
+            start_point = previous_point;
+        }
+        if (edge_end != 0) {
+            *edge_end = closest;
+        }
+        if (edge_start != 0) {
+            *edge_start = start_point;
+        }
+    }
+    return 1;
+}
+
+numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+// Names after saga (0x737910, 0x72d910).
+void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d);
+void NuSpecialUpdate(nuhspecial_s *special);
+
+void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix, i32 include_instance_translation) {
+    if (special == NULL) {
+        return;
+    }
+    if (matrix == NULL) {
+        return;
+    }
+    nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
+    if (instance_animation != NULL) {
+        void *animation = special->scene->instance_animation_data[instance_animation->anim_ix];
+        if (animation != NULL) {
+            NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)matrix);
+            if (include_instance_translation != 0) {
+                numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+                if (instance_matrix != NULL) {
+                    matrix->m30 += instance_matrix->m30;
+                    matrix->m31 += instance_matrix->m31;
+                    matrix->m32 += instance_matrix->m32;
+                }
+            }
+            return;
+        }
+    } else if (include_instance_translation != 0) {
+        numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+        if (instance_matrix != NULL) {
+            *matrix = *instance_matrix;
+            return;
+        }
+    }
+    NuMtxSetIdentity(matrix);
+}
+
+void EvalAnim2(nuhspecial_s *special, float frame) {
+    nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
+    if (instance_animation == NULL) {
+        return;
+    }
+    nugscn_s *scene = special->scene;
+    void *animation = scene->instance_animation_data[instance_animation->anim_ix];
+    if (animation == NULL || instance_animation->prev_eval_time == frame) {
+        return;
+    }
+    numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+    NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)&instance_animation->mtx);
+    instance_animation->prev_eval_time = frame;
+    i32 instance_index = instance_animation - scene->instance_animations;
+    scene->instance_animation_matrices[instance_index] = instance_animation->mtx;
+    instance_animation->mtx.m30 += instance_matrix->m30;
+    instance_animation->mtx.m31 += instance_matrix->m31;
+    instance_animation->mtx.m32 += instance_matrix->m32;
+    NuSpecialUpdate(special);
+}
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+
+void SetAnimFrame(nuhspecial_s *special, f32 frame) {
+    numtx_s matrix;
+    nuinstanim_s *instance_animation;
+    f32 **animation;
+    numtx_s *instance_matrix;
+    f32 end_frame;
+    if (NuSpecialExistsFn(special) == 0) {
+        return;
+    }
+    NuMtxSetIdentity(&matrix);
+    instance_animation = NuSpecialGetInstAnim(special);
+    if (instance_animation == NULL) {
+        return;
+    }
+    if (special->scene->instance_animation_data[instance_animation->anim_ix] == NULL) {
+        return;
+    }
+    animation = (f32 **)&special->scene->instance_animation_data[instance_animation->anim_ix];
+    // The animation data starts with its end frame.
+    end_frame = **animation;
+    if ((f64)frame == 1000000000.0) {
+        frame = end_frame;
+    }
+    if (!(frame >= 1.0f && frame <= end_frame)) {
+        return;
+    }
+    if (*animation != NULL) {
+        NuAnimData2CalcMatrix((i32)(*animation), 0, frame, (i32)&matrix);
+    }
+    instance_animation->mtx = matrix;
+    instance_matrix = NuSpecialGetInstanceMtx(special);
+    instance_animation->mtx.m30 = instance_matrix->m30;
+    instance_animation->mtx.m31 = instance_matrix->m31;
+    instance_animation->mtx.m32 = instance_matrix->m32;
+    instance_animation->ltime = frame;
+}
+
+// Name after saga (0x72c7f0).
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
+
+f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
+    f32 position = 0.0f;
+    nuinstanim_s *animation = NuSpecialGetInstAnim(special);
+    if (animation != NULL && special->scene->instance_animation_data[animation->anim_ix] != NULL) {
+        f32 end_frame = NuSpecialGetAnimEndFrame(special);
+        position = (animation->ltime - 1.0f) / (end_frame - 1.0f);
+        if (position < 0.0f) {
+            position = 0.0f;
+        } else if (position > 1.0f) {
+            position = 1.0f;
+        }
+    }
+    return position;
+}
+
+struct numtl_s;
+// Name after saga (0x71af80).
+void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, u32 colour, void *material);
+
+void DrawRectRGBA(float x, float y, float width, float height, u32 colour, numtl_s *material, i32 alignment, float scale) {
+    width = width * scale;
+    height = height * scale;
+    i32 rect_width = (i32)(width * 10240.0f * 0.5f);
+    i32 rect_height = (i32)(height * 3584.0f * 0.5f);
+    if ((alignment & 5) == 4) {
+        y += height;
+    } else if ((alignment & 5) == 0) {
+        y += height * 0.5f;
+    }
+    alignment &= 10;
+    if (alignment == 8) {
+        x -= width;
+    } else if (alignment == 0) {
+        x -= width * 0.5f;
+    }
+    NuRndrRect2di((i32)((x + 1.0f) * 0.5f * 10240.0f), (i32)((2.0f - (y + 1.0f)) * 0.5f * 3584.0f), rect_width, rect_height, colour,
+                  material);
+}
+
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+// Names after saga (0x7163a0, 0x6edd70).
+numtx_s *NuCameraGetMtx(void);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+
+NUFPAR *NuFParCreate(char *filename);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+// Name after saga (0x7121a0).
+NuTexAnmProg *NuTexAnimProgReadScript(char *path, variptr_u *buffer, variptr_u end, i32 fps);
+
+extern variptr_u permbuffer_ptr;
+
+extern f32 DEFAULTFPS;
+
+// Name after saga (0x712c70).
+void NuTexAnimSetSignals(u32 signals);
+
+void SetTexAnimSignals(void) {
+    NuTexAnimSetSignals(texanimbits);
+}
+
+extern f32 PANEL3DMULX;
+
+extern f32 PANEL3DMULY;
+
+// Names after saga (0x727d90, 0x727dd0).
+numtl_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate3D(i32 count);
+void NuMtlUpdate(numtl_s *mtl);
+
+struct DcoLevel {
+    u8 pad0[0xd0];
+    f32 reflection_y; // 0xd0
+};
+
+struct DcoObject {
+    u8 pad0[0x50];
+    DcoModel *model; // 0x50
+    u8 pad54[0x1548 - 0x54];
+    f32 reflection_height; // 0x1548
+    u8 pad154c[0x15c3 - 0x154c];
+    u8 reflection_enabled; // 0x15c3
+};
+
+struct DcoObjTab {
+    u8 pad0;
+    u8 use_alpha;
+    u8 pad2[6];
+};
+
+struct DcoCutScene {
+    u8 pad0[8];
+    i16 object_id;
+};
+struct LEVELOBJECT;
+extern LEVELOBJECT *ObjTabList;
+extern DcoCutScene *CutSceneSys;
+void NuMtxPreRotateZ(numtx_s *m, u32 angle);
+extern "C" void NuRndrStartReflectionRender(i32 value);
+extern "C" void NuRndrEndReflectionRender(void);
+
+struct Unk5b1ec0Ent {
+    NUVEC pos;
+    f32 pad[13];
+};
+
+struct Unk5b1ec0Tab {
+    char pad0[0x14];
+    i32 present[20];
+};
+
+struct Unk5b1ec0Area {
+    char pad0[0xb8];
+    f32 fb8;
+};
+
+struct Unk5b1ec0Obj {
+    char pad0[0x50];
+    Unk5b1ec0Tab *tab;
+    char pad54[0x60 - 0x54];
+    f32 f60;
+    char pad64[0x84 - 0x64];
+    f32 f84;
+    char pad88[0xa8 - 0x88];
+    f32 fa8;
+    char padac[0x190 - 0xac];
+    f32 f190;
+    char pad194[4];
+    f32 f198;
+    char pad19c[0x9db - 0x19c];
+    i8 b9db;
+    char pad9dc[0xbc8 - 0x9dc];
+    Unk5b1ec0Ent ents[20];
+    char pad10c8[0x1158 - 0x10c8];
+    Unk5b1ec0Obj *f1158;
+    char pad115c[0x1310 - 0x115c];
+    u8 b1310;
+    char pad1311[0x1528 - 0x1311];
+    f32 f1528;
+};
+
+extern ADDGAMEMSG AddGameMsg_Default;
+extern i32 g_unk009604c0;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
+
+extern i32 BonusArea;
+
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+
+extern nugscn_s *things_scene;
+
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
+
+void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2, f32 cycle) {
+    if (name != NULL) {
+        NuSpecialFind(things_scene, &FloorTarget.obj[0].special, name, 1);
+        FloorTarget.obj[0].period = period;
+        FloorTarget.obj[0].angle = qrand();
+    } else {
+        memset(&FloorTarget.obj[0], 0, sizeof(FLOORTARGETOBJ));
+    }
+    if (name2 != NULL) {
+        NuSpecialFind(things_scene, &FloorTarget.obj[1].special, name2, 1);
+        FloorTarget.obj[1].period = period2;
+        FloorTarget.obj[1].angle = qrand();
+    } else {
+        memset(&FloorTarget.obj[1], 0, sizeof(FLOORTARGETOBJ));
+    }
+    if (cycle > 0.0f) {
+        FloorTarget.cycle = cycle;
+    }
+    FloorTarget.timer = 0.0f;
+}
+
+void FloorTarget_Update(void) {
+    for (i32 i = 0; i < 2; i++) {
+        if (FloorTarget.obj[i].period != 0.0f) {
+            FloorTarget.obj[i].angle += (u16)((1.0f / FloorTarget.obj[i].period) * 65536.0f * FRAMETIME);
+        }
+    }
+    FloorTarget.timer += FRAMETIME;
+    if (FRAMETIME > 0.0f) {
+        while (FloorTarget.timer > FloorTarget.cycle) {
+            FloorTarget.timer -= FloorTarget.cycle;
+        }
+    }
+}
+
+// Only the position, the colour and the 0x24 stride are known.
+struct nuvtx_tc1_s {
+    nuvec_s pnt; // 0x00
+    u32 pad0c[(0x18 - 0xc) / 4];
+    i32 colour; // 0x18
+    u32 pad1c[(0x24 - 0x1c) / 4];
+};
+
+i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
+
+extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c, numtl_s *material, u32 colour, f32 d);
+
+extern variptr_u permbuffer_end;
+extern void *things_terrain;
+
+extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
+extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
+extern "C" void terrainpickupinit(char *path, void **terrain);
+
+u8 StreakTimeCharFromFloat(f32 time) {
+    if (time < 0.0f) {
+        time = 0.0f;
+    } else if (time > 1.0f) {
+        time = 1.0f;
+    }
+    return (u8)(time * 128.0f);
+}
+
+f32 StreakTimeFloatFromChar(u8 time) {
+    return time * 0.0078125f;
+}
+
+extern TERRSURFACE_s SurfaceTypes[32];
+
+extern f32 g_unk009ca98c;
+
+extern "C" void NewTerrPlatformsOff(void);
+extern "C" i32 ShadowInfo(void);
+
+void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
+
+void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, f32 distance, i32 looping) {
+    nuvec_s delta;
+    if (position == NULL) {
+        return;
+    }
+    memset(position, 0, sizeof(*position));
+    if (spline == NULL || spline->length <= 1) {
+        return;
+    }
+    position->spline = spline;
+    position->looping = (u8)looping;
+    nuvec_s *first = spline->pts;
+    nuvec_s *second = (nuvec_s *)((u8 *)spline->pts + (i16)spline->pt_size);
+    position->segment_length = NuVecDist(second, first, &delta);
+    if (distance > 0.0f) {
+        MoveSplinePosition(position, distance);
+    } else {
+        position->position = *first;
+        position->along = 0.0f;
+    }
+}
