@@ -252,18 +252,6 @@ void OccluderSet::Clear() {
     queries_prepared = false;
 }
 
-// from saga-pc nu2api/nu3d_includes.cpp
-void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, const NUVEC *d) {
-    if (count < capacity) {
-        queries_prepared = false;
-        OccluderVertexSet(&occluders[count].vertices[0], a->x, a->y, a->z, 1.0f);
-        OccluderVertexSet(&occluders[count].vertices[1], b->x, b->y, b->z, 1.0f);
-        OccluderVertexSet(&occluders[count].vertices[2], c->x, c->y, c->z, 1.0f);
-        OccluderVertexSet(&occluders[count].vertices[3], d->x, d->y, d->z, 1.0f);
-        ++count;
-    }
-}
-
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OcclusionManager { // size 0x170
     OcclusionManager();
@@ -1435,19 +1423,6 @@ void OccluderSet::PrepareForQueries(const NUMTX *query, const NUMTX *projection)
         }
     }
     queries_prepared = true;
-}
-
-i32 OccluderSet::SortByDepth(const void *left, const void *right) {
-    i32 a = *static_cast<const i32 *>(left);
-    i32 b = *static_cast<const i32 *>(right);
-    if (a == -1) {
-        return 1;
-    }
-    if (b == -1) {
-        return -1;
-    }
-    PC_OCCLUDER_RECORD *records = g_OcclusionManager.current_set->occluders;
-    return records[a].depth < records[b].depth ? -1 : 1;
 }
 
 static f32 OccluderDot(const NUVEC4 &a, const NUVEC4 &b) {

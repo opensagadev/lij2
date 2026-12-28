@@ -882,8 +882,6 @@ void SockParCamScaleLateral(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x200;
 }
 
-// does not compile yet: C2039: 'look_width' : is not a member of 'SOCK_s'
-
 // from saga-pc nu2api/socksysall.c
 void SockParCamLookRatio(NUFPAR *parser, void *context) {
     f32 ratio = NuFParGetFloat(parser);

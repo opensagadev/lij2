@@ -3109,26 +3109,6 @@ struct EdRefSerialise : EdRef {
     void Serialise(EdStream &stream, i32 *class_mapping);
 };
 
-// from saga-pc editor/edlevelall.cpp
-void EdRefSerialise::Serialise(EdStream &stream, i32 *class_mapping) {
-    if (stream.version == 0) {
-        stream.SerialiseBuffer(&type_id, 4, 1);
-        stream.SerialiseString(&name);
-        stream.SerialiseBuffer(&member_offset, 4, 1);
-        stream.SerialiseBuffer(&attributes, 4, 1);
-        return;
-    }
-    if ((attributes & 0x80000000) && class_mapping != NULL) {
-        stream.SerialiseBuffer(&class_mapping[type_id], 4, 1);
-    } else {
-        stream.SerialiseBuffer(&type_id, 4, 1);
-    }
-    stream.SerialiseString(&name);
-    stream.SerialiseBuffer(&member_offset, 4, 1);
-    stream.SerialiseBuffer(&size, 4, 1);
-    stream.SerialiseBuffer(&attributes, 4, 1);
-}
-
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_00799d60(EdRegistry *r, EdClass *c, MemoryBuffer *b) {

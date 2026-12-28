@@ -836,8 +836,6 @@ static inline bool MenuShadowsChangeable(void) {
     return g_d3dCoreGrab.next_multisample == 0 || g_PCSettings.f45c == 1;
 }
 
-void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
-
 void (*headerdrawfn)(void) = DrawMenuHeader;
 
 extern unsigned short *apitxt_YES;
