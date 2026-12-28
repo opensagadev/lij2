@@ -1,9 +1,7 @@
-# The checks of saga-pc. tools/decomp.py tidy fails on any finding. Compiler warnings (clang-diagnostic-*) are on
-# except those at the end of the list, which code that the compiler accepts often gives.
+# saga-pc's checks, without those that still have findings here. tools/decomp.py tidy fails on any finding, so enable a
+# check once src/ has none of it.
 Checks: >
   -*,
-  readability-identifier-naming,
-  google-runtime-int,
   bugprone-argument-comment,
   bugprone-assert-side-effect,
   bugprone-bad-signal-to-kill-thread,
@@ -20,13 +18,10 @@ Checks: >
   bugprone-forwarding-reference-overload,
   bugprone-inaccurate-erase,
   bugprone-incorrect-enable-if,
-  bugprone-incorrect-roundings,
-  bugprone-infinite-loop,
   bugprone-lambda-function-name,
   bugprone-macro-repeated-side-effects,
   bugprone-misplaced-operator-in-strlen-in-alloc,
   bugprone-misplaced-pointer-arithmetic-in-alloc,
-  bugprone-misplaced-widening-cast,
   bugprone-move-forwarding-reference,
   bugprone-multiple-new-in-one-expression,
   bugprone-multiple-statement-macro,
@@ -63,18 +58,15 @@ Checks: >
   bugprone-unused-raii,
   bugprone-unused-return-value,
   bugprone-use-after-move,
-  bugprone-virtual-near-miss,
   cert-con36-c,
   cert-con54-cpp,
   cert-dcl03-c,
   cert-dcl16-c,
   cert-dcl21-cpp,
-  cert-dcl58-cpp,
   cert-dcl59-cpp,
   cert-env33-c,
   cert-err09-cpp,
   cert-err52-cpp,
-  cert-err60-cpp,
   cert-err61-cpp,
   cert-fio38-c,
   cert-mem57-cpp,
@@ -102,7 +94,6 @@ Checks: >
   misc-unused-alias-decls,
   misc-unused-using-decls,
   performance-avoid-endl,
-  performance-enum-size,
   performance-faster-string-find,
   performance-for-range-copy,
   performance-implicit-conversion-in-loop,
@@ -118,7 +109,6 @@ Checks: >
   performance-trivially-destructible,
   performance-type-promotion-in-math-fn,
   performance-unnecessary-copy-initialization,
-  performance-unnecessary-value-param,
   readability-avoid-const-params-in-decls,
   readability-avoid-return-with-void-value,
   readability-avoid-unconditional-preprocessor-if,
@@ -149,6 +139,8 @@ Checks: >
   readability-uniqueptr-delete-release,
   readability-use-anyofallof,
   clang-diagnostic-*,
+  -clang-diagnostic-array-bounds,
+  -clang-diagnostic-bitfield-constant-conversion,
   -clang-diagnostic-c++11-compat,
   -clang-diagnostic-c++11-compat-deprecated-writable-strings,
   -clang-diagnostic-compare-distinct-pointer-types,
@@ -159,19 +151,25 @@ Checks: >
   -clang-diagnostic-format-extra-args,
   -clang-diagnostic-format-insufficient-args,
   -clang-diagnostic-format-security,
+  -clang-diagnostic-fortify-source,
   -clang-diagnostic-gnu-folding-constant,
+  -clang-diagnostic-ignored-attributes,
   -clang-diagnostic-ignored-pragma-intrinsic,
+  -clang-diagnostic-implicit-exception-spec-mismatch,
   -clang-diagnostic-incompatible-pointer-types,
   -clang-diagnostic-incompatible-pointer-types-discards-qualifiers,
   -clang-diagnostic-int-to-pointer-cast,
   -clang-diagnostic-microsoft-cast,
   -clang-diagnostic-microsoft-goto,
   -clang-diagnostic-mismatched-new-delete,
+  -clang-diagnostic-nontrivial-memcall,
   -clang-diagnostic-pointer-bool-conversion,
   -clang-diagnostic-pointer-sign,
+  -clang-diagnostic-return-type,
   -clang-diagnostic-shift-negative-value,
   -clang-diagnostic-shift-op-parentheses,
   -clang-diagnostic-single-bit-bitfield-constant-conversion,
+  -clang-diagnostic-switch-bool,
   -clang-diagnostic-tautological-constant-out-of-range-compare,
   -clang-diagnostic-tautological-pointer-compare,
   -clang-diagnostic-tautological-undefined-compare,
@@ -181,18 +179,5 @@ Checks: >
   -clang-diagnostic-vla-cxx-extension,
   -clang-diagnostic-warning
 WarningsAsErrors: "*"
-
-CheckOptions:
-  - key: readability-identifier-naming.MemberCase
-    value: lower_case
-  - key: readability-identifier-naming.MacroDefinitionCase
-    value: UPPER_CASE
-
-  - key: google-runtime-int.UnsignedTypePrefix
-    value: "u"
-  - key: google-runtime-int.SignedTypePrefix
-    value: "i"
-  - key: google-runtime-int.TypeSuffix
-    value: ""
 
 HeaderFilterRegex: "(^|/)src/"

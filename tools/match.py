@@ -45,7 +45,8 @@ LABEL = ""
 
 # The flags of most games of the time; /Gy only changes packaging: one COMDAT section per function, so each function's
 # size is exact. docs/setup.md#flags says how to tell which flags the original had.
-CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/Gy", "/Z7"]
+CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/Gy", "/Z7",
+          "/D_WIN32_WINNT=0x0501"]  # Windows XP: the headers hide its newer functions otherwise
 
 # Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
