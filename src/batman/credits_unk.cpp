@@ -674,8 +674,8 @@ static void Titles_Draw(void *world) {
 }
 
 struct UnkBitWorld {
-    u8 pad0[0x2e7c];
-    u32 bits[4]; // 0x2e7c
+    u8 pad00[0x4e0 - 0x0];
+    u32 bits[4]; // 0x4e0
 };
 
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear) {
@@ -704,8 +704,8 @@ void Credits_FillFlags(char *p) {
 }
 
 struct Unk4a7630Progress {
-    u8 pad0[0x2dbc];
-    char disabled_effect_names[12][16]; // 0x2dbc
+    u8 pad00[0x420 - 0x0];
+    char disabled_effect_names[12][16]; // 0x420
 };
 
 i32 FUN_00566880(Unk4a7630Progress *progress, char *name, i32 visible) {
@@ -1105,12 +1105,12 @@ struct Unk4aa1b0DisplayList {
 };
 
 struct Unk4aa1b0Gscn {
-    u8 pad0[0xf4];
-    i32 portal_instance_count; // 0xf4
-    u8 padf8[0xfc - 0xf8];
-    Unk4aa1b0Bounds *portal_boxes; // 0xfc
-    u8 pad100[0x110 - 0x100];
-    Unk4aa1b0DisplayList *display_list; // 0x110
+    u8 pad00[0xfc - 0x0];
+    i32 portal_instance_count; // 0xfc
+    u8 pad100[0x104 - 0x100];
+    Unk4aa1b0Bounds *portal_boxes; // 0x104
+    u8 pad108[0x118 - 0x108];
+    Unk4aa1b0DisplayList *display_list; // 0x118
 };
 
 #define GSCN(world) ((Unk4aa1b0Gscn *)(world)->scn140)

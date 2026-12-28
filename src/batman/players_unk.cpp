@@ -1652,8 +1652,8 @@ struct InteractiveDisplay {
 };
 
 struct IDWorldScene_s {
-    u8 pad0[0x140];
-    nugscn_s *scene; // 0x140
+    u8 pad00[0x184 - 0x0];
+    nugscn_s *scene; // 0x184
 };
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);

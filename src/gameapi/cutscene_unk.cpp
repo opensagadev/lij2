@@ -831,8 +831,8 @@ struct CutRbScene {
 };
 
 struct CutRbInst {
-    char pad0[0xa4];
-    CutRbStateSys *character_instance;
+    u8 pad00[0xb0 - 0x0];
+    CutRbStateSys *character_instance; // 0xb0
 };
 
 struct CutRbInfo {
@@ -899,10 +899,10 @@ struct CutEvalCharacterInstance {
 };
 
 struct CutEvalObject {
-    u8 pad0[0x5c];
+    u8 pad00[0x5c - 0x0];
     NUVEC position; // 0x5c
-    u8 pad68[0xb8 - 0x68];
-    NUMTX transform; // 0xb8
+    u8 pad68[0x2024 - 0x68];
+    NUMTX transform; // 0x2024
 };
 
 void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index, f32 *animation_rate,

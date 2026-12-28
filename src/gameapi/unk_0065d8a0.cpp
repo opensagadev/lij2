@@ -158,18 +158,18 @@ void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
 }
 
 struct Unk65dc50Player {
-    char pad0[0x84];
-    f32 y;
+    u8 pad00[0x1ff4 - 0x0];
+    f32 y; // 0x1ff4
 };
 
 struct Unk65dc50Box {
-    char pad0[0x14c];
-    f32 x0;
-    char pad150[4];
-    f32 z0;
-    f32 x1;
-    char pad15c[4];
-    f32 z1;
+    u8 pad00[0x190 - 0x0];
+    f32 x0; // 0x190
+    u8 pad194[0x198 - 0x194];
+    f32 z0; // 0x198
+    f32 x1; // 0x19c
+    u8 pad1a0[0x1a4 - 0x1a0];
+    f32 z1; // 0x1a4
 };
 
 extern GameObject_s *Player[8];

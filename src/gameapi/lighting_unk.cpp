@@ -699,8 +699,8 @@ struct Unk_0063fc80Set {
 };
 
 struct Unk_0063fc80Owner {
-    char pad0[0x2b00];
-    Unk_0063fc80Set *set;
+    u8 pad00[0x348 - 0x0];
+    Unk_0063fc80Set *set; // 0x348
 };
 
 struct Unk_0063fc80Src {
@@ -714,11 +714,11 @@ struct Unk_0063fc80Src {
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 struct Unk_0063fc50Obj {
-    char pad0[0x104];
+    u8 pad00[0x104 - 0x0];
     variptr_u buf;     // 0x104
     variptr_u buf_end; // 0x108
-    char pad1[0x2b00 - 0x10c];
-    void *set; // 0x2b00
+    u8 pad10c[0x348 - 0x10c];
+    void *set; // 0x348
 };
 
 void Unk_0083c020(Unk_0063fc50Obj *o) {

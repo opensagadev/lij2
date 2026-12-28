@@ -16,54 +16,54 @@ struct debris_particle_s { // size 0x20
 typedef struct debris_particle_s DEBRISPARTICLE;
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct debris_info_s {   // size 0x428
-    char name[16];               // 0x000
-    u8 category;                 // 0x010
-    u8 page;                     // 0x011
-    u8 cutscene_only;            // 0x012
-    u8 disabled;                 // 0x013
-    i16 max_particles;           // 0x014
-    i16 frequency;               // 0x016
-    f32 emission_start_offset;   // 0x018
-    f32 emission_period;         // 0x01c
-    f32 emission_period_random;  // 0x020
-    f32 emission_pause;          // 0x024
-    f32 emission_pause_random;   // 0x028
-    i8 generator_type;           // 0x02c
-    i8 momentum_adjustment_type; // 0x02d
-    i8 particle_type;            // 0x02e
-    u8 status;                   // 0x02f
-    f32 fade_delay;              // 0x030
-    f32 cut_on;                  // 0x034
-    f32 clip_extent;             // 0x038
-    f32 sound_range;             // 0x03c
-    f32 sound_range_override;    // 0x040
-    f32 camera_cutoff_radius;    // 0x044
-    f32 momentum_base;           // 0x048
-    f32 momentum_random_x;       // 0x04c
-    f32 rotor_speed_x;           // 0x050
-    f32 rotor_speed_y;           // 0x054
-    NUVEC emitter_random_extent; // 0x058
-    NUVEC emitter_velocity;      // 0x064
+typedef struct debris_info_s {   // size 0x430
+    char name[16];               // 0x00
+    u8 category;                 // 0x10
+    u8 page;                     // 0x11
+    u8 cutscene_only;            // 0x12
+    u8 disabled;                 // 0x13
+    i16 max_particles;           // 0x14
+    i16 frequency;               // 0x16
+    f32 emission_start_offset;   // 0x18
+    f32 emission_period;         // 0x1c
+    f32 emission_period_random;  // 0x20
+    f32 emission_pause;          // 0x24
+    f32 emission_pause_random;   // 0x28
+    i8 generator_type;           // 0x2c
+    i8 momentum_adjustment_type; // 0x2d
+    i8 particle_type;            // 0x2e
+    u8 status;                   // 0x2f
+    f32 fade_delay;              // 0x30
+    f32 cut_on;                  // 0x34
+    f32 clip_extent;             // 0x38
+    f32 sound_range;             // 0x3c
+    f32 sound_range_override;    // 0x40
+    f32 camera_cutoff_radius;    // 0x44
+    f32 momentum_base;           // 0x48
+    f32 momentum_random_x;       // 0x4c
+    f32 rotor_speed_x;           // 0x50
+    f32 rotor_speed_y;           // 0x54
+    NUVEC emitter_random_extent; // 0x58
+    NUVEC emitter_velocity;      // 0x64
 
-    f32 file_parameters[12]; // 0x070
+    f32 file_parameters[12]; // 0x70
 
-    f32 gravity;           // 0x0a0
-    f32 particle_lifetime; // 0x0a4
-    i16 texture_frames;    // 0x0a8
-    i8 texture_rows;       // 0x0aa
-    i8 frame_divisor;      // 0x0ab
+    f32 gravity;           // 0xa0
+    f32 particle_lifetime; // 0xa4
+    i16 texture_frames;    // 0xa8
+    i8 texture_rows;       // 0xaa
+    i8 frame_divisor;      // 0xab
 
     union { // size 0x4
         f32 rate;
         u32 packed_rate;
-    } animation_rate; // 0x0ac
+    } animation_rate;
 
-    f32 jib_x_frequency;                      // 0x0b0
-    f32 jib_x_amplitude;                      // 0x0b4
-    f32 jib_y_frequency;                      // 0x0b8
-    f32 jib_y_amplitude;                      // 0x0bc
-    DEBRIS_COLOUR_KEY colour_keys[8];         // 0x0c0
+    f32 jib_x_frequency;                      // 0xb0
+    f32 jib_x_amplitude;                      // 0xb4
+    f32 jib_y_frequency;                      // 0xb8
+    f32 jib_y_amplitude;                      // 0xbc
+    DEBRIS_COLOUR_KEY colour_keys[8];         // 0xc0
     DEBRIS_FLOAT_KEY alpha_keys[8];           // 0x100
     f32 particle_parameter_a;                 // 0x140
     f32 particle_parameter_b;                 // 0x144
@@ -82,30 +82,31 @@ typedef struct debris_info_s {   // size 0x428
     f32 texture_v1;                           // 0x2a4
     struct debris_part_header_s *native_data; // 0x2a8
     f32 last_render_time;                     // 0x2ac
-    DEBRIS_FLOAT_KEY collision_keys[8];       // 0x2b0
-    i8 process_spheres;                       // 0x2f0
-    i8 time_group;                            // 0x2f1
-    u8 collision_flags;                       // 0x2f2
-    u8 use_explicit_clip_box;                 // 0x2f3
-    f32 thinning;                             // 0x2f4
-    NUVEC particle_box;                       // 0x2f8
-    f32 torus_radius1;                        // 0x304
-    f32 torus_radius2;                        // 0x308
-    f32 torus_lifetime;                       // 0x30c
-    DEBRIS_FLOAT_KEY torus_keys1[8];          // 0x310
-    DEBRIS_FLOAT_KEY torus_keys2[8];          // 0x350
-    DEBRIS_FLOAT_KEY torus_keys3[8];          // 0x390
-    i16 particle_keys[8];                     // 0x3d0
-    i32 sound_data[12];                       // 0x3e0
-    i8 trail_count;                           // 0x410
-    i8 radial_segments;                       // 0x411
-    i8 camera_facing;                         // 0x412
-    u8 unknown_413;                           // 0x413
-    f32 trail_time;                           // 0x414
-    f32 scale_in_time;                        // 0x418
-    f32 radial_floor;                         // 0x41c
-    f32 scale;                                // 0x420
-    i32 base_effect_index;                    // 0x424
+    u8 pad2b0[0x2b8 - 0x2b0];
+    DEBRIS_FLOAT_KEY collision_keys[8]; // 0x2b8
+    i8 process_spheres;                 // 0x2f8
+    i8 time_group;                      // 0x2f9
+    u8 collision_flags;                 // 0x2fa
+    u8 use_explicit_clip_box;           // 0x2fb
+    f32 thinning;                       // 0x2fc
+    NUVEC particle_box;                 // 0x300
+    f32 torus_radius1;                  // 0x30c
+    f32 torus_radius2;                  // 0x310
+    f32 torus_lifetime;                 // 0x314
+    DEBRIS_FLOAT_KEY torus_keys1[8];    // 0x318
+    DEBRIS_FLOAT_KEY torus_keys2[8];    // 0x358
+    DEBRIS_FLOAT_KEY torus_keys3[8];    // 0x398
+    i16 particle_keys[8];               // 0x3d8
+    i32 sound_data[12];                 // 0x3e8
+    i8 trail_count;                     // 0x418
+    i8 radial_segments;                 // 0x419
+    i8 camera_facing;                   // 0x41a
+    u8 unknown_413;                     // 0x41b
+    f32 trail_time;                     // 0x41c
+    f32 scale_in_time;                  // 0x420
+    f32 radial_floor;                   // 0x424
+    f32 scale;                          // 0x428
+    i32 base_effect_index;              // 0x42c
 } DEBRIS_INFO;
 
 // TCS layout, from saga-pc gameapi/edptl.h

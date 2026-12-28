@@ -146,8 +146,8 @@ typedef struct rtl_fog_migration_s { // size 0x4c
 } RTL_FOG_MIGRATION;
 
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct RTL_SET { // size 0x4f84
-    u32 header;          // 0x0000
+typedef struct RTL_SET { // size 0x7190
+    u32 header;          // 0x00
 
     union { // size 0x4600
         RTL_LIGHT lights[128];
@@ -158,9 +158,11 @@ typedef struct RTL_SET { // size 0x4f84
             RTL_LIGHT low_lights[64];         // 0x0004
             RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
         };
-    }; // 0x0004
+    };
 
-    RTL_FOG_MIGRATION fog[32]; // 0x4604
+    u8 pad4604[0x6810 - 0x4604];
+
+    RTL_FOG_MIGRATION fog[32]; // 0x6810
 } RTL_SET;
 
 typedef struct nulnkhdr_s {   // size 0x10

@@ -1,5 +1,6 @@
 address,symbol,size,ctype,unit
 0x0040148d,@ILT+1160(??4ClipVec@@QAEAAU0@ABU0@@Z),5,,
+0x0040155f,@ILT+1370(?InitRippleMtl@@YAXPADPAPAUMtlView439e00@@PATvariptr_u@@PAPAX@Z),5,,
 0x00401645,@ILT+1600(??DClipVec@@QBE?AU0@M@Z),5,,
 0x0040190b,@ILT+2310(??HClipVec@@QBE?AU0@ABU0@@Z),5,,
 0x00401bdb,@ILT+3030(?LetGoOfBalloon@@YAXPAUGameObject_s@@@Z),5,,
@@ -23,11 +24,11 @@ address,symbol,size,ctype,unit
 0x0049b540,?UnkSetClampedF32B@@YAXM@Z,,,
 0x0049f6a0,?AIProcessor_GetOutputName@@YAPADPAUGIZMO_s@@H@Z,6,,batman/aiactions_unk.cpp
 0x004a0350,?GetNamedGameObject@@YAPAUGameObject_s@@PAUAISYS_s@@PAD@Z,34,,batman/aiactions_unk.cpp
-0x004a0380,batman/aiactions_unk.cpp:?PartyMemberInWay@@YAHPAUGameObject_s@@0@Z,312,,
+0x004a0380,batman/aiactions_unk.cpp:?PartyMemberInWay@@YAHPAUGameObject_s@@0@Z,307,,
 0x004a0520,batman/aiactions_unk.cpp:?Condition_GlynTest@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,3,,
 0x004a0530,batman/aiactions_unk.cpp:?Condition_Debug@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,3,,
 0x004a0540,batman/aiactions_unk.cpp:?Condition_Active@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,23,,
-0x004a0610,batman/aiactions_unk.cpp:?Condition_PrefersBrawling@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,38,,
+0x004a0610,batman/aiactions_unk.cpp:?Condition_PrefersBrawling@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,41,,
 0x004a0740,batman/aiactions_unk.cpp:?Condition_ObstacleAtStart@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,43,,
 0x004a0780,batman/aiactions_unk.cpp:?Condition_ObstacleAtEnd@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,43,,
 0x004a0920,batman/aiactions_unk.cpp:?Condition_ForceAtStart@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,43,,
@@ -42,10 +43,10 @@ address,symbol,size,ctype,unit
 0x004a0da0,batman/aiactions_unk.cpp:?Condition_OpponentJustPickedUpWeapon@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,45,,
 0x004a0dd0,batman/aiactions_unk.cpp:?Condition_BeenHitByInit@@YAHPAUAISYS_s@@PADPAUAISCRIPT_s@@@Z,171,,
 0x004a0f00,batman/aiactions_unk.cpp:?Condition_BeenHitByNamedObjInit@@YAPAXPAUAISYS_s@@PADPAUAISCRIPT_s@@@Z,32,,
-0x004a0ff0,batman/aiactions_unk.cpp:?Condition_IAmAGoody@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,33,,
-0x004a1020,batman/aiactions_unk.cpp:?Condition_IAmABaddy@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,36,,
-0x004a1110,batman/aiactions_unk.cpp:?Condition_IAmANeutral@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,33,,
-0x004a1140,batman/aiactions_unk.cpp:?Condition_IAmAGoodieBaddie@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,36,,
+0x004a0ff0,batman/aiactions_unk.cpp:?Condition_IAmAGoody@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,30,,
+0x004a1020,batman/aiactions_unk.cpp:?Condition_IAmABaddy@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,33,,
+0x004a1110,batman/aiactions_unk.cpp:?Condition_IAmANeutral@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,30,,
+0x004a1140,batman/aiactions_unk.cpp:?Condition_IAmAGoodieBaddie@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,33,,
 0x004a1170,batman/aiactions_unk.cpp:?Condition_EitherPlayerIsInit@@YAPAXPAUAISYS_s@@PADPAUAISCRIPT_s@@@Z,32,,
 0x004a12c0,batman/aiactions_unk.cpp:?Condition_UsingForce@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,36,,
 0x004a12f0,batman/aiactions_unk.cpp:?Condition_PlayerUsingForce@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,30,,
@@ -53,9 +54,9 @@ address,symbol,size,ctype,unit
 0x004a19b0,batman/aiactions_unk.cpp:?Condition_ForceComplete@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,27,,
 0x004a19e0,batman/aiactions_unk.cpp:?Condition_ForceFinished@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,27,,
 0x004a1af0,batman/aiactions_unk.cpp:?Condition_BlowupBlownup@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,43,,
-0x004a1d10,batman/aiactions_unk.cpp:?Condition_IsAlive@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,115,,
+0x004a1d10,batman/aiactions_unk.cpp:?Condition_IsAlive@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,109,,
 0x004a1d90,batman/aiactions_unk.cpp:?Condition_AIOverrideControlInit@@YAPAXPAUAISYS_s@@PADPAUAISCRIPT_s@@@Z,32,,
-0x004a1dc0,batman/aiactions_unk.cpp:?Condition_AIOverrideControl@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,44,,
+0x004a1dc0,batman/aiactions_unk.cpp:?Condition_AIOverrideControl@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,41,,
 0x004a1e00,batman/aiactions_unk.cpp:?Condition_IsOnScreenInit@@YAPAXPAUAISYS_s@@PADPAUAISCRIPT_s@@@Z,32,,
 0x004a1e30,batman/aiactions_unk.cpp:?Condition_IsOnScreen@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,41,,
 0x004a1e70,batman/aiactions_unk.cpp:?Condition_OffScreenTimerInit@@YAPAXPAUAISYS_s@@PADPAUAISCRIPT_s@@@Z,38,,
@@ -182,7 +183,7 @@ address,symbol,size,ctype,unit
 0x004ade00,batman/aiactions_unk.cpp:?Action_ReleaseVictim@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,40,,
 0x004ae4f0,batman/aiactions_unk.cpp:?Action_SetIgnorePlayerItemsTargetting@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,280,,
 0x004af9f0,batman/aiactions_unk.cpp:?Action_DontAvoidCharacter@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,334,,
-0x004afb90,batman/aiactions_unk.cpp:?Batman_Action_DontPush@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,435,,
+0x004afb90,batman/aiactions_unk.cpp:?Batman_Action_DontPush@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,427,,
 0x004b0540,batman/aiactions_unk.cpp:?Action_SetSpline@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,236,,
 0x004b0650,batman/aiactions_unk.cpp:?Action_SetZeroAcceleration@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,215,,
 0x004b0750,batman/aiactions_unk.cpp:?Action_BreakFormation@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,33,,
@@ -191,9 +192,9 @@ address,symbol,size,ctype,unit
 0x004b0890,batman/aiactions_unk.cpp:?LocalGetRandomSpawnZipUp@@YAPAUUnk0045c150Item@@PAPAU1@H@Z,122,,
 0x004b0930,batman/aiactions_unk.cpp:?FindSpawnZipUp@@YAPAUUnk0045c150Item@@PAD@Z,102,,
 0x004b09b0,batman/aiactions_unk.cpp:?Action_Launch@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,47,,
-0x004b0c90,batman/aiactions_unk.cpp:?Action_SetCurrentSpeed@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,391,,
+0x004b0c90,batman/aiactions_unk.cpp:?Action_SetCurrentSpeed@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,400,,
 0x004b15c0,batman/aiactions_unk.cpp:?Action_SetMaxYRotSeek@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,186,,
-0x004b1a80,batman/aiactions_unk.cpp:?Action_SetShieldHitPoints@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,201,,
+0x004b1a80,batman/aiactions_unk.cpp:?Action_SetShieldHitPoints@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,204,,
 0x004b1ff0,batman/aiactions_unk.cpp:?Action_SetScriptParam@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,456,,
 0x004b2560,?GuidedMissile_Move@@YAXPAUUnk0045ef10Part@@M@Z,717,,batman/aiactions_unk.cpp
 0x004b29c0,batman/aiactions_unk.cpp:?Action_LaunchGuidedMissile@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,780,,
@@ -210,7 +211,7 @@ address,symbol,size,ctype,unit
 0x004b4470,batman/aiactions_unk.cpp:?Action_CameraShake@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,168,,
 0x004b4630,batman/aiactions_unk.cpp:?Action_ResetGameCamera@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,27,,
 0x004b4660,?Action_PlayCutScene@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,103,,batman/aiactions_unk.cpp
-0x004b4840,batman/aiactions_unk.cpp:?Action_SetLevelPath@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,215,,
+0x004b4840,batman/aiactions_unk.cpp:?Action_SetLevelPath@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,212,,
 0x004b4950,batman/aiactions_unk.cpp:?Action_SetHint@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,142,,
 0x004b4ac0,batman/aiactions_unk.cpp:?Action_SetHintComplete@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,103,,
 0x004b4b40,batman/aiactions_unk.cpp:?Action_CancelHint@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,11,,
@@ -221,7 +222,7 @@ address,symbol,size,ctype,unit
 0x004b6550,batman/aiactions_unk.cpp:?Action_AlwaysTriggerObstacle@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,187,,
 0x004b6640,batman/aiactions_unk.cpp:?Action_CanTriggerObstacle@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,194,,
 0x004b67e0,batman/aiactions_unk.cpp:?Action_StopObstacleLooping@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,174,,
-0x004b6b50,batman/aiactions_unk.cpp:?Action_PlayGizSpecial@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,398,,
+0x004b6b50,batman/aiactions_unk.cpp:?Action_PlayGizSpecial@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,385,,
 0x004b6d40,batman/aiactions_unk.cpp:?Action_SetObstacleToEnd@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,110,,
 0x004b6fa0,batman/aiactions_unk.cpp:?Action_KeepWeaponOut@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,193,,
 0x004b8470,batman/aiactions_unk.cpp:?Action_NotWithParty@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,184,,
@@ -287,7 +288,7 @@ address,symbol,size,ctype,unit
 0x00522580,?Unk_004988f0@@YAXPAUHub4988f0Obj@@@Z,,,
 0x005667b0,?Unk_SetWorldFlagBit@@YAHPAUUnkBitWorld@@IH@Z,70,,batman/credits_unk.cpp
 0x00566810,?Credits_FillFlags@@YAXPAD@Z,82,,batman/credits_unk.cpp
-0x00566880,?FUN_00566880@@YAHPAUUnk4a7630Progress@@PADH@Z,262,,batman/credits_unk.cpp
+0x00566880,?FUN_00566880@@YAHPAUUnk4a7630Progress@@PADH@Z,259,,batman/credits_unk.cpp
 0x005669d0,?CreditsClearDebris@@YAXPAD@Z,48,,batman/credits_unk.cpp
 0x00567440,?FUN_00567440@@YAXM@Z,131,,batman/credits_unk.cpp
 0x00567880,?FUN_00567880@@YAXPAUWORLDINFO_s@@@Z,470,,batman/credits_unk.cpp
@@ -304,7 +305,7 @@ address,symbol,size,ctype,unit
 0x00579000,?Unk_00579000@@YAHXZ,3,,batman/move_unk.cpp
 0x00579450,?BobaRocket_Move@@YAXPAUMovePart@@M@Z,1001,,batman/move_unk.cpp
 0x0057a620,?PartStop_Poo@@YAXPAUPART_s@@@Z,30,,batman/move_unk.cpp
-0x0057af60,?FUN_0057af60@@YAXPAUUnk4cdef0Obj@@PAX@Z,712,,batman/move_unk.cpp
+0x0057af60,?FUN_0057af60@@YAXPAUUnk4cdef0Obj@@PAX@Z,706,,batman/move_unk.cpp
 0x0057bbb0,?Cheat_SpecialHits@@YAXMPAUnuvec_s@@@Z,235,,batman/move_unk.cpp
 0x005d1140,??0bad_alloc@std@@QAE@PBD@Z,25,,
 0x005d1160,??1bad_alloc@std@@UAE@XZ,11,,
@@ -783,6 +784,8 @@ address,symbol,size,ctype,unit
 0x006229d0,_nugraph_bspline,208,,nu2api/numath/nuvec_unk.cpp
 0x00622aa0,?nugraph_catmullrom@@YAXHPAUnuvec_s@@0H@Z,167,,nu2api/numath/nuvec_unk.cpp
 0x00622b50,?nugraph_linear@@YAXHPAUnuvec_s@@0H@Z,167,,nu2api/numath/nuvec_unk.cpp
+0x006230d0,?NuAngAdd@@YAHHH@Z,,,
+0x006230f0,?NuAngSub@@YAHHH@Z,,,
 0x00623170,?NuPowCached@@YAMMM@Z,,,
 0x00623470,_NuVec4MtxTransformVU0,163,,nu2api/numath/nuvec4_unk.cpp
 0x00623520,?NuVec4MtxRotateVU0@@YAXPAUnuvec4_s@@0PAUnumtx_s@@@Z,105,,nu2api/numath/nuvec4_unk.cpp
@@ -1000,6 +1003,7 @@ address,symbol,size,ctype,unit
 0x00658000,?NuVecMag@@YAMPAUnuvec_s@@@Z,,,
 0x00658050,?NuVecDist@@YAMPAUnuvec_s@@00@Z,,,
 0x006580c0,?NuVecXZDist@@YAMPAUnuvec_s@@00@Z,,,
+0x00658130,?NuLineLineIntersect@@YAHPAUnuvec_s@@000PAM1@Z,,,
 0x00658df0,?NuLineSegToPointDistSqrEx@@YAMPAUnuvec_s@@000@Z,,,
 0x0066f640,?NuSpecialFind@@YAHPAUnugscn_s@@PAUnuhspecial_s@@PADH@Z,,,
 0x0066fa50,?NuSpecialSetDrawPos@@YAXPAUnuhspecial_s@@PAUnuvec_s@@@Z,,,
@@ -1516,7 +1520,7 @@ address,symbol,size,ctype,unit
 0x008500e0,?Area_FindByName@@YAPAUAREADATA_s@@PADPAH@Z,,,
 0x008600e0,?Bolt_Reflect@@YAXPAUnuvec_s@@00@Z,79,,gameapi/bolts_unk.cpp
 0x00860130,?Bolt_PlayHitSfx@@YAXPAUbolt_s@@@Z,57,,gameapi/bolts_unk.cpp
-0x00860170,?FindIncomingBolt@@YAPAUbolt_s@@PAUBoltObj_s@@HH@Z,428,,gameapi/bolts_unk.cpp
+0x00860170,?FindIncomingBolt@@YAPAUbolt_s@@PAUBoltObj_s@@HH@Z,425,,gameapi/bolts_unk.cpp
 0x00860c60,?BT_name@@YAXPAUnufpar_s@@@Z,62,,gameapi/bolts_unk.cpp
 0x00860ca0,?BT_speed@@YAXPAUnufpar_s@@@Z,23,,gameapi/bolts_unk.cpp
 0x00860cc0,?BT_duration@@YAXPAUnufpar_s@@@Z,23,,gameapi/bolts_unk.cpp
@@ -1700,6 +1704,7 @@ address,symbol,size,ctype,unit
 0x00963c50,gameapi/ai/aisys/AIBugPit.cpp:?NuFdiv@@YAMMM@Z,,,
 0x00963c50,gameapi/cutscene/unk_006c8f30.cpp:?NuFdiv@@YAMMM@Z,,,
 0x00964420,?NuAtan2@@YAMMM@Z,,,
+0x00964640,gameapi/ai/aisys/AIBugPit.cpp:?NuASin@@YAFM@Z,,,
 0x00964ac0,gameapi/ai/aisys/AIBugPit.cpp:?NuVecInBoxInline@@YAHPAM00@Z,95,,
 0x00964b20,gameapi/cutscene/unk_006c8f30.cpp:?NuMtxCopyInline@@YAXPAM0@Z,,,
 0x009659c0,gameapi/unk_0058b6d0.cpp:?FUN_00588d90@@YAXPAUnuvec_s@@00000@Z,,,
@@ -1846,8 +1851,8 @@ address,symbol,size,ctype,unit
 0x0097be10,?AISysCharacterSetPathCnx@@YAXPAUAIPACKET_s@@PAUnuvec_s@@PAUAIPATHCNX_s@@H@Z,381,,gameapi/ai/aisys/AIBugPit.cpp
 0x0097bf90,?AISysGetPathPosEx@@YAXPAUAISYS_s@@PAUnuvec_s@@PAUAIPATHINFO_s@@PAUAIPATH_s@@HHPAM@Z,1194,,gameapi/ai/aisys/AIBugPit.cpp
 0x0097c440,gameapi/ai/aisys/AIBugPit.cpp:?GetNextConnection@@YAPAUAIPATHCNX_s@@PBUAIPACKET_s@@PAH@Z,703,,
-0x0097c700,gameapi/ai/aisys/AIBugPit.cpp:?CalculateRightIntersection@@YAIPAUUnk_AIPacketObj@@PAUAIPATHCNX_s@@1HHPAUAIPATHNODE_s@@22PAUnuvec_s@@@Z,736,,
-0x0097c9e0,?CalculateIntersection@@YAIPAXPAUAIPACKET_s@@PAUUnk_AIPacketObj@@PAUAIPATHCNX_s@@3@Z,618,,gameapi/ai/aisys/AIBugPit.cpp
+0x0097c700,gameapi/ai/aisys/AIBugPit.cpp:?CalculateRightIntersection@@YAIPAUUnk_AIPacketObj@@PAUAIPATHCNX_s@@1HHPAUAIPATHNODE_s@@22PAUnuvec_s@@@Z,733,,
+0x0097c9e0,?CalculateIntersection@@YAIPAXPAUAIPACKET_s@@PAUUnk_AIPacketObj@@PAUAIPATHCNX_s@@3@Z,615,,gameapi/ai/aisys/AIBugPit.cpp
 0x0097cde0,?RowMoveWander@@YAHPAUAIGROUP_s@@PAUAIROW_s@@1PAUUnk_AIPacketObj@@@Z,1309,,gameapi/ai/aisys/AIBugPit.cpp
 0x0097d2f0,?RowMoveTowards@@YAHPAUAIGROUP_s@@PAUAIROW_s@@1PAUUnk_AIPacketObj@@@Z,1388,,gameapi/ai/aisys/AIBugPit.cpp
 0x0097d9c0,?AIBugSearchLinks@@YAHPAUAISYS_s@@PAUAIPATH_s@@1@Z,110,,gameapi/ai/aisys/AIBugPit.cpp
@@ -1860,7 +1865,7 @@ address,symbol,size,ctype,unit
 0x0097f430,?FUN_006adc10@@YAXH@Z,,,
 0x0097f5c0,?FUN_0097f5c0@@YGKPAX@Z,68,,gameapi/ai/aisys/AIBugPit.cpp
 0x0097f610,?FUN_0097f610@@YAXPAUUnk6addf0Obj@@0PAUnuvec_s@@H@Z,460,,gameapi/ai/aisys/AIBugPit.cpp
-0x009800b0,?FUN_009800b0@@YAXPAUAISYS_s@@PAUAIPACKET_s@@PAUUnk_AIPacketObj@@H@Z,1104,,gameapi/ai/aisys/AIBugPit.cpp
+0x009800b0,?FUN_009800b0@@YAXPAUAISYS_s@@PAUAIPACKET_s@@PAUUnk_AIPacketObj@@H@Z,1098,,gameapi/ai/aisys/AIBugPit.cpp
 0x00980530,?FUN_00980530@@YAXPAXPAUUnk6aecb0Self@@PAUUnk6aecb0Tgt@@@Z,169,,gameapi/ai/aisys/AIBugPit.cpp
 0x00980760,?FUN_00980760@@YAHPAUAIPACKET_s@@PAUnuvec_s@@@Z,103,,gameapi/ai/aisys/AIBugPit.cpp
 0x009807d0,?Unk_009807d0@@YAXXZ,1,,gameapi/ai/aisys/AIBugPit.cpp
@@ -3480,6 +3485,7 @@ address,symbol,size,ctype,unit
 0x00c76628,__real@4010000000000000,,,
 0x00c76654,__real@461c4000,,,
 0x00c76668,__real@c000000000000000,,,
+0x00c76698,__real@41cdcd6500000000,,,
 0x00c766a4,__real@3e4ccccd,,,
 0x00c766b0,__real@4004000000000000,,,
 0x00c766d0,__real@40e0000000000000,,,
@@ -3533,7 +3539,12 @@ address,symbol,size,ctype,unit
 0x00c827dc,??_C@_07NACBHFGL@player1?$AA@,,,
 0x00c828a8,??_C@_05GFIHHCNM@type?$DN?$AA@,,,
 0x00c828bc,??_C@_04HCDDPBNL@TRUE?$AA@,,,
+0x00c828c4,??_C@_04MEMAJGDJ@name?$AA@,,,
 0x00c82964,??_C@_05LAPONLG@false?$AA@,,,
+0x00c82984,??_C@_07DLHCIBDH@default?$AA@,,,
+0x00c82ad4,??_C@_02DDDAIDNF@z?$DN?$AA@,,,
+0x00c82ad8,??_C@_02DBHGDNIM@y?$DN?$AA@,,,
+0x00c82adc,??_C@_02DALEFHLL@x?$DN?$AA@,,,
 0x00c82e44,??_C@_04LOAJBDKD@true?$AA@,,,
 0x00c8301c,??_C@_03LJAEFNNE@max?$AA@,,,
 0x00c83048,??_C@_0L@BGPPMAOI@decrement?$DN?$AA@,,,
@@ -3548,6 +3559,9 @@ address,symbol,size,ctype,unit
 0x00c83128,??_C@_06IONOHHAP@axis?$DNx?$AA@,,,
 0x00c83148,??_C@_0BB@KKCKCCKI@ignore_done_flag?$AA@,,,
 0x00c8315c,??_C@_02EGCJHIOB@id?$AA@,,,
+0x00c8317c,??_C@_02LBCDJBAJ@to?$AA@,,,
+0x00c83264,??_C@_08JHCFMDI@bothways?$AA@,,,
+0x00c83444,??_C@_04HNEBHLOP@from?$AA@,,,
 0x00c83608,??_C@_09NHAPABNE@end_time?$DN?$AA@,,,
 0x00c83614,??_C@_0BA@BIGBFCGF@blend_out_time?$DN?$AA@,,,
 0x00c83768,??_C@_02CBAFHBBN@b?$DN?$AA@,,,
@@ -3560,6 +3574,7 @@ address,symbol,size,ctype,unit
 0x00c83c10,??_C@_05LJDNNBIK@param?$AA@,,,
 0x00c83c44,??_C@_03IHCLBPIC@num?$AA@,,,
 0x00c83c48,??_C@_04MPGECEBJ@Dist?$AA@,,,
+0x00c83cc8,??_C@_05PHBBPBML@node?$DN?$AA@,,,
 0x00c83db0,??_C@_06PFEONBIE@no_gun?$AA@,,,
 0x00c84300,??_C@_03HFJGAJFE@All?$AA@,,,
 0x00c85994,__real@3fd9999a,,,
@@ -3635,6 +3650,7 @@ address,symbol,size,ctype,unit
 0x00cfa500,__real@42e00000,,,
 0x00cfa504,__real@c2e00000,,,
 0x00cfa800,__real@3fd87de2a0000000,,,
+0x00cfa878,__real@3ee4f8b580000000,,,
 0x00cfa8d8,__real@3e00000000000000,,,
 0x00cfa8e0,__real@c1900000,,,
 0x00cfa8e8,__real@4028000000000000,,,
@@ -3676,6 +3692,7 @@ address,symbol,size,ctype,unit
 0x00cfb1f0,??_C@_1BO@BLJMPFMI@?$AA?2?$AA?2?$AA?4?$AA?2?$AAr?$AAo?$AAo?$AAt?$AA?2?$AAc?$AAi?$AAm?$AAv?$AA2?$AA?$AA@,,,
 0x00cfb210,_CLSID_WbemLocator,,,
 0x00cfb220,_IID_IWbemLocator,,,
+0x00cfb230,__real@c010000000000000,,,
 0x00cfb74c,??_C@_01NOFIACDB@w?$AA@,,,
 0x00cfb77c,??_C@_02JDPG@rb?$AA@,,,
 0x00cfb9d0,__real@47efffffe0000000,,,
@@ -3761,6 +3778,7 @@ address,symbol,size,ctype,unit
 0x00d0df44,??_C@_06CEFAHBNL@Script?$AA@,,,
 0x00d0f70c,??_C@_08IAMFKBPN@Finished?$AA@,,,
 0x00d0fc00,??_C@_09DJPCJLLD@Triggered?$AA@,,,
+0x00d13270,__real@42800000,,,
 0x00d14af8,??_C@_0L@DDLHIFBP@end_radius?$AA@,,,
 0x00d14b04,??_C@_0N@FGLNIICF@start_radius?$AA@,,,
 0x00d14b14,??_C@_04HHOBACFH@life?$AA@,,,
@@ -3770,6 +3788,10 @@ address,symbol,size,ctype,unit
 0x00d14b44,??_C@_0N@MHOHFOP@texture_name?$AA@,,,
 0x00d14b54,??_C@_0L@FDGBAAHB@forcefield?$AA@,,,
 0x00d14b60,??_C@_0M@FOOKKMKF@watereffect?$AA@,,,
+0x00d14b6c,??_C@_0BE@DMOOCNCD@rippleeffects_start?$AA@,,,
+0x00d14b80,??_C@_0BC@NGMOMOEE@rippleeffects_end?$AA@,,,
+0x00d14b94,??_C@_0O@CKAPKDFK@rippleeffects?$AA@,,,
+0x00d15a70,__real@3f90000000000000,,,
 0x00d1614c,??_C@_05GIMBDOHM@Child?$AA@,,,
 0x00d16154,??_C@_06EBOPLIP@Parent?$AA@,,,
 0x00d16164,??_C@_07JLAGAGFH@exactly?$AA@,,,
@@ -3827,6 +3849,7 @@ address,symbol,size,ctype,unit
 0x00e01470,?g_unk00e01470@@3HA,4,,batman/aiactions_unk.cpp
 0x00e01474,?g_unk00e01474@@3HA,4,,batman/aiactions_unk.cpp
 0x00e098f8,?CInfo@@3PAUCHARCONTEXTINFO_s@@A,,,
+0x00e0b7c4,?disorientAxis@@3EA,1,,batman/move_unk.cpp
 0x00e0e8ec,?nuspecial_clip_state@@3HA,4,,nu2api/nu3d/nuspecial_unk.cpp
 0x00e19184,?qfnt_rezscale_w@@3MA,4,,nu2api/nu3d/nuspecial_unk.cpp
 0x00e19188,?qfnt_rezscale_h@@3MA,4,,nu2api/nu3d/nuspecial_unk.cpp
@@ -3918,6 +3941,7 @@ address,symbol,size,ctype,unit
 0x00ed2bf8,?default_path_heighttol@@3MA,4,,gameapi/ai/aisys/AIBugPit.cpp
 0x00ed2c08,?ai_usepackfile@@3HA,4,,gameapi/ai/aisys/AIBugPit.cpp
 0x00ed2c10,?AiLevelPathName@@3PADA,4,,gameapi/ai/aisys/AIBugPit.cpp
+0x00ed2c28,?AIPathConnectionMargin@@3MA,4,,gameapi/ai/aisys/AIBugPit.cpp
 0x00ed2c38,?g_aiSysNextGen@@3HA,4,,gameapi/ai/aisys/AIBugPit.cpp
 0x00ed33c4,?g_unk0099f18c@@3HA,4,,gameapi/cutscene/unk_006c8f30.cpp
 0x00ed33c8,?g_unk0099f190@@3HA,4,,gameapi/cutscene/unk_006c8f30.cpp

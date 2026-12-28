@@ -5339,9 +5339,9 @@ struct PC_INPUT_CMD {
 
 struct PC_INPUT_RUNTIME_CMDVIEW {
     char pad0[0x67e4];
-    i32 record_count;
-    char pad1[0x67f0 - 0x67e8];
-    PC_INPUT_CMD commands[32];
+    i32 record_count; // 0x67e4
+    char pad1[0x10];
+    PC_INPUT_CMD commands[32]; // 0x67f8
     i32 FindButtonCommand(i32 button);
     i32 FindAxisCommand(i32 axis, i32 active);
     i32 GetCommand(i32 action, i32 *active, i32 *axis, i32 *button, i32 *value);
@@ -6925,10 +6925,11 @@ void Unk0062fab0::Set(float a, int b) {
 }
 
 struct MouseSmoothView {
-    char pad[0x6308];
-    f32 accumulated[3];
-    f32 delta[3];
-    f32 smoothed[3];
+    u8 pad00[0x6308 - 0x0];
+    f32 accumulated[3]; // 0x6308
+    u8 pad6314[0x631c - 0x6314];
+    f32 delta[3];    // 0x631c
+    f32 smoothed[3]; // 0x6328
 };
 
 static u8 g_unk00fd7c64;

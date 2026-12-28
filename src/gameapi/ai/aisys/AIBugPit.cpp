@@ -65,8 +65,8 @@ struct AIUnk6a3a20Mid {
 };
 
 struct AIUnk6a3a20Sys {
-    char pad0[0x21c];
-    AIUnk6a3a20Mid *mid;
+    u8 pad00[0x224 - 0x0];
+    AIUnk6a3a20Mid *mid; // 0x224
 };
 
 struct AIUnk6a3a20Obj {
@@ -75,14 +75,14 @@ struct AIUnk6a3a20Obj {
 };
 
 struct Unk6a3880Pos {
-    char pad0[0x5c];
-    nuvec_s pos;
+    char pad0[0x14];
+    nuvec_s pos; // 0x14
 };
 
 struct Unk6a3880Sys {
-    char pad0[0x1698];
-    Unk6a3880Pos *p1698;
-    Unk6a3880Pos *p169c;
+    char pad0[0x1720];
+    Unk6a3880Pos *p1698; // 0x1720
+    Unk6a3880Pos *p169c; // 0x1724
 };
 
 struct Unk6a3880Obj {
@@ -96,13 +96,13 @@ struct AIUnk6a4260Obj {
 };
 
 struct AIUnk6a4260Creature {
-    char pad0[0x5c];
-    nuvec_s pos;
+    char pad0[0x14];
+    nuvec_s pos; // 0x14
 };
 
 struct AIUnk6a4260Sys {
-    char pad0[0x1698];
-    AIUnk6a4260Creature *creature;
+    u8 pad00[0x1720 - 0x0];
+    AIUnk6a4260Creature *creature; // 0x1720
 };
 
 struct AIUnk6a4260Packet {
@@ -116,11 +116,11 @@ struct AIUnk6a3ad0Player {
 };
 
 struct AIUnk6a3ad0Sys {
-    char pad0[0x21c];
-    AIUnk6a3a20Mid *mid;
-    char pad220[0x1698 - 0x220];
-    AIUnk6a3ad0Player *player0;
-    AIUnk6a3ad0Player *player1;
+    u8 pad00[0x224 - 0x0];
+    AIUnk6a3a20Mid *mid; // 0x224
+    u8 pad228[0x1720 - 0x228];
+    AIUnk6a3ad0Player *player0; // 0x1720
+    AIUnk6a3ad0Player *player1; // 0x1724
 };
 
 struct AiSlotOwner {
@@ -150,8 +150,8 @@ struct AiSlotSrc {
 };
 
 struct Unk6a42c0Pos {
-    char pad0[0x5c];
-    nuvec_s pos;
+    char pad0[0x14];
+    nuvec_s pos; // 0x14
 };
 
 struct Unk6a42c0Target {
@@ -160,9 +160,9 @@ struct Unk6a42c0Target {
 };
 
 struct Unk6a42c0Sys {
-    char pad0[0x1698];
-    Unk6a42c0Pos *p1698;
-    Unk6a42c0Pos *p169c;
+    u8 pad00[0x1720 - 0x0];
+    Unk6a42c0Pos *p1698; // 0x1720
+    Unk6a42c0Pos *p169c; // 0x1724
 };
 
 struct Unk6a42c0Packet {
@@ -200,17 +200,18 @@ struct Unk6addf0Set {
 };
 
 struct Unk6addf0Obj {
-    char pad0[0x104];
-    nuvec_s v104;
-    f32 f110;
-    char pad1[0x158 - 0x114];
-    Unk6addf0Set *set;
-    Unk6addf0Sel *cur;
-    char pad2[0x1b8 - 0x160];
-    nuvec_s v1b8;
-    f32 f1c4;
-    char pad3[0x1d4 - 0x1c8];
-    Unk6addf0Sel *sel;
+    u8 pad00[0x104 - 0x0];
+    nuvec_s v104; // 0x104
+    f32 f110;     // 0x110
+    u8 pad114[0x158 - 0x114];
+    Unk6addf0Set *set; // 0x158
+    Unk6addf0Sel *cur; // 0x15c
+    u8 pad160[0x1c4 - 0x160];
+    nuvec_s v1b8; // 0x1c4
+    u8 pad1d0[0x1d4 - 0x1d0];
+    f32 f1c4; // 0x1d4
+    u8 pad1d8[0x1e4 - 0x1d8];
+    Unk6addf0Sel *sel; // 0x1e4
 };
 
 struct Unk6af250Inner {
@@ -2531,8 +2532,8 @@ struct Unk6a63a0List {
 };
 
 struct Unk6a63a0Obj {
-    char pad0[0x21c];
-    Unk6a63a0List *list;
+    u8 pad00[0x224 - 0x0];
+    Unk6a63a0List *list; // 0x224
 };
 
 void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
@@ -2732,8 +2733,8 @@ struct Unk_006a77e0List {
 };
 
 struct Unk_006a77e0Obj {
-    u8 pad00[0x21c];
-    Unk_006a77e0List *list; // 0x21c
+    u8 pad00[0x224 - 0x0];
+    Unk_006a77e0List *list; // 0x224
 };
 
 void Unk_00978ec0(Unk_006a77b0Set *set) {
@@ -2751,12 +2752,12 @@ void Unk_00978ef0(Unk_006a77e0Obj *obj) {
 }
 
 struct Unk006a7850Obj {
-    u8 pad000[0x15c];
+    u8 pad00[0x15c - 0x0];
     Unk_006a77b0Item *cur; // 0x15c
     u8 pad160[0x170 - 0x160];
     Unk_006a77b0Item *last; // 0x170
-    u8 pad174[0x29c - 0x174];
-    i32 weight; // 0x29c
+    u8 pad174[0x2c8 - 0x174];
+    i32 weight; // 0x2c8
 };
 
 void Unk_00978f60(Unk006a7850Obj *obj) {
@@ -5053,22 +5054,23 @@ struct Unk6ad660Vec {
 };
 
 struct Unk6ad660Inner {
-    char pad0[0x5c];
-    Unk6ad660Vec pos;
+    char pad0[0x14];
+    Unk6ad660Vec pos; // 0x14
 };
 
 struct Unk6ad660Src {
-    char pad0[0xd0];
-    Unk6ad660Inner *inner;
-    char padd4[0x13a - 0xd4];
-    u16 w13a;
-    char pad13c[0x158 - 0x13c];
-    char b158[0x1b8 - 0x158];
-    Unk6ad660Vec v1b8;
-    char pad1c4[0x1d4 - 0x1c4];
-    i32 i1d4;
-    char pad1d8[0x1fc - 0x1d8];
-    i32 i1fc;
+    u8 pad00[0xd0 - 0x0];
+    Unk6ad660Inner *inner; // 0xd0
+    u8 padd4[0x13a - 0xd4];
+    u16 w13a; // 0x13a
+    u8 pad13c[0x158 - 0x13c];
+    char b158[0x1b8 - 0x158]; // 0x158
+    u8 pad1b8[0x1c4 - 0x1b8];
+    Unk6ad660Vec v1b8; // 0x1c4
+    u8 pad1d0[0x1e4 - 0x1d0];
+    i32 i1d4; // 0x1e4
+    u8 pad1e8[0x210 - 0x1e8];
+    i32 i1fc; // 0x210
 };
 
 struct Unk6ad660Dst {
@@ -5261,18 +5263,18 @@ void FUN_0097eed0(Unk6ad660Src *src, Unk6ad660Dst *dst) {
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unk6aecb0Self {
-    u8 pad0[0x104];
-    nuvec_s dest;
-    f32 destw;
-    u8 pad114[0x1b8 - 0x114];
-    nuvec_s pos;
-    f32 padc4;
-    f32 range;
+    u8 pad00[0x104 - 0x0];
+    nuvec_s dest; // 0x104
+    f32 destw;    // 0x110
+    u8 pad114[0x1c4 - 0x114];
+    nuvec_s pos; // 0x1c4
+    u8 pad1d0[0x1d8 - 0x1d0];
+    f32 range; // 0x1d8
 };
 
 struct Unk6aecb0Tgt {
-    u8 pad0[0x5c];
-    nuvec_s pos;
+    u8 pad0[0x14];
+    nuvec_s pos; // 0x14
 };
 
 struct Unk6ae750Self {
@@ -5989,12 +5991,12 @@ struct BugPitPoly4 {
 i32 FUN_006b00e0(BugPitPoly4 *v, i32 n, BugPitLerpVec *p);
 
 struct BugPitProcBox {
-    BugPitPoly4 lo;
-    BugPitPoly4 hi;
-    char pad20[0x14];
-    i32 count;
-    char pad38[0x48];
-    BugPitPoly4 *points;
+    BugPitPoly4 lo; // 0x00
+    BugPitPoly4 hi; // 0x10
+    u8 pad20[0x34 - 0x20];
+    i32 count; // 0x34
+    u8 pad38[0x84 - 0x38];
+    BugPitPoly4 *points; // 0x84
 };
 
 i32 FUN_00981a40(BugPitProcBox *box, BugPitLerpVec *p) {
@@ -6018,10 +6020,10 @@ void BugPitVecLerp(BugPitLerpVec *out, BugPitLerpVec *a, BugPitLerpVec *b, f32 t
 }
 
 struct BugPitSeq {
-    char pad[0x34];
-    int count;
-    char pad2[0x80 - 0x38];
-    int field80;
+    u8 pad00[0x38 - 0x0];
+    int count; // 0x38
+    u8 pad3c[0x84 - 0x3c];
+    int field80; // 0x84
 };
 
 void FUN_00981da0(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c);
