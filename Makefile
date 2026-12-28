@@ -138,6 +138,10 @@ reference:
 	   echo "$$dir: $$(git -C $$dir log -1 --format='%h %s')" || exit 1; \
 	 done
 
+# the Ogg and Vorbis sources, into src/lib/ (the tools fetch them by themselves too)
+dependencies:
+	python3 tools/dependencies.py
+
 # how clangd and other editors read src/, into build/compile_commands.json
 editor:
 	tools/decomp.py editor
@@ -159,7 +163,7 @@ submodule:
 
 # once per clone: the shared tools, the hooks, the compiler, the SDK and wibo, and the Python packages of
 # tools/requirements.txt, into .venv/ unless a virtual environment is active
-setup: submodule hooks
+setup: submodule hooks dependencies
 	@$(MAKE) --no-print-directory vc8
 	[ -n "$$VIRTUAL_ENV" ] || python3 -m venv .venv
 	$${VIRTUAL_ENV:-.venv}/bin/python3 -m pip install -q -r tools/requirements.txt
@@ -171,4 +175,4 @@ GAME_MODULE := $(GAME_NAME)
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all build link clean init verify proof check progress todo refresh hooks new next brief match diff fmt fmt-check check-source lint check-scans submodule vc8 setup reference editor
+.PHONY: all build link clean init verify proof check progress todo refresh hooks new next brief match diff fmt fmt-check check-source lint check-scans submodule dependencies vc8 setup reference editor
