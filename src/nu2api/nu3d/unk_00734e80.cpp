@@ -308,6 +308,259 @@ struct OcclusionManager { // size 0x170
 
 #include <stddef.h>
 
+// from lij1 nu2api/nu3d/numotionaccumfilter_gen_unk.cpp
+#include <xmmintrin.h>
+struct nueffecttex_s;
+
+struct NuPostFilterGenLij1 {
+    NuPostFilterGenLij1() : enabled(false) {
+    }
+
+    virtual ~NuPostFilterGenLij1() {
+    }
+
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+    virtual void reset();
+    virtual void resetAll();
+    virtual bool isEnabled();
+
+    bool enabled; // 0x04
+    i32 program;  // 0x08
+};
+
+struct NuMotionAccumFilterGen : NuPostFilterGenLij1 {
+    NuMotionAccumFilterGen();
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+
+    nueffecttex_s *accumulation_texture; // 0x0c
+    i32 f10;                             // 0x10
+    f32 blend;                           // 0x14
+    f32 f18;                             // 0x18
+    i32 frames;                          // 0x1c
+    i32 mode;                            // 0x20
+    i32 current_frame;                   // 0x24
+    bool b28;                            // 0x28
+    bool b29;                            // 0x29
+    f32 FUN_006d8fd0(i32 *out);
+    f32 *FUN_00669000();
+};
+
+void FUN_0064e140(i32 *width, i32 *height);
+extern f32 g_unk00eb59a8;
+extern f32 g_unk0104bd70[16];
+
+f32 *NuMotionAccumFilterGen::FUN_00669000() {
+    if (frames <= 1) {
+        return 0;
+    }
+    f32 t;
+    f32 dx = 0.0f;
+    f32 dy = 0.0f;
+    i32 idx = current_frame % frames;
+    i32 n = frames;
+    if (n == 1) {
+    } else if (frames == 2) {
+        switch (current_frame % (frames * 2)) {
+            case 0:
+                dx = -g_unk00eb59a8;
+                dy = g_unk00eb59a8;
+                break;
+            case 1:
+                dx = g_unk00eb59a8;
+                dy = -g_unk00eb59a8;
+                break;
+            case 2:
+                t = -g_unk00eb59a8;
+                dx = t;
+                dy = t;
+                break;
+            case 3: {
+                f32 v = g_unk00eb59a8;
+                dx = v;
+                dy = v;
+            } break;
+        }
+    } else if (frames == 3) {
+        switch (current_frame % (frames * 2)) {
+            case 0:
+                t = -g_unk00eb59a8;
+                dx = t;
+                dy = t;
+                break;
+            case 1:
+                dx = g_unk00eb59a8;
+                dy = -g_unk00eb59a8;
+                break;
+            case 2:
+                dx = 0.0f;
+                dy = g_unk00eb59a8;
+                break;
+            case 3:
+                dx = -g_unk00eb59a8;
+                dy = g_unk00eb59a8;
+                break;
+            case 4: {
+                f32 v = g_unk00eb59a8;
+                dx = v;
+                dy = v;
+            } break;
+            case 5:
+                dx = 0.0f;
+                dy = -g_unk00eb59a8;
+                break;
+        }
+    } else if (frames == 4) {
+        switch (idx) {
+            case 0:
+                dx = -g_unk00eb59a8;
+                dy = g_unk00eb59a8;
+                break;
+            case 1: {
+                f32 v = g_unk00eb59a8;
+                dx = v;
+                dy = v;
+            } break;
+            case 2:
+                t = -g_unk00eb59a8;
+                dx = t;
+                dy = t;
+                break;
+            case 3:
+                dx = g_unk00eb59a8;
+                dy = -g_unk00eb59a8;
+                break;
+        }
+    } else if (frames == 8) {
+        switch (idx) {
+            case 0:
+                dx = -g_unk00eb59a8;
+                dy = g_unk00eb59a8;
+                break;
+            case 1: {
+                f32 v = g_unk00eb59a8;
+                dx = v;
+                dy = v;
+            } break;
+            case 2:
+                t = -g_unk00eb59a8;
+                dx = t;
+                dy = t;
+                break;
+            case 3:
+                dx = g_unk00eb59a8;
+                dy = -g_unk00eb59a8;
+                break;
+            case 4:
+                dx = g_unk00eb59a8 * -2.0;
+                dy = 0.0f;
+                break;
+            case 5:
+                dx = 0.0f;
+                dy = g_unk00eb59a8 + g_unk00eb59a8;
+                break;
+            case 6:
+                dx = g_unk00eb59a8 + g_unk00eb59a8;
+                dy = 0.0f;
+                break;
+            case 7:
+                dx = 0.0f;
+                dy = g_unk00eb59a8 * -2.0;
+                break;
+        }
+    } else if (frames == 16) {
+        switch (idx) {
+            case 0:
+                dx = -g_unk00eb59a8;
+                dy = 0.0f;
+                break;
+            case 1:
+                dx = -g_unk00eb59a8;
+                dy = g_unk00eb59a8;
+                break;
+            case 2:
+                dx = 0.0f;
+                dy = g_unk00eb59a8;
+                break;
+            case 3: {
+                f32 v = g_unk00eb59a8;
+                dx = v;
+                dy = v;
+            } break;
+            case 4:
+                dx = g_unk00eb59a8;
+                dy = 0.0f;
+                break;
+            case 5:
+                dx = g_unk00eb59a8;
+                dy = -g_unk00eb59a8;
+                break;
+            case 6:
+                dx = 0.0f;
+                dy = -g_unk00eb59a8;
+                break;
+            case 7:
+                t = -g_unk00eb59a8;
+                dx = t;
+                dy = t;
+                break;
+            case 8:
+                dx = g_unk00eb59a8 * -2.0;
+                dy = 0.0f;
+                break;
+            case 9:
+                dx = g_unk00eb59a8 * -2.0;
+                dy = g_unk00eb59a8 + g_unk00eb59a8;
+                break;
+            case 10:
+                dx = 0.0f;
+                dy = g_unk00eb59a8 + g_unk00eb59a8;
+                break;
+            case 11: {
+                f32 v = g_unk00eb59a8 + g_unk00eb59a8;
+                dx = v;
+                dy = v;
+            } break;
+            case 12:
+                dx = g_unk00eb59a8 + g_unk00eb59a8;
+                dy = 0.0f;
+                break;
+            case 13:
+                t = g_unk00eb59a8;
+                dx = g_unk00eb59a8 + t;
+                dy = g_unk00eb59a8 * -2.0;
+                break;
+            case 14:
+                dx = 0.0f;
+                dy = g_unk00eb59a8 * -2.0;
+                break;
+            case 15: {
+                f32 v = g_unk00eb59a8 * -2.0;
+                dx = v;
+                dy = v;
+            } break;
+        }
+    }
+    u32 w = 0;
+    u32 h = 0;
+    FUN_0064e140((i32 *)&w, (i32 *)&h);
+    memset(g_unk0104bd70, 0, 0x40);
+    g_unk0104bd70[0] = 1.0f;
+    g_unk0104bd70[5] = 1.0f;
+    g_unk0104bd70[10] = 1.0f;
+    g_unk0104bd70[15] = 1.0f;
+    g_unk0104bd70[12] = dx / w;
+    g_unk0104bd70[13] = dy / h;
+    return g_unk0104bd70;
+}
+
 bool OcclusionManager::IsOccludedSphere(const NUVEC *center, f32 radius) {
     if (!initialized || !enabled) {
         return false;

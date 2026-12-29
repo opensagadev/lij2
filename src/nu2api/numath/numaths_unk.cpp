@@ -50,6 +50,125 @@ void NuHalfVec4ToNuVec4(NUHALFVEC4 *v, NUVEC4 *out) {
 #include "nuplane.h"
 f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest);
 
+// from lij1 nu2api/numath_includes.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <float.h>
+struct numtx_sLij1;
+
+typedef struct NUVEC4Lij1 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    u8 pad0c[0x4];
+} NUVEC4Lij1;
+
+typedef struct numtx_sLij1 {
+    // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lij1 rows[4];
+    }; // 0x00
+} NUMTXLij1;
+
+float NuMtxSSE(struct numtx_s *, struct numtx_s *);
+typedef f32 (*NuMtxSSE_fn)(NUMTXLij1 *a, NUMTXLij1 *b);
+extern "C" void __stdcall D3DXMatrixMultiply(NUMTXLij1 *, const NUMTXLij1 *, const NUMTXLij1 *);
+void NuMtxTruncate24Bit(struct numtx_s *, struct numtx_s *);
+typedef void (*NuMtxTruncate24Bit_fn)(NUMTXLij1 *, NUMTXLij1 *);
+extern "C" void NuMtx24BitCorrection(NUMTXLij1 *correction, NUMTXLij1 *matrix);
+extern struct numtx_s numtx_identity;
+struct NUVEC4Lij1;
+
+void NuMtx24BitCorrection(NUMTXLij1 *correction, NUMTXLij1 *matrix) {
+    f32 best_error = 3.402823466e38f;
+    i32 element;
+    i32 pass;
+    f32 step = 1.0f;
+    NUMTXLij1 truncated;
+    NUMTXLij1 product;
+    ((NuMtxTruncate24Bit_fn)NuMtxTruncate24Bit)(&truncated, matrix);
+    *correction = (*(NUMTXLij1 *)&numtx_identity);
+    for (pass = 0; pass < 100; ++pass) {
+        for (element = 0; element < 16; ++element) {
+            f32 previous;
+            f32 error;
+            f32 *value;
+            if (element % 4 == 3) {
+                continue;
+            }
+            value = &correction->m00 + element;
+            previous = *value;
+            *value += step;
+            ((u8 *)value)[0] = 0;
+            D3DXMatrixMultiply(&product, correction, &truncated);
+            error = ((NuMtxSSE_fn)NuMtxSSE)(&product, matrix);
+            if (error >= best_error) {
+                *value = previous;
+            } else {
+                best_error = error;
+            }
+            previous = *value;
+            *value -= step;
+            ((u8 *)value)[0] = 0;
+            D3DXMatrixMultiply(&product, correction, &truncated);
+            error = ((NuMtxSSE_fn)NuMtxSSE)(&product, matrix);
+            if (error >= best_error) {
+                *value = previous;
+            } else {
+                best_error = error;
+            }
+        }
+        step *= 0.9f;
+    }
+}
+
 f32 Unk_00658fc0(NUVEC *start, NUVEC *end, NUVEC *point) {
     return NuLineSegToPointDistSqrEx(start, end, point, NULL);
 }

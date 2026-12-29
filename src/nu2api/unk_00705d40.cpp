@@ -57,10 +57,6 @@ extern "C" void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *for
 extern "C" void PCNativeWarningPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
 typedef i32 NUFILE;
 extern "C" void NuFileWriteString(NUFILE file, const char *text);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 extern HWND g_hwnd;
 extern "C" char PCNativeDebugOutputBuffer[2048];
 extern "C" char PCNativeDebugFormatBuffer[2048];

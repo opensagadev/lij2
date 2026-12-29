@@ -152,6 +152,42 @@ extern f32 g_unk029e3c6c;
 extern f32 g_unk029edc9c;
 void NuMtxSetZero(numtx_s *m);
 
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+#include <xmmintrin.h>
+#include <string.h>
+extern NUVEC NuRndrDebRangeInv;
+extern NUVEC NuRndrDebRange;
+extern NUVEC NuRndrDebBase;
+
+void NuRndrSetDebrisRange(NUVEC *base, NUVEC *range) {
+    NuRndrDebBase = *base;
+    NuRndrDebRange = *range;
+    NuRndrDebRangeInv.x = 1.0f / NuRndrDebRange.x;
+    NuRndrDebRangeInv.y = 1.0f / NuRndrDebRange.y;
+    NuRndrDebRangeInv.z = 1.0f / NuRndrDebRange.z;
+}
+
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+extern i32 PCRndrGlobalId;
+
+struct Blk8 {
+    i32 v[8];
+};
+
+extern Blk8 g_unk00f8b918;
+extern i32 g_unk00fc84f8;
+extern i16 g_unk00f321a8;
+extern i32 g_unk00f32364;
+
+i32 SetRndrBlock(Blk8 *src, i32 value) {
+    g_unk00f8b918 = *src;
+    g_unk00fc84f8 = value;
+    PCRndrGlobalId += 1;
+    g_unk00f321a8 += 1;
+    g_unk00f32364 = 0;
+    return 1;
+}
+
 void Unk_005e2c00(void) {
 }
 
@@ -162,6 +198,29 @@ void Unk_005e2c50(i32 value) {
 }
 
 extern i32 g_unk029f3fd4;
+
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+extern "C" f32 NuCeilf(f32 value) {
+    f32 result = (i32)value;
+    if (result < value) {
+        result += 1.0f;
+    }
+    return result;
+}
+
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+extern "C" f32 NuRndrClampf(f32 value, f32 minimum, f32 maximum) {
+    return value < minimum ? minimum : (value > maximum ? maximum : value);
+}
+
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {
+    i32 i;
+    for (i = 0; i < count; ++i) {
+        i32 instance = instances[i];
+        results[instance >> 2] |= (u8)(clip << ((instance & 3) * 2));
+    }
+}
 
 void Unk_005e3610(i32 value) {
     g_unk029f3fd4 = value;
@@ -396,6 +455,145 @@ static i16 PortalPointInRoom(NUGSCNROOM *room, NUVEC *position) {
 
 i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position);
 
+// from lij1 nu2api/nuportal_unk.cpp
+struct nuvec_s;
+
+typedef struct NUPORTALLij1 {
+    // size 0x20
+    NUPLANE plane;
+    u8 pad10[0x6];
+    u16 front_room; // 0x16
+    u16 back_room;  // 0x18
+    u8 pad1a[0x2];
+    u32 flags; // 0x1c
+} NUPORTALLij1;
+
+typedef struct NUGSCN_sLij1 {
+    u8 pad00[0x6c];
+    i32 max_portals;                // 0x6c
+    struct NUPORTALLij1 *portals;   // 0x70
+    i32 num_rooms;                  // 0x74
+    struct NUGSCNROOM_sLij1 *rooms; // 0x78
+    u8 pad7c[0x190];
+} NUGSCNLij1;
+
+struct NUPORTALINFOLij1 {
+    i32 max_portals;                // 0x0
+    NUPORTALLij1 *portals;          // 0x4
+    i32 num_rooms;                  // 0x8
+    struct NUGSCNROOM_sLij1 *rooms; // 0xc
+};
+
+static void Hook_006d46c0(...) {
+}
+
+struct NUGSCNROOM_sLij1 {
+    u8 pad00[0x4];
+    NUPLANE *planes;     // 0x4
+    i16 *portal_indices; // 0x8
+    u8 pad0c[0x2];
+    u8 plane_count;  // 0xe
+    u8 portal_count; // 0xf
+    u8 flags;        // 0x10
+    u8 pad11[0x3];
+    u8 priority; // 0x14
+    u8 pad15[0x3];
+};
+
+typedef NUGSCNROOM_sLij1 NUGSCNROOMLij1;
+
+static i16 PortalPointInRoom(NUGSCNROOMLij1 *room, NUVEC *position) {
+    f32 distance = 0.0f;
+    i16 plane_index;
+
+    for (plane_index = 0; plane_index < room->plane_count; plane_index++) {
+        NUPLANE *plane = &room->planes[plane_index];
+        distance = plane->a * position->x + plane->b * position->y + plane->c * position->z + plane->d;
+        if (distance > 0.0f) {
+            break;
+        }
+    }
+    if (distance <= 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+i16 NuPortalWhichRoom(struct NUGSCN_s *scene_, struct nuvec_s *position_) {
+    NUGSCNLij1 *scene = (NUGSCNLij1 *)scene_;
+    NUVEC *position = (NUVEC *)position_;
+    i16 candidates[2];
+    i16 candidate_count = 0;
+    i16 room_index;
+    NUGSCNROOMLij1 *first;
+    NUGSCNROOMLij1 *second;
+
+    if (scene == NULL || position == NULL) {
+        return -1;
+    }
+
+    NUPORTALINFOLij1 *info = (NUPORTALINFOLij1 *)&scene->max_portals;
+    candidates[0] = 0;
+    candidates[1] = 0;
+    for (room_index = 0; room_index < info->num_rooms; room_index++) {
+        if (!PortalPointInRoom(&info->rooms[room_index], position)) {
+            continue;
+        }
+        first = &info->rooms[candidates[0]];
+        second = &info->rooms[candidates[1]];
+        if (candidate_count == 2) {
+            if (first->priority == second->priority) {
+                Hook_006d46c0();
+            }
+            if (first->priority < second->priority) {
+                if ((first->flags & 1) == 0) {
+                    Hook_006d46c0();
+                }
+                candidates[0] = room_index;
+            } else {
+                if ((second->flags & 1) == 0) {
+                    Hook_006d46c0();
+                }
+                candidates[1] = room_index;
+            }
+        }
+        candidates[candidate_count] = room_index;
+        candidate_count++;
+        if (candidate_count == 2 && (first->flags & 1) == 0 && (second->flags & 1) == 0) {
+            break;
+        }
+    }
+
+    if (candidate_count == 1) {
+        return candidates[0];
+    }
+    if (candidate_count == 0) {
+        return -1;
+    }
+
+    {
+        i16 first_portal;
+
+        for (first_portal = 0; first_portal < info->rooms[candidates[0]].portal_count; first_portal++) {
+            i16 portal_index = info->rooms[candidates[0]].portal_indices[first_portal];
+            i16 second_portal;
+
+            for (second_portal = 0; second_portal < info->rooms[candidates[1]].portal_count; second_portal++) {
+                if (portal_index == info->rooms[candidates[1]].portal_indices[second_portal]) {
+                    NUPLANE *plane = &info->portals[portal_index].plane;
+                    NUPORTALLij1 *portal = &info->portals[portal_index];
+                    f32 side = plane->a * position->x + plane->b * position->y + plane->c * position->z + plane->d;
+                    if (side < 0.0f) {
+                        return portal->front_room;
+                    }
+                    return portal->back_room;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 i32 clipTestSphere(NUPORTALSPHERE *sphere, NUPORTAL_FRUSTUM *frustum) {
@@ -578,6 +776,40 @@ static void Nu3dIncludesVecMin(NUVEC *result, NUVEC *a, NUVEC *b) {
 
 static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
     NuVecMax(result, a, b);
+}
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+#include <stdarg.h>
+#include <stdio.h>
+struct nuvec_s;
+
+i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,
+                           NUVEC *second_maximum) {
+    if (second_maximum->x <= first_minimum->x || second_maximum->y <= first_minimum->y || second_minimum->x >= first_maximum->x ||
+        second_minimum->y >= first_maximum->y) {
+        return 0;
+    }
+    if (second_minimum->x > first_minimum->x) {
+        minimum->x = second_minimum->x;
+    } else {
+        minimum->x = first_minimum->x;
+    }
+    if (second_minimum->y > first_minimum->y) {
+        minimum->y = second_minimum->y;
+    } else {
+        minimum->y = first_minimum->y;
+    }
+    if (second_maximum->x < first_maximum->x) {
+        maximum->x = second_maximum->x;
+    } else {
+        maximum->x = first_maximum->x;
+    }
+    if (second_maximum->y < first_maximum->y) {
+        maximum->y = second_maximum->y;
+    } else {
+        maximum->y = first_maximum->y;
+    }
+    return 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1131,4 +1363,98 @@ i32 NuGScnNumSpecials(NUGSCN_s *scene_) {
         return *(i32 *)((char *)scene + 0x24);
     }
     return 0;
+}
+
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+typedef struct numtx_sLij1 {
+    f32 m00; // 0x0
+    f32 m01; // 0x4
+    f32 m02; // 0x8
+    u8 pad0c[0x4];
+    f32 m10; // 0x10
+    f32 m11; // 0x14
+    f32 m12; // 0x18
+    u8 pad1c[0x4];
+    f32 m20; // 0x20
+    f32 m21; // 0x24
+    f32 m22; // 0x28
+    u8 pad2c[0x4];
+    f32 m30; // 0x30
+    f32 m31; // 0x34
+    f32 m32; // 0x38
+    u8 pad3c[0x4];
+} NUMTXLij1;
+
+struct numtx_sLij1;
+typedef struct numtx_sLij1 NUMTXLij1;
+
+typedef struct nucamera_sLij1 {
+    // size 0x6c
+    NUMTXLij1 mtx;
+    u8 pad40[0x2c];
+} NUCAMERALij1;
+
+extern NUVEC debris_box_corners[8];
+extern i32 NuRndrStopUpdate;
+
+void NuRndrSetDebBox(NUVEC *range) {
+    NUVEC size;
+    NUVEC corners[8];
+    NUVEC minimum;
+    NUVEC maximum;
+    NUVEC base;
+    i32 i;
+    if (NuRndrStopUpdate == 0) {
+        debris_box_camera_cache = global_camera.mtx;
+    }
+    size = *range;
+    minimum.x = (f32)(((debris_box_corners[0].x * ((f64)size.x * debris_box_camera_cache.m00) + debris_box_camera_cache.m30) +
+                       debris_box_corners[0].y * ((f64)size.y * debris_box_camera_cache.m10)) +
+                      debris_box_corners[0].z * ((f64)size.z * debris_box_camera_cache.m20));
+    maximum.x = minimum.x;
+    minimum.y = (f32)(((debris_box_corners[0].x * ((f64)size.x * debris_box_camera_cache.m01) + debris_box_camera_cache.m31) +
+                       debris_box_corners[0].y * ((f64)size.y * debris_box_camera_cache.m11)) +
+                      debris_box_corners[0].z * ((f64)size.z * debris_box_camera_cache.m21));
+    maximum.y = minimum.y;
+    minimum.z = (f32)(((debris_box_corners[0].x * ((f64)size.x * debris_box_camera_cache.m02) + debris_box_camera_cache.m32) +
+                       debris_box_corners[0].y * ((f64)size.y * debris_box_camera_cache.m12)) +
+                      debris_box_corners[0].z * ((f64)size.z * debris_box_camera_cache.m22));
+    maximum.z = minimum.z;
+    for (i = 1; i < 8; ++i) {
+        corners[i].x = (f32)(((debris_box_corners[i].x * ((f64)size.x * debris_box_camera_cache.m00) + debris_box_camera_cache.m30) +
+                              debris_box_corners[i].y * ((f64)size.y * debris_box_camera_cache.m10)) +
+                             debris_box_corners[i].z * ((f64)size.z * debris_box_camera_cache.m20));
+        corners[i].y = (f32)(((debris_box_corners[i].x * ((f64)size.x * debris_box_camera_cache.m01) + debris_box_camera_cache.m31) +
+                              debris_box_corners[i].y * ((f64)size.y * debris_box_camera_cache.m11)) +
+                             debris_box_corners[i].z * ((f64)size.z * debris_box_camera_cache.m21));
+        corners[i].z = (f32)(((debris_box_corners[i].x * ((f64)size.x * debris_box_camera_cache.m02) + debris_box_camera_cache.m32) +
+                              debris_box_corners[i].y * ((f64)size.y * debris_box_camera_cache.m12)) +
+                             debris_box_corners[i].z * ((f64)size.z * debris_box_camera_cache.m22));
+        if (corners[i].x < minimum.x) {
+            minimum.x = corners[i].x;
+        }
+        if (corners[i].y < minimum.y) {
+            minimum.y = corners[i].y;
+        }
+        if (corners[i].z < minimum.z) {
+            minimum.z = corners[i].z;
+        }
+        if (corners[i].x > maximum.x) {
+            maximum.x = corners[i].x;
+        }
+        if (corners[i].y > maximum.y) {
+            maximum.y = corners[i].y;
+        }
+        if (corners[i].z > maximum.z) {
+            maximum.z = corners[i].z;
+        }
+    }
+    base.x = (f32)((maximum.x + minimum.x) * 0.5 - size.x * 0.5);
+    base.y = (f32)((maximum.y + minimum.y) * 0.5 - size.y * 0.5);
+    base.z = (f32)((maximum.z + minimum.z) * 0.5 - size.z * 0.5);
+    NuRndrDebBase = base;
+    NuRndrDebRange = size;
+    NuRndrDebRangeInv.x = 1.0f / size.x;
+    NuRndrDebRangeInv.y = 1.0f / size.y;
+    NuRndrDebRangeInv.z = 1.0f / size.z;
 }

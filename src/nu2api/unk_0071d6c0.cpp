@@ -22,10 +22,6 @@ typedef struct nuvec_s {
 
 extern "C" f32 FUN_0071d6c0(NUVEC *a, NUVEC *b);
 extern "C" f32 FUN_0071d7f0(NUVEC *vec);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 
 f32 FUN_0071d6c0(NUVEC *left, NUVEC *right) {
     return left->x * right->x + left->y * right->y + left->z * right->z;

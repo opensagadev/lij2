@@ -63,10 +63,6 @@ typedef struct numtx_s {
 
 extern "C" void FUN_00965450(NUMTX *output, NUMTX *input);
 struct NUVEC4;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 
 void FUN_00965450(NUMTX *m, NUMTX *source) {
     f32 t;

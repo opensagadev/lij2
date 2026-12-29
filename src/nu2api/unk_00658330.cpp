@@ -85,10 +85,6 @@ typedef struct numtx_s {
 } NUMTX;
 
 struct NUVEC4;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 void NuVecInvMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecSub(NUVEC *out, NUVEC *left, NUVEC *right);
 extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *vector);

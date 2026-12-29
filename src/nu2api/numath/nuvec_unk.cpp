@@ -724,6 +724,86 @@ void NuMtxRotateY(numtx_s *m, i32 a) {
     m->m32 = m->m32 * cosx - m30 * sinx;
 }
 
+// from lij1 legoapi/simpletons.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <stdio.h>
+struct numtx_sLij1;
+
+typedef struct nuvec_sLij1 {
+    u8 pad00[0xc];
+} NUVECLij1;
+
+typedef struct NUVEC4Lij1 {
+    u8 pad00[0x10];
+} NUVEC4Lij1;
+
+typedef struct numtx_sLij1 {
+    // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVECLij1 translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lij1 rows[4];
+    }; // 0x00
+} NUMTXLij1;
+
+struct NUVEC4Lij1;
+extern "C" u16 ang[513];
+extern "C" f32 NuTrigTable[32768];
+#define NU_SIN_LUT(ang) NuTrigTable[(i32)(ang) >> 1 & 0x7fff]
+#define NU_COS_LUT(ang) NuTrigTable[((i32)(ang) + 0x4000) >> 1 & 0x7fff]
+
+extern "C" void MiniTrooperRotateYaw(NUMTXLij1 *matrix, i32 angle) {
+    f32 cosine = NU_COS_LUT(angle);
+    f32 sine = NU_SIN_LUT(angle);
+    f32 x0 = matrix->m00;
+    f32 x1 = matrix->m10;
+    f32 x2 = matrix->m20;
+    f32 x3 = matrix->m30;
+    matrix->m00 = x0 * cosine + sine * matrix->m02;
+    matrix->m02 = cosine * matrix->m02 - x0 * sine;
+    matrix->m10 = x1 * cosine + sine * matrix->m12;
+    matrix->m12 = cosine * matrix->m12 - x1 * sine;
+    matrix->m20 = x2 * cosine + sine * matrix->m22;
+    matrix->m22 = cosine * matrix->m22 - x2 * sine;
+    matrix->m30 = x3 * cosine + sine * matrix->m32;
+    matrix->m32 = cosine * matrix->m32 - x3 * sine;
+}
+
 // saga body; the m00 row written as -(m20 * sin) + cos * m00 (x87 order).
 void NuMtxPreRotateY(numtx_s *m, i32 a) {
     f32 cosx = NuCosApprox(a);
@@ -1127,6 +1207,181 @@ void NuMtxInvRSSH(NUMTX *inv, NUMTX *T) {
     *inv = gm;
 }
 
+// from lij1 nu2api/numath_includes.cpp
+#include <float.h>
+struct numtx_sLij1_61b230;
+
+typedef struct NUVEC4Lij1_61b230 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lij1_61b230;
+
+typedef struct numtx_sLij1_61b230 {
+    // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lij1_61b230 rows[4];
+    }; // 0x00
+} NUMTXLij1_61b230;
+
+extern "C" void NuMtxInvH(NUMTXLij1_61b230 *, const NUMTXLij1_61b230 *);
+struct NUVEC4Lij1_61b230;
+
+extern "C" void NuMtxInvH(NUMTXLij1_61b230 *mi, const NUMTXLij1_61b230 *m0) {
+    i32 p[4];
+    i32 j;
+    i32 k;
+    i32 i;
+    f32 a[4][4];
+    i32 n;
+    f32 local_1c;
+    f32 localm20;
+    f32 localm28;
+    f32 localm30;
+
+    n = 4;
+
+    a[0][0] = m0->m00;
+    a[0][1] = m0->m01;
+    a[0][2] = m0->m02;
+    a[0][3] = m0->m03;
+    a[1][0] = m0->m10;
+    a[1][1] = m0->m11;
+    a[1][2] = m0->m12;
+    a[1][3] = m0->m13;
+    a[2][0] = m0->m20;
+    a[2][1] = m0->m21;
+    a[2][2] = m0->m22;
+    a[2][3] = m0->m23;
+    a[3][0] = m0->m30;
+    a[3][1] = m0->m31;
+    a[3][2] = m0->m32;
+    a[3][3] = m0->m33;
+
+    for (i = 0; i < n; i++) {
+        localm20 = 0.0f;
+        p[i] = 0;
+
+        for (j = i; j < n; j++) {
+            local_1c = 0.0f;
+
+            for (k = i; k < n; k++) {
+                local_1c += NumathIncludesFabs(a[j][k]);
+            }
+
+            localm28 = NumathIncludesFdiv(NumathIncludesFabs(a[j][i]), local_1c);
+
+            if (localm20 < localm28) {
+                localm20 = localm28;
+                p[i] = j;
+            }
+        }
+
+        if (localm20 == 0.0f) {
+            return;
+        }
+
+        if (p[i] != i) {
+            for (k = 0; k < n; k++) {
+                f32 f;
+
+                f = a[i][k];
+                a[i][k] = a[p[i]][k];
+                a[p[i]][k] = f;
+            }
+        }
+
+        localm30 = a[i][i];
+
+        for (k = 0; k < n; k++) {
+            if (k != i) {
+                a[i][k] = -a[i][k] / localm30;
+                for (j = 0; j < n; j++) {
+                    if (j != i) {
+                        a[j][k] += a[j][i] * a[i][k];
+                    }
+                }
+            }
+        }
+
+        for (j = 0; j < n; j++) {
+            a[j][i] = a[j][i] / localm30;
+        }
+
+        a[i][i] = 1.0f / localm30;
+    }
+
+    for (i = n - 1; i >= 0; i--) {
+        if (p[i] != i) {
+            for (j = 0; j < n; j++) {
+                f32 f;
+
+                f = a[j][i];
+                a[j][i] = a[j][p[i]];
+                a[j][p[i]] = f;
+            }
+        }
+    }
+
+    mi->m00 = a[0][0];
+    mi->m01 = a[0][1];
+    mi->m02 = a[0][2];
+    mi->m03 = a[0][3];
+    mi->m10 = a[1][0];
+    mi->m11 = a[1][1];
+    mi->m12 = a[1][2];
+    mi->m13 = a[1][3];
+    mi->m20 = a[2][0];
+    mi->m21 = a[2][1];
+    mi->m22 = a[2][2];
+    mi->m23 = a[2][3];
+    mi->m30 = a[3][0];
+    mi->m31 = a[3][1];
+    mi->m32 = a[3][2];
+    mi->m33 = a[3][3];
+}
+
 void NuMtxGetXAxis(numtx_s *m, nuvec_s *x) {
     x->x = m->m00;
     x->y = m->m01;
@@ -1212,6 +1467,41 @@ void NuMtxSkewSymmetric(numtx_s *m, nuvec_s *v) {
     m->m31 = 0.0;
     m->m32 = 0.0;
     m->m33 = 1.0;
+}
+
+// from lij1 nu2api/numath_includes.cpp
+
+static f32 NuSinApproxLij1(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+void FUN_0061c4b0(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
+    f32 sine = NuSinApproxLij1(angle);
+    f32 cosine = NuSinApproxLij1(angle + 0x4000);
+    *rx = x * cosine - z * sine;
+    *rz = x * sine + z * cosine;
 }
 
 f32 NuMtxDet3(numtx_s *m) {
@@ -1539,6 +1829,29 @@ f32 NuHalfToFloat(i16 value) {
     return packed.value;
 }
 
+// from lij1 nu2api/numath_includes.cpp
+typedef i32 NUANGLij1;
+struct nuquat_s;
+extern "C" i16 FUN_005d2490(f32);
+extern "C" NUANGLij1 NuAtan2D(f32 dx, f32 dy);
+
+extern "C" void NuEulerXYZFromQuat(NUANGLij1 *x, NUANGLij1 *y, NUANGLij1 *z, NUQUAT *input) {
+    NUQUAT q = *input;
+    f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
+    if (sin_y < -1.0f) {
+        sin_y = -1.0f;
+    }
+    if (sin_y > 1.0f) {
+        sin_y = 1.0f;
+    }
+
+    *y = FUN_005d2490(sin_y);
+    *x = NuAtan2D(2.0f * (q.y * q.z + q.w * q.x), q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z);
+    *z = NuAtan2D(2.0f * (q.x * q.y + q.w * q.z), q.w * q.w + q.x * q.x - q.y * q.y - q.z * q.z);
+}
+
+extern "C" NUANGLij1 NuAtan2D(f32 dx, f32 dy);
+
 // from saga-pc nu2api/numath_includes.cpp
 void NuQuatToMtx(NUQUAT *quat, NUMTX *out) {
     f32 w_sq;
@@ -1759,6 +2072,66 @@ extern "C" void NuQuatBlend(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, f32 blendA, f32
     out->w = q0->w * blendA + q1->w * blendB;
 }
 
+// from lij1 nu2api/numath_includes.cpp
+struct nuquat_s;
+extern "C" void NuQuatNormalise(NUQUAT *out, NUQUAT *q);
+extern "C" void NuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
+void NuQuatNormalise(NUQUAT *out, NUQUAT *q);
+
+void NuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
+    f32 dot = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
+    NUQUAT negative;
+    NUQUAT *target;
+    if (dot < 0.0f) {
+        dot = -dot;
+        target = &negative;
+        target->x = -to->x;
+        target->y = -to->y;
+        target->z = -to->z;
+        target->w = -to->w;
+    } else {
+        target = to;
+    }
+    if (dot > 0.8500000238418579) {
+        f32 inverse_t = 1.0f - t;
+        out->x = from->x * inverse_t + target->x * t;
+        out->y = from->y * inverse_t + target->y * t;
+        out->z = from->z * inverse_t + target->z * t;
+        out->w = from->w * inverse_t + target->w * t;
+        NuQuatNormalise(out, out);
+    } else {
+        f32 a;
+        f32 b;
+        f32 angle;
+        f32 inverse_sine;
+        f32 u;
+        f32 v;
+        f32 sin_u;
+        f32 sin_v;
+        f32 from_factor;
+        f32 to_factor;
+        dot = dot < 0.9950000047683716 ? dot : 0.995f;
+        a = 2.2184808254241943 + (dot * 0.223403662443161) * dot;
+        b = dot * 2.4418842792510986;
+        angle = 1.5707963705062866 + (NuFsqrt(a - b) - NuFsqrt(a + b)) + dot * 0.6391287446022034;
+        inverse_sine = 1.0f / NuFsqrt(1.0f - dot * dot);
+        u = (1.0f - t) * angle - 1.5707963705062866;
+        u = u * u;
+        v = t * angle - 1.5707963705062866;
+        v = v * v;
+        sin_u = 0.9999999403953552 +
+                (((u * 2.3154014343163e-05 - 0.0013853708514943719) * u + 0.04166358336806297) * u - 0.4999990463256836) * u;
+        sin_v = 0.9999999403953552 +
+                (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v + 0.04166358336806297) * v - 0.4999990463256836) * v;
+        from_factor = sin_u * inverse_sine;
+        to_factor = sin_v * inverse_sine;
+        out->x = from->x * from_factor + target->x * to_factor;
+        out->y = from->y * from_factor + target->y * to_factor;
+        out->z = from->z * from_factor + target->z * to_factor;
+        out->w = from->w * from_factor + target->w * to_factor;
+    }
+}
+
 // from saga-pc nu2api/numath_includes.cpp
 extern "C" f32 NuQuatDot(NUQUAT *q0, NUQUAT *q1) {
     return q0->x * q1->x + q0->y * q1->y + q0->z * q1->z + q0->w * q1->w;
@@ -1776,6 +2149,151 @@ extern "C" void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
 // The lerp that writes through its result pointer (NuVec4SseLerp returns it).
 static inline void NuVec4SseLerpTo(NuVec4Sse *out, const __m128 *left, const __m128 *right, f32 factor) {
     out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left);
+}
+
+// from lij1 nu2api/numath/nuvec_unk.cpp
+struct numtx_s;
+
+typedef struct nuquat_sLij1_61e990 {
+    // size 0x10
+    f32 x;
+    u8 pad04[0xc];
+} NUQUATLij1_61e990;
+
+static void NuVec4SseNegate(NuVec4Sse *out, NuVec4Sse *src) {
+    out->v = _mm_sub_ps(_mm_setzero_ps(), src->v);
+}
+
+static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
+    __m128 m = _mm_mul_ps(o->v, self->v);
+    __m128 s = _mm_add_ps(_mm_shuffle_ps(m, m, 0x4e), m);
+    s = _mm_add_ss(_mm_shuffle_ps(s, s, 0xb1), s);
+    return s.m128_f32[0];
+}
+
+static NUQUATLij1_61e990 Unk_0065b9a0(const __m128 *left, const __m128 *right, f32 left_scale, f32 right_scale) {
+    __declspec(align(16)) NUQUATLij1_61e990 result;
+    _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left), _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
+    return result;
+}
+
+static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
+    __m128 a = src->v;
+    __m128 sq = _mm_mul_ps(a, a);
+    __m128 s = _mm_add_ps(sq, _mm_shuffle_ps(sq, sq, 0x4e));
+    s = _mm_add_ps(s, _mm_shuffle_ps(s, s, 0xb1));
+    __m128 r = _mm_div_ss(*(__m128 *)&vumtx_identity, _mm_sqrt_ss(s));
+    out->v = _mm_mul_ps(_mm_shuffle_ps(r, r, 0), a);
+}
+
+void VuQuatSlerpFast(NUQUATLij1_61e990 *out, NUQUATLij1_61e990 *from, NUQUATLij1_61e990 *to, f32 t) {
+    __m128 source = _mm_load_ps(&from->x);
+    __m128 target = _mm_load_ps(&to->x);
+    __m128 end;
+    f32 dot = NuVec4SseDot((NuVec4Sse *)&target, (NuVec4Sse *)&source);
+
+    if (dot < 0.0f) {
+        dot = -dot;
+        NuVec4SseNegate((NuVec4Sse *)&end, (NuVec4Sse *)&target);
+    } else {
+        end = target;
+    }
+
+    if (dot > 0.85f) {
+        NuVec4SseLerpTo((NuVec4Sse *)out, &source, &end, t);
+        NuVec4SseNormalise((NuVec4Sse *)out, (NuVec4Sse *)out);
+    } else {
+        f32 a;
+        f32 b;
+        f32 angle;
+        f32 inverse_sine;
+        f32 u;
+        f32 v;
+        f32 sin_u;
+        f32 sin_v;
+        f32 from_factor;
+        f32 to_factor;
+
+        dot = dot < 0.995f ? dot : 0.995f;
+        a = 2.2184808254241943 + (dot * 0.223403662443161) * dot;
+        b = dot * 2.4418842792510986;
+        angle = 1.5707963705062866 + (NuFsqrt(a - b) - NuFsqrt(a + b)) + dot * 0.6391287446022034;
+        inverse_sine = 1.0f / NuFsqrt(1.0f - dot * dot);
+        u = (1.0f - t) * angle - 1.5707963705062866;
+        u = u * u;
+        v = t * angle - 1.5707963705062866;
+        v = v * v;
+        sin_u = 0.9999999403953552 +
+                (((u * 2.3154014343163e-05 - 0.0013853708514943719) * u + 0.04166358336806297) * u - 0.4999990463256836) * u;
+        sin_v = 0.9999999403953552 +
+                (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v + 0.04166358336806297) * v - 0.4999990463256836) * v;
+        from_factor = sin_u * inverse_sine;
+        to_factor = sin_v * inverse_sine;
+        __declspec(align(16)) NUQUATLij1_61e990 result = Unk_0065b9a0((const __m128 *)from, &end, from_factor, to_factor);
+        _mm_store_ps(&out->x, _mm_load_ps(&result.x));
+    }
+}
+
+// from lij1 nu2api/numath_includes.cpp
+typedef struct NUVEC4Lij1_61ec60 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    u8 pad0c[0x4];
+} NUVEC4Lij1_61ec60;
+
+typedef union nuplane_sLij1_61ec60 { // size 0x10
+
+    struct {   // size 0x10
+        f32 a; // 0x0
+        f32 b; // 0x4
+        f32 c; // 0x8
+        f32 d; // 0xc
+    };
+
+    struct {          // size 0x10
+        NUVEC normal; // 0x0
+        f32 distance; // 0xc
+    };
+
+    NUVEC4Lij1_61ec60 equation;
+} NUPLANELij1_61ec60;
+
+extern "C" void NuPlnEqn(NUPLANELij1_61ec60 *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2);
+struct NUVEC4Lij1_61ec60;
+
+void NuPlnEqn(NUPLANELij1_61ec60 *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2) {
+    NUVEC *pln;
+    NUVEC v1_minus_0;
+    NUVEC v2_minus_0;
+    NUVEC normal;
+
+    pln = &out->normal;
+
+    v1_minus_0.x = pnt1->x - pnt0->x;
+    v1_minus_0.y = pnt1->y - pnt0->y;
+    v1_minus_0.z = pnt1->z - pnt0->z;
+    v2_minus_0.x = pnt2->x - pnt0->x;
+    v2_minus_0.y = pnt2->y - pnt0->y;
+    v2_minus_0.z = pnt2->z - pnt0->z;
+
+    normal.x = v1_minus_0.y * v2_minus_0.z - v1_minus_0.z * v2_minus_0.y;
+    normal.y = v1_minus_0.z * v2_minus_0.x - v1_minus_0.x * v2_minus_0.z;
+    normal.z = v1_minus_0.x * v2_minus_0.y - v1_minus_0.y * v2_minus_0.x;
+
+    NuVecNorm(pln, &normal);
+
+    out->d = -(out->a * pnt0->x + out->b * pnt0->y + out->c * pnt0->z);
 }
 
 // from saga-pc nu2api/numath_includes.cpp

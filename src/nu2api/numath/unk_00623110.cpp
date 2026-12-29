@@ -26,6 +26,50 @@ void NuAng2AltSol(NUANG *out_x, NUANG *out_y, NUANG *out_z, NUANG x, NUANG y, NU
     *out_z = z + 0x8000;
 }
 
+// from lij1 nu2api/numath_includes.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <float.h>
+extern "C" i32 NuPowFirstTime;
+f32 NuPowCached(f32 base, f32 exponent);
+extern int NuPowHead;
+extern f32 NuPowVal[];
+extern f32 NuPowKeyY[];
+extern f32 NuPowKeyX[];
+
+f32 NuPowCached(f32 base, f32 exponent) {
+    i32 i;
+    f32 result;
+    if (base == 0.0f) {
+        return 0.0f;
+    }
+    if (NuPowFirstTime != 0) {
+        NuPowFirstTime = 0;
+        for (i = 0; i < 32; ++i) {
+            NuPowKeyX[i] = FLT_MAX;
+        }
+    }
+    for (i = 0; i < 32; ++i) {
+        if (NuPowKeyX[i] == base && NuPowKeyY[i] == exponent) {
+            return NuPowVal[i];
+        }
+    }
+    result = expf(exponent * logf(base));
+    NuPowKeyX[NuPowHead] = base;
+    NuPowKeyY[NuPowHead] = exponent;
+    NuPowVal[NuPowHead] = result;
+    NuPowHead = (NuPowHead + 1) & 31;
+    return result;
+}
+
 // from saga-pc nu2api/numath_includes.cpp
 i32 NuMiscNextPow2(i32 value) {
     i32 shift;

@@ -684,6 +684,655 @@ struct OcclusionManager { // size 0x170
     void SetEnabled(bool value);
 };
 
+// from lij1 nu2api/nu3d/unk_00705050.cpp
+#include <xmmintrin.h>
+
+typedef struct nuvec_sLij1 {
+    u8 pad00[0xc];
+} NUVECLij1;
+
+typedef struct numtx_sLij1 {
+    u8 pad00[0x40];
+} NUMTXLij1;
+
+extern struct numtx_s numtx_identity;
+struct numtx_sLij1;
+typedef struct numtx_sLij1 NUMTXLij1;
+
+struct NUVISIOCTREENODE {
+    NUVECLij1 minimum; // 0x0
+    u8 pad0c[0x4];
+    NUVECLij1 maximum; // 0x10
+    u8 pad1c[0x4];
+    NUVISIOCTREENODE *children[8]; // 0x20
+    i32 child_count;               // 0x40
+    i32 inside_count;              // 0x44
+    i32 *inside_instances;         // 0x48
+    i32 partial_count;             // 0x4c
+    i32 *partial_instances;        // 0x50
+    u8 pad54[0x4];
+    f32 far_clip; // 0x58
+};
+
+struct OCTREE_STACK_ENTRY {
+    NUVISIOCTREENODE *node; // 0x0
+    i32 next_child;         // 0x4
+};
+
+extern i32 OctreeDrawBounds;
+int FUN_00645110(struct nuvec_s *, struct nuvec_s *, struct numtx_s *, float, int, float *);
+typedef i32 (*FUN_00645110_fn)(NUVECLij1 *, NUVECLij1 *, NUMTXLij1 *, f32, i32, f32 *);
+
+static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {
+    i32 i;
+    for (i = 0; i < count; ++i) {
+        i32 instance = instances[i];
+        results[instance >> 2] |= (u8)(clip << ((instance & 3) * 2));
+    }
+}
+
+void NuRndrBoundingBox(NUVECLij1 *, NUVECLij1 *, NUMTXLij1 *, u32);
+
+void OctreeRndr(u8 *results, NUVISIOCTREENODE *root, i32 instance_count) {
+    OCTREE_STACK_ENTRY stack[128];
+    i32 depth;
+    if (root == NULL || instance_count == 0) {
+        return;
+    }
+    depth = 0;
+    stack[0].node = root;
+    stack[0].next_child = 0;
+    do {
+        NUVISIOCTREENODE *node = stack[depth].node;
+        f32 distance;
+        i32 clip = ((FUN_00645110_fn)FUN_00645110)(&node->minimum, &node->maximum, &(*(numtx_sLij1 *)&numtx_identity), node->far_clip, 1,
+                                                   &distance);
+        if (clip != 0) {
+            if (clip == 1) {
+                if (OctreeDrawBounds != 0) {
+                    NuRndrBoundingBox(&node->minimum, &node->maximum, &(*(numtx_sLij1 *)&numtx_identity), 0xff0000ff);
+                }
+                OctreeSetClipResults(results, node->inside_instances, 1, node->inside_count);
+            } else {
+                i32 child;
+                OctreeSetClipResults(results, node->partial_instances, 2, node->partial_count);
+                if (node->child_count == 0 && OctreeDrawBounds != 0) {
+                    NuRndrBoundingBox(&node->minimum, &node->maximum, &(*(numtx_sLij1 *)&numtx_identity), 0xff00ff00);
+                }
+                child = stack[depth].next_child++;
+                if (child != node->child_count) {
+                    ++depth;
+                    stack[depth].next_child = 0;
+                    stack[depth].node = node->children[child];
+                    continue;
+                }
+            }
+        }
+        --depth;
+    } while (depth >= 0);
+}
+
+struct Unk00705d60Octree {
+    NUVISIOCTREENODE *root;
+};
+
+struct Unk00705d60Result {
+    i32 instance_count;        // 0x0
+    Unk00705d60Octree *octree; // 0x4
+    u8 pad08[0x18];
+    u8 *clip_results; // 0x20
+    u8 pad24[0x4];
+    u32 flags; // 0x28
+};
+
+extern i32 do_octree;
+
+void NuVisiOctree(Unk00705d60Result *result) {
+    if (result->octree != NULL && do_octree != 0) {
+        OctreeRndr(result->clip_results, result->octree->root, result->instance_count);
+        result->flags |= 4;
+    } else {
+        result->flags &= ~4u;
+    }
+}
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+struct nuvec_s;
+
+struct Unk00706b50Vert {
+    f32 x, y, z, w; // 0x0
+    u32 col;        // 0x10
+    u8 pad14[0x8];
+};
+
+i32 FUN_006d9480(f32 *p, void *material, i32 count);
+
+void drawPortalRectangle(NUVEC *minimum, NUVEC *maximum, i32 colour) {
+    Unk00706b50Vert vertices[8];
+    vertices[0].x = minimum->x * 0.5 + 0.5;
+    vertices[0].y = 0.5 - minimum->y * 0.5;
+    vertices[0].z = 1.0f;
+    vertices[0].col = (u32)colour;
+    vertices[1].x = minimum->x * 0.5 + 0.5;
+    vertices[1].y = 0.5 - maximum->y * 0.5;
+    vertices[1].z = 1.0f;
+    vertices[1].col = (u32)colour;
+    vertices[2].x = minimum->x * 0.5 + 0.5;
+    vertices[2].y = 0.5 - maximum->y * 0.5;
+    vertices[2].z = 1.0f;
+    vertices[2].col = (u32)colour;
+    vertices[3].x = maximum->x * 0.5 + 0.5;
+    vertices[3].y = 0.5 - maximum->y * 0.5;
+    vertices[3].z = 1.0f;
+    vertices[3].col = (u32)colour;
+    vertices[4].x = maximum->x * 0.5 + 0.5;
+    vertices[4].y = 0.5 - maximum->y * 0.5;
+    vertices[4].z = 1.0f;
+    vertices[4].col = (u32)colour;
+    vertices[5].x = maximum->x * 0.5 + 0.5;
+    vertices[5].y = 0.5 - minimum->y * 0.5;
+    vertices[5].z = 1.0f;
+    vertices[5].col = (u32)colour;
+    vertices[6].x = maximum->x * 0.5 + 0.5;
+    vertices[6].y = 0.5 - minimum->y * 0.5;
+    vertices[6].z = 1.0f;
+    vertices[6].col = (u32)colour;
+    vertices[7].x = minimum->x * 0.5 + 0.5;
+    vertices[7].y = 0.5 - minimum->y * 0.5;
+    vertices[7].z = 1.0f;
+    vertices[7].col = (u32)colour;
+    FUN_006d9480((f32 *)vertices, 0, 8);
+}
+
+inline void *operator new(size_t sz, char **cur) {
+    u32 p = ((u32)*cur + 15) & ~15;
+    *cur = (char *)(p + sz);
+    return (void *)p;
+}
+
+inline void *operator new(size_t, void *p) {
+    return p;
+}
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+typedef struct NUGSCNROOM_s NUGSCNROOM;
+struct NUPORTAL;
+struct nuvec_s;
+
+typedef struct PortalScene {
+    u8 pad00[0x78];
+    NUPORTAL *portals; // 0x78
+    u8 pad7c[0x4];
+    NUGSCNROOM *rooms; // 0x80
+    u8 pad84[0x68];
+    i32 portal_depth; // 0xec
+    u8 padf0[0x8];
+    i32 sphere_count; // 0xf8
+    u8 padfc[0x4];
+    char *spheres; // 0x100
+} PortalScene;
+
+void NuRndrSphere(nuvec_s *center, f32 radius, i32 colour, f32 a);
+
+void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
+    if (sphere_index != -1 && sphere_index < scene->sphere_count) {
+        char *sphere = scene->spheres + sphere_index * 16;
+        NuRndrSphere((nuvec_s *)sphere, *(f32 *)(sphere + 0xc), 0x400000, 1.0f);
+    }
+}
+
+struct PortalScene;
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+#include <stdlib.h>
+struct numtl_sLij1_6f6ab0;
+struct numtx_sLij1_6f6ab0;
+struct vufnt_sLij1_6f6ab0;
+typedef struct numtx_sLij1_6f6ab0 NUMTXLij1_6f6ab0;
+typedef struct vufnt_sLij1_6f6ab0 VUFNTLij1_6f6ab0;
+extern struct vufnt_s *system_qfont;
+
+typedef struct numtx_sLij1_6f6ab0 {
+    u8 pad00[0x40];
+} NUMTXLij1_6f6ab0;
+
+struct OcclusionManager;
+typedef struct numtx_sLij1_6f6ab0 NUMTXLij1_6f6ab0;
+extern i32 g_unk00f3c888[16];
+extern i32 g_unk00fd6554;
+extern u32 NuQFntMode;
+
+typedef struct numtl_sLij1_6f6ab0 {
+    u8 pad00[0x2c4];
+} NUMTLLij1_6f6ab0;
+
+typedef struct QFntFile_s {
+    u8 pad00[0x44];
+} QFNTFILE;
+
+void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z);
+
+struct OccluderSetLij1_6f6ab0 { // size 0xa0
+    OccluderSetLij1_6f6ab0();
+    ~OccluderSetLij1_6f6ab0();
+    static struct numtl_sLij1_6f6ab0 *ms_pZOnlyMtl3D;
+    static struct numtl_sLij1_6f6ab0 *ms_pZOnlyMtl2D;
+    static struct numtl_sLij1_6f6ab0 *ms_pAlphaMtl2D;
+    void Init(u32, VARIPTR *, VARIPTR);
+    struct PC_OCCLUDER_RECORD *occluders; // 0x00
+    u32 *indices;                         // 0x04
+    u32 capacity;                         // 0x08
+    u32 count;                            // 0x0c
+    u8 unknown_10[4];                     // 0x10
+    bool queries_prepared;                // 0x14
+    u8 unknown_15[11];                    // 0x15
+    NUMTXLij1_6f6ab0 projection_matrix;   // 0x20
+    NUMTXLij1_6f6ab0 query_matrix;        // 0x60
+    bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTXLij1_6f6ab0 *);
+    void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
+    void RenderOccluders(bool) const;
+    void OnCameraSet();
+    bool IsOccludedSphere(const NUVEC *, f32);
+    void PrepareForQueries(const NUMTXLij1_6f6ab0 *, const NUMTXLij1_6f6ab0 *);
+    static i32 SortByDepth(const void *, const void *);
+    u32 GetCount();
+    u32 GetCapacity();
+    bool QueriesPrepared();
+    void Clear();
+};
+
+typedef struct vufnt_sLij1_6f6ab0 VUFNTLij1_6f6ab0;
+void NuQFntPrint2dU(struct vufnt_s *, char *);
+typedef void (*NuQFntPrint2dU_fn)(VUFNTLij1_6f6ab0 *font, char *text);
+extern f32 nuqfnt_space_width;
+extern f32 qfnt_len_scale;
+extern f32 qfnt_height_scale;
+extern f32 qfnt_rezscale_w;
+extern f32 qfnt_rezscale_h;
+extern f32 qfnt_offscale_x;
+extern f32 qfnt_offscale_y;
+extern i32 nuqfnt_cs_mode;
+extern i32 g_unk00e0e750;
+extern i32 NuRndrDoingScreenGrab;
+extern i32 NuQFntCSModeStack[16];
+extern i32 NuQFntCSModeStackIndex;
+void NuQFntPushPrintMode(u32 mode);
+i32 NuQFntSetCoordinateSystem(i32 mode);
+void NuQFntSetScale(struct vufnt_s *, float, float);
+typedef void (*NuQFntSetScale_fn)(VUFNTLij1_6f6ab0 *font, f32 x_scale, f32 y_scale);
+void NuQFntSetPointSize(struct vufnt_s *, float, float);
+typedef void (*NuQFntSetPointSize_fn)(VUFNTLij1_6f6ab0 *fontp, f32 width, f32 height);
+void NuQFntSetColour2d(struct vufnt_s *, unsigned int);
+typedef void (*NuQFntSetColour2d_fn)(VUFNTLij1_6f6ab0 *font, u32 colour);
+
+struct VuFntHead00738b90 {
+    u8 pad00[0x1c];
+    f32 space_width; // 0x1c
+    i32 mode;        // 0x20
+};
+
+static __forceinline void PushCoordinateSystemSixteenths0070e970() {
+    if (NuQFntCSModeStackIndex < 16) {
+        NuQFntCSModeStack[NuQFntCSModeStackIndex++] = nuqfnt_cs_mode;
+    }
+    nuqfnt_cs_mode = 1;
+    qfnt_rezscale_h = qfnt_rezscale_w = 0.0625f;
+    qfnt_offscale_y = qfnt_offscale_x = 0.0f;
+    qfnt_height_scale = qfnt_len_scale = 16.0f;
+}
+
+static inline void SetFont0070e970(VUFNTLij1_6f6ab0 *font) {
+    if (font == NULL) {
+        font = (*(VUFNTLij1_6f6ab0 **)&system_qfont);
+    }
+    if (font != NULL) {
+        ((VuFntHead00738b90 *)font)->mode = 1;
+        nuqfnt_space_width = ((VuFntHead00738b90 *)font)->space_width;
+    }
+}
+
+void OcclusionManager::RenderStats() const {
+    if (!initialized || !enabled || NuRndrDoingScreenGrab != 0) {
+        return;
+    }
+    NuQFntPushPrintMode(2);
+    PushCoordinateSystemSixteenths0070e970();
+    SetFont0070e970((*(VUFNTLij1_6f6ab0 **)&system_qfont));
+    ((NuQFntSetScale_fn)NuQFntSetScale)((*(VUFNTLij1_6f6ab0 **)&system_qfont), 0.7f, 0.7f);
+    ((NuQFntSetPointSize_fn)NuQFntSetPointSize)((*(VUFNTLij1_6f6ab0 **)&system_qfont), 0.7f, 0.7f);
+    NuQFntMove2d((QFNTFILE *)(*(VUFNTLij1_6f6ab0 **)&system_qfont), 112.0f, 112.0f, 0.0f);
+    ((NuQFntSetColour2d_fn)NuQFntSetColour2d)((*(VUFNTLij1_6f6ab0 **)&system_qfont), 0x80000000);
+    char text[256];
+    sprintf(text, "Occluders : %2d, Queries : %2d, Occluded : %2d, Visible : %2d", current_set->count, query_count, occluded_count,
+            query_count - occluded_count);
+    ((NuQFntPrint2dU_fn)NuQFntPrint2dU)((*(VUFNTLij1_6f6ab0 **)&system_qfont), text);
+    NuQFntMove2d((QFNTFILE *)(*(VUFNTLij1_6f6ab0 **)&system_qfont), 112.0 - qfnt_len_scale, 112.0 - qfnt_height_scale, 0.0f);
+    ((NuQFntSetColour2d_fn)NuQFntSetColour2d)((*(VUFNTLij1_6f6ab0 **)&system_qfont), 0xff00ffff);
+    ((NuQFntPrint2dU_fn)NuQFntPrint2dU)((*(VUFNTLij1_6f6ab0 **)&system_qfont), text);
+    if (NuQFntCSModeStackIndex > 0) {
+        NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
+    }
+    if (g_unk00fd6554 > 0) {
+        NuQFntMode = g_unk00f3c888[--g_unk00fd6554];
+    }
+    if (g_unk00e0e750 != 0) {
+        current_set->RenderOccluders(false);
+    }
+}
+
+struct vufnt_sLij1_6f6ab0 {
+    u8 pad00[0x1c];
+    f32 space_width; // 0x1c
+    i32 mode;        // 0x20
+    u8 pad24[0x28];
+};
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+struct numtx_sLij1_6f6da0;
+typedef struct numtx_sLij1_6f6da0 NUMTXLij1_6f6da0;
+
+typedef struct numtx_sLij1_6f6da0 {
+    u8 pad00[0x40];
+} NUMTXLij1_6f6da0;
+
+typedef struct numtx_sLij1_6f6da0 NUMTXLij1_6f6da0;
+struct nugscn_sLij1_6f6da0;
+struct nuspecial_sLij1_6f6da0;
+struct NUDISPLAYSPECIALLij1_6f6da0;
+
+struct nuhspecial_sLij1_6f6da0 {
+    nugscn_sLij1_6f6da0 *scene;                   // 0x0
+    nuspecial_sLij1_6f6da0 *special;              // 0x4
+    NUDISPLAYSPECIALLij1_6f6da0 *display_special; // 0x8
+};
+
+typedef struct nuhspecial_sLij1_6f6da0 NUHSPECIALLij1_6f6da0;
+
+struct nuspecial_sLij1_6f6da0 {
+    u8 pad00[0x50];
+};
+
+struct NUDISPLAYSPECIALLij1_6f6da0 {
+    u8 pad00[0xd0];
+};
+
+struct nugscn_sLij1_6f6da0 {
+    u8 pad00[0x114];
+};
+
+int NuDisplayListRndrSpecial(nuhspecial_sLij1_6f6da0 *sp, numtx_sLij1_6f6da0 *mtx, int a, int b, int c);
+int NuDisplayListRndrSpecial(nuhspecial_sLij1_6f6da0 *sp, numtx_sLij1_6f6da0 *matrix, int skinned, int skin, int weights);
+
+i32 NuSpecialDrawSmoothSkin(nuhspecial_sLij1_6f6da0 *special, numtx_sLij1_6f6da0 *skin_matrices, numtx_sLij1_6f6da0 *world_matrix) {
+    if (special->scene == NULL) {
+        return 0;
+    }
+    if (special->display_special == NULL) {
+        return 0;
+    }
+    return NuDisplayListRndrSpecial(special, world_matrix, 2, (int)skin_matrices, 0);
+}
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+struct QfRender70f7f0;
+typedef struct vucharidx_sLij1_6f7370 VUCHARIDXLij1_6f7370;
+struct numtl_sLij1_6f7370;
+struct numtx_sLij1_6f7370;
+struct vufnt_sLij1_6f7370;
+typedef struct numtx_sLij1_6f7370 NUMTXLij1_6f7370;
+typedef struct vufnt_sLij1_6f7370 VUFNTLij1_6f7370;
+extern struct vufnt_s *system_qfont;
+
+typedef struct numtx_sLij1_6f7370 {
+    u8 pad00[0x40];
+} NUMTXLij1_6f7370;
+
+typedef struct numtx_sLij1_6f7370 NUMTXLij1_6f7370;
+
+typedef struct numtl_sLij1_6f7370 {
+    // size 0x2c4
+
+    union {
+        u16 flags;
+
+        struct {
+            i16 in_use : 1;
+            i16 flag_02 : 1;
+            i16 flag_04 : 1;
+            i16 flag_08 : 1;
+            i16 sort_layer : 8; // major display sort key
+        };
+    }; // 0x000
+
+    u8 pad02[0x2c2];
+} NUMTLLij1_6f7370;
+
+typedef struct vufnt_sLij1_6f7370 VUFNTLij1_6f7370;
+
+struct vufnt_sLij1_6f7370 {
+    u8 pad00[0x10];
+    i32 unicode_count; // 0x10
+    f32 height;        // 0x14
+    f32 baseline;      // 0x18
+    f32 space_width;   // 0x1c
+    u8 pad20[0x4];
+    f32 ic_gap; // 0x24
+    u8 pad28[0x4];
+    f32 *x_scale; // 0x2c
+    f32 *y_scale; // 0x30
+    u8 pad34[0x4];
+    VUCHARIDXLij1_6f7370 *unicode_map; // 0x38
+    u8 pad3c[0x4];
+    struct numtl_sLij1_6f7370 *material; // 0x40
+    u8 pad44[0x4];
+    QfRender70f7f0 *render_data; // 0x48
+};
+
+f32 NuQFntPrintJustifiedRSW(void *stream, VUFNTLij1_6f7370 *font, u16 *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width,
+                            f32 line_spacing, u32 colour, NUMTXLij1_6f7370 *matrix);
+
+struct vufntrndr_s {
+    u8 pad00[0x6];
+    u16 flags; // 0x6
+    u8 pad08[0x8];
+    i32 unicode_count; // 0x10
+    f32 height;        // 0x14
+    f32 baseline;      // 0x18
+    f32 space_width;   // 0x1c
+    u8 pad20[0x4];
+    f32 ic_gap; // 0x24
+    u8 pad28[0x4];
+    f32 *x_scale; // 0x2c
+    f32 *y_scale; // 0x30
+    u8 pad34[0x4];
+    VUCHARIDXLij1_6f7370 *unicode_map; // 0x38
+    u8 pad3c[0x4];
+    struct numtl_sLij1_6f7370 *material; // 0x40
+    u8 pad44[0x8];
+};
+
+typedef struct font_stream_anchor_s {
+    u8 pad00[0x4];
+    u8 stream_anchor; // 0x4
+} FONT_STREAM_ANCHOR;
+
+typedef struct vufntrndr_s VUFNTRNDRLij1_6f7370;
+
+f32 NuQFntPrintJustifiedW(struct vufnt_s *font_, unsigned short *text_, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
+                          unsigned int colour_, struct numtx_s *matrix_) {
+    VUFNTRNDRLij1_6f7370 *font = (VUFNTRNDRLij1_6f7370 *)font_;
+    u16 *text = (u16 *)text_;
+    u32 colour = (u32)colour_;
+    NUMTXLij1_6f7370 *matrix = (NUMTXLij1_6f7370 *)matrix_;
+    if (font == NULL) {
+        font = (VUFNTRNDRLij1_6f7370 *)(*(VUFNTLij1_6f7370 **)&system_qfont);
+    }
+    if (font == NULL) {
+        return 0.0f;
+    }
+    return NuQFntPrintJustifiedRSW(&((FONT_STREAM_ANCHOR *)font->material)->stream_anchor, (VUFNTLij1_6f7370 *)font, text, x, y, z, sx, sy,
+                                   width, line_spacing, colour, matrix);
+}
+
+// from lij1 nu2api/nu3d/unk_0070acb0.cpp
+struct numtx_sLij1_6f7440;
+typedef struct numtx_sLij1_6f7440 NUMTXLij1_6f7440;
+
+typedef struct numtx_sLij1_6f7440 {
+    u8 pad00[0x40];
+} NUMTXLij1_6f7440;
+
+typedef struct numtx_sLij1_6f7440 NUMTXLij1_6f7440;
+extern i32 g_unk009a7214;
+extern i32 g_ShadowDirty;
+struct nugscn_sLij1_6f7440;
+struct DynLight70ebd0;
+extern DynLight70ebd0 *nuspecial_shadow_manager;
+
+struct DynLight70ebd0 {
+    u8 pad00[0x12f0];
+};
+
+struct nuspecial_sLij1_6f7440;
+
+struct nuhspecial_sLij1_6f7440 {
+    nugscn_sLij1_6f7440 *scene;      // 0x0
+    nuspecial_sLij1_6f7440 *special; // 0x4
+    u8 pad08[0x4];
+};
+
+typedef struct nuhspecial_sLij1_6f7440 NUHSPECIALLij1_6f7440;
+
+struct nuspecial_sLij1_6f7440 {
+    u8 pad00[0x48];
+    unsigned int flags; // 0x48
+    u8 pad4c[0x4];
+};
+
+struct nugscn_sLij1_6f7440 {
+    u8 pad00[0x114];
+};
+
+void *FUN_006f73e0(void *scene_in, void *context);
+int NuDisplayListRndrSpecial(struct nuhspecial_sLij1_6f6da0 *, struct numtx_sLij1_6f6da0 *, int, int, int);
+typedef int (*NuDisplayListRndrSpecial_fn)(nuhspecial_sLij1_6f7440 *sp, numtx_sLij1_6f7440 *mtx, int a, int b, int c);
+
+struct Unk73b110Entry {
+    u8 pad00[0xb8];
+    u8 flags; // 0xb8
+    u8 padb9[0x7];
+    i32 idx;    // 0xc0
+    i32 handle; // 0xc4
+    u8 padc8[0x8];
+};
+
+struct Unk710ec0Item {
+    u8 pad00[0x48];
+    u8 *bits; // 0x48
+    u8 pad4c[0x20];
+    i32 count;               // 0x6c
+    Unk73b110Entry *entries; // 0x70
+    u8 pad74[0x2];
+    u8 flags; // 0x76
+    u8 pad77;
+    void *vis; // 0x78
+};
+
+struct Unk710ec0Vis {
+    u8 pad00[0x18];
+    i32 f18;  // 0x18
+    u8 *bits; // 0x1c
+};
+
+struct Unk710ec0Local {
+    u8 pad00[0x110];
+    Unk710ec0Item *item; // 0x110
+    u8 pad114[0x148];
+};
+
+extern i32 g_unk00e1941c;
+extern i32 lij1_var_029f4270;
+
+void FUN_006f7440(Unk710ec0Item *item, Unk710ec0Vis *vis, i32 param3) {
+    i32 a;
+    i32 b;
+    i32 i;
+    Unk710ec0Local local;
+    void *p;
+    Unk73b110Entry *e;
+
+    struct {
+        void *scene;
+        void *special;
+        void *e;
+    } h;
+
+    vis = (Unk710ec0Vis *)FUN_006f73e0(item->vis, &param3);
+    a = (vis != 0 && g_unk00e1941c != 0 && vis->f18 != 0 && g_unk009a7214 != 0);
+    b = (g_ShadowDirty != 0 && nuspecial_shadow_manager != 0);
+    if ((item->flags & 1) == 0 && lij1_var_029f4270 == 0) {
+        p = item->vis;
+        if (p == 0) {
+            local.item = item;
+            h.scene = &local;
+        } else {
+            h.scene = p;
+        }
+        for (i = 0; i < item->count; i++) {
+            if ((item->entries[i].flags & 2) == 0) {
+                continue;
+            }
+            e = &item->entries[i];
+            h.e = e;
+            if (b != 0 && (item->bits[e->idx] & 0x20) == 0) {
+                continue;
+            }
+            if (a != 0 && (item->bits[e->idx] & 8) == 0 && ((vis->bits[e->idx >> 3] >> (e->idx & 7)) & 1) == 0) {
+                continue;
+            }
+            if (e != 0 && e->handle != -1 && e->handle != 0) {
+                ((NuDisplayListRndrSpecial_fn)NuDisplayListRndrSpecial)((nuhspecial_sLij1_6f7440 *)&h, (numtx_sLij1_6f7440 *)e->handle, 0,
+                                                                        0, 0);
+            } else {
+                ((NuDisplayListRndrSpecial_fn)NuDisplayListRndrSpecial)((nuhspecial_sLij1_6f7440 *)&h,
+                                                                        (numtx_sLij1_6f7440 *)((char *)e + 0x40), 0, 0, 0);
+            }
+        }
+    }
+}
+
+// from lij1 nu2api/nu3d/unk_00702760.cpp
+struct QFntGlyphView;
+
+struct QFntView {
+    u8 pad00[0x10];
+    i32 count;  // 0x10
+    f32 height; // 0x14
+    u8 pad18[0x1c];
+    QFntGlyphView *glyphs; // 0x34
+    void *unicode_map;     // 0x38
+};
+
+extern struct vufnt_s *system_qfont;
+
+struct QFntLoadResult {
+    u8 pad00[0x24];
+    f32 scale; // 0x24
+};
+
+extern char g_unk00e0e8f0[];
+QFntLoadResult *FUN_006fa9f0(const char **path, i32 a, i32 b);
+__declspec(noinline) QFntLoadResult *FUN_006fa9f0(const char **path, i32 a, i32 b);
+
+void FUN_006fade0(i32 a, i32 b) {
+    const char *path = g_unk00e0e8f0;
+    QFntLoadResult *font = FUN_006fa9f0(&path, a, b);
+    *(QFntLoadResult **)&(*(QFntView **)&system_qfont) = font;
+    if (font != NULL) {
+        font->scale = 1.0f;
+    }
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 void OcclusionManager::Init(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
     if (capacity != 0) {

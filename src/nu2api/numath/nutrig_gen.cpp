@@ -33,28 +33,3 @@ NUANG NuAngSub(NUANG a, NUANG b) {
 extern f32 NuPowKeyX[32];
 extern f32 NuPowKeyY[32];
 extern f32 NuPowVal[32];
-
-f32 NuPowCached(f32 base, f32 exponent) {
-    i32 i;
-    f32 result;
-    if (base == 0.0f) {
-        return 0.0f;
-    }
-    if (NuPowFirstTime != 0) {
-        NuPowFirstTime = 0;
-        for (i = 0; i < 32; ++i) {
-            NuPowKeyX[i] = FLT_MAX;
-        }
-    }
-    for (i = 0; i < 32; ++i) {
-        if (NuPowKeyX[i] == base && NuPowKeyY[i] == exponent) {
-            return NuPowVal[i];
-        }
-    }
-    result = expf(exponent * logf(base));
-    NuPowKeyX[NuPowHead] = base;
-    NuPowKeyY[NuPowHead] = exponent;
-    NuPowVal[NuPowHead] = result;
-    NuPowHead = (NuPowHead + 1) & 31;
-    return result;
-}

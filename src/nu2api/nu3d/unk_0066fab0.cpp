@@ -54,6 +54,3 @@ void NuSpecialUpdate(nuhspecial_s *special) {
     special->display_special->flags |= 0x400;
     NuDisplayListUpdateSpecial(special);
 }
-
-#pragma pack(push, 2)
-#pragma pack(pop)

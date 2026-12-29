@@ -294,3 +294,215 @@ extern i32 NOMUSIC;
 extern i32 g_unk00a28b4c;
 
 extern i32 NOMUSIC;
+
+// from lij1 nu2api/numusic/sfx_unk.cpp
+#include <xmmintrin.h>
+
+typedef struct sfx_file_info_sLij1 {
+    u8 pad00[0x88];
+    i32 index; // 0x88
+    u8 pad8c[0x1c];
+} SFX_FILE_INFOLij1;
+
+extern "C" i32 SfxFileCount;
+
+typedef struct music_playback_sLij1 {
+    // size 0x24
+    i16 state;
+    i16 requested_track;   // 0x2
+    i16 primary_stream;    // 0x4
+    i16 current_track;     // 0x6
+    i16 transition_frames; // 0x8
+    i16 queued_track;      // 0xa
+    i16 secondary_stream;  // 0xc
+    u8 pad0e[0x2];
+    u8 pause_requested;   // 0x10
+    u8 restore_requested; // 0x11
+    u8 stream_ready;      // 0x12
+    u8 pad13;
+    f32 seek_offset;  // 0x14
+    f32 transition;   // 0x18
+    u16 update_delay; // 0x1c
+    i16 resume_track; // 0x1e
+    void *track_data; // 0x20
+} MUSICPLAYBACKLij1;
+
+i32 NuSound3PlayStereoV(i32 token, ...);
+extern "C" i32 NOSOUND;
+extern SFX_FILE_INFOLij1 *SfxFileTable;
+#define MUSIC_PLAYBACK_PLAYING 4
+
+static void MusicPlayStreamLij1(i32 stream, i32 track, i32 volume, f32 seek_offset, i32 one_shot) {
+    if (NOSOUND == 0 && NOMUSIC == 0) {
+        NuSound3StopStereoStream(stream);
+        NuSound3Update();
+        NuSound3PlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track, NUSOUND3_TAG_VOLUME, volume, NUSOUND3_TAG_START_OFFSET,
+                            seek_offset, one_shot != 0 ? 12 : NUSOUND3_TAG_NONE, NUSOUND3_TAG_END);
+        NuSound3Update();
+        (*(MUSICPLAYBACKLij1 *)&Music).secondary_stream = (i16)stream;
+        (*(MUSICPLAYBACKLij1 *)&Music).transition_frames = 0;
+    }
+}
+
+extern f32 MusicVolume;
+
+void MusicSeekOffset(i32 track, f32 seek_offset) {
+    if (seek_offset < 0.0f) {
+        seek_offset = (*(MUSICPLAYBACKLij1 *)&Music).seek_offset;
+    }
+    if (track < 0) {
+        return;
+    }
+    if (track <= SfxFileCount - 1 && ((*(MUSICPLAYBACKLij1 *)&Music).state == MUSIC_PLAYBACK_DUAL_STREAM ||
+                                      (*(MUSICPLAYBACKLij1 *)&Music).state == MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP ||
+                                      (*(MUSICPLAYBACKLij1 *)&Music).state == MUSIC_PLAYBACK_DUAL_STREAM_PENDING)) {
+        if ((*(MUSICPLAYBACKLij1 *)&Music).current_track != track || (*(MUSICPLAYBACKLij1 *)&Music).pause_requested != 0) {
+            (*(MUSICPLAYBACKLij1 *)&Music).current_track = (i16)track;
+            (*(MUSICPLAYBACKLij1 *)&Music).queued_track = (i16)track;
+            (*(MUSICPLAYBACKLij1 *)&Music).requested_track = -1;
+            (*(MUSICPLAYBACKLij1 *)&Music).state = MUSIC_PLAYBACK_DUAL_STREAM;
+            (&(*(MUSICPLAYBACKLij1 *)&Music).stream_ready)[(*(MUSICPLAYBACKLij1 *)&Music).primary_stream] = 0;
+            if ((*(MUSICPLAYBACKLij1 *)&Music).transition_frames >= 0x40) {
+                (*(MUSICPLAYBACKLij1 *)&Music).pause_requested = 0;
+                MusicPlayStreamLij1((*(MUSICPLAYBACKLij1 *)&Music).primary_stream, track,
+                                    (i32)((f32)SfxFileTable[track].index * MusicVolume), seek_offset, 1);
+                (*(MUSICPLAYBACKLij1 *)&Music).seek_offset = 0.0f;
+                (*(MUSICPLAYBACKLij1 *)&Music).transition_frames = 0;
+            } else {
+                (*(MUSICPLAYBACKLij1 *)&Music).pause_requested = 1;
+            }
+        }
+        return;
+    }
+    if (track <= SfxFileCount - 1) {
+        (*(MUSICPLAYBACKLij1 *)&Music).current_track = (i16)track;
+        (*(MUSICPLAYBACKLij1 *)&Music).queued_track = (i16)track;
+        (*(MUSICPLAYBACKLij1 *)&Music).requested_track = (i16)track;
+        (*(MUSICPLAYBACKLij1 *)&Music).state = MUSIC_PLAYBACK_PLAYING;
+        (*(MUSICPLAYBACKLij1 *)&Music).pause_requested = 0;
+        (*(MUSICPLAYBACKLij1 *)&Music).transition_frames = 0;
+        (&(*(MUSICPLAYBACKLij1 *)&Music).stream_ready)[(*(MUSICPLAYBACKLij1 *)&Music).primary_stream] = 0;
+        MusicPlayStreamLij1((*(MUSICPLAYBACKLij1 *)&Music).primary_stream, track, (i32)((f32)SfxFileTable[track].index * MusicVolume),
+                            seek_offset, 1);
+    }
+}
+
+// from lij1 nu2api/numusic/sfx_unk.cpp
+typedef struct sfx_file_info_sLij1_9887f0 {
+    u8 pad00[0x88];
+    i32 index; // 0x88
+    u8 pad8c[0x1c];
+} SFX_FILE_INFOLij1_9887f0;
+
+typedef struct music_playback_sLij1_9887f0 {
+    // size 0x24
+    i16 state;
+    i16 requested_track;   // 0x2
+    i16 primary_stream;    // 0x4
+    i16 current_track;     // 0x6
+    i16 transition_frames; // 0x8
+    i16 queued_track;      // 0xa
+    i16 secondary_stream;  // 0xc
+    u8 pad0e[0x2];
+    u8 pause_requested;   // 0x10
+    u8 restore_requested; // 0x11
+    u8 stream_ready;      // 0x12
+    u8 pad13;
+    f32 seek_offset;  // 0x14
+    f32 transition;   // 0x18
+    u16 update_delay; // 0x1c
+    i16 resume_track; // 0x1e
+    void *track_data; // 0x20
+} MUSICPLAYBACKLij1_9887f0;
+
+#define MUSIC_PLAYBACK_STOPPED 0
+void FUN_006ad990(int which, int vol);
+extern f32 g_unk00ed2d64;
+extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream);
+int FUN_006ada20(int which);
+
+i32 PlayCutMusic(i32 track, i32 state, void *context) {
+    i32 started = 0;
+    if (NOSOUND != 0 || NOMUSIC != 0) {
+        return 0;
+    }
+    if (track >= 0 && track <= SfxFileCount - 1) {
+        (*(MUSICPLAYBACKLij1_9887f0 *)&Music).transition_frames = 0;
+        (*(MUSICPLAYBACKLij1_9887f0 *)&Music).queued_track = (i16)track;
+        (&(*(MUSICPLAYBACKLij1_9887f0 *)&Music).stream_ready)[1 - (*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream] = 6;
+        NuSound3CancelCheckStereo();
+        NuSound3PauseStereoStream((*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream);
+        FUN_006ad990((*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream,
+                     (i32)((f32)(*(SFX_FILE_INFOLij1_9887f0 **)&SfxFileTable)[track].index * g_unk00ed2d64));
+        if ((*(MUSICPLAYBACKLij1_9887f0 *)&Music).requested_track == track && (*(MUSICPLAYBACKLij1_9887f0 *)&Music).pause_requested == 0 &&
+            NuSoundGetStereoStreamStatus(1 - (*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream) != 2) {
+            FUN_006ada20(1 - (*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream);
+            FUN_006ad990(1 - (*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream,
+                         (i32)((f32)(*(SFX_FILE_INFOLij1_9887f0 **)&SfxFileTable)[track].index * g_unk00ed2d64));
+            FUN_006f2ef0();
+        } else {
+            started = 1;
+            NuSoundPlayStereoV(1 - (*(MUSICPLAYBACKLij1_9887f0 *)&Music).primary_stream, track,
+                               (i32)((f32)(*(SFX_FILE_INFOLij1_9887f0 **)&SfxFileTable)[track].index * g_unk00ed2d64), 0);
+        }
+        (*(MUSICPLAYBACKLij1_9887f0 *)&Music).transition = 1.0f;
+        (*(MUSICPLAYBACKLij1_9887f0 *)&Music).requested_track = -1;
+        (*(MUSICPLAYBACKLij1_9887f0 *)&Music).pause_requested = 0;
+        if (state == MUSIC_PLAYBACK_DUAL_STREAM_PENDING) {
+            (*(MUSICPLAYBACKLij1_9887f0 *)&Music).state = MUSIC_PLAYBACK_DUAL_STREAM_PENDING;
+        } else if (state == MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP) {
+            (*(MUSICPLAYBACKLij1_9887f0 *)&Music).state = MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP;
+        } else {
+            (*(MUSICPLAYBACKLij1_9887f0 *)&Music).state = (*(MUSICPLAYBACKLij1_9887f0 *)&Music).state != MUSIC_PLAYBACK_STOPPED
+                                                              ? MUSIC_PLAYBACK_DUAL_STREAM
+                                                              : MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP;
+        }
+        (*(MUSICPLAYBACKLij1_9887f0 *)&Music).track_data = context;
+    }
+    return started;
+}
+
+// from lij1 nu2api/numusic/sfx_unk.cpp
+typedef struct music_playback_sLij1_9889d0 {
+    // size 0x24
+    i16 state;
+    i16 requested_track;   // 0x2
+    i16 primary_stream;    // 0x4
+    i16 current_track;     // 0x6
+    i16 transition_frames; // 0x8
+    i16 queued_track;      // 0xa
+    i16 secondary_stream;  // 0xc
+    u8 pad0e[0x2];
+    u8 pause_requested;   // 0x10
+    u8 restore_requested; // 0x11
+    u8 stream_ready;      // 0x12
+    u8 pad13;
+    f32 seek_offset;  // 0x14
+    f32 transition;   // 0x18
+    u16 update_delay; // 0x1c
+    i16 resume_track; // 0x1e
+    void *track_data; // 0x20
+} MUSICPLAYBACKLij1_9889d0;
+
+typedef void (*NuSound3PauseStereoStream_fn)(i32 index);
+
+void PauseGameMusic(void) {
+    if (NOMUSIC == 0 && NOSOUND == 0 && PCStereoChannel1B != -1 &&
+        (*(MUSICPLAYBACKLij1_9889d0 *)&Music).state != MUSIC_PLAYBACK_DUAL_STREAM &&
+        (*(MUSICPLAYBACKLij1_9889d0 *)&Music).state != MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP &&
+        (*(MUSICPLAYBACKLij1_9889d0 *)&Music).state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING) {
+        NuSound3CancelCheckStereo();
+        ((NuSound3PauseStereoStream_fn)NuSound3PauseStereoStream)((*(MUSICPLAYBACKLij1_9889d0 *)&Music).primary_stream);
+        switch ((*(MUSICPLAYBACKLij1_9889d0 *)&Music).state) {
+            case MUSIC_PLAYBACK_SWAP_FADE:
+            case MUSIC_PLAYBACK_SWAP_FADE_FAST:
+            case MUSIC_PLAYBACK_CROSSFADE:
+            case MUSIC_PLAYBACK_CROSSFADE_START:
+            case MUSIC_PLAYBACK_CROSSFADE_FAST:
+            case MUSIC_PLAYBACK_CROSSFADE_FAST_START:
+                ((NuSound3PauseStereoStream_fn)NuSound3PauseStereoStream)(1 - (*(MUSICPLAYBACKLij1_9889d0 *)&Music).primary_stream);
+                break;
+        }
+    }
+    (*(MUSICPLAYBACKLij1_9889d0 *)&Music).restore_requested = 0;
+}
