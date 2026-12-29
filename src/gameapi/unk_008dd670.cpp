@@ -33,22 +33,6 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 struct GAMEMESSAGE_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target_position, float target_scale, unsigned char red,
-                     unsigned char green, unsigned char blue, u32 flags, float duration) {
-    ADDGAMEMSG message = AddGameMsg_Default;
-    message.text = text;
-    message.position = position;
-    message.target_position = target_position;
-    message.scale = scale;
-    message.target_scale = target_scale;
-    message.red = red;
-    message.green = green;
-    message.blue = blue;
-    message.flags = flags;
-    message.duration = duration;
-    return AddGameMsg(&message);
-}
-
 void AddFancyMessageRGB(char *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, i32 arg5, u8 arg6, u8 arg7, u8 arg8);
 
 void AddFancyMessageRGB(char *text, f32 x, f32 y, f32 scale, f32 duration, i32 message_id, u8 red, u8 green, u8 blue);

@@ -1,0 +1,436 @@
+// from lij1 nu2api/nucore/nupad_gen.cpp
+
+#include "../../nu2api/nucore/common.h"
+#include <xmmintrin.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+static void NuFileError(...) {
+}
+
+int NuIsAlNum_nupad(char c);
+typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
+
+typedef struct rdpictxt_s {
+    int cur_tok;               // 0x0
+    int cur_val;               // 0x4
+    char *buf;                 // 0x8
+    int pos;                   // 0xc
+    nurdpgetvarfn *get_var_fn; // 0x10
+} RDPICTXT;
+
+static int ishexnum(char c) {
+    switch (c) {
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+        case 'A':
+        case 'B':
+        case 'C':
+        case 'D':
+        case 'E':
+        case 'F':
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+        case 'e':
+        case 'f':
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+static int hexcodetoint(char c) {
+    switch (c) {
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            return c - 0x30;
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+        case 'e':
+        case 'f':
+            return c - 0x57;
+        case 'A':
+        case 'B':
+        case 'C':
+        case 'D':
+        case 'E':
+        case 'F':
+            return c - 0x37;
+        default:
+            return 0;
+    }
+}
+
+static int isnum(char c) {
+    switch (c) {
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+static void FUN_00651bf0(RDPICTXT *ctx) {
+    char variable[256];
+    int length;
+    nurdpgetvarfn *get_variable;
+
+    for (;;) {
+        if (ctx->buf[ctx->pos] == '\0') {
+            ctx->cur_tok = 7;
+            return;
+        }
+        if (ctx->buf[ctx->pos] != ' ' && ctx->buf[ctx->pos] != '\t') {
+            break;
+        }
+        // The original increments the whitespace byte, not the position.
+        ctx->buf[ctx->pos]++;
+    }
+
+    switch (ctx->buf[ctx->pos]) {
+        case ';':
+            ctx->cur_tok = 7;
+            return;
+        case '+':
+            ctx->cur_tok = 0;
+            ctx->pos++;
+            return;
+        case '-':
+            ctx->cur_tok = 1;
+            ctx->pos++;
+            return;
+        case '*':
+            ctx->cur_tok = 2;
+            ctx->pos++;
+            return;
+        case '/':
+            ctx->cur_tok = 3;
+            ctx->pos++;
+            return;
+        case '%':
+            ctx->cur_tok = 4;
+            ctx->pos++;
+            return;
+        case '(':
+            ctx->cur_tok = 5;
+            ctx->pos++;
+            return;
+        case ')':
+            ctx->cur_tok = 6;
+            ctx->pos++;
+            return;
+        case '|':
+            ctx->cur_tok = 9;
+            ctx->pos++;
+            if (ctx->buf[ctx->pos] == '|') {
+                ctx->cur_tok = 13;
+                ctx->pos++;
+            }
+            return;
+        case '&':
+            ctx->cur_tok = 10;
+            ctx->pos++;
+            if (ctx->buf[ctx->pos] == '&') {
+                ctx->cur_tok = 14;
+                ctx->pos++;
+            }
+            return;
+        case '=':
+            ctx->cur_tok = 16;
+            ctx->pos++;
+            if (ctx->buf[ctx->pos] == '=') {
+                ctx->pos++;
+            }
+            return;
+        case '>':
+            ctx->cur_tok = 19;
+            ctx->pos++;
+            if (ctx->buf[ctx->pos] == '=') {
+                ctx->pos++;
+                ctx->cur_tok = 21;
+            }
+            return;
+        case '<':
+            ctx->cur_tok = 18;
+            ctx->pos++;
+            if (ctx->buf[ctx->pos] == '=') {
+                ctx->pos++;
+                ctx->cur_tok = 20;
+            }
+            return;
+        case '^':
+            ctx->cur_tok = 12;
+            ctx->pos++;
+            return;
+        case '!':
+            ctx->cur_tok = 15;
+            ctx->pos++;
+            if (ctx->buf[ctx->pos] == '=') {
+                ctx->cur_tok = 17;
+                ctx->pos++;
+            }
+            return;
+        case '~':
+            ctx->cur_tok = 11;
+            ctx->pos++;
+            return;
+        case '$':
+            ctx->pos++;
+            ctx->cur_tok = 8;
+            ctx->cur_val = 0;
+            while (ishexnum(ctx->buf[ctx->pos])) {
+                ctx->cur_val *= 16;
+                ctx->cur_val += hexcodetoint(ctx->buf[ctx->pos]);
+                ctx->pos++;
+            }
+            return;
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            ctx->cur_tok = 8;
+            ctx->cur_val = 0;
+            while (isnum(ctx->buf[ctx->pos])) {
+                ctx->cur_val *= 10;
+                ctx->cur_val += ctx->buf[ctx->pos] - '0';
+                ctx->pos++;
+            }
+            return;
+        case 'A':
+        case 'B':
+        case 'C':
+        case 'D':
+        case 'E':
+        case 'F':
+        case 'G':
+        case 'H':
+        case 'I':
+        case 'J':
+        case 'K':
+        case 'L':
+        case 'M':
+        case 'N':
+        case 'O':
+        case 'P':
+        case 'Q':
+        case 'R':
+        case 'S':
+        case 'T':
+        case 'U':
+        case 'V':
+        case 'W':
+        case 'X':
+        case 'Y':
+        case 'Z':
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+        case 'e':
+        case 'f':
+        case 'g':
+        case 'h':
+        case 'i':
+        case 'j':
+        case 'k':
+        case 'l':
+        case 'm':
+        case 'n':
+        case 'o':
+        case 'p':
+        case 'q':
+        case 'r':
+        case 's':
+        case 't':
+        case 'u':
+        case 'v':
+        case 'w':
+        case 'x':
+        case 'y':
+        case 'z':
+            length = 0;
+            while (NuIsAlNum_nupad(ctx->buf[ctx->pos])) {
+                variable[length++] = ctx->buf[ctx->pos++];
+            }
+            variable[length] = '\0';
+            get_variable = ctx->get_var_fn;
+            if (get_variable == 0) {
+                NuFileError(variable);
+            }
+            ctx->cur_val = 0;
+            ctx->cur_tok = 8;
+            get_variable(variable, 0, &ctx->cur_val);
+            return;
+        default:
+            return;
+    }
+}
+
+static int FUN_00651fa0(RDPICTXT *ctx);
+
+static int prim(RDPICTXT *ctx) {
+    int expr;
+
+    switch (ctx->cur_tok) {
+        case 8:
+            FUN_00651bf0(ctx);
+            return ctx->cur_val;
+        case 1:
+            FUN_00651bf0(ctx);
+            return -prim(ctx);
+        case 11:
+            FUN_00651bf0(ctx);
+            return ~prim(ctx);
+        case 15:
+            FUN_00651bf0(ctx);
+            return !prim(ctx);
+        case 5:
+            FUN_00651bf0(ctx);
+            expr = FUN_00651fa0(ctx);
+            if (ctx->cur_tok != 6) {
+                NuFileError();
+            }
+            FUN_00651bf0(ctx);
+            return expr;
+        case 7:
+            return 1;
+        default:
+            NuFileError();
+            return 0;
+    }
+}
+
+static int term(RDPICTXT *ctx) {
+    int term = prim(ctx);
+
+    while (1) {
+        switch (ctx->cur_tok) {
+            case 2:
+                FUN_00651bf0(ctx);
+                term *= prim(ctx);
+                break;
+            case 3:
+                FUN_00651bf0(ctx);
+                term /= prim(ctx);
+                break;
+            case 4:
+                FUN_00651bf0(ctx);
+                term %= prim(ctx);
+                break;
+            case 16:
+                FUN_00651bf0(ctx);
+                term = term == prim(ctx);
+                break;
+            case 17:
+                FUN_00651bf0(ctx);
+                term = term != prim(ctx);
+                break;
+            case 18:
+                FUN_00651bf0(ctx);
+                term = term < prim(ctx);
+                break;
+            case 19:
+                FUN_00651bf0(ctx);
+                term = term > prim(ctx);
+                break;
+            case 20:
+                FUN_00651bf0(ctx);
+                term = term <= prim(ctx);
+                break;
+            case 21:
+                FUN_00651bf0(ctx);
+                term = term >= prim(ctx);
+                break;
+            default:
+                return term;
+        }
+    }
+}
+
+static int FUN_00651fa0(RDPICTXT *ctx) {
+    int rhs;
+    int expr = term(ctx);
+
+    while (1) {
+        switch (ctx->cur_tok) {
+            case 0:
+                FUN_00651bf0(ctx);
+                expr += term(ctx);
+                break;
+            case 1:
+                FUN_00651bf0(ctx);
+                expr -= term(ctx);
+                break;
+            case 10:
+                FUN_00651bf0(ctx);
+                expr &= term(ctx);
+                break;
+            case 9:
+                FUN_00651bf0(ctx);
+                expr |= term(ctx);
+                break;
+            case 12:
+                FUN_00651bf0(ctx);
+                expr ^= term(ctx);
+                break;
+            case 14:
+                FUN_00651bf0(ctx);
+                rhs = term(ctx);
+                expr = expr != 0 && rhs != 0;
+                break;
+            case 13:
+                FUN_00651bf0(ctx);
+                rhs = term(ctx);
+                expr = expr != 0 || rhs != 0;
+                break;
+            default:
+                return expr;
+        }
+    }
+}
+
+int FUN_00652040(char *input) {
+    RDPICTXT ctx;
+
+    ctx.buf = input;
+    ctx.pos = 0;
+    ctx.get_var_fn = 0;
+    FUN_00651bf0(&ctx);
+    return FUN_00651fa0(&ctx);
+}

@@ -1,0 +1,131 @@
+// from lij1 gameapi/unk_005ca4a0.cpp
+
+#include "../nu2api/nucore/common.h"
+#include <xmmintrin.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+typedef struct GIZMO_s GIZMO;
+struct nuvec_s;
+typedef struct nuvec_s *(*GIZMOGETPOSFN)(GIZMO *gizmo);
+typedef i32 (*GIZMOUSINGSPECIALFN)(void *out, void *world, i32 max, char *name);
+
+typedef struct nuvec_s {
+    f32 x; // 0x0
+    f32 y; // 0x4
+    f32 z; // 0x8
+} NUVEC;
+
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+typedef struct LEDGETYPE_s {
+    u8 pad00[0xa];
+    char code; // 0xa
+    u8 pad0b;
+    nuvec_s v0c; // 0xc
+    nuvec_s v18; // 0x18
+    u8 pad24[0x1c];
+} LEDGETYPE;
+
+typedef struct LEDGE_s {
+    u8 pad00[0x8];
+    nuvec_s position; // 0x8
+    u8 pad14[0x36];
+    u16 angle; // 0x4a
+    u8 pad4c[0x3c];
+    nuvec_s min; // 0x88
+    nuvec_s max; // 0x94
+    u8 pada0[0x1a];
+    char code;      // 0xba
+    u8 active : 1;  // 0xbb
+    u8 visible : 1; // 0xbb
+    u8 type;        // 0xbc
+    u8 padbd[0x5];
+    u16 turn; // 0xc2
+    u8 padc4[0x4];
+} LEDGE;
+
+extern LEDGETYPE LedgeTypes[8];
+
+void Ledge_Reset(LEDGE *ledge) {
+    nuvec_s v;
+    i32 i;
+    for (i = 0; i < 8; i++) {
+        if (ledge->code == LedgeTypes[i].code) {
+            ledge->type = i;
+            break;
+        }
+    }
+    if (i == 8) {
+        ledge->type = 2;
+        ledge->code = LedgeTypes[2].code;
+    }
+    ledge->min.x = ledge->min.y = ledge->min.z = 999.0f;
+    ledge->max.x = ledge->max.y = ledge->max.z = -999.0f;
+    for (i = 0; i < 2; i++) {
+        NuVecRotateY(&v, i == 0 ? &LedgeTypes[ledge->type].v0c : &LedgeTypes[ledge->type].v18, ledge->angle);
+        if (v.x < ledge->min.x) {
+            ledge->min.x = v.x;
+        }
+        if (v.x > ledge->max.x) {
+            ledge->max.x = v.x;
+        }
+        if (v.y < ledge->min.y) {
+            ledge->min.y = v.y;
+        }
+        if (v.y > ledge->max.y) {
+            ledge->max.y = v.y;
+        }
+        if (v.z < ledge->min.z) {
+            ledge->min.z = v.z;
+        }
+        if (v.z > ledge->max.z) {
+            ledge->max.z = v.z;
+        }
+    }
+    ledge->min.x -= 0.05f;
+    ledge->min.y -= 0.05f;
+    ledge->min.z -= 0.05f;
+    ledge->max.x += 0.05f;
+    ledge->max.y += 0.05f;
+    ledge->max.z += 0.05f;
+    NuVecAdd(&ledge->min, &ledge->min, &ledge->position);
+    NuVecAdd(&ledge->max, &ledge->max, &ledge->position);
+    ledge->active = 1;
+    ledge->visible = 1;
+    ledge->turn = 0;
+}
+
+struct Unk5cad10Obj {
+    u8 pad00[0x14];
+    f32 f5c; // 0x14
+    u8 pad18[0x4];
+    f32 f64; // 0x1c
+    u8 pad20[0x210c];
+    f32 f1dc; // 0x212c
+};
+
+struct Unk5e0970Cam {
+    u8 pad00[0x208];
+    i32 angle; // 0x208
+};
+
+extern struct GAMECAMERA_s *GameCam;
+extern f32 g_unk00ecf684;
+
+i32 Ledge_LateralMiss(nuvec_s *pos, Unk5cad10Obj *obj) {
+    nuvec_s v;
+    v.x = pos->x - obj->f5c;
+    v.z = pos->z - obj->f64;
+    NuVecRotateY(&v, &v, -(*(Unk5e0970Cam **)&GameCam)->angle);
+    f32 a = v.x;
+    u32 bits = *(u32 *)&a;
+    bits &= 0x7fffffff;
+    a = *(f32 *)&bits;
+    if (a > obj->f1dc * g_unk00ecf684) {
+        return 1;
+    }
+    return 0;
+}
