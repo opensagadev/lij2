@@ -150,5 +150,3 @@ void NuAnimBuffProceduralAnimation(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, i3
 
 f32 (*Unk_CurveEvalUser_006e5aa0(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *);
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
-#pragma pack(push, 2)
-#pragma pack(pop)

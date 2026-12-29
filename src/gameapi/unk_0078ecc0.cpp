@@ -15,15 +15,9 @@
 struct WORLDINFO_s;
 struct gameobject_s;
 struct FRAME_PAD;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
 struct GAMEPAD;
 #define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80 /* set when a player drops in, cleared when it drops out */
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0x84c];
@@ -100,8 +94,6 @@ typedef struct FRAME_PAD {
 struct level_data_s;
 extern f32 DEFAULTFPS;
 extern "C" struct level_data_s *CREDITS_LDATA;
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 
 typedef struct GAMEPAD {

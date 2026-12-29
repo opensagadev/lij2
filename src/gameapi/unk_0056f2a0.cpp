@@ -56,8 +56,6 @@ typedef void (*Text3DEx_fn)(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_
                             u8 blue, u8 alpha);
 
 extern "C" void SmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct GAMEPAD {
     u8 pad00[0x8];
@@ -70,13 +68,7 @@ extern "C" i16 lij1_var_0088081c;
 extern "C" i16 lij1_var_00880820;
 extern "C" i16 lij1_var_008809ec;
 extern "C" i16 lij1_var_00880b0c;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct GAMEPAD;
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern i32 Paused;
 i32 NuKeyboard_db(i32);
 i32 NuStrCpy(char *dst, const char *src);

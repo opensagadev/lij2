@@ -19,14 +19,8 @@ struct WORLDINFO_s;
 struct gameobject_s;
 struct level_data_s;
 extern "C" const f32 LevelConfigFarDistance;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct PLAYERCHARACTERCONFIG;
 struct characterdata_s;
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x54];
@@ -40,8 +34,6 @@ typedef struct gameobject_s {
 } GAMEOBJECT;
 
 extern "C" f32 GetHoverPosY(GAMEOBJECT *object);
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERCHARACTERCONFIG {
     u8 pad00[0x64];

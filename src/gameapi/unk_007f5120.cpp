@@ -20,12 +20,6 @@ typedef struct nuvec_s {
 
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *dist);
 struct WORLDINFO_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct level_data_s;
 
 typedef struct gamecamera_s {
@@ -39,9 +33,6 @@ typedef struct gamecamera_s {
     u8 judder_axis;    // 0x21d
     u8 pad21e[0x6];
 } GAMECAMERA;
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct level_data_s {
     u8 pad00[0xdd];

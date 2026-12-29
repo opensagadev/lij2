@@ -297,6 +297,36 @@ struct TargeterView {
     Part8380 *collision_target; // 0x1150
 };
 
+// from lij1 gameapi/area_unk.cpp
+#include <xmmintrin.h>
+struct nuhspecial_s;
+struct nuhspecial_s;
+i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+extern i32 MAXPARTS;
+
+struct Part8380Lij1 {
+    u8 pad00[0x15c];
+    u8 flags148; // 0x15c
+    u8 pad15d[0x3];
+    char special150[0x250 - 0x150]; // 0x160
+    u8 pad260[0x20];
+};
+
+extern struct PART_s *Part;
+
+unsigned char *FUN_008fa660(nuhspecial_s *special) {
+    if (special == 0) {
+        return (unsigned char *)(0);
+    }
+    Part8380Lij1 *p = (*(Part8380Lij1 **)&Part);
+    for (i32 i = 0; i < MAXPARTS; i++, p++) {
+        if ((p->flags148 & 1) && NuSpecialCompare((nuhspecial_s *)p->special150, special) != 0) {
+            return (unsigned char *)(p);
+        }
+    }
+    return (unsigned char *)(0);
+}
+
 Part8380 *FUN_008fafb0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, i32 directional,
                        i32 bolt_id) {
     TargeterView *object = (TargeterView *)object_;

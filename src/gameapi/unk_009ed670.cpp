@@ -195,6 +195,128 @@ i32 CreateScaledPARTEffect(i32 effect_index, f32 requested_scale) {
     return result;
 }
 
+// from lij1 gameapi/unk_0057a8f0.cpp
+#include <xmmintrin.h>
+
+struct PARTTYPE_sLij1 {
+    // size 0x198
+    char name[16];
+    u8 pad10[0x80];
+    i16 effect_ids[8]; // 0x90
+    u8 pada0[0x2c];
+    f32 emission_rate; // 0xcc
+    u8 padd0[0x1c];
+    f32 emission_period;        // 0xec
+    f32 emission_period_random; // 0xf0
+    u8 padf4[0x78];
+    f32 last_used_time; // 0x16c
+    f32 scale;          // 0x170
+    u32 source_type;    // 0x174
+    u8 pad178[0x44];
+};
+
+extern f32 partglobaltime;
+extern struct PARTTYPE_s part_types[];
+extern i32 g_unk0109b3bc;
+extern i32 part_emits_used;
+
+struct PARTEMIT_s {
+    u8 pad00[0x14];
+    f32 time_20; // 0x14
+    f32 time_24; // 0x18
+    f32 time_28; // 0x1c
+    u8 pad20[0x8];
+    i32 shots_remaining; // 0x28
+    u8 pad2c[0xc4];
+};
+
+extern PARTEMIT_s part_slots[40];
+extern i32 g_unk010a3fd0;
+extern i32 g_unk010a3fd4;
+
+void FUN_009ed6a0(void) {
+    g_unk010a3fd4++;
+    if (g_unk010a3fd4 > 5) {
+        i32 idx = g_unk010a3fd0;
+        g_unk010a3fd4 = 0;
+        if (((PARTTYPE_sLij1 *)&part_types)[idx].effect_ids[0] != -1) {
+            if (partglobaltime > ((PARTTYPE_sLij1 *)&part_types)[idx].last_used_time + 5.0) {
+                if (((PARTTYPE_sLij1 *)&part_types)[idx].scale != 1.0f) {
+                    i32 used = part_emits_used;
+                    char *s = (char *)part_slots;
+                    while ((i32)s < (i32)&part_slots[40]) {
+                        i32 e = *(i32 *)s;
+                        if (e == idx && e != -1) {
+                            *(i32 *)s = -1;
+                            used--;
+                        }
+                        s += 0xf0;
+                    }
+                    g_unk0109b3bc--;
+                    part_emits_used = used;
+                    ((PARTTYPE_sLij1 *)&part_types)[idx].name[0] = 0;
+                    ((PARTTYPE_sLij1 *)&part_types)[idx].effect_ids[0] = -1;
+                }
+            }
+        }
+        idx++;
+        g_unk010a3fd0 = idx;
+        if (idx >= 0x80) {
+            g_unk010a3fd0 = 0;
+        }
+    }
+}
+
+// from lij1 gameapi/unk_0057a8f0.cpp
+struct nuvec_sLij1_9ed9c0;
+
+typedef struct nuvec_sLij1_9ed9c0 {
+    u8 pad00[0xc];
+} NUVECLij1_9ed9c0;
+
+struct PARTTYPE_sLij1_9ed9c0 {
+    // size 0x198
+    char name[16];
+    u8 pad10[0x80];
+    i16 effect_ids[8]; // 0x90
+    u8 pada0[0x2c];
+    f32 emission_rate; // 0xcc
+    u8 padd0[0x1c];
+    f32 emission_period;        // 0xec
+    f32 emission_period_random; // 0xf0
+    u8 padf4[0x78];
+    f32 last_used_time; // 0x16c
+    f32 scale;          // 0x170
+    u32 source_type;    // 0x174
+    u8 pad178[0x44];
+};
+
+extern u32 partseed;
+extern f32 partglobaltime;
+extern PARTTYPE_sLij1_9ed9c0 g_unk01067d60[128];
+f32 NuRandFloatSeeded(u32 *seed);
+extern PARTEMIT_s part_slots[40];
+i32 AddPARTEffect(i32 effect, nuvec_sLij1_9ed9c0 *position);
+
+i32 AddFiniteShotPART(i32 effect, struct nuvec_s *position_, i32 count) {
+    nuvec_sLij1_9ed9c0 *position = (nuvec_sLij1_9ed9c0 *)position_;
+    if (effect == -1) {
+        return effect;
+    }
+    if (g_unk01067d60[effect].effect_ids[0] == -1) {
+        return -1;
+    }
+    i32 index = AddPARTEffect(effect, position);
+    if (index != -1) {
+        part_slots[index].shots_remaining = count;
+        part_slots[index].time_24 = partglobaltime;
+        part_slots[index].time_28 = partglobaltime + g_unk01067d60[effect].emission_period +
+                                    NuRandFloatSeeded(&partseed) * g_unk01067d60[effect].emission_period_random;
+        part_slots[index].time_20 = partglobaltime - 1.0f / g_unk01067d60[effect].emission_rate;
+    }
+    return index;
+}
+
 i32 AddScaledFiniteShotPART(i32 effect, nuvec_s *position, i32 count, f32 scale) {
     i32 scaled = CreateScaledPARTEffect(effect, scale);
     if (scaled != -1) {

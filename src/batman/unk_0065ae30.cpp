@@ -112,6 +112,39 @@ extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth, u3
                                                      (IDirect3DVolumeTexture9 **)texture, NULL);
 }
 
+// from lij1 legogame/cnuconsole_unk.cpp
+#include <xmmintrin.h>
+extern void *g_unk0103eb94;
+
+extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count, const void *indices,
+                                                 i32 index_format, const void *vertices, u32 stride) {
+    extern i32 lij1_var_009cc488;
+    extern void *g_unk00fda2d4;
+    extern void *g_unk00fda2e4;
+    extern i32 PCDeviceLastResult;
+    ++lij1_var_009cc488;
+    g_unk00fda2e4 = NULL;
+    g_unk00fda2d4 = NULL;
+    IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk0103eb94;
+    PCDeviceLastResult = device->DrawIndexedPrimitiveUP((D3DPRIMITIVETYPE)type, minimum_vertex, vertex_count, primitive_count, indices,
+                                                        (D3DFORMAT)index_format, vertices, stride);
+}
+
+extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *vertices, u32 stride) {
+    extern i32 lij1_var_009cc484;
+    extern void *g_unk00fda2d4;
+    extern void *g_unk00fda2e4;
+    extern i32 PCDeviceLastResult;
+    ++lij1_var_009cc484;
+    g_unk00fda2e4 = NULL;
+    g_unk00fda2d4 = NULL;
+    IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk0103eb94;
+    PCDeviceLastResult = device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
+}
+
+extern "C" i32 PCDeviceLastResult;
+extern void *g_unk00fda2d4;
+
 extern "C" void PCDeviceEndStateBlock(IDirect3DStateBlock9 **block) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
     PCDeviceLastResult = device->EndStateBlock(block);

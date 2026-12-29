@@ -54,13 +54,7 @@ struct nuhspecial_s {
 };
 
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 #define APIOBJECT_IGNORE_SHOVE_SYSTEM 0x4 /* IgnoreShoveSystem */
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x5c];

@@ -105,6 +105,34 @@ void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f3
 
 #undef IS_BUTTON
 
+// from lij1 gameapi/saveload_unk.cpp
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include <xmmintrin.h>
+i32 NuStrCpy(char *dst, const char *src);
+
+extern "C" const char *TextInputAxisGlyphs[4] = {
+    "\xd4\xbc",
+    "\xd4\xba",
+    "\xd4\xb9",
+    "\xd4\xbb",
+};
+
+extern "C" const char *TextInputButtonGlyphs[12] = {
+    "\xd4\xb1", "\xd4\xb2", "\xd4\xb3", "\xd4\xb4", "\xd4\xb5", "\xd4\xb6", "\xd4\xbd", "\xd4\xbe", "", "", "\xd4\xb8", "\xd4\xb7",
+};
+
+void TextInputGlyphName(i32 code, char *destination) {
+    if ((u32)code <= 11U) {
+        NuStrCpy(destination, (char *)TextInputButtonGlyphs[code]);
+    } else if ((u32)code - 128U <= 3U) {
+        NuStrCpy(destination, (char *)TextInputAxisGlyphs[(u32)code - 128U]);
+    } else {
+        *destination = 0;
+    }
+}
+
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha) {
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }

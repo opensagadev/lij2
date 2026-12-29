@@ -22,14 +22,6 @@ struct area_supercounter_s {
     u8 pad900[0x8];
 };
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct area_supercounter_s;
 
 typedef struct area_data_s {

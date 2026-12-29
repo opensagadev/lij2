@@ -32,8 +32,6 @@ typedef struct gizobstacle_s {
     u8 pad00[0xcc];
 } GIZOBSTACLE;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" const f64 PlayerRandomScale;
 i32 qrand(void);
 struct gizmo_s;

@@ -115,6 +115,3 @@ void PC_EFFECT_SURFACE::RestoreResources() {
         }
     }
 }
-
-#pragma pack(push, 1)
-#pragma pack(pop)

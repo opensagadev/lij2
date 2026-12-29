@@ -56,13 +56,6 @@ typedef struct sockposition_s {
     u8 pad28[0x10];
 } SOCKPOSITION;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-
 typedef struct PLAYERPACKET {
     u8 pad00[0x7fc];
     f32 current_speed_bias; // 0x7fc
@@ -95,8 +88,6 @@ typedef struct gameobject_s {
     u8 pad1d50[0x200];
 } GAMEOBJECT;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 extern "C" GAMEOBJECT *player;
 extern "C" f32 avg_currentspeed_mul;

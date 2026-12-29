@@ -67,6 +67,58 @@ extern "C" i32 EdFileClose(void);
 
 extern "C" void EdFileWrite(void *data, i32 len);
 
+// from lij1 gameapi/edtoolsall.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+extern "C" i32 EdFileClose(void);
+void NuFileClose(NUFILE file);
+i32 NuFileRead(NUFILE file, void *buffer, i32 size);
+extern char edfile_buffer[0x1000];
+extern i32 edfile_buffer_pointer;
+
+extern "C" void EdFileFillBuffer(void) {
+    if (edfile_handle != -1) {
+        memset(edfile_buffer, 0, sizeof(edfile_buffer));
+        switch (edfile_media) {
+            case 0:
+                return;
+            case 1:
+                NuFileRead(edfile_handle, edfile_buffer, sizeof(edfile_buffer));
+                edfile_buffer_pointer = 0;
+                break;
+        }
+    }
+}
+
+extern "C" void EdFileFlushBuffer(void);
+
+extern "C" i32 EdFileClose(void) {
+    edfile_pakfile = NULL;
+    if (edfile_handle == -1) {
+        return 0;
+    }
+    if (edfile_write_flag != 0) {
+        EdFileFlushBuffer();
+    }
+    switch (edfile_media) {
+        case 0:
+            return 0;
+        case 1:
+            NuFileClose(edfile_handle);
+            edfile_handle = -1;
+            edfile_media = 0;
+            return 1;
+    }
+    return 0;
+}
+
 extern "C" void EdFileWriteFloat(f32 value) {
     f32 data = value;
     if (edfile_readwrongendianess) {

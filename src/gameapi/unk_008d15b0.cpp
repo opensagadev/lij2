@@ -140,16 +140,8 @@ struct GIZBUILDITSYS_s {
     struct gameanimobj_s **anim_objects; // 0x10
 };
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct GIZBUILDIT;
 struct PLAYERPACKET;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xe0];

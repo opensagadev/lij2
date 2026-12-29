@@ -16,17 +16,11 @@
 #include <float.h>
 #include <stdlib.h>
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct PLAYERCHARACTERCONFIG;
 struct characterdata_s;
 #define APIOBJECT_FLAG_IN_USE 0x1 /* the object slot is live */
 #define APIOBJECT_FLAG_CHARACTER 0x1000
 #define APIOBJECT_BOSS 0x20000000 /* SetBoss */
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xcc];
@@ -132,8 +126,6 @@ typedef struct gameobject_s {
 } GAMEOBJECT;
 
 extern "C" i32 CannotKill(GAMEOBJECT *);
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 #define CHARACTER_RUNTIME_CAN_TAKE_OVER 0x40 /* can_take_over */
 

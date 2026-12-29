@@ -525,6 +525,101 @@ static void Unk00860500(BoltTypeKw_s *type, BTWorld_s *world) {
 
 i32 NuFParGetWord(NUFPAR *parser);
 
+// from lij1 legoapi/bolts.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+typedef struct nuvec_sLij1 NUVECLij1;
+struct bolt_sLij1;
+struct gameobject_s;
+
+typedef struct gameobject_s {
+    u8 pad00[0x15b0];
+} GAMEOBJECT;
+
+struct BOLTSYS_s;
+struct WORLDINFO_s;
+
+typedef struct bolt_sLij1 {
+    // size 0x140
+    struct BOLTTYPE_s *type;
+    u8 pad04[0x105];
+    u8 index; // 0x109
+    u8 pad10a[0x36];
+} BOLTLij1;
+
+typedef struct BOLTTYPE_s {
+    // size 0xa8
+    char name[16];
+    u8 pad10[0xb8];
+} BOLTTYPE;
+
+typedef struct WORLDINFO_s {
+    // size 0x5330
+    char name[0x80];
+    u8 pad80[0x23f0];
+    BOLTTYPE bolt_types[8]; // 0x2470
+    u8 pad29b0[0x1f8];
+} WORLDINFO;
+
+struct BOLTTYPE_s;
+
+typedef struct BOLTSYS_s {
+    // size 0x20
+    struct BOLTTYPE_s *types;
+    u8 pad04[0x4];
+    i32 count; // 0x8
+    u8 pad0c[0x18];
+} BOLTSYS;
+
+extern struct BoltSysIndy *g_unk00ecb160;
+int BoltType_FindIDByName(char *, struct BTWorld_s *);
+typedef i32 (*BoltType_FindIDByName_fn)(const char *name, WORLDINFO *world);
+typedef i32 (*GIZMO_BOLT_HIT_PLAT_FN)(void *world, void *data, struct bolt_sLij1 *bolt, u8 *hit_flags);
+
+typedef i32 (*GIZMO_BOLT_HIT_FN)(void *world, void *data, struct gameobject_s *owner, NUVECLij1 *points, i32 mode, f32 radius,
+                                 NUVECLij1 *minimum, NUVECLij1 *maximum, struct bolt_sLij1 *bolt, i32 hit_type, u8 *hit_flags);
+
+i32 NuStrLen(const char *text);
+i32 NuStrICmp(const char *a, const char *b);
+
+extern "C" void BoltTypeStoreConfigPrivate(BOLTTYPE *type, WORLDINFO *world) {
+    i32 index;
+    if (type == NULL) {
+        return;
+    }
+    for (index = 0; index < 8; ++index) {
+        if (NuStrLen(world->bolt_types[index].name) == 0) {
+            memcpy(&world->bolt_types[index], type, sizeof(*type));
+            return;
+        }
+    }
+}
+
+i32 BoltType_FindIDByName(char *name_, struct BTWorld_s *world_) {
+    const char *name = (const char *)name_;
+    WORLDINFO *world = (WORLDINFO *)world_;
+    i32 index;
+    if (NuStrLen(name) != 0) {
+        for (index = 7; index >= 0; --index) {
+            if (NuStrICmp(name, world->bolt_types[index].name) == 0) {
+                return (*(BOLTSYS **)&g_unk00ecb160)->count + index;
+            }
+        }
+        for (index = (*(BOLTSYS **)&g_unk00ecb160)->count + 7; index >= 0; --index) {
+            if (NuStrICmp(name, (*(BOLTSYS **)&g_unk00ecb160)->types[index].name) == 0) {
+                return index;
+            }
+        }
+    }
+    return -1;
+}
+
 void BT_name(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) <= 15) {
         NuStrCpy(BT_bolttype->name, parser->word_buf);

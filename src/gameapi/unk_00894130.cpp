@@ -20,12 +20,6 @@ typedef struct nuvec_s {
 } NUVEC;
 
 struct nugspline_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 void Hint_CancelCurrent(void);
 extern i32 VehicleArea;
 
@@ -58,8 +52,6 @@ typedef struct gamecamera_s {
     u8 pad221[0x3];
 } GAMECAMERA;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern struct GAMECAMERA_s *GameCam;
 extern u16 ObstacleCamRotZ;
 extern f32 ObstacleCamBlendInTime;

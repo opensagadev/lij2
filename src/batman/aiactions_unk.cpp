@@ -2727,6 +2727,76 @@ static void *Condition_ObstaclePlayingInit(AISYS_s *sys, char *name, AISCRIPT_s 
     return gizmo != NULL ? gizmo->object : NULL;
 }
 
+// from lij1 legogame/gizactions_0047ec70.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct AISYS;
+struct nuhspecial_s;
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_s *special);
+struct WORLDINFO_sLij1;
+struct cutinfo_s;
+struct FLOWBOX;
+struct GIZFLOW;
+typedef struct cutsys_s CUTSYS;
+
+typedef struct cutinfo_s {
+    u8 pad00[0x8];
+    char name[64]; // 0x8
+    u8 pad48[0x150];
+} CUTINFO;
+
+struct cutsys_s {
+    u8 pad00[0x4];
+    i32 count; // 0x4
+    u8 pad08[0x4];
+};
+
+typedef struct GIZFLOW {
+    u8 pad00[0x10];
+} GIZFLOW;
+
+struct cutsys_s;
+
+typedef struct WORLDINFO_sLij1 {
+    // size 0x5330
+    char name[0x80];
+    u8 pad80[0x2a40];
+    struct cutsys_s *cutscene_sys; // 0x2ac0
+    u8 pad2ac4[0x286c];
+} WORLDINFO;
+
+struct CUTINFO_s *CutScene_Find(struct cutsys_s *, char *);
+typedef WORLDINFO *(*CutScene_Find_fn)(void);
+typedef struct FLOWBOX FLOWBOX;
+
+struct FLOWBOX {
+    u8 pad00[0x1c];
+    char *name; // 0x1c
+};
+
+void FUN_0061b540(struct CutsceneHolder_unk *);
+typedef struct cutinfo_s *(*FUN_0061b540_fn)(struct cutinfo_s *cutscene, struct cutsys_s *system, char *name, i32 unused_4);
+i32 NuStrLen(const char *text);
+char *NuStrIStr(char *text, char *substring);
+
+extern "C" void FUN_004b46e0(GIZFLOW *unused0, FLOWBOX *unused1, char **params, i32 count) {
+    i32 i;
+    char *name = NULL;
+    for (i = 0; i < count; ++i) {
+        char *value = NuStrIStr(params[i], "name=");
+        if (value != NULL) {
+            name = value + NuStrLen("name=");
+        }
+    }
+    ((FUN_0061b540_fn)FUN_0061b540)(NULL, ((CutScene_Find_fn)CutScene_Find)()->cutscene_sys, name, 0);
+}
+
 static f32 Condition_ObstaclePlaying(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     GIZOBSTACLE_s *obstacle = (GIZOBSTACLE_s *)argument;
     if (obstacle != NULL && (obstacle->state & 2) && (obstacle->state & 1) && (obstacle->parts->flags_low & 1)) {

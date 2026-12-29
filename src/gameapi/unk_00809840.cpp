@@ -64,10 +64,6 @@ typedef struct GAMEDEBRISENTRY {
     u8 pad04[0x10];
 } GAMEDEBRISENTRY;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct GAMEDEBRISENTRY;
 
 typedef struct TORPEDOPACKET {
@@ -92,9 +88,6 @@ typedef struct APIDEBRISSYS {
     u8 pad00[0x8];
     struct GAMEDEBRISENTRY *entries; // 0x8
 } APIDEBRISSYS;
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0x86c];
@@ -170,8 +163,6 @@ typedef struct bolt_s {
 extern "C" void Torpedo_Ricochet(BOLT *, TORPEDOPACKET *);
 extern f32 FRAMETIME;
 void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16, NUMTX *);
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" f32 TorpedoRatio(f32 numerator, f32 denominator);
 extern "C" i16 TorpedoArcSine(f32 sin);
 

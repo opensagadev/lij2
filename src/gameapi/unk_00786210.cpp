@@ -25,15 +25,7 @@ extern "C" f32 GameSetMusicVolume(OPTIONSSAVE *options);
 extern "C" f32 GameSetSoundVolume(OPTIONSSAVE *options);
 extern "C" void SetSoundFadeDist(struct WORLDINFO_s *world, OPTIONSSAVE *options);
 extern "C" i32 (*SetSoundFadeDistCallBackFn)(struct WORLDINFO_s *);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern i32 VehicleArea;
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct WORLDINFO_s {
     u8 pad00[0x5330];

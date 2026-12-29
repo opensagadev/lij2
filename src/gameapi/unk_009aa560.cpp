@@ -193,6 +193,50 @@ extern i32 g_unk0109b224;
 extern i32 memcard_savestarted;
 extern i32 saveload_slotused[6];
 
+// from lij1 gameapi/menu_unk.cpp
+#include <xmmintrin.h>
+extern i32 g_unk00ed45fc;
+extern i32 MenuValidated;
+extern f32 memcard_saveresult_delay;
+extern i32 memcard_autosaveinprogress;
+extern i32 memcard_autosaveneeded;
+extern f32 memcard_autosavepostdelay;
+
+struct MenuIdxA {
+    i16 menu; // 0x0
+    u8 pad02[0xde];
+};
+
+struct MenuIdB {
+    i32 id; // 0x0
+    u8 pad04[0x18];
+};
+
+extern MenuIdxA g_unk010902bc[];
+extern MenuIdB lij1_var_0096f9c0[];
+
+i32 MenuAutosaveBusyCheck(void) {
+    i32 i = g_unk00ed45fc;
+    if (i == -1) {
+        return 0;
+    }
+    if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
+        if (!(memcard_saveresult_delay > 0.0f) && !(memcard_autosavepostdelay > 0.0f)) {
+            if (MenuValidated == 0) {
+                return 0;
+            }
+            i32 id = lij1_var_0096f9c0[g_unk010902bc[i].menu].id;
+            if (id < 1000) {
+                return 0;
+            }
+            if (id >= 1031) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 i32 Unk_009aaca0(void) {
     return MenuValidated != 0 ? g_unk0109b220 : 0;
 }

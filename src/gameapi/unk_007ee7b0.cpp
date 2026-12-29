@@ -35,12 +35,6 @@ extern i32 ChallengeMode;
 extern "C" i32 SuperStoryEpisode;
 extern "C" TIMER SuperStoryTimer;
 extern i32 SuperStory;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 void Cheats_TurnOff(i32 only_powerups);
 struct mission_sys_s;
 
@@ -52,9 +46,6 @@ typedef struct mission_data_s MISSIONDATA;
 
 struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *);
 typedef MISSIONDATA *(*Mission_Active_fn)(struct mission_sys_s *);
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 extern "C" void InitSuperStory(i32 episode) {
     SuperStory = 1;

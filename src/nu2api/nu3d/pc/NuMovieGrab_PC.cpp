@@ -88,6 +88,31 @@ extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
 
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
+// from lij1 nu2api/nu3d/pc/NuMovieGrab_PC.cpp
+#include <xmmintrin.h>
+void PCGraphicsError(...);
+i32 FUN_006e8f40(i32 n, i32 *handles);
+extern "C" __declspec(dllimport) unsigned long __stdcall WaitForMultipleObjectsEx(unsigned long, void *const *, int, unsigned long, int);
+extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, unsigned long *);
+extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
+
+i32 FUN_006e8f40(i32 n, i32 *handles) {
+    if (n > 1) {
+        if (WaitForMultipleObjectsEx(n, (void *const *)handles, 1, 0xffffffff, 1)) {
+            PCGraphicsError();
+            return 0;
+        }
+        for (i32 i = 0; i < n; i++) {
+            i32 code;
+            if (GetExitCodeThread((void *)handles[i], (unsigned long *)&code) == 0x103 || !CloseHandle((void *)handles[i])) {
+                PCGraphicsError();
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz, u32(__stdcall *fn)(void *)) {
     i32 n = g_movieGrabThreads.count;
     i32 chunk = (end - start) / n;
@@ -826,6 +851,44 @@ void NuRndrStateSetFogState(f32 near_distance, f32 far_distance, u32 colour, f32
     render_state.unknown_260[2] = b;
     ++render_state.global_id;
     ++render_state.fog_id;
+}
+
+// from lij1 nu2api/nu3d/pc/NuMovieGrab_PC.cpp
+struct DLVertexGroupSourceLij1 {
+    u8 count; // 0x0
+    u8 pad01;
+    u8 flags; // 0x2
+    u8 pad03;
+    i8 *values; // 0x4
+};
+
+extern DLVertexGroupCursor *NuDisplayListStreamCursor;
+extern void *nuspecial_vertex_states;
+
+void *DisplayListBuildVertexGroupPacket(void *unused) {
+    DLVertexGroupCursor *cursor;
+    u32 *packet;
+    f32 *output;
+    i8 *values;
+    i32 i;
+
+    if (((DLVertexGroupSourceLij1 *)nuspecial_vertex_states) != 0) {
+        NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
+        cursor = NuDisplayListStreamCursor;
+        packet = cursor->u32_ptr;
+        *packet = ((DLVertexGroupSourceLij1 *)nuspecial_vertex_states)->count;
+        cursor->addr += sizeof(u32);
+        *cursor->u32_ptr = ((DLVertexGroupSourceLij1 *)nuspecial_vertex_states)->flags;
+        cursor->addr += sizeof(u32);
+        output = cursor->f32_ptr;
+        cursor->addr += ((((DLVertexGroupSourceLij1 *)nuspecial_vertex_states)->count + 3) / 4) * 0x10;
+        values = ((DLVertexGroupSourceLij1 *)nuspecial_vertex_states)->values;
+        for (i = 0; i < ((DLVertexGroupSourceLij1 *)nuspecial_vertex_states)->count; ++i) {
+            *output++ = (f32)*values++;
+        }
+        return packet;
+    }
+    return 0;
 }
 
 void FUN_005e9de0(NUGLOBALRNDRSTATE *p) {

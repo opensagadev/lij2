@@ -263,6 +263,16 @@ Unk_006e5ff0_Target *PCGraphicsFramebufferTarget(Unk_006e5ff0_Frame *frame, i32 
     return &frame->targets[index];
 }
 
+// from lij1 nu2api/nu3d/pc/nutex_pc.cpp
+u16 NuQFntMapFind(VUCHARIDX *map, i32 count, u16 unicode) {
+    for (u16 i = 0; i < count; i++) {
+        if (map[i].unicode == unicode) {
+            return map[i].index;
+        }
+    }
+    return 0xffff;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 int NuQFntMapCompare(const void *a, const void *b) {

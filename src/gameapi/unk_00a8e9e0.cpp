@@ -263,6 +263,274 @@ struct NUDISPLAYMODE;
 
 extern f32 MenuAlpha;
 
+// from lij1 gameapi/cutscene/unk_006a7730.cpp
+#include <xmmintrin.h>
+#include <string.h>
+struct GCutscene;
+struct TfAnim;
+struct instnugcutscene_s;
+struct GCutscene;
+struct TfAnim;
+struct instnugcutscene_s;
+i32 StateAnimEvaluate(void *animation, u8 *index, u8 *out, f32 frame);
+void FUN_00a8bf10(void *inst_p, f32 frame, i32 paused);
+struct CutUpdateInst_s;
+extern i32 g_unk00ed33a4;
+extern i32 g_unk00ed33a8;
+extern i32 g_unk00ed33ac;
+void FUN_009db6e0(instnugcutscene_s *instance, f32 frame);
+void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user);
+static void CutSceneTriggerSysUpdate(CutUpdateInst_s *instance, f32 frame);
+
+struct CutDrawScene_s {
+    u8 pad00[0x8];
+    f32 duration; // 0x8
+};
+
+struct CutDrawInst_s {
+    u8 pad00[0x58];
+    CutDrawScene_s *scene; // 0x58
+    u8 pad5c[0x2c];
+    u32 flags_88;      // 0x88
+    u32 flags_8c;      // 0x8c
+    f32 current_frame; // 0x90
+    u8 pad94[0x4];
+    f32 render_frame; // 0x98
+    u8 pad9c[0xc];
+    void *camera_instance;    // 0xa8
+    void *rigid_instance;     // 0xac
+    void *character_instance; // 0xb0
+    void *locator_instance;   // 0xb4
+    void *trigger_instance;   // 0xb8
+};
+
+void FUN_00a94fe0(CutDrawInst_s *instance) {
+    instance->render_frame = instance->current_frame;
+    CutDrawScene_s *scene = instance->scene;
+    if (instance->flags_88 & 0x40000) {
+        if (g_unk00ed33a4 != 0 && instance->camera_instance != NULL) {
+            FUN_009db6e0((instnugcutscene_s *)instance, scene->duration - instance->current_frame);
+        }
+        if (g_unk00ed33ac != 0 && instance->character_instance != NULL) {
+            GCutsceneFireItemCallback2((GCutscene *)instance, scene->duration - instance->render_frame, (void *)1);
+        }
+        if (instance->trigger_instance != NULL) {
+            CutSceneTriggerSysUpdate((CutUpdateInst_s *)instance, scene->duration - instance->render_frame);
+        }
+        if (g_unk00ed33a8 != 0 && instance->rigid_instance != NULL) {
+            FUN_00a8bf10(instance, scene->duration - instance->render_frame, 1);
+        }
+    } else {
+        if (g_unk00ed33a4 != 0 && instance->camera_instance != NULL) {
+            FUN_009db6e0((instnugcutscene_s *)instance, instance->current_frame);
+        }
+        if (g_unk00ed33ac != 0 && instance->character_instance != NULL) {
+            GCutsceneFireItemCallback2((GCutscene *)instance, instance->render_frame, (void *)1);
+        }
+        if (instance->trigger_instance != NULL) {
+            CutSceneTriggerSysUpdate((CutUpdateInst_s *)instance, instance->render_frame);
+        }
+        if (g_unk00ed33a8 != 0 && instance->rigid_instance != NULL) {
+            FUN_00a8bf10(instance, instance->render_frame, 1);
+        }
+    }
+}
+
+struct CutTrigEvent_s {
+    i16 index; // 0x0
+    u8 pad02[0x6];
+    void *state_animation; // 0x8
+};
+
+struct CutTrigSystem_s {
+    i32 count;              // 0x0
+    CutTrigEvent_s *events; // 0x4
+};
+
+struct CutTrigState_s {
+    u8 state_index;
+};
+
+struct CutTrigFlag_s {
+    u8 pad00[0x2];
+    u8 flags; // 0x2
+    u8 pad03;
+};
+
+struct CutTrigOwner_s {
+    u8 pad00[0xc];
+    CutTrigFlag_s *trigger_states; // 0xc
+};
+
+struct CutTrigInst_s {
+    CutTrigState_s *states; // 0x0
+    CutTrigOwner_s *owner;  // 0x4
+};
+
+struct CutUpdateScene_s {
+    i32 version; // 0x0
+    u8 pad04[0x4];
+    f32 duration; // 0x8
+    u8 pad0c[0x18];
+    CutTrigSystem_s *trigger_system; // 0x24
+    u8 pad28[0x4];
+    char *filename; // 0x2c
+    u8 pad30[0x8];
+    u32 flags; // 0x38
+    u8 pad3c[0x4];
+    u8 last_stream; // 0x40
+    u8 pad41[0x3];
+};
+
+struct CutUpdateInst_s {
+    u8 pad00[0x8];
+    f32 current_frame; // 0x8
+    u8 pad0c[0xc];
+    f32 matrix[16];                // 0x18
+    CutUpdateScene_s *scene;       // 0x58
+    CutUpdateScene_s *saved_scene; // 0x5c
+    f32 center[3];                 // 0x60
+    f32 bounds_min[3];             // 0x6c
+    f32 bounds_max[3];             // 0x78
+    f32 radius_squared;            // 0x84
+
+    union {
+        u32 flags_88; // CutInstFlag_e
+
+        struct {
+            u32 advancing : 1;        // 0x1
+            u32 playing : 1;          // 0x2
+            u32 paused_flag : 1;      // 0x4
+            u32 loop : 1;             // 0x8
+            u32 ping_pong : 1;        // 0x10
+            u32 hold_first_frame : 1; // 0x20
+            u32 auto_start : 1;       // 0x40
+            u32 flags_88_bits_7_9 : 3;
+            u32 visible : 1;              // 0x400
+            u32 suspended : 1;            // 0x800
+            u32 ended : 1;                // 0x1000
+            i32 repeat_count : 5;         // 0x88:13
+            u32 reverse : 1;              // 0x40000
+            u32 synchro : 8;              // 0x88:19
+            u32 next_stream_ready : 1;    // 0x8000000
+            i32 active_stream_buffer : 1; // 0x88:28
+            u32 streamed : 1;             // 0x20000000
+            u32 skipping : 1;             // 0x40000000
+            u32 flags_88_bit_31 : 1;
+        };
+    };
+
+    union {
+        u32 flags_8c; // CutPlayFlag_e
+
+        struct {
+            i32 skip_frames : 4;
+            u32 skippable : 1;       // 0x10
+            u32 sfx_fixup : 1;       // 0x20
+            u32 hold_last_frame : 1; // 0x40
+            u32 stream_loading : 1;  // 0x80
+            u32 flags_8c_bit_8 : 1;
+            u32 lock_player : 1; // 0x200
+            u32 stream_skip : 1; // 0x400
+            u32 flags_8c_bit_11 : 1;
+            u32 camera_changed : 1; // 0x1000
+        };
+    };
+
+    u8 pad90[0x8];
+    f32 render_frame; // 0x98
+    f32 rate;         // 0x9c
+    u8 pada0[0x8];
+    void *camera_instance;                   // 0xa8
+    void *rigid_instance;                    // 0xac
+    void *character_instance;                // 0xb0
+    void *locator_instance;                  // 0xb4
+    CutTrigInst_s *trigger_instance;         // 0xb8
+    CutUpdateInst_s *chained_instance;       // 0xbc
+    void (*end_callback)(CutUpdateInst_s *); // 0xc0
+    u8 padc4[0x4];
+    void *stream_buffers[2]; // 0xc8
+    u8 padd0[0x14];
+    u16 skip_countdown; // 0xe4
+    u8 pade6[0x5];
+    u8 stream_index;          // 0xeb
+    f32 accumulated_duration; // 0xec
+    f32 elapsed;              // 0xf0
+    u8 padf4[0x4];
+    void *volatile pending_stream; // 0xf8
+    u8 padfc[0x4];
+    CutUpdateInst_s *queued_stream_instance; // 0x100
+};
+
+i32 StateAnimEvaluate(TfAnim *a, u8 *idx, u8 *value, f32 t);
+
+static void CutSceneTriggerSysUpdate(CutUpdateInst_s *instance, f32 frame) {
+    CutTrigInst_s *states = instance->trigger_instance;
+    CutTrigSystem_s *system = instance->scene->trigger_system;
+    i32 i;
+    for (i = 0; i < system->count; ++i) {
+        CutTrigEvent_s *event = &system->events[i];
+        u8 value;
+        if (event->state_animation != NULL) {
+            CutTrigState_s *state = &states->states[i];
+            if (StateAnimEvaluate((TfAnim *)event->state_animation, &state->state_index, &value, frame) != 0) {
+                if (value != 0) {
+                    states->owner->trigger_states[event->index].flags |= 1;
+                } else {
+                    states->owner->trigger_states[event->index].flags &= ~1;
+                }
+            }
+        }
+    }
+}
+
+// from lij1 gameapi/cutscene/unk_006a7730.cpp
+struct CutLocType_s;
+
+struct CutLocSys_s {
+    char *locators;      // 0x0
+    CutLocType_s *types; // 0x4
+    u8 count;            // 0x8
+    u8 pad09[0x3];
+};
+
+struct CutLocScene_s {
+    u8 pad00[0x1c];
+    CutLocSys_s *locator_system; // 0x1c
+};
+
+struct CutLocStates_s {
+    char *locators;
+};
+
+struct INSTNUGCUTSCENE_V {
+    u8 pad00[0x18];
+    char matrix[0x40];    // 0x18
+    CutLocScene_s *scene; // 0x58
+    u8 pad5c[0x2c];
+    u32 flags_88; // 0x88
+    u8 pad8c[0x1c];
+    CutLocStates_s *locator_instance; // 0xa8
+};
+
+void FUN_00a8bde0(void *inst, void *sys, void *state, void *loc, f32 frame, void *matrix, i32 paused);
+
+void CutSceneLocatorSysUpdate(INSTNUGCUTSCENE_V *instance, f32 frame, i32 paused) {
+    CutLocSys_s *system = instance->scene->locator_system;
+    CutLocStates_s *states = instance->locator_instance;
+    u32 i;
+    for (i = 0; i < system->count; ++i) {
+        char *locator = system->locators + i * 0x64;
+        if ((*(u8 *)(locator + 0x58) & 3) == 0) {
+            if ((instance->flags_88 & 0x80) != 0) {
+                FUN_00a8bde0(instance, system, states->locators + i * 8, locator, frame, instance->matrix, paused);
+            } else {
+                FUN_00a8bde0(instance, system, states->locators + i * 8, locator, frame, NULL, paused);
+            }
+        }
+    }
+}
+
 extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
     char text[256];
     DisplayMode00a97160 *mode = &((DisplayMode00a97160 *)((NUDISPLAYMODE *)g_d3dCoreGrab.modes))[g_d3dCoreGrab.next_mode];

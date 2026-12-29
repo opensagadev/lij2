@@ -37,13 +37,7 @@ typedef struct level_script_process_s {
     u8 pad10[0xcc];
 } LEVEL_SCRIPT_PROCESS;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct techno_s;
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x15b0];
@@ -157,8 +151,6 @@ struct FLOWBOX {
     char *name; // 0x1c
 };
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct gizaimessagesys_s;
 extern "C" struct gizaimessagesys_s *gizaimessagesys;
 f32 NuAToF(char *text);

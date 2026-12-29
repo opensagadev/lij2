@@ -19,15 +19,7 @@ struct gameanimset_s {
     u8 pad00[0x28];
 };
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct GIZBUILDIT;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 void FUN_009139b0(struct GameAnimSetIndy *, int);
 typedef void (*FUN_009139b0_fn)(GAMEANIMSET *set, i32 visibility);

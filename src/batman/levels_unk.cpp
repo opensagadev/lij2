@@ -94,6 +94,66 @@ void LevelSplines_InitForGame(LEVELSPLINE *splines) {
     }
 }
 
+// from lij1 legogame/unk_005f1520.cpp
+#include <xmmintrin.h>
+struct numtx_s;
+
+typedef struct LEVELOBJECTLij1 {
+    u8 kind; // 0x0
+    u8 pad01;
+    u16 reflection; // 0x2
+    u8 pad04[0x4];
+} LEVELOBJECTLij1;
+
+extern i32 LEVOBJREF_LASTREFOBJ;
+void lij1_fn_005efcc0(i32 size);
+
+void LevelObjects_InitForGame(LEVELOBJECTLij1 *tab, VARIPTR *buf, VARIPTR *buf_end, i32 max, i32 name_table_size) {
+    LEVOBJREF_FIRSTOBJ = -1;
+    LEVOBJREF_LASTOBJ = -1;
+    LEVOBJREF_FIRSTREFOBJ = -1;
+    LEVOBJREF_LASTREFOBJ = -1;
+    LEVELOBJECTMAX = max;
+    (*(LEVELOBJECTLij1 **)&ObjTabList) = tab;
+    LEVELOBJECTCOUNT = 0;
+
+    for (; tab->kind != 0xff; ++tab, ++LEVELOBJECTCOUNT) {
+        if (tab->reflection == 1) {
+            LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
+            if (LEVOBJREF_FIRSTOBJ == -1) {
+                LEVOBJREF_FIRSTOBJ = LEVELOBJECTCOUNT;
+            }
+        }
+        if (tab->reflection == 2) {
+            LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
+            if (LEVOBJREF_FIRSTREFOBJ == -1) {
+                LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
+            }
+        }
+    }
+
+    const i32 object_range = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ;
+    const i32 reflection_range = LEVOBJREF_LASTREFOBJ - LEVOBJREF_FIRSTREFOBJ;
+    if (reflection_range < object_range) {
+        LEVOBJREF_LASTOBJ = LEVOBJREF_FIRSTOBJ + reflection_range;
+    } else if (reflection_range > object_range) {
+        LEVOBJREF_LASTREFOBJ = LEVOBJREF_FIRSTREFOBJ + object_range;
+    }
+
+    if (name_table_size > 0) {
+        u8 *table = buf->u8_ptr;
+        ExtraLevelObject_NameTable = (char *)table;
+        table += name_table_size;
+        buf->u8_ptr = table;
+        if (table < buf_end->u8_ptr) {
+            ExtraLevelObject_NameTableSize = name_table_size;
+            return;
+        }
+        ExtraLevelObject_NameTableSize = name_table_size;
+        lij1_fn_005efcc0(name_table_size);
+    }
+}
+
 i32 LevelObject_AddExtra(char *name, i32 kind) {
     if (LEVELOBJECTCOUNT >= LEVELOBJECTMAX) {
         return 0;
@@ -126,6 +186,86 @@ i32 LevelObject_FindIndexFromName(char *name) {
         }
     }
     return -1;
+}
+
+// from lij1 legoapi/levels.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <stdio.h>
+struct bolt_s;
+struct cutsys_s;
+typedef struct nuvec_sLij1 NUVECLij1;
+struct WORLDINFO_sLij1;
+struct gameobject_s;
+struct gizmosys_s;
+struct level_data_s;
+extern i32 LEVELOBJECTCOUNT;
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0xa08];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x6e];
+    u8 dead; // 0x6e
+    u8 pad6f[0x670];
+    PLAYERPACKET player; // 0x6df
+    u8 pad10e7[0x2e1];
+} GAMEOBJECT;
+
+typedef struct LEVEL_OBJECT_RUNTIME {
+    u8 pad00[0xc];
+    i16 platform_id; // 0xc
+    u8 pad0e[0x6];
+} LEVEL_OBJECT_RUNTIME;
+
+typedef struct level_data_s {
+    u8 pad00[0xd8];
+    i8 area_level_index; // 0xd8
+    u8 padd9[0x6f];
+} LEVELDATALij1;
+
+struct LEVEL_OBJECT_RUNTIME;
+
+typedef struct WORLDINFO_sLij1 {
+    u8 pad00[0x12c];
+    struct level_data_s *current_level; // 0x12c
+    u8 pad130[0x21c];
+    struct LEVEL_OBJECT_RUNTIME *level_objects; // 0x34c
+    u8 pad350[0x4];
+    struct gizmosys_s *gizmo_sys; // 0x354
+    u8 pad358[0x2768];
+    struct cutsys_s *cutscene_sys; // 0x2ac0
+    u8 pad2ac4[0xe8];
+} WORLDINFO;
+
+extern "C" GAMEOBJECT *player;
+typedef i32 (*GIZMO_BOLT_HIT_PLAT_FN)(void *world, void *data, struct bolt_s *bolt, u8 *hit_flags);
+
+typedef i32 (*GIZMO_BOLT_HIT_FN)(void *world, void *data, struct gameobject_s *owner, NUVECLij1 *points, i32 mode, f32 radius,
+                                 NUVECLij1 *minimum, NUVECLij1 *maximum, struct bolt_s *bolt, i32 hit_type, u8 *hit_flags);
+
+typedef struct gizmosys_s {
+    u8 pad00[0xc];
+} GIZMOSYS;
+
+struct PLAYERPACKET;
+
+extern "C" void *LevObj_FindByPlatID(WORLDINFO *world, i32 platform_id) {
+    LEVEL_OBJECT_RUNTIME *object = world->level_objects;
+    i32 i;
+    for (i = 0; i < LEVELOBJECTCOUNT; ++i, ++object) {
+        if (object->platform_id == platform_id) {
+            return object;
+        }
+    }
+    return NULL;
 }
 
 // from saga-pc legoapi/levels.cpp
@@ -654,6 +794,84 @@ void LC_AL_camang_seek(NUFPAR *parser) {
 void LC_AL_shadowtype(NUFPAR *parser) {
     levelconfig_ldata->shadowtype = NuFParGetInt(parser);
 }
+
+// from lij1 legogame/credits_unk.cpp
+i32 NuStrICmp(const char *a, const char *b);
+i32 NuStrLen(const char *str);
+i32 NuStrCpy(char *dst, const char *src);
+
+struct WORLDINFO_sLij1_80ed00 {
+    u8 pad00[0x53c8];
+};
+
+struct LEVELSCRIPTPROCESS_s {
+    char name[0x10]; // 0x0
+
+    struct {
+        u8 pad0[0x14];
+        f32 params[4]; // 0x24
+        u8 pad24[0xcc - 0x24];
+    } processor; // 0x10, AISCRIPTPROCESS
+};
+
+struct LEVEL_PROGRESS_SCRIPT {
+    char name[0x10]; // 0x0
+    f32 params[4];   // 0x10
+};
+
+struct LEVEL_PROGRESS {
+    u8 pad00[0x20];
+    LEVEL_PROGRESS_SCRIPT scripts[32]; // 0x20
+};
+
+#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
+
+void FUN_0080ed00(WORLDINFO_sLij1_80ed00 *world, LEVELSCRIPTPROCESS_s *processor, LEVEL_PROGRESS *progress) {
+    i32 index;
+    i32 parameter;
+
+    if (progress == NULL || processor == NULL || NuStrLen(processor->name) == 0) {
+        return;
+    }
+    for (index = 0; index < 32; ++index) {
+        if (NuStrLen(progress->scripts[index].name) == 0) {
+            NuStrCpy(WORLD_PROGRESS(world)->scripts[index].name, processor->name);
+            for (parameter = 0; parameter < 4; ++parameter) {
+                progress->scripts[index].params[parameter] = processor->processor.params[parameter];
+            }
+            break;
+        } else if (NuStrICmp(progress->scripts[index].name, processor->name) == 0) {
+            for (parameter = 0; parameter < 4; ++parameter) {
+                progress->scripts[index].params[parameter] = processor->processor.params[parameter];
+            }
+            break;
+        }
+    }
+}
+
+void LevelScriptReStoreProgress(WORLDINFO_sLij1_80ed00 *world, LEVELSCRIPTPROCESS_s *process) {
+    i32 index;
+    i32 parameter;
+    if (WORLD_PROGRESS(world) == NULL || process == NULL || NuStrLen(process->name) == 0) {
+        return;
+    }
+    for (index = 0; index < 32; ++index) {
+        if (NuStrLen(WORLD_PROGRESS(world)->scripts[index].name) == 0) {
+            break;
+        }
+        if (NuStrICmp(WORLD_PROGRESS(world)->scripts[index].name, process->name) == 0) {
+            for (parameter = 0; parameter < 4; ++parameter) {
+                process->processor.params[parameter] = WORLD_PROGRESS(world)->scripts[index].params[parameter];
+            }
+            break;
+        }
+    }
+}
+
+typedef struct WORLDINFO_sLij1_80ed00 WORLDINFOLij1_80ed00;
+i32 NuStrCpy(char *dst, const char *src);
+#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
+i32 NuStrICmp(const char *a, const char *b);
 
 void LC_AL_music(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {

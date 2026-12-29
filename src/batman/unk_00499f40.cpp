@@ -718,6 +718,377 @@ struct Unk447c70Obj {
     u8 pad_end[0x47c];
 };
 
+// from lij1 legogame/gameai.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <float.h>
+#include <stdio.h>
+struct PLAYERCHARACTERCONFIG;
+struct nuhspecial_s;
+struct gameobject_s;
+
+typedef struct animpacket_s {
+    u8 pad00[0x44];
+} ANIMPACKET;
+
+struct characterdata_s;
+typedef struct AIPACKET AIPACKET;
+#define APIOBJECT_FLAG_IN_USE 0x1 /* the object slot is live */
+#define AIPACKET_NO_CREATURE 0xff
+
+struct AIPACKET {
+    u8 pad00[0x138];
+
+    union { // size 0x1
+        u8 unknown_138;
+        u8 creature_index;
+    }; // 0x138
+
+    u8 pad139[0x6];
+    u8 goal_speed_mode; // 0x13f
+    u8 pad140[0xb0];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                // size 0x4
+            u8 flags_low;       // 0x1f0
+            u8 selection_flags; // 0x1f1
+            u8 route_flags;     // 0x1f2
+            u8 priority_flags;  // 0x1f3
+        };
+
+        struct {                        // size 0x4
+            u32 : 9;                    // 0x1f0:0
+            u32 circle_clockwise : 1;   // 0x1f0:9
+            u32 : 5;                    // 0x1f0:10
+            u32 antinode_clockwise : 1; // 0x1f0:15
+            u32 : 16;                   // 0x1f0:16
+        };
+    }; // 0x1f0
+
+    u8 pad1f4[0x20];
+};
+
+typedef struct APIOBJECT {
+    u8 pad00[0xc];
+    AIPACKET *ai; // 0xc
+    u8 pad10[0x1fc0];
+    struct characterdata_s *character_data; // 0x1fd0
+    u8 pad1fd4[0x1a4];
+
+    union { // size 0x4
+        u32 flags_low;
+
+        struct {                       // size 0x4
+            u32 : 7;                   // 0x1fc:0
+            u32 player_controlled : 1; // 0x1fc:7
+            u32 : 9;                   // 0x1fc:8
+            u32 ignore_antinodes : 1;  // 0x1fc:17
+            u32 : 14;                  // 0x1fc:18
+        };
+    }; // 0x1fc
+
+    u8 pad217c[0x80];
+} APIOBJECT;
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0x104];
+
+    union { // size 0x4
+        u32 context_variant_flags;
+
+        struct {                     // size 0x4
+            u8 context_flags;        // 0x104
+            i8 context_variant_bits; // 0x105
+            u8 jump_flags;           // 0x106
+            u8 unknown_7bf[0x1];     // 0x107
+        };
+
+        struct {                          // size 0x4
+            u32 : 8;                      // 0x104:0
+            u32 r2q5_zapped : 1;          // 0x104:8 (zapped by R2-Q5 rather than another droid)
+            u32 : 1;                      // 0x104:9
+            u32 teleport_reverse : 1;     // 0x104:10 (APIOBJECT_TELEPORT_REVERSE)
+            u32 : 6;                      // 0x104:11
+            u32 context_invulnerable : 1; // 0x104:17 (APIOBJECT_CONTEXT_INVULNERABLE)
+            u32 : 14;                     // 0x104:18
+        };
+    }; // 0x104
+
+    u8 pad108[0x8b8];
+
+    union { // size 0x4
+        u32 flags_e20;
+
+        struct {               // size 0x4
+            u8 ai_state_flags; // 0x9c0
+            u8 unknown_e21;    // 0x9c1
+            /* bit 0 the weapon is out (weapon_animation) */
+            u8 weapon_flags; // 0x9c2
+            /* bit 0 is APIOBJECT_FORCE_BLOCKED, read as a byte */
+            u8 force_flags; // 0x9c3
+        };
+
+        struct {                      // size 0x4
+            u32 : 5;                  // 0x9c0:0
+            u32 update_skipped : 1;   // 0x9c0:5 (APIOBJECT_UPDATE_SKIPPED)
+            u32 : 10;                 // 0x9c0:6
+            u32 weapon_animation : 1; // 0x9c0:16
+            u32 : 3;                  // 0x9c0:17
+            /* set when a jump starts, cleared once the jump button is released (BackFlipCode) */
+            u32 jump_press_held : 1;        // 0x9c0:20
+            u32 : 6;                        // 0x9c0:21
+            u32 origin_joint_was_ready : 1; // 0x9c0:27
+        };
+    }; // 0x9c0
+
+    union { // size 0x4
+        u32 flags_e24;
+
+        struct {                                                                            // size 0x4
+            u32 : 3;                                                                        // 0x9c4:0
+            u32 origin_hold : 1; /* tightrope: hold position taken from the model origin */ // 0x9c4:3
+            u32 : 12;                                                                       // 0x9c4:4
+            u32 hit_side : 3; /* 3 = hit from behind, 4 = from the front */                 // 0x9c4:16
+            u32 : 13;                                                                       // 0x9c4:19
+        };
+
+        struct {                      // size 0x4
+            u32 : 3;                  // 0x9c4:0
+            u32 locators_updated : 1; // 0x9c4:3 (DrawGameObjects: the drawn model's locators are current)
+        };
+    }; // 0x9c4
+
+    u8 pad9c8[0x40];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    // size 0x15b0
+
+    union { // size 0x4c
+
+        struct {                         // size 0x4c
+            struct gameobject_s *objptr; // 0x0000
+            AIPACKET *ai;                // 0x0004
+            ANIMPACKET anim_packet;      // 0x0008
+        };
+
+        struct {                             // size 0x40
+            u8 unknown_0000_animation[0x39]; // 0x0000
+            u8 anim_blending;                // 0x0039
+            u8 unknown_003a[4];              // 0x003a
+            i16 animation_index;             // 0x003e
+        };
+    }; // 0x0000
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x4];
+    struct characterdata_s *character_data; // 0x54
+    u8 pad58[0x1a0];
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    u8 pad1fc[0x94];
+
+    union { // size 0x20c
+        AIPACKET ai_packet;
+
+        struct {                     // size 0x158
+            u8 unknown_02c8[0x14c];  // 0x0290
+            NUVEC ai_terrain_origin; // 0x03dc
+        };
+    }; // 0x0290
+
+    u8 pad4a4[0x424];
+    PLAYERPACKET player; // 0x8c8
+    u8 pad12d0[0xa0];
+
+    union { // size 0x4
+        u32 portal_flags;
+
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x1370:0
+            u32 can_hit_force_objects : 1; // 0x1370:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x1370:7
+            u32 respawnable : 1;           // 0x1370:20
+            u32 respawn_at_origin : 1;     // 0x1370:21
+            u32 portal : 1;                // 0x1370:22
+            u32 portal_update_room : 1;    // 0x1370:23
+            u32 targets_players_only : 1;  // 0x1370:24
+        };
+
+        struct {              // size 0x4
+            u8 combat_flags;  // 0x1370
+            u8 combat_flags2; // 0x1371
+            u8 combat_flags3; // 0x1372
+            u8 combat_flags4; // 0x1373
+        };
+    }; // 0x1370
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x1374
+            u8 unknown_ef1;   // 0x1375
+            u8 turning_flags; // 0x1376
+            u8 flags_ef3;     // 0x1377
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x1374:0
+            u32 alternate_variant : 1;         // 0x1374:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x1374:10
+            u32 doomed_escape_take_damage : 1; // 0x1374:11
+            u32 still_take_hit : 1;            // 0x1374:12
+            u32 : 8;                           // 0x1374:13
+            u32 character_toggled : 1;         // 0x1374:21
+            u32 invulnerable : 1;              // 0x1374:22
+            u32 : 5;                           // 0x1374:23
+            u32 cannot_be_forced_back : 1;     // 0x1374:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x1374
+
+    union { // size 0x4
+        u32 flags_ef4;
+        u8 ai_update_flags;
+
+        struct {                                // size 0x4
+            u32 : 8;                            // 0x1378:0
+            u32 previous_model_draw_result : 1; // 0x1378:8
+            u32 : 7;                            // 0x1378:9
+            u32 ignore_wall_impacts : 1;        // 0x1378:16 (set by GameAIWallShuffle)
+        };
+    }; // 0x1378
+
+    u8 pad137c[0xf54];
+} GAMEOBJECT;
+
+struct AIPACKET;
+struct AISYS;
+struct APIOBJECT;
+typedef struct APIOBJECT *(*AI_GET_NAMED_OBJECT)(void *, char *);
+extern "C" struct APIOBJECT *GetNamedAPIObject(void *, char *);
+typedef struct AISYS AISYS;
+
+typedef struct AICREATURE {
+    // size 0xa8
+    char name[16];
+    u8 pad10[0x98];
+} AICREATURE;
+
+typedef struct APIOBJECT *(*APIOBJECT_FROM_ID)(u8);
+
+struct AISYS {
+    u8 pad00[0x224];
+    AICREATURE *creatures; // 0x224
+    u8 pad228[0x147c];
+};
+
+typedef struct APIOBJECT *(*GAMEOBJECT_LOOKUP_CALLBACK)(void *, char *);
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_s *special);
+extern struct GameObject_s *Player[];
+struct PLAYERPACKET;
+struct animpacket_s;
+
+typedef struct characterdata_s {
+    u8 pad00[0xc];
+    char *name; // 0xc
+    u8 pad10[0x1c];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0xdc];
+} CHARACTERDATA;
+
+extern struct GameObject_s *player;
+
+APIOBJECT *GetNamedAPIObject(void *system_pointer, char *name) {
+    AISYS *system;
+    GAMEOBJECT *object;
+    AICREATURE *creature;
+    i32 index;
+    char player_name[68];
+    system = (AISYS *)system_pointer;
+    object = NULL;
+    if (system != NULL) {
+        for (index = 0; index < HIGHGAMEOBJECT; index++) {
+            if (((*(GAMEOBJECT **)&Obj)[index].flags_1fc & APIOBJECT_FLAG_IN_USE) == 0) {
+                continue;
+            }
+            if ((*(GAMEOBJECT **)&Obj)[index].creature && (*(GAMEOBJECT **)&Obj)[index].ai_packet.creature_index != AIPACKET_NO_CREATURE) {
+                creature = &system->creatures[(*(GAMEOBJECT **)&Obj)[index].ai_packet.creature_index];
+                if (creature != NULL && NuStrICmp(creature->name, name) == 0) {
+                    object = &(*(GAMEOBJECT **)&Obj)[index];
+                    break;
+                }
+            }
+            if (NuStrICmp((*(GAMEOBJECT **)&Obj)[index].character_data->name, name) == 0) {
+                object = &(*(GAMEOBJECT **)&Obj)[index];
+                break;
+            }
+        }
+    }
+    if (object != NULL) {
+        return (APIOBJECT *)object;
+    }
+    if (NuStrICmp(name, "player") == 0) {
+        object = (*(GAMEOBJECT **)&player);
+    } else if (NuStrICmp(name, "player_2") == 0) {
+        object = (*(GAMEOBJECT **)&player) != ((struct gameobject_s **)&Player)[0] ? ((struct gameobject_s **)&Player)[0]
+                                                                                   : ((struct gameobject_s **)&Player)[1];
+    } else {
+        for (index = 0; index < 8; index++) {
+            if (((struct gameobject_s **)&Player)[index] == NULL) {
+                continue;
+            }
+            sprintf(player_name, "Player%d", index);
+            if (NuStrICmp(player_name, name) == 0) {
+                object = ((struct gameobject_s **)&Player)[index];
+                break;
+            }
+        }
+    }
+    if (object != NULL) {
+        return (APIOBJECT *)object;
+    }
+    return NULL;
+}
+
 // from saga-pc legogame/gameai.cpp (GameAPIOBJECTFromObjID)
 void *FUN_0049afb0(u8 id) {
     if (id < HIGHGAMEOBJECT) {

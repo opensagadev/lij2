@@ -38,17 +38,9 @@ extern "C" void SmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u
 extern "C" i32 MenuStopDraw;
 extern "C" i8 DropInConfigurationPlayer;
 extern "C" i8 DropInPendingPlayer;
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" void MenuUpdateControlSetup(MENU *);
 extern "C" void MenuDrawPauseRestart(MENU *);
 i32 PcControlUpdate(struct FRAME_PAD *, struct FRAME_PAD *, f32);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x15b0];

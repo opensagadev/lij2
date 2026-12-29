@@ -26,13 +26,7 @@ extern f32 chattersfxwait;
 void GameAudio_PlaySfxById(int, struct nuvec_s *, int, int);
 typedef void (*GameAudio_PlaySfxById_fn)(i32, NUVEC *);
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 #define CHARACTER_CONTEXT_NONE (-1)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xfd];
@@ -51,8 +45,6 @@ typedef struct gameobject_s {
 } GAMEOBJECT;
 
 extern "C" void ChatterSfx(GAMEOBJECT *, i32, f32);
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 i32 qrand(void);
 extern f32 FRAMETIME;

@@ -20,13 +20,7 @@ typedef struct nuvec_s {
 } NUVEC;
 
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct GAMEPAD;
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0x84c];
@@ -53,8 +47,6 @@ typedef struct gamecamera_s {
     u8 pad200[0x30];
 } GAMECAMERA;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 
 typedef struct GAMEPAD {

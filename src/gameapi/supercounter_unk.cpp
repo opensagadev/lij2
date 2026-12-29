@@ -174,6 +174,129 @@ void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, u8 red, u8 green, 
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
+// from lij1 legoapi/areas.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+struct bolt_s;
+
+typedef struct nuvec_sLij1 {
+    u8 pad00[0xc];
+} NUVECLij1;
+
+float NuVecDistSqr(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef f32 (*NuVecDistSqr_fn)(NUVECLij1 *v0, NUVECLij1 *v1, NUVECLij1 *delta);
+struct WORLDINFO_s;
+struct gameobject_s;
+typedef i32 (*GIZMO_BOLT_HIT_PLAT_FN)(void *world, void *data, struct bolt_s *bolt, u8 *hit_flags);
+
+typedef i32 (*GIZMO_BOLT_HIT_FN)(void *world, void *data, struct gameobject_s *owner, NUVECLij1 *points, i32 mode, f32 radius,
+                                 NUVECLij1 *minimum, NUVECLij1 *maximum, struct bolt_s *bolt, i32 hit_type, u8 *hit_flags);
+
+typedef struct gizmosys_s {
+    u8 pad00[0xc];
+} GIZMOSYS;
+
+extern "C" struct nuvec_sLij1 *GizmoGetPos(struct gizmosys_s *gizmo_sys, void *gizmo);
+struct area_data_s;
+struct gizmosys_s;
+
+typedef struct WORLDINFO_s {
+    u8 pad00[0x120];
+    i32 level_idx; // 0x120
+    u8 pad124[0xc];
+    struct area_data_s *area; // 0x130
+    u8 pad134[0x29a4];
+    struct gizmosys_s *gizmo_sys; // 0x2ad8
+    u8 pad2adc[0x2854];
+} WORLDINFO;
+
+struct nuvec_sLij1;
+typedef struct area_supercounter_s AREA_SUPERCOUNTER;
+
+typedef struct area_supercounter_pickup_s {
+    // size 0x34
+    void *gizmo;
+    void *position_gizmo; // 0x4
+    u8 pad08[0x24];
+    i16 level_index; // 0x2c
+    u8 pad2e[0x6];
+} AREA_SUPERCOUNTER_PICKUP;
+
+struct area_supercounter_s {
+    // size 0x210
+    AREA_SUPERCOUNTER_PICKUP pickups[10];
+    u8 pad208[0x6f4];
+    u16 pickup_count; // 0x8fc
+    u8 pad8fe[0xa];
+};
+
+extern "C" struct area_supercounter_s *SuperCounters_FindPickup(struct WORLDINFO_s *arg0, void *arg1, struct nuvec_sLij1 *arg2, void *arg3);
+
+typedef struct gameobject_s {
+    u8 pad00[0x5c];
+    NUVECLij1 position; // 0x5c
+    u8 pad68[0x1548];
+} GAMEOBJECT;
+
+struct area_supercounter_s;
+
+typedef struct area_data_s {
+    u8 pad00[0x80];
+    u8 index; // 0x80
+    u8 pad81[0x2];
+    u8 super_counter_count; // 0x83
+    u8 pad84[0x48];
+    struct area_supercounter_s *super_counters; // 0xcc
+    u8 padd0[0x24];
+} AREA_DATA;
+
+extern "C" AREA_SUPERCOUNTER *SuperCounters_FindPickup(WORLDINFO *world, void *gizmo, NUVECLij1 *position, void *output_pointer) {
+    AREA_SUPERCOUNTER_PICKUP **output = (AREA_SUPERCOUNTER_PICKUP **)output_pointer;
+    if (world->area != NULL && world->area->super_counters != NULL) {
+        AREA_SUPERCOUNTER *counter = world->area->super_counters;
+        f32 closest = 1000000000.0f;
+        AREA_SUPERCOUNTER *found_counter = NULL;
+        AREA_SUPERCOUNTER_PICKUP *found_pickup = NULL;
+        for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index, ++counter) {
+            AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
+            for (i32 index = 0; index < counter->pickup_count; ++index, ++pickup) {
+                if (pickup->level_index == world->level_idx && pickup->gizmo == gizmo) {
+                    if (pickup->position_gizmo == NULL) {
+                        if (output != NULL) {
+                            *output = pickup;
+                        }
+                        return counter;
+                    }
+                    NUVECLij1 *draw_position = GizmoGetPos(world->gizmo_sys, pickup->position_gizmo);
+                    if (draw_position != NULL) {
+                        f32 distance = ((NuVecDistSqr_fn)NuVecDistSqr)(position, draw_position, NULL);
+                        if (distance < closest) {
+                            closest = distance;
+                            found_counter = counter;
+                            found_pickup = pickup;
+                        }
+                    }
+                }
+            }
+        }
+        if (output != NULL) {
+            *output = found_pickup;
+        }
+        return found_counter;
+    }
+    if (output != NULL) {
+        *output = NULL;
+    }
+    return NULL;
+}
+
 SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_, SC_PICKUP **pickup_out) {
     SC_WORLD2 *world = (SC_WORLD2 *)world_;
     if (world != NULL && world->area != NULL && world->area->super_counters != NULL) {

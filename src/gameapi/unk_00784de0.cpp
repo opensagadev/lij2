@@ -14,14 +14,6 @@
 #include <stdio.h>
 extern "C" i32 PlayersUnderAttack;
 extern "C" void MusicClearAll(void);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" i32 MusicPlrsUnderAttack;
 extern "C" f32 MusicSwapDelay;
 extern "C" i32 MusicPlrsHoldAttack;

@@ -751,6 +751,30 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, 
     }
 }
 
+// from lij1 gameapi/unk_00581890.cpp
+struct Counter00580400 {
+    u8 pad00[0xc];
+    char *tables[0x20]; // 0xc
+    i32 Count(void);
+};
+
+i32 Counter00580400::Count(void) {
+    i32 n = 0;
+    for (i32 i = 0; i < 0x20; i++) {
+        char *p = tables[i];
+        if (p) {
+            p += 0x138;
+            for (i32 j = 0; j < 0x80; j++) {
+                if (p[-0xd0]) {
+                    n++;
+                }
+                p += 0xd0;
+            }
+        }
+    }
+    return n;
+}
+
 // from saga-pc gameapi/rtl.cpp
 void edrtlInitBurnset(BURN_SET *set) {
     i32 i;

@@ -441,6 +441,63 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask);
 
+// from lij1 nu2api/nu3d/nuanim_gen.cpp
+typedef void (*Unk00703010JointFn)(NUMTX *matrixLij1, void *dataLij1, void *extra);
+f32 FUN_005df7b0(char *dataLij1, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMIN *scale_min);
+
+f32 FUN_005df7b0(char *dataLij1, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMIN *scale_min) {
+    u32 word = *(u32 *)dataLij1;
+    u32 blend_bits = word >> 8;
+    u32 value0 = (u8)word;
+    u32 v = *(u32 *)(dataLij1 + stride);
+    u32 value1 = (u8)v;
+    f32 blend = Ani3GetBlend6(blend_bits, quarter);
+    f32 start;
+    if (quarter < 3) {
+        start = (f32)value0;
+        blend = (Ani3GetBlend6(blend_bits, quarter + 1) - blend) * fraction + blend;
+        return (((f32)value1 - start) * blend + start) * scale_min->scale + scale_min->minimum;
+    } else {
+        f32 a;
+        f32 b;
+        f32 next = (f32)value1;
+        start = (f32)value0;
+        a = (next - start) * blend + start;
+        b = ((f32)(u8)dataLij1[stride * 2] - next) * Ani3GetBlend6(v >> 8, 0) + next;
+        return ((b - a) * fraction + a) * scale_min->scale + scale_min->minimum;
+    }
+}
+
+void FUN_005df940(unsigned char *dataLij1, int quarter, int stride, float *scale, float *out0, float *out1) {
+    unsigned int word;
+    unsigned int bits;
+    unsigned int w2;
+    unsigned int ulo;
+    unsigned int uhi;
+    word = *(unsigned int *)dataLij1;
+    bits = word >> 8;
+    ulo = word & 0xff;
+    uhi = w2 = *(unsigned int *)(dataLij1 + stride);
+    uhi &= 0xff;
+    w2 >>= 8;
+    int sh = quarter * 6;
+    word = uhi;
+    float hi = (float)word;
+    word = ulo;
+    float lo = (float)word;
+    float t = (float)((bits >> sh) & 0x3f) * (double)0.01587302f;
+    *out0 = (t * (hi - lo) + lo) * scale[0] + scale[1];
+    if (quarter < 3) {
+        float t2 = (float)((bits >> (sh + 6)) & 0x3f) * (double)0.01587302f;
+        *out1 = (t2 * (hi - lo) + lo) * scale[0] + scale[1];
+    } else {
+        float t3 = (float)(w2 & 0x3f) * (double)0.01587302f;
+        *out1 = (t3 * ((float)dataLij1[stride * 2] - hi) + hi) * scale[0] + scale[1];
+    }
+}
+
+typedef void (*Unk00703010RootFn)(NUMTX *matrixLij1, void *dataLij1, NUVEC *valuesLij1, NUVEC *outLij1, NUVEC *translationLij1, f32 blend);
+
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask, f32 *values) {
     if (values == NULL) {
         values = ((GlobalBufView *)globalbuffer)->animation_values;

@@ -50,12 +50,6 @@ extern "C" i32 dme_align;
 extern "C" u8 dme_r;
 extern "C" u8 dme_g;
 extern "C" u8 dme_b;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct menu_s;
 extern i32 menu_flash;
 extern "C" char **TTab;

@@ -15,15 +15,9 @@
 struct CHARACTER_MODEL_LAYERS;
 struct PLAYERCHARACTERCONFIG;
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct characterdata_s;
 #define APIOBJECT_FLAG_IN_USE 0x1         /* the object slot is live */
 #define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80 /* set when a player drops in, cleared when it drops out */
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xfd];
@@ -239,8 +233,6 @@ typedef struct gameobject_s {
 
 extern i32 HIGHGAMEOBJECT;
 extern struct GameObject_s Obj[];
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 
 typedef struct characterdata_s {

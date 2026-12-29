@@ -169,6 +169,41 @@ struct ExplOwner5f7710 {
     u8 pad50[0x200 - 0x50];
 };
 
+// from lij1 gameapi/unk_005dae00.cpp
+#include <xmmintrin.h>
+struct nupad_s;
+struct nupad_s;
+
+struct Unklb1x_5f6_eb0Player {
+    void *pad;
+};
+
+struct Unklb1x_5f6_eb0Inner {
+    char pad0[0x112c]; // 0x0
+    u8 pad112c[0x604];
+    Unklb1x_5f6_eb0Player *player; // 0x1730
+};
+
+struct Unklb1x_5f6_eb0Obj {
+    char pad0[8];                // 0x0
+    Unklb1x_5f6_eb0Inner *inner; // 0x8
+    u8 pad0c[0x18];
+    u32 flags; // 0x24
+};
+
+void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+void FUN_0078ed80(f32 a, f32 b, i32 c, i32 d);
+extern "C" void GameCam_HitJudder(void);
+
+void FUN_009195d0(Unklb1x_5f6_eb0Obj *o) {
+    if (o->flags & 0x40) {
+        FUN_0078ed80(0.5f, 0.1f, 0, 0);
+        GameCam_HitJudder();
+    } else if (o->inner != 0) {
+        NewBuzz((nupad_s *)o->inner->player->pad, 0.1f, 0);
+    }
+}
+
 void UpdateExplosions(void) {
     i32 i;
     EXPLOSION *explosion = Explosion;

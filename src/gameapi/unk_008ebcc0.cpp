@@ -13,12 +13,6 @@
 #include <xmmintrin.h>
 #include <string.h>
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x150c];
@@ -41,9 +35,6 @@ struct CHARPLATFORMSYS_s {
     i32 platform_count;                 // 0x4
     struct CHARPLATFORM_s platforms[1]; // 0x8
 };
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id) {
     i32 i;

@@ -15,14 +15,6 @@ struct area_data_s;
 extern "C" i32 AreaFromMiniKitID(i32);
 extern struct AREADATA_s ADataList[];
 extern i32 AREACOUNT;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct area_data_s {
     u8 pad00[0x60];

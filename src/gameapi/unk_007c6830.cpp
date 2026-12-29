@@ -90,18 +90,10 @@ struct nuhspecial_s {
 
 struct NUVEC4;
 extern "C" NUMTX *NuCameraGetMtx(void);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 
 int NuSpecialDrawAt(struct nuhspecial_s *, struct numtx_s *, int);
 typedef i32 (*NuSpecialDrawAt_fn)(nuhspecial_s *, NUMTX *);
 
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" void VecRotateAxis(NUVEC *, u16, NUVEC *);
 extern "C" i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *, NUMTX *);
 i32 NuSpecialExistsFn(nuhspecial_s *special);

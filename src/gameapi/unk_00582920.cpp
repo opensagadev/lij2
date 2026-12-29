@@ -16,14 +16,8 @@
 #include <float.h>
 #include <stdlib.h>
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 #define CHARACTER_CONTEXT_NONE (-1)
 #define CHARACTER_CONTEXT_COMBO_ROTATE 9
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xb8];
@@ -54,8 +48,6 @@ typedef struct gameobject_s {
 void FUN_008ca350(char *);
 typedef void (*FUN_008ca350_fn)(GAMEOBJECT *);
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 extern f32 FRAMETIME;
 extern "C" GAMEOBJECT *player;

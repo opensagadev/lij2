@@ -22,13 +22,7 @@ typedef struct nuvec_s {
 
 struct gameobject_s;
 extern "C" const f32 LevelConfigFarDistance;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 extern "C" const f64 NuTimeBarSlotWidth;
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x5c];
@@ -67,8 +61,6 @@ typedef struct gameobject_s {
     u8 pad30c8[0xf8];
 } GAMEOBJECT;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" i32 GameObjectNearFloor(GAMEOBJECT *, f32, f32 *);
 extern "C" const f64 GameObjectNearFloorNoFloorHeight;
 
