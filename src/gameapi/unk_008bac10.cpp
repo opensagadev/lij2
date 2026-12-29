@@ -87,6 +87,64 @@ struct Unk00636060Msg {
     i8 index; // 0x101
 };
 
+// from lij1 gameapi/unk_00617bb0.cpp
+#include <xmmintrin.h>
+extern f32 FRAMETIME;
+extern "C" i32 DoubleScore;
+f32 SeekLinearF(f32, f32, f32);
+
+typedef struct player_coin_packet_s {
+    // size 0x10
+    u32 coins;
+    u8 pad04[0x4];
+    f32 scale; // 0x8
+    u8 pad0c[0x2];
+    u8 multiplier; // 0xe
+    u8 pad0f;
+    f32 multiplier_time; // 0x10
+} PLAYER_COIN_PACKET;
+
+void UpdateCoinPacket(PLAYER_COIN_PACKET *packet, i32 active, i32 player_index) {
+    u32 decrement;
+    if (packet == NULL) {
+        return;
+    }
+    if (active != 0) {
+        packet->scale = SeekLinearF(packet->scale, 1.0f, FRAMETIME * 3.0);
+        if ((DoubleScore & (1 << player_index)) != 0) {
+            if (packet->multiplier_time > 0.0f) {
+                packet->multiplier_time -= FRAMETIME;
+                if (packet->multiplier_time <= 0.0f) {
+                    packet->multiplier = 1;
+                }
+            }
+        } else {
+            packet->multiplier_time = 0.0f;
+            packet->multiplier = 1;
+        }
+    } else {
+        packet->multiplier = 1;
+        packet->scale = 1.0f;
+        packet->multiplier_time = 0.0f;
+        if (BonusArea != 0) {
+            if (packet->coins < 10) {
+                packet->coins = 0;
+                return;
+            }
+            decrement = (u32)((f64)FRAMETIME * 20000.0);
+            decrement = (decrement / 10) * 10;
+            if (decrement < 10) {
+                decrement = 10;
+            }
+            if (decrement > packet->coins) {
+                packet->coins = 0;
+            } else {
+                packet->coins -= decrement;
+            }
+        }
+    }
+}
+
 // name is a pairing hint (Mac order): verify
 void GameMsg_DrawAdjustNewPos_CoinToTotal(Unk00636060Msg *msg) {
     msg->x = g_unk00acd9c4[msg->index];

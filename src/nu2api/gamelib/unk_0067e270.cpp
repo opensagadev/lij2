@@ -1096,6 +1096,146 @@ struct Unk681ca0Sys {
     Unk681ca0Sock *socks;
 };
 
+// from lij1 nu2api/gamelib/unk_00655960.cpp
+typedef struct nugspline_sLij1 NUGSPLINELij1;
+typedef struct SOCKROT_sLij1 SOCKROTLij1;
+typedef struct SOCKSEGMENT_sLij1 SOCKSEGMENTLij1;
+i32 NuStrICmp(const char *a, const char *b);
+struct nuvec_s;
+
+typedef struct nufpar_sLij1 {
+    u8 pad00[0x8];
+    char file_name[0x100]; // 0x8
+    u8 pad108[0x804];
+    char *line_buf; // 0x90c
+    u8 pad910[0x74];
+} NUFPARLij1;
+
+typedef struct SOCK_sLij1 {
+    NUGSPLINELij1 *cam; // 0x0
+    NUGSPLINELij1 *a;   // 0x4
+    NUGSPLINELij1 *b;   // 0x8
+    NUGSPLINELij1 *c;   // 0xc
+    NUGSPLINELij1 *d;   // 0x10
+    NUGSPLINELij1 *mid; // 0x14
+    u8 pad18[0x18];
+    u16 length; // 0x30
+    u8 valid;   // 0x32
+
+    union {
+        u8 looped;
+        u8 looping; // 0x33
+    };
+
+    SOCKSEGMENTLij1 *segments;  // 0x34
+    SOCKROTLij1 *cam_rotations; // 0x38
+    SOCKROTLij1 *mid_rotations; // 0x3c
+    NUVEC min;                  // 0x40
+    NUVEC max;                  // 0x4c
+    u8 pad58[0x10];
+    u16 flags; // 0x68
+    u8 pad6a[0x92];
+
+    struct {
+        u8 value;
+        i8 edge;
+    } blend_entries[4]; // 0xfc
+
+    i32 blend_count;              // 0x104
+    f32 f108;                     // 0x108
+    f32 f10c;                     // 0x10c
+    f32 f110;                     // 0x110
+    f32 f114;                     // 0x114
+    f32 f118;                     // 0x118
+    f32 f11c;                     // 0x11c
+    f32 camera_tilt_angle_change; // 0x120
+    f32 camera_tilt_angle_rate;   // 0x124
+    f32 f128;                     // 0x128
+    i32 f12c;                     // 0x12c
+    f32 f130;                     // 0x130
+    u8 pad134[0x4];
+    i32 f138; // 0x138
+    u8 pad13c[0x6c];
+} SOCKLij1;
+
+typedef struct SOCKSYS_sLij1 {
+    SOCKLij1 *socks; // 0x0
+    u8 pad04[0x4];
+} SOCKSYSLij1;
+
+int NuFParPushComCTX(struct nufpar_s *, void *);
+typedef i32 (*NuFParPushComCTX_fn)(NUFPARLij1 *parser, void *commands);
+int NuFParGetLine(struct nufpar_s *);
+typedef i32 (*NuFParGetLine_fn)(NUFPARLij1 *parser);
+int NuFParGetWord(struct nufpar_s *);
+typedef i32 (*NuFParGetWord_fn)(NUFPARLij1 *parser);
+int NuFParGetInt(struct nufpar_s *);
+typedef i32 (*NuFParGetInt_fn)(NUFPARLij1 *parser);
+int NuFParInterpretWordCTX(struct nufpar_s *, void *);
+typedef i32 (*NuFParInterpretWordCTX_fn)(NUFPARLij1 *parser, void *ctx);
+extern NUGSCN *sockpar_scene;
+extern struct SOCK_s *sockpar_sock;
+extern struct nufpcomjmp_s SockSys_ConfigKeywords[];
+struct nugscn_s;
+
+struct SockParContextLij1 {
+    u8 pad00[0x8];
+    SOCKSYSLij1 *sock_sys; // 0x8
+    SOCKLij1 *sock;        // 0xc
+};
+
+void NuFParPopCom(struct nufpar_s *);
+typedef void (*NuFParPopCom_fn)(NUFPARLij1 *parser);
+void lij1_fn_00655830(void);
+
+void SockSysConfigureNuFPar(NUFPARLij1 *parser, void *data) {
+    SockParContextLij1 *context = (SockParContextLij1 *)data;
+    i32 sock_index;
+
+    if (context->sock_sys == NULL) {
+        return;
+    }
+    if (parser == NULL) {
+        return;
+    }
+
+    sockpar_buffer_ptr = NULL;
+    sockpar_buffer_end = NULL;
+    sockpar_scene = NULL;
+    sock_index = ((NuFParGetInt_fn)NuFParGetInt)(parser);
+    if (sock_index < 0 || sock_index >= 32) {
+        return;
+    }
+
+    context->sock = &context->sock_sys->socks[sock_index];
+    (*(SOCKLij1 **)&sockpar_sock) = context->sock;
+    (*(SOCKLij1 **)&sockpar_sock)->blend_count = 0;
+    (*(SOCKLij1 **)&sockpar_sock)->f108 = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f10c = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f110 = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f114 = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f118 = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f11c = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->camera_tilt_angle_change = -1.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->camera_tilt_angle_rate = 0.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f128 = 0.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f12c = 0;
+    (*(SOCKLij1 **)&sockpar_sock)->f130 = 40.0f;
+    (*(SOCKLij1 **)&sockpar_sock)->f138 = 0;
+
+    ((NuFParPushComCTX_fn)NuFParPushComCTX)(parser, ((u8 *)&SockSys_ConfigKeywords));
+    while (NuStrICmp(parser->line_buf, "sock_end") != 0) {
+        if (((NuFParGetWord_fn)NuFParGetWord)(parser) != 0) {
+            ((NuFParInterpretWordCTX_fn)NuFParInterpretWordCTX)(parser, context);
+        }
+        if (((NuFParGetLine_fn)NuFParGetLine)(parser) == 0) {
+            ((void (*)(char *))lij1_fn_00655830)(parser->file_name);
+            return;
+        }
+    }
+    ((NuFParPopCom_fn)NuFParPopCom)(parser);
+}
+
 void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_position) {
     f32 distance[2];
     f32 ratio;

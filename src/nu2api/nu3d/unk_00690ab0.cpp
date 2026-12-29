@@ -104,6 +104,3 @@ void FUN_00690ab0(ANI3_BUFFER *buffer, ANI3_PLAYHEADER *anim, f32 frame, i32 ble
         FUN_0066efa0(anim, frame - 1.0f, buffer, blend, count, first_joint, (f32 *)out, eval);
     }
 }
-
-#pragma pack(push, 2)
-#pragma pack(pop)

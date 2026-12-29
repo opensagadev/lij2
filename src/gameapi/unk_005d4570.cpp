@@ -55,6 +55,54 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
 
 extern void *g_unk00ac6f00;
 
+// from lij1 gameapi/unk_005f7e50.cpp
+#include <xmmintrin.h>
+
+typedef struct HINTLij1 {
+    u8 pad00[0xc];
+
+    // size 0x1c
+
+    union { // size 0xc
+
+        struct {                  // size 0xc
+            i16 id;               // 0x00
+            u8 flags;             // 0x02
+            i8 colour_index;      // 0x03
+            u32 price;            // 0x04
+            f32 display_duration; // 0x08
+        };
+    }; // 0x00
+
+    u8 pad18[0x5];
+    u8 unknown_15[3]; // 0x1d
+    u8 pad20[0x8];
+    f32 cooldown; // 0x28
+} HINTLij1;
+
+typedef struct HINTSYSLij1 {
+    u8 pad00[0x4];
+    HINTLij1 *hints;       // 0x4
+    HINTLij1 *active_hint; // 0x8
+    u8 pad0c[0x4];
+    u32 *save_bits; // 0x10
+    u8 pad14[0x4];
+    f32 display_elapsed; // 0x18
+    u8 pad1c[0x4];
+} HINTSYSLij1;
+
+extern struct HINTSYS g_unk0105867c;
+
+void Hint_CancelCurrent(void) {
+    HINTLij1 *hint = (*(HINTSYSLij1 *)&g_unk0105867c).active_hint;
+    if (hint != NULL) {
+        if (hint->display_duration != 0.0f && (f64)hint->display_duration - 0.5 > (*(HINTSYSLij1 *)&g_unk0105867c).display_elapsed) {
+            (*(HINTSYSLij1 *)&g_unk0105867c).display_elapsed = (f32)((f64)hint->display_duration - 0.5);
+        }
+        hint->cooldown = 0.0f;
+    }
+}
+
 // from saga-pc legoapi/hint.cpp
 extern "C" void Hint_SaveBits(i32 index, i32 set) {
     i32 word = index / 32;

@@ -42,13 +42,7 @@ typedef struct AIPATHINFO {
 
 struct AIPACKET;
 struct APIOBJECT;
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct AIPATHCNX;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct AIPATHNODE;
 typedef struct AIPACKET AIPACKET;
 
@@ -83,9 +77,6 @@ typedef struct APIOBJECT {
     u16 ai_collision_priority; // 0x212
     u8 pad214[0x24];
 } APIOBJECT;
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x5c];

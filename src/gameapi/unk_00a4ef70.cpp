@@ -25,14 +25,6 @@ typedef struct NUGSCN_s {
 } NUGSCN;
 
 extern "C" void FUN_00a4ef00(NUGSCN *);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern i32 MAXPARTS;
 extern "C" void FUN_00a4ef70(void);
 extern KILLPARTS_CHARSCENE *KillPartsCharSceneArea;

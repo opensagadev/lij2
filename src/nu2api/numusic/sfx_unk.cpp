@@ -134,6 +134,19 @@ extern i32 freechunkcontrolsptr;
 extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
 extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 
+// from lij1 gameapi/sfx_unk.cpp
+#include <xmmintrin.h>
+#include <stdio.h>
+extern volatile i32 g_unk0109a8bc;
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+
+void DebGetLockInline() {
+    while (g_unk0109a8bc != 0) {
+        Sleep(1);
+    }
+    g_unk0109a8bc = 1;
+}
+
 // from saga-pc gameapi/gameliball.cpp
 void RemoveAnyChunkControls(DEBRIS_PARTICLE_CHUNK *chunk) {
     i32 i;
@@ -585,3 +598,204 @@ void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
 extern "C" {
     extern i32 g_numGroups;
 }
+
+// from lij1 nu2api/numusic/sfx_unk.cpp
+typedef struct debris_info_sLij1 {
+    u8 pad00[0x2e];
+    i8 particle_type; // 0x2e
+    u8 pad2f[0x281];
+    struct debris_part_header_s *native_data; // 0x2b0
+    u8 pad2b4[0x45];
+    i8 time_group; // 0x2f9
+    u8 pad2fa[0x12e];
+    f32 scale; // 0x428
+    u8 pad42c[0x4];
+} DEBRIS_INFOLij1;
+
+typedef struct debris_key_sLij1 DEBRISKEYLij1;
+
+typedef struct debris_render_chunk_sLij1 {
+    // size 0x64
+    struct debris_particle_chunk_sLij1 *particle_chunk;
+    struct debris_info_sLij1 *effect; // 0x4
+    DEBRISKEYLij1 *key;               // 0x8
+    u8 pad0c[0x4c];
+    struct debris_render_chunk_sLij1 *previous; // 0x58
+    struct debris_render_chunk_sLij1 *next;     // 0x5c
+    u8 pad60[0x4];
+} DEBRIS_RENDER_CHUNKLij1;
+
+typedef struct debris_chunk_control_sLij1 {
+    // size 0x2c
+    struct debris_particle_chunk_sLij1 *particle_chunk;
+    f32 expiry_time;                         // 0x4
+    i32 active;                              // 0x8
+    struct debris_key_sLij1 *owner;          // 0xc
+    struct debris_chunk_control_sLij1 *next; // 0x10
+    u8 pad14[0x8];
+    i16 effect_index; // 0x1c
+    u8 pad1e[0x6];
+    f32 collision_plane; // 0x24
+    u8 pad28[0x4];
+} DEBRIS_CHUNK_CONTROLLij1;
+
+struct debris_key_sLij1 {
+    u8 pad00[0x100];
+    struct debris_particle_chunk_sLij1 *particle_chunks[32]; // 0x100
+    i16 allocated_chunk_count;                               // 0x180
+    i16 effect_index;                                        // 0x182
+    u8 pad184[0x2];
+    i16 particle_count;                 // 0x186
+    i16 controlled_chunk_count;         // 0x188
+    i16 particle_cursor;                // 0x18a
+    i16 previous_allocated_chunk_count; // 0x18c
+    i16 previous_particle_count;        // 0x18e
+    u8 pad190[0x38];
+    DEBRISKEYLij1 *previous; // 0x1c8
+    DEBRISKEYLij1 *next;     // 0x1cc
+    u8 pad1d0[0x100];
+    i32 trigger_first;    // 0x2d0
+    i32 trigger_second;   // 0x2d4
+    f32 switch_variable;  // 0x2d8
+    i16 reflection_x;     // 0x2dc
+    i16 reflection_y;     // 0x2de
+    f32 collision_plane;  // 0x2e0
+    f32 reflection_scale; // 0x2e4
+    u8 pad2e8[0xe];
+    u8 visible; // 0x2f6
+    u8 pad2f7[0x49];
+};
+
+struct debris_particle_chunk_sLij1 {
+    u8 pad00[0x420];
+};
+
+extern u32 debris_trash_size;
+extern i32 EDPP_MAX_DMADEBTYPES;
+extern i32 g_unk00ed4450;
+extern i32 g_unk00ed444c;
+extern u32 debris_trash_space;
+
+void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, i32 glass_chunk_count) {
+    if (debris_trash_space == 0) {
+        u32 start = (buffer->addr + 0x7f) & ~0x7f;
+        buffer->addr = start;
+        g_unk00ed444c = chunk_count;
+        g_unk00ed4450 = glass_chunk_count;
+        debris_trash_space = start;
+        buffer->addr += EDPP_MAX_DMADEBTYPES * 0x10b0 + chunk_count * 0x430 + glass_chunk_count * 0x1b0;
+        debris_trash_size = buffer->addr - start;
+    }
+}
+
+struct debris_particle_chunk_sLij1;
+extern struct debris_particle_chunk_sLij1 **freedebchunks;
+extern struct debris_particle_chunk_sLij1 **freedebchunksglass;
+extern DEBRIS_RENDER_CHUNKLij1 *g_unk01094030;
+extern i32 freedebchkptr;
+extern i32 g_unk01093120;
+extern struct debris_part_header_s **DmaDebTypes;
+
+static inline void DebrisTrashReport(u32 cursor, u32 end) {
+}
+
+struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
+struct debris_particle_chunk_sLij1 *CreateDmaParticleSetGlass(void *memory, i32 *size);
+struct debris_particle_chunk_sLij1 *CreateDmaParticleSet(void *memory, i32 *size);
+extern DEBRIS_CHUNK_CONTROLLij1 *debris_chunk_controls;
+extern i32 debris_setup_called;
+
+void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
+    u32 cursor;
+    i32 i;
+    i32 size;
+    if (debris_setup_called == 0) {
+        return;
+    }
+    cursor = debris_trash_space;
+    if (cursor == 0) {
+        if (buffer == NULL) {
+            return;
+        }
+        buffer->addr = (buffer->addr + 0xf) & ~0xf;
+        cursor = buffer->addr;
+    }
+    memset(debris_chunk_controls, 0, (g_unk00ed444c + g_unk00ed4450) * 2 * sizeof(DEBRIS_CHUNK_CONTROLLij1));
+    memset((*(DEBRIS_CHUNK_CONTROLLij1 ***)&freechunkcontrols), 0,
+           (g_unk00ed444c + g_unk00ed4450) * 2 * sizeof(DEBRIS_CHUNK_CONTROLLij1 *));
+    memset(freedebchunks, 0, g_unk00ed444c * sizeof(debris_particle_chunk_sLij1 *));
+    memset(freedebchunksglass, 0, g_unk00ed4450 * sizeof(debris_particle_chunk_sLij1 *));
+    memset(g_unk01094030, 0, (g_unk00ed444c + g_unk00ed4450) * sizeof(DEBRIS_RENDER_CHUNKLij1));
+    for (i = 0; i < g_unk00ed444c; ++i) {
+        freedebchunks[i] = CreateDmaParticleSet((void *)cursor, &size);
+        cursor += size;
+    }
+    for (i = 0; i < g_unk00ed4450; ++i) {
+        freedebchunksglass[i] = CreateDmaParticleSetGlass((void *)cursor, &size);
+        cursor += size;
+    }
+    freedebchkptr = 0;
+    g_unk01093120 = 0;
+    for (i = 0; i < EDPP_MAX_DMADEBTYPES; ++i) {
+        DmaDebTypes[i] = CreateDmaPartEffectList((void *)cursor, &size);
+        cursor += size;
+    }
+    if (cursor > end->addr) {
+        DebrisTrashReport(cursor, end->addr);
+    }
+    if (debris_trash_space == 0) {
+        debris_trash_space = buffer->addr;
+        debris_trash_size = cursor - buffer->addr;
+        buffer->addr = cursor;
+    }
+    ((DEBRIS_CHUNK_CONTROLLij1 **)&debris_chunk_control_stack)[0] = NULL;
+    ((DEBRIS_CHUNK_CONTROLLij1 **)&debris_chunk_control_stack)[1] = NULL;
+    for (i = 0; i < (g_unk00ed444c + g_unk00ed4450) * 2; ++i) {
+        (*(DEBRIS_CHUNK_CONTROLLij1 ***)&freechunkcontrols)[i] = &debris_chunk_controls[i];
+    }
+    freechunkcontrolsptr = 0;
+    for (i = 0; i < (g_unk00ed444c + g_unk00ed4450); ++i) {
+        g_unk01094030[i].particle_chunk = NULL;
+        g_unk01094030[i].effect = NULL;
+        g_unk01094030[i].key = NULL;
+        g_unk01094030[i].previous = NULL;
+        g_unk01094030[i].next = NULL;
+    }
+    for (i = 0; i < 5; ++i) {
+        ((DEBRIS_RENDER_CHUNKLij1 **)&ParticleChunkRenderStack)[i] = NULL;
+    }
+}
+
+typedef struct debris_particle_chunk_sLij1 DEBRIS_PARTICLE_CHUNKLij1;
+extern i32 freeDmaDebType;
+
+void DebrisTypesReleaseDmaData(void) {
+    i32 i;
+    for (i = 1; i < debinf_count; ++i) {
+        if ((*(struct debris_info_sLij1 ***)&debtab)[i] != NULL && (*(struct debris_info_sLij1 ***)&debtab)[i]->native_data != NULL) {
+            DmaDebTypes[--freeDmaDebType] = (*(struct debris_info_sLij1 ***)&debtab)[i]->native_data;
+            (*(struct debris_info_sLij1 ***)&debtab)[i]->native_data = NULL;
+        }
+    }
+}
+
+void DebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane, f32 scale) {
+    if (handle != -1) {
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].reflection_x = x;
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].reflection_y = y;
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].collision_plane = plane;
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].reflection_scale = scale;
+    }
+}
+
+void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
+    if (handle != -1) {
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].trigger_first = first;
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].trigger_second = second;
+        (*(struct debris_key_sLij1 **)&debkeydata)[handle].switch_variable = third;
+    }
+}
+
+struct debris_part_header_s {
+    u8 pad00[0x18];
+};

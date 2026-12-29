@@ -19,14 +19,6 @@ typedef struct nuvec_s {
     f32 z;
 } NUVEC;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" f32 FindReflectionNoPlatforms(NUVEC *position);
 
 struct TERRSURFACE_s {

@@ -377,6 +377,26 @@ unsigned char NuToUpper(unsigned char c) {
     return c;
 }
 
+// from lij1 nu2api/nucore/unk_006ae2e0.cpp
+#include <xmmintrin.h>
+
+unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
+    unsigned short c[3];
+
+    c[0] = *src++;
+    if (c[0] < 0x80) {
+        *dst = c[0];
+    } else if ((c[0] & 0xe0) == 0xc0) {
+        c[1] = *src++;
+        *dst = ((c[0] & 0x1f) << 6) | (c[1] & 0x3f);
+    } else if ((c[0] & 0xf0) == 0xe0) {
+        c[1] = *src++;
+        c[2] = *src++;
+        *dst = (c[0] << 12) | ((c[1] & 0x3f) << 6) | (c[2] & 0x3f);
+    }
+    return src;
+}
+
 void NuStringTableSetFormat(int value) {
     g_nuPadUnk099f308 = value;
 }

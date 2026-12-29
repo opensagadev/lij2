@@ -46,12 +46,6 @@ typedef struct numtx_s {
 
 void NuMtxPreRotateX(NUMTX *, NUANG);
 void NuMtxPreRotateY(NUMTX *, NUANG);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gamecamera_s {
     u8 pad00[0xb8];
@@ -68,8 +62,6 @@ typedef struct gamecamera_s {
     u8 pad1ec[0x50];
 } GAMECAMERA;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 void FUN_007c4ba0(NUVEC *, NUVEC *, NUVEC *, f32);
 f32 SeekLinearF(f32, f32, f32);
 i32 qrand(void);

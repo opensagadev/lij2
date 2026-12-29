@@ -363,6 +363,58 @@ static int NuStrCpy(char *dst, const char *src) {
     return dst - start;
 }
 
+// from lij1 nu2api/nucore/nupad_gen.cpp
+#include <stdlib.h>
+#include <xmmintrin.h>
+extern "C" i32 NuPSFileWrite(i32 fh, void *buf, i32 size);
+
+struct NuFileUnkafaff0 {
+    u8 pad00[0x4];
+    int end; // 0x4
+    int i8;  // 0x8
+    u8 pad0c[0x8];
+};
+
+extern struct numemfile_s memfiles[];
+__int64 NuFilePos(int file);
+static int NuFileWriteLij1(int file, void *data, int size);
+
+int NuFileAlign(int file, int mask) {
+    char pad = (char)0xfe;
+    int count = 0;
+    __int64 pos = NuFilePos(file);
+    __int64 m = mask;
+    while ((pos & m) != 0) {
+        pos++;
+        count++;
+        NuFileWriteLij1(file, &pad, 1);
+    }
+    return count;
+}
+
+inline int NuMemFileWrite(int file, void *data, int size) {
+    file -= 0x400;
+    size = ((NuFileUnkafaff0 *)&memfiles)[file].end - ((NuFileUnkafaff0 *)&memfiles)[file].i8 + 1 < size
+               ? ((NuFileUnkafaff0 *)&memfiles)[file].end - ((NuFileUnkafaff0 *)&memfiles)[file].i8 + 1
+               : size;
+    if (size != 0) {
+        memcpy((void *)((NuFileUnkafaff0 *)&memfiles)[file].i8, data, size);
+        ((NuFileUnkafaff0 *)&memfiles)[file].i8 += size;
+    }
+    return size;
+}
+
+static int NuFileWriteLij1(int file, void *data, int size) {
+    if (file >= 0x1000) {
+        return 0;
+    }
+    if (file >= 0x400) {
+        return NuMemFileWrite(file, data, size);
+    }
+    file -= 1;
+    return NuPSFileWrite(file, data, size);
+}
+
 int NuDatFileFindTree(NUDATHDR *header, char *name) {
     char buf[256];
     char *backslash;

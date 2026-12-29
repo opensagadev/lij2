@@ -157,6 +157,3 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
     }
     return (f32)fallback_table->end_frame_lookup[animation_index - 1].end_frame;
 }
-
-#pragma pack(push, 2)
-#pragma pack(pop)

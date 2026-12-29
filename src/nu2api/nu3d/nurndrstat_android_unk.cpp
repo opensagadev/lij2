@@ -390,6 +390,44 @@ extern Unk006ec850State g_unk009a18cc;
 
 void Unk_006ec850(const Unk006ec850State *src);
 
+// from lij1 nu2api/nu3d/nurndrstat_android_unk.cpp
+#include <xmmintrin.h>
+struct numtx_s;
+void NuRndrResetStreamBuffer(void);
+extern VARIPTR g_stream_b1bf68;
+extern i32 g_stream_29dcc54;
+extern i32 g_stream_29dcc58;
+extern char g_unk00f221c8[];
+extern u32 g_stream_used_lb1x_299_3f78;
+extern u32 g_unk00fc84e8;
+
+static void PCGraphicsError(...) {
+}
+
+extern "C" __declspec(dllimport) void __stdcall DebugBreak(void);
+
+void NuRndrSwapStreamBuffers(void) {
+    switch (g_stream_29dcc58) {
+        case 0:
+            g_stream_used_lb1x_299_3f78 = *(u32 *)g_unk00f221c8 - g_stream_b1bf68.addr;
+            break;
+        case 1:
+            g_stream_used_lb1x_299_3f78 = *(u32 *)g_unk00f221c8 - g_stream_29d1074.addr;
+            break;
+    }
+    if (g_stream_used_lb1x_299_3f78 > g_unk00fc84e8) {
+        g_unk00fc84e8 = g_stream_used_lb1x_299_3f78;
+    }
+    if (g_stream_used_lb1x_299_3f78 > (u32)g_stream_29dcc54) {
+        PCGraphicsError();
+        DebugBreak();
+    }
+    g_stream_29dcc58 = (g_stream_29dcc58 + 1) % 2;
+    NuRndrResetStreamBuffer();
+}
+
+void PCGraphicsError(...);
+
 void Unk_005ea030(i32 value) {
     (*(i32 *)&g_rndr_tex_state_cur) = value;
 }

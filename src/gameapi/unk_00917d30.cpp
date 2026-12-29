@@ -58,12 +58,6 @@ struct nuhspecial_s {
     u8 pad08[0x4];
 };
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct WORLDINFO_s;
 struct gizmosys_s;
 
@@ -132,9 +126,6 @@ typedef struct gizobstacle_s {
 struct GIZSPECIAL_s {
     u8 pad00[0x28];
 };
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct WORLDINFO_s {
     u8 pad00[0x2ad8];

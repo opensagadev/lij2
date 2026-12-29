@@ -14,10 +14,6 @@
 #include <float.h>
 f32 NuExp10(f32);
 f32 NuLog10(f32);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 extern "C" void *NuAllocUntracked(int size, const char *file, int line);
 extern f32 *NuLog10Table;
 extern int NuLog10FirstTime;

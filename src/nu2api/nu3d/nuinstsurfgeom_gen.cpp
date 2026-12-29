@@ -128,6 +128,79 @@ void buildBitCountTable(void) {
 // chained stores, declaration order and later statements don't move it.
 void GameObjectOrigin(GameObject_s *object);
 
+// from lij1 nu2api/nu3d/unk_00701d50.cpp
+#include <xmmintrin.h>
+#include <string.h>
+#include <float.h>
+void buildBitCountTable(void);
+extern i32 NuAnimDataBitCountInitialized;
+
+struct Fix0072c220C {
+    u8 pad00[0x4];
+    u32 w4;  // 0x4
+    u32 *w8; // 0x8
+    char c;  // 0xc
+    u8 pad0d[0x3];
+};
+
+struct Fix0072c220B {
+    int cnt; // 0x0
+    u8 pad04[0x4];
+    u32 *arr; // 0x8
+};
+
+struct Fix0072c220A {
+    u8 pad00[0x4];
+    u32 w4;   // 0x4
+    i32 cnt;  // 0x8
+    u32 *tab; // 0xc
+};
+
+Fix0072c220A *FUN_005dcf30(Fix0072c220A *a, u32 base) {
+    if (NuAnimDataBitCountInitialized == 0) {
+        buildBitCountTable();
+    }
+    if (a != NULL) {
+        a = (Fix0072c220A *)((u32)a + base);
+    } else {
+        a = 0;
+    }
+    a->w4 = a->w4 ? a->w4 + base : 0;
+    a->tab = a->tab ? (u32 *)((u32)a->tab + base) : 0;
+    if (a->tab != NULL) {
+        for (i32 i = 0; i < a->cnt; i++) {
+            u32 *t = &a->tab[i];
+            *t = a->tab[i] ? *t + base : 0;
+            if (a->tab[i] != 0) {
+                Fix0072c220B *b = (Fix0072c220B *)a->tab[i];
+                b->arr = b->arr ? (u32 *)((u32)b->arr + base) : 0;
+                if (b->arr != NULL) {
+                    for (i32 j = 0; j < b->cnt; j++) {
+                        u32 *u = &b->arr[j];
+                        *u = b->arr[j] ? *u + base : 0;
+                        if (b->arr[j] != 0) {
+                            Fix0072c220C *c = (Fix0072c220C *)b->arr[j];
+                            c->w4 = c->w4 ? c->w4 + base : 0;
+                            c->w8 = c->w8 ? (u32 *)((u32)c->w8 + base) : 0;
+                            if (c->w8 != NULL) {
+                                for (i32 k = 0; k < c->c; k++) {
+                                    u32 *v = &c->w8[k];
+                                    *v = c->w8[k] ? *v + base : 0;
+                                    if (c->w8[k] != 0) {
+                                        u32 *d = (u32 *)c->w8[k];
+                                        d[1] = d[1] ? d[1] + base : 0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return a;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {

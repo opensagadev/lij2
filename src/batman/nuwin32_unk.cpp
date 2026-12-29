@@ -20,6 +20,35 @@ extern i32 g_unk0094d3b0;
 extern i32 g_unk0094d3b0;
 extern i32 g_unk009d1350;
 
+// from lij1 legogame/unk_0051f580.cpp
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
+extern struct PC_MSG g_pcWindowMessage;
+
+i32 NuProcessSystemEvents(void) {
+    NudxFw_D3DBeginCriticalSection();
+    while (PeekMessageA(&(*(MSG *)&g_pcWindowMessage), NULL, 0, 0, PM_REMOVE)) {
+        TranslateMessage(&(*(MSG *)&g_pcWindowMessage));
+        DispatchMessageA(&(*(MSG *)&g_pcWindowMessage));
+        if ((*(MSG *)&g_pcWindowMessage).message == WM_QUIT) {
+            NudxFw_D3DEndCriticalSection();
+            return 0;
+        }
+    }
+    NudxFw_D3DEndCriticalSection();
+    return 1;
+}
+
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
     g_unk0094d3a8 = (char *)a;
     g_unk0094d3ac = (char *)b;

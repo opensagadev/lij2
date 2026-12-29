@@ -1022,6 +1022,105 @@ i32 EdInputStream::Unk_0079b130(i32, i32, i32) {
     return 0;
 }
 
+// from lij1 gameapi/edtools/unk_0076ee00.cpp
+#include <stdio.h>
+#include <stdlib.h>
+#include <xmmintrin.h>
+struct nugscn_s;
+struct nugscn_s;
+struct nuspecial_s;
+
+struct nuhspecial_sLij1 {
+    nugscn_s *scene;      // 0x0
+    nuspecial_s *special; // 0x4
+    u8 pad08[0x4];
+};
+
+typedef struct nuhspecial_sLij1 NUHSPECIALLij1;
+
+class EdStreamLij1 { // size 0x20
+  public:
+    EdStreamLij1();
+
+    EdStreamLij1(MemoryBuffer *buffer, MemoryBuffer *secondary) {
+        memory_buffer = buffer;
+        secondary_buffer = secondary;
+        mode = 0;
+        swap_endianness = 0;
+        flags = 0;
+    }
+
+    virtual ~EdStreamLij1() {
+    }
+
+    virtual i32 Eat(i32, i32) = 0;
+    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count) = 0;
+    /* MSVC lays overloaded virtuals out in reverse declaration order, so
+     * SerialiseString(char *, i32) lands in slot 5 (+0x14). */
+    virtual i32 SerialiseString(char *text, i32 count) = 0;
+    virtual i32 SerialiseString(char **text) = 0;
+    virtual i32 SerialiseString(char **text, i32 count) = 0;
+    virtual char const *BeginBlock(char const *name) = 0;
+    virtual void EndBlock() = 0;
+    i32 SerialiseU8(u8 &value);
+    i32 SerialiseI32(i32 &value);
+
+    EdStreamLij1(MemoryBuffer *buffer);
+    i32 GetMode();
+    i32 HasFlags(i32 mask);
+    void SetMemoryBuffer(MemoryBuffer *buffer);
+    i32 SerialiseInt32(i32 &value);
+    i32 SerialiseByte(u8 &value);
+
+    i32 version;                    // 0x04
+    i32 mode;                       // 0x08
+    i32 swap_endianness;            // 0x0c
+    i32 led_file;                   // 0x10
+    MemoryBuffer *memory_buffer;    // 0x14
+    MemoryBuffer *secondary_buffer; // 0x18
+    i32 flags;                      // 0x1c
+};
+
+void SerialiseString(EdStreamLij1 &stream, void *data, i32 count);
+int NuSpecialFind(struct nugscn_s *, struct nuhspecial_s *, char *, int);
+typedef i32 (*NuSpecialFind_fn)(nugscn_s *scene, nuhspecial_sLij1 *dest, char *name, i32 flags);
+char *NuSpecialGetName(struct nuhspecial_s *);
+typedef char *(*NuSpecialGetName_fn)(nuhspecial_sLij1 *sp);
+
+struct Unk_0076ece0_SceneSlot {
+    nugscn_s *scene;     // 0x0
+    u8 unknown_04[0xa4]; // 0x4
+    u8 pada8[0x3c];
+};
+
+extern i32 g_unk0109c33c;
+extern Unk_0076ece0_SceneSlot g_unk0109c410[32];
+
+static inline nugscn_s *Unk_0076ece0_GetScene(i32 index) {
+    if ((u32)index <= 119) {
+        return g_unk0109c410[index].scene;
+    }
+    return NULL;
+}
+
+void FUN_00996c80(EdStreamLij1 &stream, void *data, i32) {
+    nuhspecial_sLij1 *special = static_cast<nuhspecial_sLij1 *>(data);
+    if (stream.mode == 2) {
+        char *name = ((NuSpecialGetName_fn)NuSpecialGetName)(special);
+        stream.SerialiseString(name, 0);
+    }
+    if (stream.mode == 1) {
+        char name[128];
+        stream.SerialiseString(name, 128);
+        ((NuSpecialFind_fn)NuSpecialFind)(NULL, special, name, 0);
+        for (i32 index = 0; index < g_unk0109c33c; index++) {
+            if (((NuSpecialFind_fn)NuSpecialFind)(Unk_0076ece0_GetScene(index), special, name, 0)) {
+                break;
+            }
+        }
+    }
+}
+
 EdStream::EdStream() {
     memory_buffer = NULL;
     secondary_buffer = NULL;

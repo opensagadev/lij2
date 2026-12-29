@@ -43,14 +43,6 @@ typedef struct numtx_s {
 
 void NuMtxSetRotationY(NUMTX *matrix, NUANG angle);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 extern "C" void PartUpdate_Heart(struct PART *part);
 extern f32 FRAMETIME;
 struct nuvec_s;

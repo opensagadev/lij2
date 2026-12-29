@@ -13,10 +13,6 @@
 #include <string.h>
 typedef i32 (*NURDPGETVARFN)(char *name, f32 *value, i32 *found);
 f32 NuPowCached(f32 base, f32 exponent);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 extern "C" void PCDeviceSetGammaRamp(const void *ramp);
 
 extern "C" void PcSetGammaPower(f32 gamma) {

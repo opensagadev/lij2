@@ -543,6 +543,95 @@ void Unk_006c0650(void);
 
 void Unk_006c0660(MENU *menu);
 
+// from lij1 gameapi/menu_unk.cpp
+#include <xmmintrin.h>
+extern i32 memcard_cardchanged;
+
+typedef struct menu_sLij1 {
+    u8 pad00[0x8];
+    i16 selected_column; // 0x8
+    i16 selected_row;    // 0xa
+    i16 first_column;    // 0xc
+    u8 pad0e[0x4];
+    i16 last_row; // 0x12
+    i16 menu;     // 0x14
+    u8 pad16[0x4e];
+    i32 confirm_pressed; // 0x64
+    u8 pad68[0x78];
+} MENULij1;
+
+extern i32 MenuSFX;
+struct menu_sLij1;
+extern i32 saveload_slotused[];
+extern i32 memcard_slot;
+extern i32 MENUSFX_MENUNOENTRY;
+extern int g_unk00ed460c;
+extern int MENUSFX_MENUNOENTRY;
+struct menu_s *NewMenuBatte(int, int, int);
+typedef MENULij1 *(*NewMenuBatte_fn)(i32 menu_id, i32 menu_y, i32 unused);
+void BackupMenu(void);
+void BackupMenuNoFn(void);
+extern i32 memcard_loadcorrupt;
+extern i32 memcard_loadfailed;
+extern i32 memcard_loadstarted;
+extern i32 memcard_loadneeded;
+extern i32 SAVESIZE_ADDITIONAL;
+extern i32 saveload_freespace;
+extern i32 saveload_cardtype;
+extern i32 Menu_DisableCancel;
+void MenuEnterSave(struct menu_s *);
+typedef void (*MenuEnterSave_fn)(MENULij1 *menu);
+extern i32 saveload_autosave;
+
+void FUN_00a98d20(MENULij1 *menu) {
+    if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
+        ((MenuEnterSave_fn)MenuEnterSave)(menu);
+    }
+    i32 slot = menu->selected_column - menu->first_column;
+    if (menu->confirm_pressed != 0) {
+        MenuSFX = g_unk00ed460c;
+        if (menu->selected_row == 0) {
+            if (saveload_slotused[slot] == 0 && saveload_freespace < SAVESIZE_ADDITIONAL) {
+                MenuSFX = MENUSFX_MENUNOENTRY;
+                return;
+            }
+            memcard_slot = slot;
+            ((NewMenuBatte_fn)NewMenuBatte)(0x3f0, 1, -1);
+        } else if (menu->selected_row == menu->last_row && Menu_DisableCancel == 0) {
+            ((NewMenuBatte_fn)NewMenuBatte)(0x3f8, 1, -1);
+        }
+    }
+}
+
+extern i32 memcard_autosave;
+extern f32 memcard_loadmessage_delay;
+extern f32 memcard_loadresult_delay;
+
+void MenuUpdateLoading(MENULij1 *menu) {
+    if (memcard_loadneeded != 0) {
+        memcard_loadmessage_delay = 1.5f;
+    }
+    if (memcard_loadneeded != 0 || memcard_loadstarted != 0 || memcard_loadmessage_delay > 0.0f) {
+        memcard_loadresult_delay = 1.5f;
+        if (memcard_loadneeded != 0 && (memcard_cardchanged != 0 || saveload_cardtype == -1)) {
+            memcard_loadneeded = 0;
+            memcard_loadfailed = 1;
+        }
+    }
+    if (memcard_loadresult_delay <= 0.0f) {
+        if (memcard_loadfailed == 0 && memcard_loadcorrupt == 0) {
+            if (memcard_autosave != 0 && saveload_autosave != -1) {
+                BackupMenuNoFn();
+                BackupMenuNoFn();
+                ((NewMenuBatte_fn)NewMenuBatte)(0x3f2, 1, -1);
+                return;
+            }
+            BackupMenuNoFn();
+        }
+        BackupMenu();
+    }
+}
+
 // from saga-pc gameapi/gamemenuall.cpp
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
     if (menu->menu_time > 2.0f && saveload_status == 1) {

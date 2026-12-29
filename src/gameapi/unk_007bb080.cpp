@@ -31,12 +31,6 @@ typedef struct nuvec_s {
 } NUVEC;
 
 struct gameobject_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xb4];
@@ -93,8 +87,6 @@ typedef struct GRAPPLE_MOTION {
 } GRAPPLE_MOTION;
 
 extern "C" i32 Grapple_LookAtPos(GAMEOBJECT *object, NUVEC *position);
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 extern "C" i32 Grapple_LookAtPos(GAMEOBJECT *object, NUVEC *position) {
     position->x = object->player.grapple_motion->hook_position.x;

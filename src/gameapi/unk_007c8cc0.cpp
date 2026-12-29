@@ -19,10 +19,6 @@ typedef struct nuvec_s NUVEC;
 struct gameobject_s;
 struct CHARACTER_MODEL_LAYERS;
 struct bolt_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct PLAYERCHARACTERCONFIG;
 struct characterdata_s;
 #define APIOBJECT_FLAG_IN_USE 0x1 /* the object slot is live */
@@ -47,9 +43,6 @@ typedef struct CHARACTER_MODEL_LAYERS {
 
     u8 pad10[0x5c];
 } CHARACTER_MODEL_LAYERS;
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xfd];
@@ -141,8 +134,6 @@ typedef struct CHARACTER_CONTEXT_INFO_s {
 } CHARACTER_CONTEXT_INFO;
 
 extern struct CHARCONTEXTINFO_s *CInfo;
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 #define CHARACTER_RUNTIME_GHOST 0x8000 /* ghost */
 #define CHARACTER_OPTION_IMMUNE_TO_FORCEPUSH 0x800

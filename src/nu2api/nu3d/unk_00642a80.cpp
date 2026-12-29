@@ -80,5 +80,3 @@ void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fl
 }
 
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
-#pragma pack(push, 2)
-#pragma pack(pop)

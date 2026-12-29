@@ -61,19 +61,11 @@ typedef struct NUGSCN_s {
     u8 pad00[0x20c];
 } NUGSCN;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-
 typedef struct APIDEBRISSYS {
     // size 0xc
     i32 named_count;
     u8 pad04[0x8];
 } APIDEBRISSYS;
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct gameobject_s {
     u8 pad00[0x15b0];
@@ -86,9 +78,6 @@ typedef i32 (*GIZMO_BOLT_HIT_PLAT_FN)(void *world, void *data, struct bolt_s *bo
 
 typedef i32 (*GIZMO_BOLT_HIT_FN)(void *world, void *data, struct gameobject_s *owner, NUVEC *points, i32 mode, f32 radius, NUVEC *minimum,
                                  NUVEC *maximum, struct bolt_s *bolt, i32 hit_type, u8 *hit_flags);
-
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct WORLDINFO_s {
     u8 pad00[0x80];

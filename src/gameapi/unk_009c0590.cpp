@@ -12,14 +12,6 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include <stdlib.h>
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 extern "C" f32 FUN_009c0590(f32 current, f32 target, f32 step) {
     if (current > target) {

@@ -34,6 +34,30 @@ float NuPadApplyCurve(float x) {
     return g_nuPadCurve[i].y;
 }
 
+// from lij1 legoapi/characters.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+
+static i32 IdInList(i32 id, i16 *list, i32 count) {
+    for (i32 i = 0; i < count; i++) {
+        if (list[i] == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 FUN_005efb70(i32 id, i16 *list, i32 count) {
+    return IdInList(id, list, count);
+}
+
 int NuLanguageGet(void) {
     return nuapi.language;
 }

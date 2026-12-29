@@ -470,6 +470,53 @@ extern i32 edanim_particle_type;
 extern i32 edanim_page_used[8];
 struct NUGSCN_s;
 
+// from lij1 legogame/game_deb_unk.cpp
+#include <xmmintrin.h>
+struct nuvec_s;
+
+typedef struct edanim_param_sLij1 {
+    u8 pad00[0x4];
+    i32 effect_count; // 0x4
+    u8 pad08[0x14];
+    char effect_names[8][16]; // 0x1c
+    i32 effect_ids[8];        // 0x9c
+    i32 effect_intervals[8];  // 0xbc
+    i32 effect_flags[8];      // 0xdc
+    u8 padfc[0x1fc];
+} EDANIM_PARAMLij1;
+
+extern EDANIM_PARAMLij1 g_unk010841b4[64];
+
+typedef struct debris_info_sLij1 {
+    // size 0x428
+    char name[16];
+    u8 pad10[0x2ea];
+    u8 collision_flags; // 0x2fa
+    u8 pad2fb[0x11];
+    f32 torus_radius1;               // 0x30c
+    f32 torus_radius2;               // 0x310
+    f32 torus_lifetime;              // 0x314
+    DEBRIS_FLOAT_KEY torus_keys1[8]; // 0x318
+    DEBRIS_FLOAT_KEY torus_keys2[8]; // 0x358
+    DEBRIS_FLOAT_KEY torus_keys3[8]; // 0x398
+    u8 pad3d8[0x58];
+} DEBRIS_INFOLij1;
+
+typedef struct debris_info_sLij1 debinftypeLij1;
+void edanimParticlePlace(i32 particle_index, NUVEC *position);
+
+void edanimParticleCreate(NUVEC *position) {
+    i32 index = g_unk010841b4[edanim_nearest_param_id].effect_count;
+    if (index != 8 && edanim_particle_type != -1) {
+        edanimParticlePlace(index, position);
+        g_unk010841b4[edanim_nearest_param_id].effect_ids[index] = edanim_particle_type;
+        strcpy(g_unk010841b4[edanim_nearest_param_id].effect_names[index], (*(debinftypeLij1 ***)&debtab)[edanim_particle_type]->name);
+        g_unk010841b4[edanim_nearest_param_id].effect_intervals[index] = 60;
+        g_unk010841b4[edanim_nearest_param_id].effect_flags[index] = 0;
+        ++g_unk010841b4[edanim_nearest_param_id].effect_count;
+    }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga legoapi/render/core/gameliball.cpp
 void edanimParticleDestroy(i32 parameter_index, i32 particle_index) {

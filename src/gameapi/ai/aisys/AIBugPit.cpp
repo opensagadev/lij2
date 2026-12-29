@@ -2356,6 +2356,108 @@ void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,
 
 struct Unk6addf0Obj;
 
+// from lij1 gameapi/ai/aisys/AIBugPit.cpp
+#include <xmmintrin.h>
+struct AISYS_s;
+struct Unk_AIPacketObj;
+i32 NuStrLen(const char *str);
+i32 NuStrCpy(char *dst, const char *src);
+int NuStrCmp(const char *a, const char *b);
+
+typedef struct nufpar_sLij1 {
+    u8 pad00[0x910];
+    char *word_buf; // 0x910
+    u8 pad914[0x18];
+    int buf_end; // 0x92c
+    u8 pad930[0x44];
+    int size; // 0x974
+    u8 pad978[0xc];
+} NUFPARLij1;
+
+typedef Unk_AIPacketObj *AIGETNAMEDAPIOBJECTLij1(AISYS_s *sysLij1, char *name);
+int NuFParGetWord(struct nufpar_s *);
+typedef i32 (*NuFParGetWord_fn)(NUFPARLij1 *parser);
+struct nufpar_s *NuFParOpen(int);
+typedef NUFPARLij1 *(*NuFParOpen_fn)(i32 file);
+int NuFParGetLine(struct nufpar_s *);
+typedef i32 (*NuFParGetLine_fn)(NUFPARLij1 *parser);
+int NuFileOpen(char *path, int mode);
+extern "C" void NuFParClose(NUFPARLij1 *parser);
+void NuFileClose(int file);
+void lij1_fn_006785c0(...);
+
+struct Unk0067d340Sys {
+    u8 pad00[0x1c];
+    char *names[1]; // 0x1c
+};
+
+i32 FUN_00978450(Unk0067d340Sys *sysLij1, char *dir, char **names, i32 *count) {
+    char buffers[128][24];
+    char path[0x80];
+    i32 total = 0;
+    *count = 0;
+    for (i32 i = 0; sysLij1->names[i] != NULL; i++) {
+        NuStrCpy(buffers[total], sysLij1->names[i]);
+        names[total] = buffers[total];
+        total++;
+    }
+    sprintf(path, "%s\\new_scripts.txt", dir);
+    i32 file = NuFileOpen(path, 0);
+    if (file != 0) {
+        *count = total;
+        NUFPARLij1 *parser = ((NuFParOpen_fn)NuFParOpen)(file);
+        if (parser != NULL) {
+            while (((NuFParGetLine_fn)NuFParGetLine)(parser) != 0) {
+                ((NuFParGetWord_fn)NuFParGetWord)(parser);
+                if ((u32)NuStrLen(parser->word_buf) > 15) {
+                    i32 message[0x2a];
+                    ((void (*)(i32 *))lij1_fn_006785c0)(message + 4); // past a 16-byte header
+                }
+                i32 j;
+                for (j = 0; j < *count; j++) {
+                    if (NuStrCmp(parser->word_buf, buffers[j]) == 0) {
+                        goto next_line;
+                    }
+                }
+                NuStrCpy(buffers[total], parser->word_buf);
+                names[total] = buffers[total];
+                total++;
+            next_line:;
+            }
+            NuFParClose(parser);
+        }
+        NuFileClose(file);
+    }
+    return total;
+}
+
+struct __declspec(align(16)) BugPitFrPLij1 {
+    f32 x, y, z, w;
+
+    void Set(f32 ix, f32 iy, f32 iz) {
+        x = ix;
+        y = iy;
+        z = iz;
+        w = 1.0f;
+    }
+
+    BugPitFrPLij1 &operator=(const BugPitFrPLij1 &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
+};
+
+static inline BugPitFrPLij1 operator*(const BugPitFrPLij1 &a, f32 s) {
+    BugPitFrPLij1 r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+
 void Unk_009786b0(i32 value) {
     Unk_99e278 = value;
 }
@@ -3144,6 +3246,250 @@ void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+
+// from lij1 gameapi/ai/aisys/AIBugPit.cpp
+struct AIGROUP;
+struct AILOCATOR;
+struct AIPATH;
+struct AIPATHCNX;
+struct AIPATHNODE;
+struct BugPitV3;
+struct nuvec_s;
+
+struct AIPathInfoW {
+    struct AIPATH *path;          // 0x0
+    struct AIPATHCNX *connection; // 0x4
+    u8 direction;                 // 0x8
+    u8 pad09[0x5];
+
+    union {
+        u16 flags_word; // 0x0e
+
+        struct {
+            u16 on_path : 1;
+            u16 was_on_path : 1;
+            u16 route_checked : 1;
+            u16 narrow_path : 1;
+        };
+
+        struct {
+            u8 flags; // 0x0e
+            u8 pad0f;
+        };
+    };
+
+    f32 distance; // 0x10
+    f32 width;    // 0x14
+    u8 pad18[0x4];
+};
+
+struct AIPACKET {
+    u8 pad00[0x4];
+    void *script; // 0x4
+    u8 pad08[0xa0];
+    AILOCATOR *locator; // 0xa8
+    u8 padac[0x24];
+    struct APIOBJECT *owner; // 0xd0
+    u8 padd4[0x30];
+    NUVEC movement_destination;     // 0x104
+    f32 movement_stopping_distance; // 0x110
+    NUVEC movement_position;        // 0x114
+    f32 mover_height;               // 0x120
+    u8 pad124[0x18];
+    u8 current_route; // 0x13c
+    u8 pad13d[0x7];
+    struct AIGROUP *group; // 0x144
+    u8 pad148[0x3];
+    u8 movement_target_direction; // 0x14b
+    NUVEC terrain_origin;         // 0x14c
+    AIPathInfoW path_info;        // 0x158
+    u8 pad174[0xc];
+    AIPATHNODE *goal_path_node; // 0x180
+    u8 pad184[0x8];
+    AIPATHCNX *movement_target; // 0x18c
+    u8 pad190[0xc];
+    f32 antinode_timer; // 0x19c
+    u8 pad1a0[0x8];
+    NUVEC right_diversion; // 0x1a8
+    NUVEC left_diversion;  // 0x1b4
+    u8 pad1c0[0x4];
+    NUVEC fallback_destination;     // 0x1c4
+    f32 fallback_stopping_distance; // 0x1d0
+    u8 pad1d4[0x8];
+    AIPathInfoW fallback_path_info; // 0x1dc
+    u8 pad1f8[0x4];
+
+    union {
+        u32 flags; // 0x1f0
+
+        struct {
+            u32 : 15;
+            u32 antinode_clockwise : 1; // 0x8000
+        };
+    };
+
+    u8 pad200[0x20];
+    f32 turn_x;      // 0x220
+    f32 turn_z;      // 0x224
+    i32 route_count; // 0x228
+    u8 pad22c[0x7c];
+};
+
+struct APIOBJECT {
+    void *owner; // 0x0
+    u8 pad04[0x8];
+    AIPACKET *ai; // 0xc
+    u8 pad10[0x54];
+    NUVEC position; // 0x64
+    u8 pad70[0x44];
+    f32 collision_radius; // 0xb4
+    u8 padb8[0xcc];
+    f32 collision_min_y; // 0x184
+    u8 pad188[0x8];
+    f32 collision_max_y; // 0x190
+    u8 pad194[0x6c];
+    u32 motion_flags; // 0x200
+
+    union {
+        u32 flags_low; // 0x1fc
+
+        struct {
+            u32 : 7;
+            u32 player_controlled : 1; // 0x80
+        };
+    };
+
+    u8 pad208[0x59];
+    u8 object_id; // 0x261
+    u8 pad262[0xa];
+    struct APIOBJECT *collision_link; // 0x26c
+};
+
+struct AISYSV {
+    u8 pad00[0x16a0];
+};
+
+extern f32 g_unk00ed2c14;
+void FUN_00979c80(struct AISYS_s *, int, struct Unk_AIPacketObj **, int *);
+typedef void (*FUN_00979c80_fn)(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *unused);
+
+void FUN_00979ed0(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *immovable, f32 delta_time) {
+    i32 index;
+    i32 first_index;
+    i32 second_index;
+    i32 first_fixed;
+    i32 second_fixed;
+    APIOBJECT *first;
+    APIOBJECT *second;
+    NUVEC difference;
+    f32 radius;
+    f32 distance;
+    f32 overlap;
+
+    for (index = 0; index < object_count; ++index) {
+        first = objects[index];
+        first->ai->antinode_timer -= delta_time;
+        if (first->ai->antinode_timer < 0.0f) {
+            first->ai->antinode_timer = 0.0f;
+        }
+    }
+    for (first_index = 0; first_index < object_count - 1; ++first_index) {
+        first = objects[first_index];
+        for (second_index = first_index + 1; second_index < object_count; ++second_index) {
+            second = objects[second_index];
+            radius = first->ai->mover_height + second->ai->mover_height;
+            if (first->collision_link == second || second->collision_link == first) {
+                second_fixed = first_fixed = 1;
+            } else {
+                first_fixed = immovable[first_index];
+                second_fixed = immovable[second_index];
+            }
+            if (first->flags_low & 0x80) {
+                first_fixed = 1;
+            }
+            if (second->flags_low & 0x80) {
+                second_fixed = 1;
+            }
+            if (first_fixed && second_fixed) {
+                continue;
+            }
+            difference.x = first->ai->movement_position.x - second->ai->movement_position.x;
+            if (difference.x > radius || difference.x < -radius) {
+                continue;
+            }
+            difference.z = first->ai->movement_position.z - second->ai->movement_position.z;
+            if (difference.z > radius || difference.z < -radius) {
+                continue;
+            }
+            if (first->collision_min_y > second->collision_max_y || second->collision_min_y > first->collision_max_y) {
+                continue;
+            }
+            distance = NuFsqrt(difference.x * difference.x + difference.z * difference.z);
+            if (!(distance < radius)) {
+                continue;
+            }
+            difference.y = 0.0f;
+            overlap = radius - distance;
+            if (first_fixed) {
+                NuVecScale(&difference, &difference, overlap / distance);
+                NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
+            } else if (second_fixed) {
+                NuVecScale(&difference, &difference, overlap / distance);
+                NuVecAdd(&first->ai->movement_position, &first->ai->movement_position, &difference);
+            } else {
+                NuVecScale(&difference, &difference, overlap / distance);
+                NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
+            }
+            if (first->ai->antinode_timer > g_unk00ed2c14 && second->ai->antinode_timer > g_unk00ed2c14) {
+                if (first->ai->antinode_timer > second->ai->antinode_timer) {
+                    second->ai->antinode_timer = first->ai->antinode_timer;
+                    second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+                } else {
+                    first->ai->antinode_timer = second->ai->antinode_timer;
+                    first->ai->antinode_clockwise = second->ai->antinode_clockwise;
+                }
+            } else if (second->ai->antinode_timer > g_unk00ed2c14) {
+                first->ai->antinode_timer = second->ai->antinode_timer;
+                first->ai->antinode_clockwise = second->ai->antinode_clockwise;
+            } else if (first->ai->antinode_timer > 0.0f) {
+                second->ai->antinode_timer = first->ai->antinode_timer;
+                second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+            }
+            if ((first->motion_flags ^ second->motion_flags) & 1) {
+                first->ai->flags |= 0x4000;
+                second->ai->flags |= 0x4000;
+            }
+        }
+    }
+    ((FUN_00979c80_fn)FUN_00979c80)(system, object_count, objects, immovable);
+}
+
+struct __declspec(align(16)) BugPitFrPLij1_979ed0 {
+    f32 x, y, z, w;
+
+    void Set(f32 ix, f32 iy, f32 iz) {
+        x = ix;
+        y = iy;
+        z = iz;
+        w = 1.0f;
+    }
+
+    BugPitFrPLij1_979ed0 &operator=(const BugPitFrPLij1_979ed0 &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
+};
+
+static inline BugPitFrPLij1_979ed0 operator*(const BugPitFrPLij1_979ed0 &a, f32 s) {
+    BugPitFrPLij1_979ed0 r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
 
 static void AISysResetPathSearchConnectionChecks(AIPATH_s *path) {
     if (path == NULL || path->nodes == NULL || path->node_count == 0) {
@@ -5711,6 +6057,74 @@ struct Unk00980800 {
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
 static AIPATHCNX_s *GetNextConnection(const AIPACKET_s *packet, i32 *direction);
+
+// from lij1 gameapi/ai/aisys/AIBugPit.cpp
+struct BugPitV3;
+struct nuvec_s;
+
+struct Unk686060Self {
+    u8 pad00[0x104];
+    nuvec_s dest; // 0x104
+    f32 destw;    // 0x110
+    u8 pad114[0xa4];
+    nuvec_s pos; // 0x1b8
+    f32 padc4;   // 0x1c4
+    f32 range;   // 0x1c8
+};
+
+struct Unk686060Tgt {
+    u8 pad00[0x5c];
+    nuvec_s pos; // 0x5c
+};
+
+void FUN_009805e0(Unk686060Self *self, Unk686060Tgt *target) {
+    nuvec_s tmp;
+    self->dest = target->pos;
+    self->destw = 0.0f;
+    switch (*(u32 *)((u8 *)self + 0x1f0) & 7) {
+        case 1:
+        case 6:
+        case 7:
+            self->dest = self->pos;
+            self->destw = self->padc4;
+            break;
+        case 2:
+            NuVecSub(&tmp, &target->pos, &self->pos);
+            NuVecNorm(&tmp, &tmp);
+            NuVecScale(&tmp, &tmp, self->range);
+            NuVecAdd(&self->dest, &target->pos, &tmp);
+            self->destw = self->padc4;
+            break;
+    }
+    *(u32 *)((u8 *)self + 0x1f0) &= 0xfffffff8;
+}
+
+struct __declspec(align(16)) BugPitFrPLij1_9805e0 {
+    f32 x, y, z, w;
+
+    void Set(f32 ix, f32 iy, f32 iz) {
+        x = ix;
+        y = iy;
+        z = iz;
+        w = 1.0f;
+    }
+
+    BugPitFrPLij1_9805e0 &operator=(const BugPitFrPLij1_9805e0 &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
+};
+
+static inline BugPitFrPLij1_9805e0 operator*(const BugPitFrPLij1_9805e0 &a, f32 s) {
+    BugPitFrPLij1_9805e0 r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
 
 i32 FUN_00980760(AIPACKET_s *packet, nuvec_s *position) {
     i32 direction;

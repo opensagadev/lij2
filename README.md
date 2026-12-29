@@ -1,19 +1,19 @@
 # LEGO Indiana Jones 2: The Adventure Continues
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 12.384%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 7.748%" width="186" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4,278 / 38,159" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 12.827%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 7.844%" width="186" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4,316 / 38,159" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 495,183 of 6,391,255 bytes of game code sit in functions that compile to the
+- **Exact match**: 501,315 of 6,391,255 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 4,278 of 38,159 game functions. Statically linked libraries are
+- **Functions matched**: by count, 4,316 of 38,159 game functions. Statically linked libraries are
   not counted.
-- 960 more are written but not exact, 0 are not written but have a name, and
-  32,921 have no name yet.
+- 1,080 more are written but not exact, 0 are not written but have a name, and
+  32,763 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>

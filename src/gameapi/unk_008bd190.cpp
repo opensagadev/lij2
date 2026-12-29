@@ -44,21 +44,12 @@ typedef struct GIZMO_PICKUP_TYPE {
     u8 pad38[0x4];
 } GIZMO_PICKUP_TYPE;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-#pragma pack(push, 1)
-#pragma pack(pop)
-
 typedef struct gameobject_s {
     u8 pad00[0x5c];
     NUVEC position; // 0x5c
     u8 pad68[0x1548];
 } GAMEOBJECT;
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct GIZMO_PICKUP_TYPE;
 #define GIZMOPICKUP_STATE_ENABLED 0x2
 #define GIZMOPICKUP_STATE_VISIBLE 0x4

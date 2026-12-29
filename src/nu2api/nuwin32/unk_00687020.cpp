@@ -63,10 +63,6 @@ typedef struct numtx_s {
 
 struct NUVEC4;
 extern "C" void PCDeviceSetWorldIdentity(void);
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 #define D3DTS_WORLD 256
 extern "C" HRESULT PCDeviceSetTransform(i32 state, const NUMTX *matrix);
 

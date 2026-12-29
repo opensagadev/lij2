@@ -1107,6 +1107,301 @@ extern "C" i32 ShadowInfo(void);
 
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
 
+// from lij1 gameapi/unk_005e27d0.cpp
+#include <xmmintrin.h>
+struct numtl_s;
+typedef void *(*GIZMOALLOCATEPROGRESSDATAFN)(VARIPTR *buffer, VARIPTR *buffer_end);
+typedef void (*GIZMOADDLEVELSFXFN)(void *world, void *data, i32 *ids, i32 *count, i32 capacity);
+
+typedef struct numtx_sLij1 {
+    u8 pad00[0x40];
+} NUMTXLij1;
+
+struct Unk5e2ae0Mtl {
+    u8 pad00[0x40];
+    u32 flags40; // 0x40
+    u8 pad44[0x2c];
+    f32 f70; // 0x70
+    i16 s74; // 0x74
+    u8 pad76[0x2];
+};
+
+extern Unk5e2ae0Mtl *g_unk010598b0;
+struct numtl_s;
+extern "C" i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
+
+void FUN_007c4250(char *name, VARIPTR *buffer, void **tex) {
+    char path[0x40] = "stuff\\";
+    g_unk010598b0 = 0;
+    if (name != 0) {
+        NuStrCat(path, name);
+        buffer->addr = (buffer->addr + 0xf) & ~0xf;
+        i32 id = NuTexRead(path, buffer, *tex);
+        if (id == 0) {
+            g_unk010598b0 = 0;
+            return;
+        }
+        g_unk010598b0 = (Unk5e2ae0Mtl *)NuMtlCreate3D(1);
+        g_unk010598b0->flags40 &= 0xfffffcff;
+        g_unk010598b0->flags40 &= 0xfffff3ff;
+        g_unk010598b0->f70 = 1.0f;
+        g_unk010598b0->flags40 &= 0xffff3fff;
+        g_unk010598b0->flags40 &= 0xfffffff0;
+        g_unk010598b0->flags40 = (g_unk010598b0->flags40 & 0xffffffdf) | 0x10;
+        g_unk010598b0->flags40 &= 0xfffcffff;
+        g_unk010598b0->s74 = (i16)id;
+        NuMtlUpdate((numtl_s *)g_unk010598b0);
+    }
+}
+
+// from lij1 legoapi/utilities.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct numtx_sLij1_7c4ba0;
+
+typedef struct NUVEC4 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4;
+
+typedef struct numtx_sLij1_7c4ba0 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXLij1_7c4ba0;
+
+struct NUVEC4;
+extern "C" void CalculateInterceptVector(NUVEC *, NUVEC *, NUVEC *, f32, NUVEC *, NUVEC *);
+
+static f32 UtilitiesFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+void FUN_007c4ba0(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
+    f32 blend;
+
+    blend = rate * FRAMETIME;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    }
+    result->x = current->x + (target->x - current->x) * blend;
+    result->y = current->y + (target->y - current->y) * blend;
+    result->z = current->z + (target->z - current->z) * blend;
+}
+
+extern "C" void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity, f32 speed, NUVEC *direction, NUVEC *intercept) {
+    NUVEC prediction = *target;
+    i32 i;
+    for (i = 0; i < 3; ++i) {
+        f32 distance;
+        f32 time;
+        NuVecSub(direction, &prediction, origin);
+        distance = NuVecMag(direction);
+        time = UtilitiesFdiv(distance, speed);
+        NuVecAddScale(&prediction, target, velocity, time);
+    }
+    NuVecSub(direction, &prediction, origin);
+    if (intercept != NULL) {
+        *intercept = prediction;
+    }
+}
+
+extern "C" void InterpolateRotationMatrix(NUMTXLij1_7c4ba0 *result, NUMTXLij1_7c4ba0 *first, NUMTXLij1_7c4ba0 *second, float fraction) {
+    FUN_007c4ba0(((NUVEC *)&((result)[0].m00)), ((NUVEC *)&((first)[0].m00)), ((NUVEC *)&((second)[0].m00)), fraction);
+    FUN_007c4ba0(((NUVEC *)&((result)[0].m10)), ((NUVEC *)&((first)[0].m10)), ((NUVEC *)&((second)[0].m10)), fraction);
+    FUN_007c4ba0(((NUVEC *)&((result)[0].m20)), ((NUVEC *)&((first)[0].m20)), ((NUVEC *)&((second)[0].m20)), fraction);
+    NuVecNorm(((NUVEC *)&((result)[0].m00)), ((NUVEC *)&((result)[0].m00)));
+    NuVecNorm(((NUVEC *)&((result)[0].m10)), ((NUVEC *)&((result)[0].m10)));
+    NuVecNorm(((NUVEC *)&((result)[0].m20)), ((NUVEC *)&((result)[0].m20)));
+}
+
+// from lij1 nu2api/nu3d/unk_00705050.cpp
+#include <stdio.h>
+struct numtx_s;
+typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *dataLij1_7c5340, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
+
+extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
+    NUMTX *view = &vmtx;
+    NUVEC right;
+    NUVEC forward;
+
+    right.x = -view->m00;
+    right.y = 0.0f;
+    right.z = -view->m20;
+    NuVecNorm(&right, &right);
+    m->m00 = right.x;
+    m->m01 = right.y;
+    m->m02 = right.z;
+    m->m10 = 0.0f;
+    m->m11 = 1.0f;
+    m->m12 = 0.0f;
+    forward.x = -view->m02;
+    forward.y = 0.0f;
+    forward.z = -view->m22;
+    NuVecNorm(&forward, &forward);
+    m->m20 = forward.x;
+    m->m21 = forward.y;
+    m->m22 = forward.z;
+    m->m23 = 0.0f;
+    m->m13 = 0.0f;
+    m->m03 = 0.0f;
+    m->m33 = 1.0f;
+    m->m30 = position->x;
+    m->m31 = position->y;
+    m->m32 = position->z;
+}
+
+// from lij1 legoapi/utilities.cpp
+struct numtx_sLij1_7c5560;
+
+typedef struct NUVEC4Lij1_7c5560 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    u8 pad0c[0x4];
+} NUVEC4Lij1_7c5560;
+
+typedef struct numtx_sLij1_7c5560 {
+    // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lij1_7c5560 rows[4];
+    }; // 0x00
+} NUMTXLij1_7c5560;
+
+struct nucamera_sLij1_7c5560;
+struct NUVEC4Lij1_7c5560;
+
+typedef struct nucamera_sLij1_7c5560 {
+    // size 0x78
+    NUMTXLij1_7c5560 mtx;
+    u8 pad40[0x38];
+} NUCAMERALij1_7c5560;
+
+extern unsigned char *g_unk01059d1c;
+
+f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
+    NUVEC delta;
+    f32 distance_squared;
+    if (alpha <= 0.0f) {
+        return 0.0f;
+    }
+    NuVecSub(&delta, position, &(*(struct nucamera_sLij1_7c5560 **)&g_unk01059d1c)->mtx.translation);
+    distance_squared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    if (distance_squared < fade_end * fade_end) {
+        if (distance_squared > fade_start * fade_start) {
+            return (1.0f - (NuFsqrt(distance_squared) - fade_start) / (fade_end - fade_start)) * alpha;
+        }
+        return alpha;
+    }
+    return 0.0f;
+}
+
+// from lij1 legoapi/utilities.cpp
+f32 NuVecXZDist(NUVEC *, NUVEC *, NUVEC *);
+static f32 UtilitiesFabs(f32 value);
+
+f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start, NUVEC *end, f32 length) {
+    if (point->z < 0.0f) {
+        *fraction = 0.0f;
+        return NuVecXZDist(start, point, NULL);
+    }
+    if (point->z > length) {
+        *fraction = 1.0f;
+        return NuVecXZDist(end, point, NULL);
+    }
+    *fraction = point->z / length;
+    return UtilitiesFabs(point->x);
+}
+
 void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, f32 distance, i32 looping) {
     nuvec_s delta;
     if (position == NULL) {

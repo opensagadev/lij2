@@ -24,16 +24,10 @@ typedef struct nuvec_s {
 extern "C" f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
 struct gameobject_s;
 struct WORLDINFO_s;
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
 struct characterdata_s;
 #define APIOBJECT_FLAG_IN_USE 0x1         /* the object slot is live */
 #define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80 /* set when a player drops in, cleared when it drops out */
 #define APIOBJECT_FLAG_CHARACTER 0x1000
-#pragma pack(push, 1)
-#pragma pack(pop)
 
 typedef struct PLAYERPACKET {
     u8 pad00[0xfd];
@@ -377,8 +371,6 @@ typedef struct gizobstacle_s {
 #define OBSTACLE_TRIGGER_PROXIMITY_GROUND 2
 #define OBSTACLE_TRIGGER_IN_BOX 5
 #define OBSTACLE_TRIGGER_IN_BOX_AND_GROUND 6
-#pragma pack(push, 1)
-#pragma pack(pop)
 struct PLAYERPACKET;
 #define CHARACTER_MODEL_BADDIE 0x4     /* baddie */
 #define CHARACTER_MODEL_VEHICLE 0x2000 /* vehicle */

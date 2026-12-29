@@ -172,8 +172,6 @@ class Fade : public FadeBase {
 
 extern "C" Fade fade;
 extern "C" f32 MainRenderTime;
-#pragma pack(push, 1)
-#pragma pack(pop)
 typedef struct FadeBase FadeBase;
 
 typedef struct nucamera_s {
@@ -206,16 +204,9 @@ typedef struct numtl_s {
     u8 pad02[0x2c2];
 } NUMTL;
 
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 2)
-#pragma pack(pop)
-
 int NuSpecialDrawAt(struct nuhspecial_s *, struct numtx_s *, int);
 typedef i32 (*NuSpecialDrawAt_fn)(nuhspecial_s *, NUMTX *);
 
-#pragma pack(push, 1)
-#pragma pack(pop)
 void BackDrop_Draw(f32, i32);
 extern "C" void NoRender(void);
 extern "C" i32 back_rgba[2];

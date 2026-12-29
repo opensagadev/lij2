@@ -418,6 +418,39 @@ typedef struct nufilepakitem_s {
 
 extern i32 fpk_err;
 
+// from lij1 nu2api/nucore/unk_006a9af0.cpp
+#include <xmmintrin.h>
+
+typedef struct fileextinfo_s {
+    char extension[13]; // 0x0
+    char type;          // 0xd
+    char platform;      // 0xe
+    char len;           // 0xf
+} FILEEXTINFO;
+
+extern FILEEXTINFO extensions[0x60];
+
+int NuFileExtGetExt(char *dst, int dst_size, int type) {
+    FILEEXTINFO *info;
+    char *src;
+    int i;
+
+    for (info = extensions; info != 0; info++) {
+        if (info->platform == 4 && info->type == type) {
+            if (dst_size < info->len) {
+                return 0;
+            }
+            src = info->extension + info->len;
+            for (i = 0; i < info->len; i++) {
+                dst[i] = *--src;
+            }
+            dst[i] = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 u32 NuFilePakGetSize(void *hdr_ptr) {
     NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
     u32 size = hdr->file_size;

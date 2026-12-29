@@ -185,6 +185,142 @@ void FUN_0091a910(f32 dt) {
     }
 }
 
+// from lij1 legoapi/streaks.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+typedef struct gameobject_s GAMEOBJECT;
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+struct numtx_s;
+
+typedef struct numtx_s {
+    u8 pad00[0x40];
+} NUMTX;
+
+struct numtl_s;
+
+typedef struct numtl_s {
+    // size 0x2c4
+
+    union { // size 0x2
+        u16 flags;
+
+        struct {                // size 0x2
+            i16 in_use : 1;     // 0x000:0 pool slot taken
+            i16 flag_02 : 1;    // 0x000:1
+            i16 flag_04 : 1;    // 0x000:2
+            i16 flag_08 : 1;    // 0x000:3
+            i16 sort_layer : 8; // 0x000:4 major display sort key
+        };
+    }; // 0x000
+
+    u8 pad02[0x2e];
+    struct numtl_s *next; // 0x30
+    u8 pad34[0x290];
+} NUMTL;
+
+typedef struct STREAK_NODE {
+    // size 0xe8
+    struct STREAK_NODE *next;
+    struct STREAK_NODE *prev; // 0x4
+    NUVEC position;           // 0x8
+    NUVEC previous_position;  // 0x14
+    NUVEC start_tangent;      // 0x20
+    NUVEC end_tangent;        // 0x2c
+    NUVEC positions[7];       // 0x38
+    NUVEC tangents[7];        // 0x8c
+    i32 segment_count;        // 0xe0
+    f32 remaining_time;       // 0xe4
+} STREAK_NODE;
+
+typedef struct STREAK_HEADER {
+    // size 0x20
+    struct STREAK_HEADER *next;
+    struct STREAK_HEADER *prev; // 0x4
+    STREAK_NODE *nodes;         // 0x8
+    u16 index;                  // 0xc
+    u8 flags;                   // 0xe
+    u8 pad0f;
+    i32 has_new_node;  // 0x10
+    void **owner_slot; // 0x14
+    u32 colour;        // 0x18
+    GAMEOBJECT *owner; // 0x1c
+} STREAK_HEADER;
+
+extern "C" NUMTL *streakmtl;
+extern "C" NUMTL *streakmtl_ref;
+extern "C" void DrawStreaks(void);
+
+typedef struct nurnd_vertex3d_s {
+    // size 0x24
+    NUVEC position;
+    u8 pad0c[0xc];
+    u32 colour; // 0x18
+    u8 pad1c[0x8];
+    f32 u; // 0x24
+    f32 v; // 0x28
+} NURND_VERTEX3D;
+
+int NuRndrTriStrip3dClip(void *, int, void *, void *);
+typedef i32 (*NuRndrTriStrip3dClip_fn)(NURND_VERTEX3D *, i32, struct numtx_s *, struct numtl_s *);
+extern STREAK_HEADER *streakhdrs_used;
+extern "C" f32 StreakAlphaScale;
+extern "C" f32 StreakAlphaScale;
+
+extern "C" void DrawStreaks(void) {
+    NURND_VERTEX3D vertices[256];
+    for (STREAK_HEADER *header = streakhdrs_used; header != NULL; header = header->next) {
+        i32 vertex_count = 0;
+        u32 colour;
+        for (STREAK_NODE *node = header->nodes; node != NULL; node = node->next) {
+            colour = header->colour;
+            ((u8 *)&colour)[3] = (u8)(((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale) > 255.0
+                                          ? 255.0
+                                          : ((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale));
+            vertices[vertex_count].position = node->position;
+            vertices[vertex_count].u = 0.01f;
+            vertices[vertex_count].colour = colour;
+            vertices[vertex_count + 1].position = node->previous_position;
+            vertices[vertex_count + 1].u = 0.99f;
+            vertices[vertex_count + 1].colour = colour;
+            vertex_count += 2;
+            if (node->next != NULL) {
+                for (i32 index = 1; index < node->next->segment_count; ++index) {
+                    colour = header->colour;
+                    ((u8 *)&colour)[3] = (u8)(((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale) > 255.0
+                                                  ? 255.0
+                                                  : ((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale));
+                    vertices[vertex_count].position = node->next->positions[index - 1];
+                    vertices[vertex_count].u = 0.01f;
+                    vertices[vertex_count].colour = colour;
+                    ++vertex_count;
+                    colour = header->colour;
+                    ((u8 *)&colour)[3] = (u8)(((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale) > 255.0
+                                                  ? 255.0
+                                                  : ((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale));
+                    vertices[vertex_count].position = node->next->tangents[index - 1];
+                    vertices[vertex_count].u = 1.01f;
+                    vertices[vertex_count].colour = colour;
+                    ++vertex_count;
+                }
+            }
+        }
+        for (i32 index = 0; index < vertex_count; index += 2) {
+            f32 v = (f32)((f64)index / (f32)vertex_count * (f64)0.99f);
+            vertices[index].v = v;
+            vertices[index + 1].v = v;
+        }
+        ((NuRndrTriStrip3dClip_fn)NuRndrTriStrip3dClip)(vertices, vertex_count, NULL, header->flags != 0 ? streakmtl_ref : streakmtl);
+    }
+}
+
 void FUN_0091ae70(void) {
     Unk5d83f0B *b;
     Unk5d83f0A *a = g_unk0106197c;
