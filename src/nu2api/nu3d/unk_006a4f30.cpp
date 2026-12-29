@@ -4,7 +4,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp"
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 
 struct NuTexAnm {
     int f0; // 0x0
@@ -29,7 +29,7 @@ NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
         anm = (NuTexAnm *)*heap;
         *heap += sizeof(NuTexAnm);
     } else {
-        anm = (NuTexAnm *)NuAllocUntracked(sizeof(NuTexAnm), ORIGINAL_FILE, 564);
+        anm = (NuTexAnm *)NuAllocUntracked(sizeof(NuTexAnm));
     }
     if (anm != NULL) {
         anm->f0 = p4;

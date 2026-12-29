@@ -10,7 +10,8 @@ typedef struct GIZMO_s GIZMO;
 typedef struct nuvec_s {
     f32 x; // 0x0
     f32 y; // 0x4
-    f32 z; // 0x8
+    f32 z;
+    u8 pad_c[0x4]; // 0x8
 } NUVEC;
 
 extern "C" f32 NuFsqrt(f32 f);

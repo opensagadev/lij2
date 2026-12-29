@@ -30,8 +30,8 @@ void *FUN_00652400(int file) {
     n = *(int *)p;
     p += 4;
     for (i = 0; i < n; i++) {
-        slot = (int *)(p + *(int *)p);
-        if (*slot != 0) {
+        slot = (int *)(*(int *)p + (int)p);
+        if (slot != NULL && *slot != 0) {
             *slot += (int)slot;
         }
         p += 4;

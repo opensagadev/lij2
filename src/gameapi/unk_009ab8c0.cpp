@@ -503,7 +503,7 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 
 void NuQFntPrintW(VUFNT *font, u16 *text);
 
-f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str);
+f32 NuQFntPrintLenW(VUFNT *font_, u16 *str);
 
 // from saga gameapi/gamemenuall.cpp
 void TextDecode(char *text, u8 *destination) {
@@ -579,7 +579,7 @@ f32 FUN_009abdf0(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour, i3
     NuQFntSet((VUFNT *)font);
     NuQFntSetScale((VUFNT *)font, sx * QFONTSCALEX * relative_scale, sy * QFONTSCALEY * relative_scale);
     Text3DStringEncodeEx((u8 *)text, encoded, font);
-    width = NuQFntPrintLenW((vufnt_s *)font, encoded);
+    width = NuQFntPrintLenW((VUFNT *)font, encoded);
     NuQFntSetColour((VUFNT *)font, colour);
     NuQFntMove((VUFNT *)font, x, y, z);
     NuQFntPrintW((VUFNT *)font, encoded);
@@ -680,7 +680,7 @@ void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f3
 
     Text3DStringEncode((char *)decoded, encoded);
     NuQFntSetScale((SmartTextFont != NULL ? SmartTextFont : QFont2D), QFONTSCALEX * x_scale, QFONTSCALEY * y_scale);
-    text3d_width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
+    text3d_width = NuQFntPrintLenW((VUFNT *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), encoded);
     width = text3d_width;
     text3d_height = NuQFntHeight((SmartTextFont != NULL ? SmartTextFont : QFont2D));
     height = text3d_height;
@@ -733,12 +733,12 @@ void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f3
         if (button_count != 0) {
             Text3DStringEncode((char *)buttons, button_encoded);
             NuQFntSetScale((SmartTextFont != NULL ? SmartTextFont : QFont2D), QFONTSCALEX * button_scale, QFONTSCALEY * button_scale);
-            button_width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), button_encoded);
+            button_width = NuQFntPrintLenW((VUFNT *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), button_encoded);
         }
         if (normal_count != 0) {
             Text3DStringEncode((char *)normal, normal_encoded);
             NuQFntSetScale((SmartTextFont != NULL ? SmartTextFont : QFont2D), QFONTSCALEX * x_scale, QFONTSCALEY * y_scale);
-            normal_width = NuQFntPrintLenW((vufnt_s *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), normal_encoded);
+            normal_width = NuQFntPrintLenW((VUFNT *)((SmartTextFont != NULL ? SmartTextFont : QFont2D)), normal_encoded);
         }
         if (normal_width != 0.0f) {
             ratio = (width - button_width) / normal_width;
@@ -946,11 +946,11 @@ extern "C" i32 PcControlWrapText(char *string, f32 max_width) {
             if (length > 511) {
                 length = 511;
             }
-            NuMemCpy(substring, text + line_start, length);
+            memcpy(substring, text + line_start, length);
             substring[length] = 0;
             TextDecode((char *)substring, decoded);
             Text3DStringEncodeEx((u8 *)decoded, encoded, SmartTextFont ? SmartTextFont : QFont2D);
-            width = NuQFntPrintLenW((vufnt_s *)QFont2D, encoded);
+            width = NuQFntPrintLenW((VUFNT *)QFont2D, encoded);
             while (text[position] == ' ') {
                 ++position;
             }
@@ -1052,7 +1052,7 @@ extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
     NuQFntSet((VUFNT *)font);
     MatrixTextStringEncode(font, text, encoded);
     NuQFntSetScale((VUFNT *)font, x_scale * g_unk0099eff8, y_scale * g_unk0099eff8);
-    width = NuQFntPrintLenW((vufnt_s *)font, encoded);
+    width = NuQFntPrintLenW((VUFNT *)font, encoded);
     height = NuQFntHeight((VUFNT *)font);
     y -= height * 0.5;
     if ((alignment & 4) != 0) {

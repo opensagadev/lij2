@@ -1060,8 +1060,8 @@ struct nugscn_sLij1_6f6da0 {
     u8 pad00[0x114];
 };
 
-int NuDisplayListRndrSpecial(nuhspecial_sLij1_6f6da0 *sp, numtx_sLij1_6f6da0 *mtx, int a, int b, int c);
-int NuDisplayListRndrSpecial(nuhspecial_sLij1_6f6da0 *sp, numtx_sLij1_6f6da0 *matrix, int skinned, int skin, int weights);
+int NuDisplayListRndrSpecial(nuhspecial_sLij1_6f6da0 *sp, numtx_sLij1_6f6da0 *mtx, int a, int b, int c, int, int);
+int NuDisplayListRndrSpecial(nuhspecial_sLij1_6f6da0 *sp, numtx_sLij1_6f6da0 *matrix, int skinned, int skin, int weights, int, int);
 
 i32 NuSpecialDrawSmoothSkin(nuhspecial_sLij1_6f6da0 *special, numtx_sLij1_6f6da0 *skin_matrices, numtx_sLij1_6f6da0 *world_matrix) {
     if (special->scene == NULL) {
@@ -1070,7 +1070,7 @@ i32 NuSpecialDrawSmoothSkin(nuhspecial_sLij1_6f6da0 *special, numtx_sLij1_6f6da0
     if (special->display_special == NULL) {
         return 0;
     }
-    return NuDisplayListRndrSpecial(special, world_matrix, 2, (int)skin_matrices, 0);
+    return NuDisplayListRndrSpecial(special, world_matrix, 2, (int)skin_matrices, 0, 0, 0);
 }
 
 // from lij1 nu2api/nu3d/unk_0070acb0.cpp
@@ -1170,8 +1170,7 @@ f32 NuQFntPrintJustifiedW(struct vufnt_s *font_, unsigned short *text_, f32 x, f
     if (font == NULL) {
         return 0.0f;
     }
-    return NuQFntPrintJustifiedRSW(&((FONT_STREAM_ANCHOR *)font->material)->stream_anchor, (VUFNTLij1_6f7370 *)font, text, x, y, z, sx, sy,
-                                   width, line_spacing, colour, matrix);
+    return NuQFntPrintJustifiedRSW(NULL, (VUFNTLij1_6f7370 *)font, text, x, y, z, sx, sy, width, line_spacing, colour, matrix);
 }
 
 // from lij1 nu2api/nu3d/unk_0070acb0.cpp
@@ -1214,8 +1213,8 @@ struct nugscn_sLij1_6f7440 {
 };
 
 void *FUN_006f73e0(void *scene_in, void *context);
-int NuDisplayListRndrSpecial(struct nuhspecial_sLij1_6f6da0 *, struct numtx_sLij1_6f6da0 *, int, int, int);
-typedef int (*NuDisplayListRndrSpecial_fn)(nuhspecial_sLij1_6f7440 *sp, numtx_sLij1_6f7440 *mtx, int a, int b, int c);
+int NuDisplayListRndrSpecial(struct nuhspecial_sLij1_6f6da0 *, struct numtx_sLij1_6f6da0 *, int, int, int, int, int);
+typedef int (*NuDisplayListRndrSpecial_fn)(nuhspecial_sLij1_6f7440 *sp, numtx_sLij1_6f7440 *mtx, int a, int b, int c, int d, int e);
 
 struct Unk73b110Entry {
     u8 pad00[0xb8];
@@ -1292,10 +1291,10 @@ void FUN_006f7440(Unk710ec0Item *item, Unk710ec0Vis *vis, i32 param3) {
             }
             if (e != 0 && e->handle != -1 && e->handle != 0) {
                 ((NuDisplayListRndrSpecial_fn)NuDisplayListRndrSpecial)((nuhspecial_sLij1_6f7440 *)&h, (numtx_sLij1_6f7440 *)e->handle, 0,
-                                                                        0, 0);
+                                                                        0, 0, 0, 0);
             } else {
                 ((NuDisplayListRndrSpecial_fn)NuDisplayListRndrSpecial)((nuhspecial_sLij1_6f7440 *)&h,
-                                                                        (numtx_sLij1_6f7440 *)((char *)e + 0x40), 0, 0, 0);
+                                                                        (numtx_sLij1_6f7440 *)((char *)e + 0x40), 0, 0, 0, 0, 0);
             }
         }
     }

@@ -61,13 +61,13 @@ extern NUMTX RndrStateScaledTransform;
 extern f32 RndrStateTransformScale;
 
 struct NuRndrStateMtl {
-    u8 pad00[0x30];
-    NuRndrStateMtl *next; // 0x30
-    u8 pad34[0x480];
-    f32 transform_scale; // 0x4b4
-    u8 pad4b8[0x35];
-    u8 material_kind; // 0x4ed
-    u8 pad4ee[0x2];
+    u8 pad00[0x30 - 0x0];
+    NuRndrStateMtl *next;
+    u8 pad34[0x4b4 - 0x34];
+    f32 transform_scale;
+    u8 pad4b8[0x4d0 - 0x4b8];
+    u8 material_kind;
+    u8 pad4d1[0x4f0 - 0x4d1];
 };
 
 void NuRndrStateGetTransform(NUMTX *output, const NuRndrStateMtl *material) {

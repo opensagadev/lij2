@@ -55,7 +55,7 @@ void *FUN_0066d5e0(void **data, VARIPTR *cursor) {
         FUN_005dde30((RelocHdr *)destination, (i32)((u32)destination - (u32)source));
         return destination;
     }
-    cursor->addr = (cursor->addr + 15) & ~15u;
+    cursor->addr = (cursor->addr + 3) & ~15u;
     source = *data;
     memcpy(cursor->void_ptr, source, *(i16 *)((char *)source + 0xa));
     u32 delta = cursor->addr - (u32)source;

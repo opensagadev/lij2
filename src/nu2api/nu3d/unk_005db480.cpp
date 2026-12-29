@@ -529,12 +529,17 @@ void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, co
     }
 }
 
-struct Unk00706b80Set { // stride 0x2d0
-    nuvec_s endpoint0;  // 0x00
+struct Unk00706b80Set {
+    // stride 0x2d0
+    nuvec_s endpoint0;
+    // 0x00
     f32 w0;
-    nuvec_s endpoint1; // 0x10
+    nuvec_s endpoint1;
+    // 0x10
     f32 w1;
-    f32 shadow_radius; // 0x20
+    u8 pad20[0x240 - 0x20];
+    f32 shadow_radius;
+    // 0x20
     u8 unknown_24[0x2d0 - 0x24];
 };
 

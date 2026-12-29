@@ -9,14 +9,13 @@
 #include <string.h>
 
 struct POST_SHADER_PROGRAM {
-    char pad[16];
+    char pad[0xb0];
 };
 
 struct POST_SHADER_PROGRAM_POOL {
-    POST_SHADER_PROGRAM programs[64]; // 0x0
-    u8 pad400[0x700];
-    u8 occupied[8]; // 0xb00
-    i32 cursor;     // 0xb08
+    POST_SHADER_PROGRAM programs[16]; // 0x0
+    u8 occupied[4];                   // 0xb00
+    i32 cursor;                       // 0xb08
     POST_SHADER_PROGRAM *Allocate(void);
 };
 

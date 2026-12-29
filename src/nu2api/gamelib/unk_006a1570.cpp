@@ -28,7 +28,7 @@ struct nulst_s {
     u8 pad1c[0x4];
 };
 
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 extern int nu_current_thread_id;
 
 nulst_s *NuLstCreate(int element_count, int element_size) {
@@ -39,7 +39,7 @@ nulst_s *NuLstCreate(int element_count, int element_size) {
     nulstnode_s *curr;
 
     element_size_total = element_size + sizeof(nulstnode_s);
-    list = (nulst_s *)NuAllocUntracked(element_count * element_size_total + sizeof(nulst_s), ORIGINAL_FILE, 0x74);
+    list = (nulst_s *)NuAllocUntracked(element_count * element_size_total + sizeof(nulst_s));
 
     if (list != 0) {
         list->free = (nulstnode_s *)(list + 1);

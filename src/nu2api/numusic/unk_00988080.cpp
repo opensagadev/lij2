@@ -35,7 +35,7 @@ extern "C" {
 }
 
 extern "C" {
-    extern i32 g_sfxFileCount;
+    extern i32 SfxFileCount;
 }
 
 REVERBDEF *FUN_00988080(i32 index) {
@@ -169,7 +169,7 @@ extern "C" {
 }
 
 extern "C" {
-    extern i32 g_sfxFileCount;
+    extern i32 SfxFileCount;
 }
 
 #define NUSOUND3_TAG_END 1 /* ends the list */
@@ -217,21 +217,19 @@ void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
 #define NUSOUND3_TAG_START_OFFSET 10 /* a double */
 
 static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset, i32 one_shot) {
-    if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
-        NuSound3StopStereoStream(stream);
-        NuSound3Update();
-        NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track, NUSOUND3_TAG_VOLUME, volume, NUSOUND3_TAG_START_OFFSET,
-                           seek_offset, one_shot != 0 ? 12 : NUSOUND3_TAG_NONE, NUSOUND3_TAG_END);
-        NuSound3Update();
-        Music.secondary_stream = (i16)stream;
-        Music.transition_frames = 0;
-    }
+    FUN_006adb90(stream, 1);
+    FUN_006f2ef0();
+    NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track, NUSOUND3_TAG_VOLUME, volume, NUSOUND3_TAG_START_OFFSET,
+                       seek_offset, one_shot != 0 ? 12 : NUSOUND3_TAG_NONE, NUSOUND3_TAG_END);
+    FUN_006f2ef0();
+    Music.secondary_stream = (i16)stream;
+    Music.transition_frames = 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 void MusicPreSeekNow(i32 track) {
-    if (track < 0 || track > g_sfxFileCount - 1) {
+    if (track < 0 || track > SfxFileCount - 1) {
         return;
     }
     Music.queued_track = (i16)track;
@@ -303,8 +301,6 @@ typedef struct sfx_file_info_sLij1 {
     i32 index; // 0x88
     u8 pad8c[0x1c];
 } SFX_FILE_INFOLij1;
-
-extern "C" i32 SfxFileCount;
 
 typedef struct music_playback_sLij1 {
     // size 0x24

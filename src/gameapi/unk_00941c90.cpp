@@ -15,9 +15,6 @@ struct Unk640ff0Obj {
 };
 
 i32 Unk640ff0Obj::Check() {
-    if (this == 0) {
-        return 0;
-    }
     for (i32 i = 0; i < 9; i++) {
         if (i != f8a && b62[i] != i) {
             return 0;

@@ -59,9 +59,10 @@ struct NuMainFilterGen : NuPostFilterGen {
 
     u8 pad0c[0x58 - 0xc];
     i32 active_filter_count; // 0x58
-    u8 pad5c[0x70 - 0x5c];
+    u8 pad5c[0x80];
     f32 program_scale; // 0x70
-    u8 pad74[0x134 - 0x74];
+    u8 pad74[0x54];
+    u8 pad_134[0x5b8];
 };
 
 struct NuMainFilter : NuMainFilterGen {

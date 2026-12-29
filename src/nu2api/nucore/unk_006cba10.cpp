@@ -434,7 +434,7 @@ extern "C" inline int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) 
     return loaded;
 }
 
-int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language);
+int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language, i32 unk);
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end);
 
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
@@ -541,7 +541,7 @@ int NuStringTableLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
         }
     }
     if (is_csv) {
-        return NuStringTableLoadCSV(filepath, buf, buf_end, "LABEL", "ENGLISH");
+        return NuStringTableLoadCSV(filepath, buf, buf_end, "LABEL", "ENGLISH", -1);
     } else {
         return NuStringTableLoadTXT(filepath, buf, buf_end);
     }

@@ -134,22 +134,25 @@ typedef struct debris_chunk_control_sLij1 {
 } DEBRIS_CHUNK_CONTROLLij1;
 
 struct debris_key_sLij1 {
-    u8 pad00[0x40];
-    NUMTXLij1 effect_orientation; // 0x40
-    u8 pad80[0x80];
-    struct debris_particle_chunk_sLij1 *particle_chunks[32]; // 0x100
-    i16 allocated_chunk_count;                               // 0x180
-    i16 effect_index;                                        // 0x182
-    u8 pad184;
-    u8 allocation_locked; // 0x185
-    u8 pad186[0xa];
-    NUVEC position; // 0x190
-    u8 pad19c[0x2c];
-    DEBRISKEYLij1 *previous; // 0x1c8
-    DEBRISKEYLij1 *next;     // 0x1cc
-    u8 pad1d0[0x15a];
-    i16 allocation_index; // 0x32a
-    u8 pad32c[0x14];
+    u8 pad00[0x40 - 0x0];
+    NUMTXLij1 effect_orientation;
+    u8 pad80[0x100 - 0x80];
+    struct debris_particle_chunk_sLij1 *particle_chunks[32];
+    // 0x100
+    i16 allocated_chunk_count;
+    // 0x180
+    i16 effect_index;
+    u8 pad184[0x185 - 0x184];
+    u8 allocation_locked;
+    u8 pad186[0x190 - 0x186];
+    NUVEC position;
+    u8 pad19c[0x1c8 - 0x19c];
+    DEBRISKEYLij1 *previous;
+    // 0x1c8
+    DEBRISKEYLij1 *next;
+    u8 pad1d0[0x33a - 0x1d0];
+    i16 allocation_index;
+    u8 pad33c[0x340 - 0x33c];
 };
 
 struct debris_particle_chunk_sLij1 {

@@ -32,7 +32,8 @@ struct CHARPLATFORM_s {
 
 struct CHARPLATFORMSYS_s {
     u8 pad00[0x4];
-    i32 platform_count;                 // 0x4
+    i32 platform_count; // 0x4
+    u8 pad_platforms[0x2];
     struct CHARPLATFORM_s platforms[1]; // 0x8
 };
 

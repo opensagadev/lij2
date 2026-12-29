@@ -129,7 +129,7 @@ i32 FUN_0091e400(Unklb1x_5f0_c80Part *p) {
                 if (((NuSpecialDrawAt_fn)NuSpecialDrawAt)((nuhspecial_s *)&p->f150, m) != 0) {
                     p->f148 |= 0x600;
                     if ((p->type->flags & 0x1000000000ULL) != 0 && g_unk00ec839c != -1 &&
-                        *(char *)(*(u8 **)((u8 *)WORLD + 0x34c) + 0xe + g_unk00ec839c * 0x14) != 0) {
+                        *(char *)(*(u8 **)((u8 *)WORLD + 0x34c) + 0xc + g_unk00ec839c * 0x14) != 0) {
                         f32 sign = (num & 1) ? 1.0f : -1.0f;
                         NuMtxSetRotationZ(
                             m, (i32)((f32)(i32)((idx << 14) - (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0)) * sign));

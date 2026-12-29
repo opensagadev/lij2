@@ -21,12 +21,14 @@ int NuMemFileRead(int file, void *buf, int size) {
         return NuDatFileRead(file, buf, size);
     }
     file -= 0x400;
-    size = ((NuFileUnkafaff0 *)&memfiles)[file].end - ((NuFileUnkafaff0 *)&memfiles)[file].i8 + 1 < size
-               ? ((NuFileUnkafaff0 *)&memfiles)[file].end - ((NuFileUnkafaff0 *)&memfiles)[file].i8 + 1
-               : size;
-    if (size != 0) {
-        memcpy(buf, (void *)((NuFileUnkafaff0 *)&memfiles)[file].i8, size);
-        ((NuFileUnkafaff0 *)&memfiles)[file].i8 = ((NuFileUnkafaff0 *)&memfiles)[file].i8 + size;
+    int left = ((NuFileUnkafaff0 *)&memfiles)[file].end - ((NuFileUnkafaff0 *)&memfiles)[file].i8;
+    if (left < size) {
+        size = left;
     }
+    if (size <= 0) {
+        return 0;
+    }
+    memcpy(buf, (void *)((NuFileUnkafaff0 *)&memfiles)[file].i8, size);
+    ((NuFileUnkafaff0 *)&memfiles)[file].i8 += size;
     return size;
 }

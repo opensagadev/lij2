@@ -110,7 +110,7 @@ void FUN_006a4160(Unk00701d50Obj *obj) {
         o->Add((i32)obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4, 1, 1);
         o->Add((i32)obj->p78->f12c, n, 0, &obj->count, 4, 1, 0);
         o->Add((i32)obj->f44, obj->f3c << 5, 0x100, &m, 0x40, 1, 0);
-        o->Add((i32)g_unk00fdf980, 0x40, 0, &lij1_var_00869690, 4, 1, 0);
+        o->Add((i32)g_unk00fdf980, 0x0, 0, &lij1_var_00869690, 4, 1, 0);
         ((Unk005868d0Obj *)o)->Fn();
     }
 }

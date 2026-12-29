@@ -256,9 +256,7 @@ void FUN_00691940(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60A
                   void *a7, void *a8) {
     if ((*(u32 *)a1 & 0xffffff00) == 0x414e4900) {
         FUN_006917d0(obj, a1, t1, a2, t2, w, a4, a5, a6, a7, a8);
-        return;
     }
-    lij1_fn_006d46c0();
 }
 
 struct nuvec_s;

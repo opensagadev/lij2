@@ -15,6 +15,10 @@ typedef i32 (*NURDPGETVARFN)(char *name, f32 *value, i32 *found);
 f32 NuPowCached(f32 base, f32 exponent);
 extern "C" void PCDeviceSetGammaRamp(const void *ramp);
 
+extern void *g_unk0103eb94;
+// IDirect3DDevice9::SetGammaRamp, slot 21 of its table
+typedef void(__stdcall *GammaRampFn)(void *device, u32 chain, u32 flags, const void *ramp);
+
 extern "C" void PcSetGammaPower(f32 gamma) {
     u16 ramp[3][256];
     i32 i;
@@ -29,7 +33,7 @@ extern "C" void PcSetGammaPower(f32 gamma) {
         ramp[1][i] = value;
         ramp[2][i] = value;
     }
-    PCDeviceSetGammaRamp(ramp);
+    (*(GammaRampFn **)g_unk0103eb94)[0x54 / 4](g_unk0103eb94, 0, 1, ramp);
 }
 
 extern "C" void PcSetGammaContrast(f32 gamma) {
@@ -48,5 +52,5 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
         ramp[1][i] = value;
         ramp[2][i] = value;
     }
-    PCDeviceSetGammaRamp(ramp);
+    (*(GammaRampFn **)g_unk0103eb94)[0x54 / 4](g_unk0103eb94, 0, 1, ramp);
 }

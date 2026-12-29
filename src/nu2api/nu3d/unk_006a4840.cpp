@@ -27,7 +27,7 @@ struct InstSurfEntry44 {
     void *xc;  // 0xc
     void *x10; // 0x10
     void *x14; // 0x14
-    u8 pad18[0xc];
+    u8 pad18[0x54];
     i32 x24; // 0x24
     u8 pad28[0x44];
     i32 x4; // 0x6c
@@ -38,7 +38,7 @@ extern i32 g_unk00fd64d4;
 extern InstSurfEntry44 *g_unk00fd64d8;
 struct RelHolder;
 i32 FUN_005e8d90(RelHolder *h);
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 
 struct IsgMesh {
     u8 pad00[0x4];
@@ -93,7 +93,7 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     }
 
     InstSurfEntry44 *old = g_unk00fd64d8;
-    g_unk00fd64d8 = (InstSurfEntry44 *)NuAllocUntracked((g_unk00fd64d4 + 1) * sizeof(InstSurfEntry44), ORIGINAL_FILE, 0xbc);
+    g_unk00fd64d8 = (InstSurfEntry44 *)NuAllocUntracked((g_unk00fd64d4 + 1) * sizeof(InstSurfEntry44));
     for (i32 i = 0; i < g_unk00fd64d4; i++) {
         g_unk00fd64d8[i] = old[i];
     }
@@ -112,7 +112,7 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     if (!FUN_00676c80((GeomStrip *)record, count)) {
         return 0;
     }
-    void *items = NuAllocUntracked(count * 12 + 0x10, ORIGINAL_FILE, 0xd3);
+    void *items = NuAllocUntracked(count * 4 + 0x10);
     record->x10 = items;
     record->xc = (char *)items - (i32)items % 16 + 16;
     for (i32 i = 0; i < count; i++) {
@@ -127,7 +127,7 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     }
     if (g_unk00fd64dc < maximum || g_unk00fd64e0 == 0) {
         g_unk00fd64dc = maximum;
-        g_unk00fd64e4 = NuAllocUntracked((maximum + 2) * 64, ORIGINAL_FILE, 0xe0);
+        g_unk00fd64e4 = NuAllocUntracked((maximum + 2) * 64);
         g_unk00fd64e0 = ((i32)g_unk00fd64e4 + 0x7f) & 0xffffff00;
         if (g_unk00fd64e0 == 0) {
             g_unk00fd64dc = -1;
@@ -138,7 +138,7 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
             NuFree(g_unk00fd64f0, ORIGINAL_FILE, 0xed);
         }
         g_unk00fd64e8 = count;
-        g_unk00fd64f0 = NuAllocUntracked(count * 0x50 + 0x80, ORIGINAL_FILE, 0xf1);
+        g_unk00fd64f0 = NuAllocUntracked(count * 0x50 + 0x80);
         (*(i32 *)&g_nuInstSurfGeomUnk00fd64ec) = ((i32)g_unk00fd64f0 + 0x7f) & 0xffffff00;
         if ((*(i32 *)&g_nuInstSurfGeomUnk00fd64ec) == 0) {
             g_unk00fd64e8 = -1;
@@ -157,7 +157,7 @@ i32 FUN_006a4a80(void *key) {
                 g_unk00fd64d4 = 0;
             } else {
                 InstSurfEntry44 *old = g_unk00fd64d8;
-                g_unk00fd64d8 = (InstSurfEntry44 *)NuAllocUntracked((g_unk00fd64d4 - 1) * sizeof(InstSurfEntry44), ORIGINAL_FILE, 0x113);
+                g_unk00fd64d8 = (InstSurfEntry44 *)NuAllocUntracked((g_unk00fd64d4 - 1) * sizeof(InstSurfEntry44));
                 i32 n = 0;
                 for (i32 j = 0; j < g_unk00fd64d4; j++) {
                     if (key != old[j].key) {

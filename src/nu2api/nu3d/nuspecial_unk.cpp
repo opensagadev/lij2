@@ -579,11 +579,17 @@ typedef struct NURAND { // size 0x4
 
 NURAND texanim_rand;
 
-static u32 nta_sig_on = 0;
+extern "C" {
+    u32 nta_sig_on = 0;
+}
 
-static u32 nta_sig_off = 0;
+extern "C" {
+    u32 nta_sig_off = 0;
+}
 
-static u32 nta_sig_old = 0;
+extern "C" {
+    u32 nta_sig_old = 0;
+}
 
 extern int g_texAnmNumVars;
 
@@ -835,19 +841,11 @@ struct PC_TEXTURE_ANIM_ENV {
 };
 
 void NuSpecialSetCollision(nuhspecial_s *sp, int on) {
-    if (sp && sp->scene) {
-        if (sp->special) {
-            if (on) {
-                sp->special->flags |= 0x200;
-            } else {
-                sp->special->flags &= ~0x200;
-            }
-        } else if (sp->display_special) {
-            if (on) {
-                sp->display_special->flags |= 0x200;
-            } else {
-                sp->display_special->flags &= ~0x200;
-            }
+    if (sp && sp->scene && sp->display_special) {
+        if (on) {
+            *(u32 *)((u8 *)sp->display_special + 0xb8) |= 0x200;
+        } else {
+            *(u32 *)((u8 *)sp->display_special + 0xb8) &= ~0x200;
         }
     }
 }

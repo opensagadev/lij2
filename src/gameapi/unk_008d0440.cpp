@@ -58,10 +58,8 @@ extern "C" void GizBuildIt_Finish(struct GIZBUILDIT *buildit);
 extern "C" void GizBuildIt_Finish(GIZBUILDIT *buildit) {
     buildit->build_state = GIZBUILDIT_BUILD_BUILT;
     if ((buildit->state_flags & 2) != 0) {
-        if (buildit->linked_buildit == NULL) {
-            ((FUN_009139b0_fn)FUN_009139b0)(buildit->anim_set, 0);
-        }
-        buildit->availability_flags &= (u16)~2u;
+        ((FUN_009139b0_fn)FUN_009139b0)(buildit->anim_set, 0);
+        *(u16 *)((u8 *)buildit + 0x4e) &= (u16)~1u;
     }
     if (GizBuildIt_FinishFn != NULL) {
         GizBuildIt_FinishFn(buildit);

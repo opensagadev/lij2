@@ -213,9 +213,6 @@ extern NuMusic *the_music_player;
 extern "C" void PCStereoUnknownToken(...);
 
 i32 NuMusic::Initialise(const char *file, char *language_, VARIPTR *cursor, VARIPTR end) {
-    if (the_music_player != NULL) {
-        PCStereoUnknownToken();
-    }
     language = language_;
     the_music_player = this;
     pitch_default = 0x1000;

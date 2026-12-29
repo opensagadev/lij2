@@ -19,6 +19,7 @@ typedef struct RTL_LIGHT {
     u8 pad00[0x68];
     u16 user_id; // 0x68
     u8 pad6a[0x22];
+    u8 pad_8c[0x44];
 } RTL_LIGHT;
 
 struct RtlDirectionEntry;

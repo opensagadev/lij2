@@ -102,7 +102,7 @@ __declspec(noinline) ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocato
 
 ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
     if (data != NULL && owns_memory) {
-        ::operator delete(data);
+        ::operator delete[](data);
         data = NULL;
     }
 }

@@ -25,7 +25,7 @@ typedef struct edanim_param_s {
     u8 pad260[0x98];
 } EDANIM_PARAM;
 
-extern EDANIM_PARAM g_unk010841d4[64];
+extern EDANIM_PARAM g_unk010841b4[64];
 extern i32 edanim_nearest_param_id;
 
 typedef struct debris_info_s {
@@ -90,14 +90,14 @@ struct DebEffectView {
 };
 
 void edanimSoundCreate(NUVEC *position) {
-    i32 index = g_unk010841d4[edanim_nearest_param_id].sound_count;
+    i32 index = g_unk010841b4[edanim_nearest_param_id].sound_count;
     if (index != 8 && edanim_sound_type != -1) {
         edanimSoundPlace(index, position);
-        g_unk010841d4[edanim_nearest_param_id].sound_ids[index] = edanim_sound_type;
-        g_unk010841d4[edanim_nearest_param_id].sound_flags[index] = 1;
-        strcpy(g_unk010841d4[edanim_nearest_param_id].sound_names[index], NULL);
-        g_unk010841d4[edanim_nearest_param_id].sound_values[index] = 50.0f;
-        ++g_unk010841d4[edanim_nearest_param_id].sound_count;
+        g_unk010841b4[edanim_nearest_param_id].sound_ids[index] = edanim_sound_type;
+        g_unk010841b4[edanim_nearest_param_id].sound_flags[index] = 1;
+        strcpy(g_unk010841b4[edanim_nearest_param_id].sound_names[index], NULL);
+        g_unk010841b4[edanim_nearest_param_id].sound_values[index] = 50.0f;
+        ++g_unk010841b4[edanim_nearest_param_id].sound_count;
     }
 }
 

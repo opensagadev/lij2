@@ -207,13 +207,10 @@ struct MenuIdxA {
     u8 pad02[0xde];
 };
 
-struct MenuIdB {
-    i32 id; // 0x0
-    u8 pad04[0x18];
-};
-
 extern MenuIdxA g_unk010902bc[];
-extern MenuIdB lij1_var_0096f9c0[];
+extern MENUFNINFO MenuInfo[];
+
+extern u8 g_unk0109a827;
 
 i32 MenuAutosaveBusyCheck(void) {
     i32 i = g_unk00ed45fc;
@@ -222,14 +219,14 @@ i32 MenuAutosaveBusyCheck(void) {
     }
     if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
         if (!(memcard_saveresult_delay > 0.0f) && !(memcard_autosavepostdelay > 0.0f)) {
-            if (MenuValidated == 0) {
-                return 0;
+            if (g_unk0109a827 != 0) {
+                return 1;
             }
-            i32 id = lij1_var_0096f9c0[g_unk010902bc[i].menu].id;
+            i32 id = MenuInfo[g_unk010902bc[i].menu].id;
             if (id < 1000) {
                 return 0;
             }
-            if (id >= 1031) {
+            if (id >= 0x408) {
                 return 0;
             }
         }
@@ -323,6 +320,7 @@ struct MenuFlagsView2 {
 };
 
 struct Unk6befa0 {
+    u8 pad_f24[0x4];
     i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
     void Fill();
     void Apply();

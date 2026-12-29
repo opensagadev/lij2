@@ -17,7 +17,7 @@ typedef struct nualloc_arena_s NUALLOC_ARENA;
 extern NUALLOC_ARENA *memexternal;
 extern void *NuAllocManager;
 extern void *NuAllocPeakEnd0;
-void *NuAllocManagerAllocateAligned(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment);
+void *NuAllocManagerAllocateAligned(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment, i32 unk);
 typedef struct nualloc_pool_s NUALLOC_POOL;
 extern u32 NuAllocTrackedBytes;
 extern NUALLOC_POOL *NuAllocPool;
@@ -53,7 +53,7 @@ void *NuAllocUntracked(u32 size) {
     }
     pool = NuAllocPool;
     if (pool != NULL) {
-        u32 aligned_size = (size + 15) & 0xfffffff0U;
+        u32 aligned_size = (size + 30) & 0xfffffff0U;
         if ((i32)aligned_size < (i32)pool->remaining) {
             user_data = (void *)pool->cursor;
             pool->cursor += aligned_size;
@@ -64,7 +64,7 @@ void *NuAllocUntracked(u32 size) {
     }
     NuAllocTrackedBytes += size;
     if (NuAllocManager != NULL) {
-        user_data = NuAllocManagerAllocateAligned(NuAllocManager, size, 4);
+        user_data = NuAllocManagerAllocateAligned(NuAllocManager, size, 16, 0);
     } else {
         user_data = malloc(size);
     }

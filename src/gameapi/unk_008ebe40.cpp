@@ -18,7 +18,7 @@ void DrawSuperStoryTime(f32 y, f32 timer, f32 target, i32 target_above, i32 show
     } else {
         green = 191;
     }
-    Text3DEx(text, 0.0f, y, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, green, 0, 128);
+    Text3DEx(text, 0.0f, y, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, green, 0, 0);
     if (target > 0.0f) {
         f32 offset;
         Text_MakeTime(target, show_hours, 1, 1, text);

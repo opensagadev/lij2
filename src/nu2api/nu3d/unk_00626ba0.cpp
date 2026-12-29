@@ -103,14 +103,16 @@ class NuFmvStreamPCBink : public NuFmvStream {
     u8 b31;               // 0x31
     u8 b32;               // 0x32
     u8 pad33;
-    BINKTEXTURESET_s textures; // 0x34
-    u32 u10c;                  // 0x10c
-    u32 u110;                  // 0x110
-    u32 u114;                  // 0x114
-    NuTex tex[3];              // 0x118, Y/cR/cB planes
-    u32 u298;                  // 0x298
-    NuTex sm1;                 // 0x29c, shader model 1 path
-    u8 b31c;                   // 0x31c
+    u8 pad_textures[0x320];
+    BINKTEXTURESET_s textures;
+    u32 u10c; // 0x10c
+    u32 u110; // 0x110
+    u32 u114;
+    NuTex tex[3]; // 0x118, Y/cR/cB planes
+    u8 pad_u298[0x23c];
+    u32 u298;  // 0x298
+    NuTex sm1; // 0x29c, shader model 1 path
+    u8 b31c;   // 0x31c
     u8 pad31d[0x320 - 0x31d];
 };
 

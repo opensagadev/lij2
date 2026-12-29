@@ -404,7 +404,7 @@ extern i32 ddmaxjoints;
 void FUN_00644540(void) {
     PC_TEXTURE_ANIM_LIST *list;
     for (list = g_unk00fd656c; list != NULL; list = list->next) {
-        FUN_006442f0((TEXTURE_ANIMATION *)list->first);
+        FUN_006442f0((TEXTURE_ANIMATION *)list);
     }
 }
 

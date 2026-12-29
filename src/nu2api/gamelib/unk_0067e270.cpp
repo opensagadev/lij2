@@ -1112,50 +1112,76 @@ typedef struct nufpar_sLij1 {
 } NUFPARLij1;
 
 typedef struct SOCK_sLij1 {
-    NUGSPLINELij1 *cam; // 0x0
-    NUGSPLINELij1 *a;   // 0x4
-    NUGSPLINELij1 *b;   // 0x8
-    NUGSPLINELij1 *c;   // 0xc
-    NUGSPLINELij1 *d;   // 0x10
-    NUGSPLINELij1 *mid; // 0x14
-    u8 pad18[0x18];
-    u16 length; // 0x30
-    u8 valid;   // 0x32
+    NUGSPLINELij1 *cam;
+    // 0x0
+    NUGSPLINELij1 *a;
+    // 0x4
+    NUGSPLINELij1 *b;
+    // 0x8
+    NUGSPLINELij1 *c;
+    // 0xc
+    NUGSPLINELij1 *d;
+    // 0x10
+    NUGSPLINELij1 *mid;
+    u8 pad18[0x30 - 0x18];
+    u16 length;
+    // 0x30
+    u8 valid;
+
+    // 0x32
 
     union {
         u8 looped;
         u8 looping; // 0x33
     };
 
-    SOCKSEGMENTLij1 *segments;  // 0x34
-    SOCKROTLij1 *cam_rotations; // 0x38
-    SOCKROTLij1 *mid_rotations; // 0x3c
-    NUVEC min;                  // 0x40
-    NUVEC max;                  // 0x4c
-    u8 pad58[0x10];
-    u16 flags; // 0x68
-    u8 pad6a[0x92];
+    SOCKSEGMENTLij1 *segments;
+    // 0x34
+    SOCKROTLij1 *cam_rotations;
+    // 0x38
+    SOCKROTLij1 *mid_rotations;
+    // 0x3c
+    NUVEC min;
+    // 0x40
+    NUVEC max;
+    u8 pad58[0x68 - 0x58];
+    u16 flags;
+    u8 pad6a[0xfc - 0x6a];
 
     struct {
         u8 value;
         i8 edge;
-    } blend_entries[4]; // 0xfc
+    } blend_entries[4];
 
-    i32 blend_count;              // 0x104
-    f32 f108;                     // 0x108
-    f32 f10c;                     // 0x10c
-    f32 f110;                     // 0x110
-    f32 f114;                     // 0x114
-    f32 f118;                     // 0x118
-    f32 f11c;                     // 0x11c
-    f32 camera_tilt_angle_change; // 0x120
-    f32 camera_tilt_angle_rate;   // 0x124
-    f32 f128;                     // 0x128
-    i32 f12c;                     // 0x12c
-    f32 f130;                     // 0x130
-    u8 pad134[0x4];
-    i32 f138; // 0x138
-    u8 pad13c[0x6c];
+    u8 pad104[0x128 - 0x104];
+    // 0xfc
+
+    i32 blend_count;
+    // 0x104
+    f32 f108;
+    // 0x108
+    f32 f10c;
+    // 0x10c
+    f32 f110;
+    // 0x110
+    f32 f114;
+    // 0x114
+    f32 f118;
+    // 0x118
+    f32 f11c;
+    // 0x11c
+    f32 camera_tilt_angle_change;
+    // 0x120
+    f32 camera_tilt_angle_rate;
+    // 0x124
+    f32 f128;
+    // 0x128
+    i32 f12c;
+    // 0x12c
+    f32 f130;
+    u8 pad158[0x15c - 0x158];
+    i32 f138;
+    u8 pad160[0x1a8 - 0x160];
 } SOCKLij1;
 
 typedef struct SOCKSYS_sLij1 {
@@ -2018,13 +2044,13 @@ void SockRotationMatrix(SOCKSYS *system, SOCKPOSITION *position, NUMTX *out, i32
 #define SOCK_FLAG_TURN_OFF 0x100
 
 void SockOn(SOCKSYS *sys, i32 index) {
-    if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) != 0) {
+    if (sys != NULL && (u32)index <= 127 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) != 0) {
         sys->socks[index].flags &= ~SOCK_FLAG_TURN_OFF;
     }
 }
 
 void SockOff(SOCKSYS *sys, i32 index) {
-    if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) == 0) {
+    if (sys != NULL && (u32)index <= 127 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) == 0) {
         sys->socks[index].flags |= SOCK_FLAG_TURN_OFF;
     }
 }

@@ -9,14 +9,13 @@
 #include <string.h>
 
 struct Unk006ce8b0Item {
-    char pad[0x90];
+    char pad[0xb0];
 };
 
 struct Unk006ce8b0Pool {
     Unk006ce8b0Item items[16]; // 0x0
-    u8 pad900[0x200];
-    u8 occupied[4]; // 0xb00
-    int cursor;     // 0xb04
+    u8 occupied[4];            // 0xb00
+    int cursor;                // 0xb04
     void Free(Unk006ce8b0Item *p);
 };
 

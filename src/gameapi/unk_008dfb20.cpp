@@ -61,11 +61,9 @@ struct MixerSpecialIndy {
 };
 
 static __declspec(noinline) f32 FUN_008dff20(f32 a, f32 b) {
+    const f32 zero = 0.0f;
     f32 product = a * b;
-    if (product == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
+    return (f32)(product == zero ? zero : a / b);
 }
 
 // The arc tangent.
@@ -823,7 +821,7 @@ GizmoMixer *GizmoMixerManager::FUN_008e1050(nuvec_s *position, i32 usable, f32 *
                 continue;
             }
             if (walk_up) {
-                current = NuVecDistSqr(position, &gizmo->position, NULL) - 0.0634;
+                current = NuVecDistSqr(position, &gizmo->position, NULL) - 0.06340324133634567;
                 current = FUN_008dff00(current);
             } else {
                 current = NuVecDistSqr(position, &gizmo->position, NULL);
@@ -925,7 +923,7 @@ i32 GizmoMixerManager::FUN_008e2240(HintIndy *hint) {
                         if (unk != NULL && (unk[0x18] & 0x80) != 0) {
                             nuvec_s place;
                             gizmo->FUN_008e0520(&place);
-                            if (NuVecDistSqr(&OBJ(object)->centre, &place, NULL) < 0.16f) {
+                            if (NuVecDistSqr(&OBJ(object)->centre, &place, NULL) < 0.16000001f) {
                                 return 1;
                             }
                         }
@@ -1009,7 +1007,7 @@ struct GizmoTypeIndy { // size 0x8c
 extern GizmoTypeIndy g_unk00ec77f0; // the defaults
 void FUN_008e0790(void);
 
-void FUN_008e2e50(i32 unk, GizmoTypeIndy *info, i32 type) {
+void FUN_008e2e50(i32 type, GizmoTypeIndy *info, i32 unk) {
     *info = g_unk00ec77f0;
     info->name = "Mixer";
     info->short_name = "mxr";
@@ -1058,11 +1056,13 @@ void GizmoMixerManager::FUN_008e33f0(GameObject_s *object_) {
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *low, nuvec_s *high);
 
 struct FrameIndy {
-    u8 pad00[4];
-    MixerSpecialIndy *special; // 0x04
-    u8 pad08[4];
-    numtx_s from; // 0x0c
-    numtx_s to;   // 0x4c
+    u8 pad00[0x4 - 0x0];
+    MixerSpecialIndy *special;
+    u8 pad08[0xc - 0x8];
+    numtx_s from;
+    u8 pad4c[0x58 - 0x4c];
+    // 0x0c
+    numtx_s to; // 0x4c
 };
 
 struct FrameListIndy {
@@ -1114,6 +1114,7 @@ void CarriedIndy::FUN_008dfcd0(i32 unk) {
 }
 
 struct nuquat_s {
+    u8 pad_x[0x1];
     f32 x;
     f32 y;
     f32 z;
@@ -1166,7 +1167,9 @@ void GizmoMixerManager::FUN_008e2330(CarriedIndy *carried, i32 unk) {
         matrix.m31 = (to.y - from.y) * part + from.y;
         matrix.m32 = (to.z - from.z) * part + from.z;
         f32 length = NuVecDist((nuvec_s *)&matrix.m30, &from, &delta);
-        NuLgtLaser(0, 0.0001f, 0.02f, 0.001f, &from, &delta, ((i32)(qrand() * 0.001953125) << 24) | 0xf0, 0.2f, length);
+        // The game shifts by 36, which the processor takes as 4; 24 was surely meant.
+        i32 shift = 36;
+        NuLgtLaser(0, 0.0001f, 0.02f, 0.001f, &from, &delta, ((i32)(qrand() * 0.001953125) << shift) | 0xf0, 0.2f, length);
     }
     NuSpecialDrawAt((nuhspecial_s *)((u8 *)frame->special->kind + 0x24), &matrix, 0);
 }
@@ -2108,7 +2111,7 @@ i32 GizmoMixer::FUN_008e4660(i32 version, i32 unk) {
     SetYaw(EdFileReadShort());
     i32 length = EdFileReadUnsignedChar();
     if (length != 0) {
-        char name[0x40];
+        char name[0x80];
         memset(name, 0, sizeof(name));
         EdFileRead(name, length);
         potion = ((GizmoMixerManager *)this)->FUN_008e0e70(name);

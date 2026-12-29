@@ -469,6 +469,7 @@ typedef struct NUPORTALLij1 {
 } NUPORTALLij1;
 
 typedef struct NUGSCN_sLij1 {
+    u8 pad_pad00[0xc];
     u8 pad00[0x6c];
     i32 max_portals;                // 0x6c
     struct NUPORTALLij1 *portals;   // 0x70
@@ -785,29 +786,29 @@ struct nuvec_s;
 
 i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,
                            NUVEC *second_maximum) {
-    if (second_maximum->x <= first_minimum->x || second_maximum->y <= first_minimum->y || second_minimum->x >= first_maximum->x ||
-        second_minimum->y >= first_maximum->y) {
+    if (first_maximum->x <= second_minimum->x || first_maximum->y <= second_minimum->y || first_minimum->x >= second_maximum->x ||
+        first_minimum->y >= second_maximum->y) {
         return 0;
     }
-    if (second_minimum->x > first_minimum->x) {
-        minimum->x = second_minimum->x;
-    } else {
+    if (first_minimum->x > second_minimum->x) {
         minimum->x = first_minimum->x;
-    }
-    if (second_minimum->y > first_minimum->y) {
-        minimum->y = second_minimum->y;
     } else {
+        minimum->x = second_minimum->x;
+    }
+    if (first_minimum->y > second_minimum->y) {
         minimum->y = first_minimum->y;
-    }
-    if (second_maximum->x < first_maximum->x) {
-        maximum->x = second_maximum->x;
     } else {
+        minimum->y = second_minimum->y;
+    }
+    if (first_maximum->x < second_maximum->x) {
         maximum->x = first_maximum->x;
-    }
-    if (second_maximum->y < first_maximum->y) {
-        maximum->y = second_maximum->y;
     } else {
+        maximum->x = second_maximum->x;
+    }
+    if (first_maximum->y < second_maximum->y) {
         maximum->y = first_maximum->y;
+    } else {
+        maximum->y = second_maximum->y;
     }
     return 1;
 }

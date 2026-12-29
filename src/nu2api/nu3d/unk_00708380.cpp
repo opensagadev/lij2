@@ -43,5 +43,5 @@ void NuHGobjEval(NUHGOBJ_EVAL *, i32, void *, numtx_s *);
 i32 NuHGobjRndr(NUHGOBJ_EVAL *object, NUMTX *matrix, i32 count, i16 *layers) {
     __declspec(align(16)) NUMTX matrices[256];
     NuHGobjEval(object, 0, NULL, matrices);
-    return ((NuHGobjRndrMtxDwa_fn)NuHGobjRndrMtxDwa)(object, matrix, count, layers, matrices, NULL, 0);
+    return NuHGobjRndrMtxDwa(object, matrix, count, layers, matrices, NULL, 0, 0, 0);
 }

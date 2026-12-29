@@ -2,7 +2,7 @@
 
 #include "../../nu2api/nucore/common.h"
 #include <xmmintrin.h>
-extern "C" void *NuAllocManagerAllocateAligned(void *heap, u32 size, u32 alignment);
+extern "C" void *NuAllocManagerAllocateAligned(void *heap, u32 size, u32 alignment, i32 unk);
 
 class NuFmvBuffer {
   public:
@@ -20,7 +20,7 @@ struct Unk58b050Varip {
     char *ptr;
 };
 
-extern "C++" void *NuHeapCreate(Unk58b050Varip *buffer, void *buffer_end, u32 size);
+extern "C++" void *NuHeapCreate(Unk58b050Varip *buffer, void *buffer_end, u32 size, const char *name);
 
 struct Unk58b050 {
     u8 pad00[0x8];
@@ -39,12 +39,12 @@ bool Unk58b050::Init(Unk58b050Varip *buf, char *end, i32 unused) {
     v.ptr = start;
     size = sz;
     char *e = v.ptr + sz;
-    heap = NuHeapCreate(&v, e, sz);
+    heap = NuHeapCreate(&v, e, sz, "fmv_stream");
     return true;
 }
 
 void *NuFmvBuffer::Alloc(i32 size, i32 align) {
-    void *ptr = NuAllocManagerAllocateAligned(heap, size, align);
+    void *ptr = NuAllocManagerAllocateAligned(heap, size, align, 0);
     count++;
     return ptr;
 }

@@ -218,6 +218,7 @@ struct nusound_filename_info_s {
     u8 pad47[0x40];
     i32 index; // 0x87
     u8 pad8b[0xd];
+    u8 pad_9c[0xc];
 };
 
 void NuMusic::BuildSoundTable(VARIPTR *cursor, VARIPTR end) {

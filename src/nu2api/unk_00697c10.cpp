@@ -14,7 +14,7 @@
 #include <float.h>
 f32 NuExp10(f32);
 f32 NuLog10(f32);
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 extern f32 *NuLog10Table;
 extern int NuLog10FirstTime;
 
@@ -25,7 +25,7 @@ f32 NuLog10(f32 value) {
     f32 fraction;
     i32 index;
     if (NuLog10FirstTime) {
-        NuLog10Table = static_cast<f32 *>(NuAllocUntracked(36000, "c:\\projects\\indy_branch\\nu2api\\numath\\nutrig_gen.cpp", 810));
+        NuLog10Table = static_cast<f32 *>(NuAllocUntracked(36000));
         if (NuLog10Table == 0) {
             return 0.0f;
         }
@@ -70,7 +70,7 @@ f32 NuExp10(f32 value) {
     i32 exponent;
     i32 index;
     if (NuExp10FirstTime) {
-        NuExp10Table = static_cast<f32 *>(NuAllocUntracked(40000, "c:\\projects\\indy_branch\\nu2api\\numath\\nutrig_gen.cpp", 871));
+        NuExp10Table = static_cast<f32 *>(NuAllocUntracked(40000));
         if (NuExp10Table == 0) {
             return 0.0f;
         }

@@ -6,7 +6,7 @@
 #include <string.h>
 #include <windows.h>
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nucore\\pc\\nufile_pc.cpp"
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 extern "C" void NuFree(void *ptr, const char *file, int line);
 extern i32 nusysdir_count;
 extern char *nusysdir_names[16];
@@ -32,7 +32,7 @@ i32 NuSysDirOpen(char *path) {
         strcat(buf, "\\");
     }
     strcat(buf, "*.*");
-    nusysdir_names[i] = (char *)NuAllocUntracked(strlen(buf) + 4, ORIGINAL_FILE, 0x22a);
+    nusysdir_names[i] = (char *)NuAllocUntracked(strlen(buf) + 4);
     strcpy(nusysdir_names[i], buf);
     nusysdir_count++;
     nusysdir_handles[i] = FindFirstFileA(nusysdir_names[i], &nusysdir_finddata[i]);
