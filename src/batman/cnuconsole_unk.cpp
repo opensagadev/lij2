@@ -21,7 +21,7 @@ u8 PCDeviceStateCacheEnabled = 1;
 static char g_error_msg[0x800] = {0};
 static char PCNativeDebugFormatBuffer[0x800] = {0};
 i32 PCDeviceLastResult = 0;
-PC_DEVICE_STATE_CACHE g_unk00fda2f0;
+PC_DEVICE_STATE_CACHE g_unk00fda2d0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

@@ -9917,3 +9917,47 @@ __declspec(align(16)) struct BugPitDrawMtx;
 f32 FUN_00980f40(BioSpline *s, AIVec *p, i32 a);
 
 i32 FUN_00978270(AISYS_s *sys, char *name);
+
+extern "C" {
+    i32 EdFileReadInt(void);
+    char EdFileReadChar(void);
+    u8 EdFileReadUnsignedChar(void);
+    i16 EdFileReadShort(void);
+    f32 EdFileReadFloat(void);
+    void EdFileRead(void *buffer, i32 length);
+    void EdFileMovePointer(i32 length);
+}
+
+unsigned int FUN_006af1a0(const char *s);
+
+extern "C" {
+    void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+}
+
+NULISTLNK *FUN_009808a0(char *self, const char *name, int unused) {
+    NULISTLNK *result = 0;
+    if (self != 0) {
+        result = (NULISTLNK *)unused;
+        if (result == 0) {
+            if (name != 0) {
+                unsigned int hash = FUN_006af1a0(name);
+                NULISTLNK *n = NuListGetHead((NULISTHDR *)(self + 0x10));
+                while (n != 0) {
+                    if (hash == *(unsigned int *)((char *)n + 0x28)) {
+                        return n;
+                    }
+                    n = NuListGetNext((NULISTHDR *)(self + 0x10), n);
+                }
+            }
+            NULISTLNK *node = NuListGetHead((NULISTHDR *)(self + 8));
+            if (node != 0) {
+                NuListRemove((NULISTHDR *)(self + 8), node);
+                NuListAppend((NULISTHDR *)(self + 0x10), node);
+                NuStrNCpy((char *)node + 8, name, 0x20);
+                *(unsigned int *)((char *)node + 0x28) = FUN_006af1a0(name);
+            }
+            return node;
+        }
+    }
+    return result;
+}

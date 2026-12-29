@@ -1484,32 +1484,6 @@ struct Unk_0079bc90_List {
     void InsertAfter(Unk_0079bc90_Link *entry, Unk_0079bc90_Link *position);
 };
 
-// saga: CSList<T>::InsertAfter
-void Unk_0079bc90_List::InsertAfter(Unk_0079bc90_Link *entry, Unk_0079bc90_Link *position) {
-    if (position != NULL) {
-        entry->previous = position;
-        entry->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = entry;
-        } else {
-            last = entry;
-        }
-        position->next = entry;
-        count++;
-    } else {
-        entry->next = NULL;
-        entry->previous = last;
-        if (last != NULL) {
-            last->next = entry;
-        }
-        last = entry;
-        if (first == NULL) {
-            first = entry;
-        }
-        count++;
-    }
-}
-
 struct Unk_0079bcf0_Link {
     Unk_0079bcf0_Link *next;     // 0x0
     Unk_0079bcf0_Link *previous; // 0x4

@@ -288,19 +288,6 @@ void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, NUVEC *position, i32 cou
 
 i32 CreateScaledEffect(i32 effect_index, f32 requested_scale);
 
-// from saga legoapi/render/fx/parts.cpp
-void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position, NUVEC *orientation, NUVEC *momentum, i32 count, f32 scale) {
-    i32 scaled = CreateScaledEffect(effect, scale);
-    if (scaled != -1) {
-        AddFiniteShotDebrisEffect2(key, scaled, position, orientation, momentum, count);
-    }
-}
+void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position, NUVEC *orientation, NUVEC *momentum, i32 count, f32 scale);
 
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc gameapi/gameliball.cpp
-void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position, i32 count, void *user_data) {
-    AddFiniteShotDebrisEffect2(handle, effect, position, NULL, NULL, count);
-    if (*handle != -1) {
-        debkeydata[*handle].user_data = user_data;
-    }
-}
+void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position, i32 count, void *user_data);

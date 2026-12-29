@@ -617,3 +617,93 @@ void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
         NuQFntMode = g_unk00f3c888[--g_unk00fd6554];
     }
 }
+
+struct numtl_s;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+struct OccluderSet { // size 0xa0
+    OccluderSet();
+    ~OccluderSet();
+    static struct numtl_s *ms_pZOnlyMtl3D;
+    static struct numtl_s *ms_pZOnlyMtl2D;
+    static struct numtl_s *ms_pAlphaMtl2D;
+    void Init(u32, VARIPTR *, VARIPTR);
+    struct PC_OCCLUDER_RECORD *occluders; // 0x00
+    u32 *indices;                         // 0x04
+    u32 capacity;                         // 0x08
+    u32 count;                            // 0x0c
+    u8 unknown_10[4];                     // 0x10
+    bool queries_prepared;                // 0x14
+    u8 unknown_15[11];                    // 0x15
+    NUMTX projection_matrix;              // 0x20
+    NUMTX query_matrix;                   // 0x60
+    bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTX *);
+    void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
+    void RenderOccluders(bool) const;
+    void OnCameraSet();
+    bool IsOccludedSphere(const NUVEC *, f32);
+    void PrepareForQueries(const NUMTX *, const NUMTX *);
+    static i32 SortByDepth(const void *, const void *);
+    u32 GetCount();
+    u32 GetCapacity();
+    bool QueriesPrepared();
+    void Clear();
+};
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+struct OcclusionManager { // size 0x170
+    OcclusionManager();
+    ~OcclusionManager();
+    void Init(u32, VARIPTR *, VARIPTR);
+    bool initialized;              // 0x000
+    bool enabled;                  // 0x001
+    u8 unknown_02[14];             // 0x002
+    OccluderSet sets[2];           // 0x010
+    OccluderSet *building_set;     // 0x150
+    OccluderSet *current_set;      // 0x154
+    f32 occluder_dot_threshold;    // 0x158
+    f32 occluder_screen_threshold; // 0x15c
+    u32 occluded_count;            // 0x160
+    u32 query_count;               // 0x164
+    u8 unknown_168[8];             // 0x168
+    bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTX *);
+    bool IsOccludedSphere(const NUVEC *, f32);
+    void EndFrame();
+    void BeginFrame();
+    void OnCameraSet();
+    void RenderZPass() const;
+    void RenderStats() const;
+    void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
+    void AddOccluder(const NUVEC *, f32);
+    void AddOccluder(const NUVEC *, const NUVEC *, const NUMTX *);
+    bool IsInitialized();
+    bool IsActive();
+    void SetOccluderDotThreshold(f32 threshold);
+    void SetOccluderScreenThreshold(f32 threshold);
+    OccluderSet *GetCurrentSet();
+    void SetEnabled(bool value);
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+void OcclusionManager::Init(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
+    if (capacity != 0) {
+        sets[0].Init(capacity, buffer, buffer_end);
+        sets[1].Init(capacity, buffer, buffer_end);
+        occluder_dot_threshold = 0.3f;
+        building_set = &sets[0];
+        current_set = &sets[1];
+        occluder_screen_threshold = -1.0f;
+        initialized = true;
+        enabled = true;
+    }
+}
+
+extern "C" void NuOcclusionManagerInit(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
+    g_OcclusionManager.Init(capacity, buffer, buffer_end);
+}
+
+void NuQFntPrintV(VUFNT *font, const char *fmt, va_list args) {
+    char buf[0x400];
+    vsprintf(buf, fmt, args);
+    NuQFntPrintU(font, buf);
+}

@@ -1157,3 +1157,11 @@ extern i32 followon_line;
 extern i32 TextPrintMode;
 
 extern i32 g_unk00ad7470;
+
+extern int NuStrLenU(u8 *str);
+
+int TextTrueCharLength(void *src) {
+    u8 buf[0x200];
+    TextDecode((char *)src, buf);
+    return NuStrLenU(buf);
+}

@@ -1106,7 +1106,7 @@ static __forceinline CutCleanupScene_s *CutSceneRelocate(CutCleanupScene_s *sour
     if (delta != 0) {
         source->string_delta = delta;
         source->relocation_delta = delta;
-        NuMemCpy(relocated, source, source->loaded_size);
+        memcpy(relocated, source, source->loaded_size);
         NuGCutSceneFixPtrs((CutSceneFixView *)relocated, delta, 1);
     }
     *cursor += relocated->loaded_size;

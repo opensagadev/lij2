@@ -162,3 +162,15 @@ int FUN_00938420(void *unused, Unk663e30Obj *o) {
     }
     return 0;
 }
+
+Unk663db0Entry *FUN_00938250(void *key) {
+    i32 i;
+    if (key != 0) {
+        for (i = 0; i < 4; i++) {
+            if (lbl_01061c28[i].key == key) {
+                return &lbl_01061c28[i];
+            }
+        }
+    }
+    return 0;
+}

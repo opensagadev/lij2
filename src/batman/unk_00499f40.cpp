@@ -68,7 +68,7 @@ static i32 IsSpecialRouteCharacterSkipped(char *name) {
     return 0;
 }
 
-static i32 GameAIActionParseSpeed(char *str, u8 *out) {
+i32 GameAIActionParseSpeed(char *str, u8 *out) {
     if (!NuStrICmp(str, "RUN")) {
         *out = 0;
         return 1;
@@ -85,7 +85,7 @@ static i32 GameAIActionParseSpeed(char *str, u8 *out) {
 }
 
 struct nuvec_s;
-static i32 GameAIActionParseSpeed(char *, u8 *);
+i32 GameAIActionParseSpeed(char *, u8 *);
 
 extern char *g_unk00e0144c[4];
 typedef i16 (*GlobalTypeFn_0045c1d0)(i16 id);

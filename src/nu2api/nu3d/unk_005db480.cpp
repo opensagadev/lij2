@@ -516,3 +516,35 @@ typedef struct numtl_s NUMTL;
 
 // Below the constructor so that it is inlined into the dynamic initialiser.
 extern OcclusionManager g_OcclusionManager;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, const NUVEC *d) {
+    if (count < capacity) {
+        queries_prepared = false;
+        OccluderVertexSet(&occluders[count].vertices[0], a->x, a->y, a->z, 1.0f);
+        OccluderVertexSet(&occluders[count].vertices[1], b->x, b->y, b->z, 1.0f);
+        OccluderVertexSet(&occluders[count].vertices[2], c->x, c->y, c->z, 1.0f);
+        OccluderVertexSet(&occluders[count].vertices[3], d->x, d->y, d->z, 1.0f);
+        ++count;
+    }
+}
+
+struct Unk00706b80Set { // stride 0x2d0
+    nuvec_s endpoint0;  // 0x00
+    f32 w0;
+    nuvec_s endpoint1; // 0x10
+    f32 w1;
+    f32 shadow_radius; // 0x20
+    u8 unknown_24[0x2d0 - 0x24];
+};
+
+class Unk00706b80Light {
+  public:
+    u8 unknown_0000[0x3e0];
+    Unk00706b80Set sets[1]; // 0x3e0
+    i32 TestSphere(const nuvec_s *center, f32 radius, i32 set);
+};
+
+i32 Unk00706b80Light::TestSphere(const nuvec_s *center, f32 radius, i32 set) {
+    return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center, sets[set].shadow_radius, radius);
+}

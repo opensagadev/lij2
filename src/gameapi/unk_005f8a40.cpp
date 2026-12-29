@@ -1,6 +1,7 @@
 // from lb1 gameapi/unk_005f8a40.cpp
 
 #include "../nu2api/nucore/numem.h"
+#include <string.h>
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
@@ -58,11 +59,11 @@ void CopyTables_00889bb0(u8 **cursor) {
     u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
     *cursor = p;
     g_unk0105d360 = p;
-    NuMemCpy(p, SurfaceTypes, 0x380);
+    memcpy(p, SurfaceTypes, 0x380);
     p = (u8 *)(((u32)*cursor + 0x383) & ~3);
     *cursor = p;
     g_unk0105d364 = p;
-    NuMemCpy(p, LayerTypes, 0x1dc);
+    memcpy(p, LayerTypes, 0x1dc);
     *cursor += 0x1dc;
 }
 

@@ -703,3 +703,17 @@ i32 CurrentAnim(ANIMPACKET_s *packet) {
     }
     return packet->animation_index;
 }
+
+u32 ActionInfoFlags(i32 action) {
+    if (APIActionInfo != 0 && action >= 0 && action < apicharsys->model_id_capacity) {
+        return APIActionInfo[action].flags;
+    }
+    return 0;
+}
+
+const char *ActionInfoName(i32 action) {
+    if (APIActionInfo != 0 && action >= 0 && action < apicharsys->model_id_capacity) {
+        return APIActionInfo[action].name;
+    }
+    return "?";
+}

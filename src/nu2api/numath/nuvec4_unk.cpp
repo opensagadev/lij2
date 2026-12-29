@@ -724,3 +724,7 @@ f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
     f32 squared = x * x + y * y + z * z;
     return NuFsqrt(squared);
 }
+
+NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
+    return (NUMTX *)D3DXMatrixMultiply((D3DXMATRIX *)dst, (D3DXMATRIX *)a, (D3DXMATRIX *)b);
+}

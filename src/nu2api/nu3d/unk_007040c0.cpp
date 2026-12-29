@@ -766,10 +766,6 @@ class Unk00706b80Light {
     i32 TestSphere(const nuvec_s *center, f32 radius, i32 set);
 };
 
-i32 Unk00706b80Light::TestSphere(const nuvec_s *center, f32 radius, i32 set) {
-    return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center, sets[set].shadow_radius, radius);
-}
-
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
 struct Unk706c90Light {

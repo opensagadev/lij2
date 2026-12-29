@@ -144,3 +144,33 @@ extern "C" {
     __declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
     __declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
 }
+
+extern "C" BOOL PcIsWindowsVistaOrLater(void) {
+    OSVERSIONINFOEXA info;
+    DWORDLONG condition;
+    memset(&info, 0, sizeof(info));
+    info.dwOSVersionInfoSize = sizeof(info);
+    info.dwMajorVersion = 6;
+    info.dwMinorVersion = 0;
+    condition = VerSetConditionMask(0, VER_MAJORVERSION, VER_GREATER_EQUAL);
+    condition = VerSetConditionMask(condition, VER_MINORVERSION, VER_GREATER_EQUAL);
+    return VerifyVersionInfoA(&info, VER_MAJORVERSION | VER_MINORVERSION, condition);
+}
+
+extern "C" {
+    __declspec(dllimport) void __stdcall CoUninitialize(void);
+    __declspec(dllimport) i32 __stdcall SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
+    __declspec(dllimport) void *__stdcall GetCurrentThread(void);
+}
+
+extern "C" {
+    __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
+}
+
+extern "C" {
+    __declspec(dllimport) i32 __stdcall MessageBoxA(HWND__ *hwnd, const char *text, const char *caption, u32 type);
+    __declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
+    __declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
+}
+
+extern "C" void *memset(void *dst, int value, unsigned int size);

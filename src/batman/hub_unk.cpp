@@ -58,3 +58,57 @@ void HubUpdateIconWibble(void) {
         HubIconWibbleAngle[i] = (u16)(i32)((f64)HubIconWibbleAngle[i] + (f64)HubIconWibbleRate[i] * FRAMETIME);
     }
 }
+
+extern f32 HubMiniKitPanelTime;
+
+extern i32 HubMiniKitArea;
+
+extern i32 HubEpisode;
+
+extern i32 g_unk009c9130;
+
+extern f32 HubStatsTime;
+
+extern i32 g_unk009c96f4;
+
+struct HUBAREAINFO_s;
+
+typedef struct HUBAREAINFO_s HUBAREAINFO;
+
+HUBAREAINFO *HubAreaInfo_FindFromAreaIndex(i32 index);
+
+i32 Unk_00521a70(void) {
+    if (g_unk009c9130 != 0) {
+        return g_unk009c96f4;
+    }
+    HUBAREAINFO *info = HubAreaInfo_FindFromAreaIndex(HubMiniKitArea);
+    if (info) {
+        return *(i32 *)((char *)info + 0x3c);
+    }
+    return 0;
+}
+
+extern i32 HubLastArea;
+
+extern f32 HubEpisodeTime;
+
+extern i32 HubArea;
+
+extern f32 HubAreaTime;
+
+// from saga-pc legogame/hub.cpp
+extern "C" void Hub_ResetPanel(void) {
+    HubAreaTime = 0.0f;
+    HubArea = -1;
+    HubEpisodeTime = 0.0f;
+    HubLastArea = -1;
+    HubStatsTime = 0.0f;
+    HubEpisode = -1;
+    HubMiniKitPanelTime = 0.0f;
+    HubMiniKitArea = -1;
+}
+
+// from saga-pc legogame/hub.cpp
+extern "C" i32 Hub_PanelBusy(void) {
+    return HubArea != -1 || HubLastArea != -1 || HubMiniKitArea != -1 || HubEpisode != -1;
+}

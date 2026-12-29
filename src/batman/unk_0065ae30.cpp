@@ -20,7 +20,7 @@ extern "C" i32 PCDeviceHardwareVertexProcessingPC;
 extern "C" i32 PCDeviceLastResult;
 extern u8 PCDeviceStateCacheEnabled;
 
-extern PC_DEVICE_STATE_CACHE g_unk00fda2f0;
+extern PC_DEVICE_STATE_CACHE g_unk00fda2d0;
 extern i32 PCDeviceSamplerInvalidation[][2];
 
 inline PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() {
@@ -392,10 +392,10 @@ extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
     PCDeviceSamplerInvalidation[stage][0] = -1;
     PCDeviceSamplerInvalidation[stage][1] = -1;
     if (PCDeviceStateCacheEnabled != 0 && stage < 8 && state < 14 && state != 4) {
-        if ((u32)g_unk00fda2f0.sampler_states[stage][state] == value) {
+        if ((u32)g_unk00fda2d0.sampler_states[stage][state] == value) {
             return;
         }
-        g_unk00fda2f0.sampler_states[stage][state] = (i32)value;
+        g_unk00fda2d0.sampler_states[stage][state] = (i32)value;
     }
     PCDeviceLastResult = ((IDirect3DDevice9 *)g_d3dCoreGrab.device)->SetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, value);
 }
@@ -417,10 +417,10 @@ extern "C" void PCDeviceSetStreamSourceFreq(u32 stream, u32 setting) {
 
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
     if (PCDeviceStateCacheEnabled != 0 && stage < 5) {
-        if (g_unk00fda2f0.textures[stage] == texture) {
+        if (g_unk00fda2d0.textures[stage] == texture) {
             return;
         }
-        g_unk00fda2f0.textures[stage] = texture;
+        g_unk00fda2d0.textures[stage] = texture;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
     PCDeviceLastResult = device->SetTexture(stage, (IDirect3DBaseTexture9 *)texture);
@@ -503,4 +503,32 @@ extern "C" void NuVpSubmit(const void *viewport) {
     if (viewport != NULL) {
         ((CD3DCore *)&g_d3dCoreGrab)->SetViewport((const D3DVIEWPORT9 *)viewport);
     }
+}
+
+extern "C" void PCDeviceSetFVFPc(DWORD fvf) {
+    IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
+    g_unk00fda2d0.vertex_declaration = NULL;
+    PCDeviceLastResult = device->SetFVF(fvf);
+}
+
+extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
+    if (PCDeviceStateCacheEnabled) {
+        if (g_unk00fda2d0.index_buffer == indices) {
+            return;
+        }
+        g_unk00fda2d0.index_buffer = indices;
+    }
+    IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
+    PCDeviceLastResult = device->SetIndices(indices);
+}
+
+extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) {
+    if (PCDeviceStateCacheEnabled) {
+        if (g_unk00fda2d0.vertex_declaration == decl) {
+            return;
+        }
+        g_unk00fda2d0.vertex_declaration = decl;
+    }
+    IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
+    PCDeviceLastResult = device->SetVertexDeclaration(decl);
 }

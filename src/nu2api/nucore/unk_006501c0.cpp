@@ -21,8 +21,6 @@ int NuStrCpy(char *dst, const char *src);
 
 char *NuStrChr(char *s, char c);
 
-int NuStrLen(const char *s);
-
 // ids 0x400..0x7ff
 struct NuFileUnk0afa0a8 {
     int start;
@@ -209,6 +207,15 @@ static int MatchExtension(char *extension, char *path_end, int path_len) {
         --path_len;
     }
     return 1;
+}
+
+static int NuStrLen(const char *s) {
+    int n = 0;
+    while (*s) {
+        s++;
+        n++;
+    }
+    return n;
 }
 
 static void AddExtension(char *extension, int type, int platform) {
@@ -549,3 +556,182 @@ f32 NuFParGetFloat(NUFPAR *parser) {
         return 0.0f;
     }
 }
+
+int NuStrNCmp(const char *a, const char *b, int n);
+
+int NuAToI(const char *s);
+
+// Multi-character token list (double-NUL terminated), set by
+// NuRDPSetMultiCharTokens.
+extern char *rdp_multichar_tokens;
+
+static int GetMultiCharToken(char *s);
+
+// Length of the multi-character token that s starts with, or 0.
+static int GetMultiCharToken(char *s) {
+    char *tok = rdp_multichar_tokens;
+
+    while (*tok) {
+        int len = NuStrLen(tok);
+        if (NuStrNCmp(tok, s, len) == 0) {
+            return len;
+        }
+        tok += NuStrLen(tok) + 1;
+    }
+    return 0;
+}
+
+extern char *rdp_multichar_tokens;
+
+void NuFParGetOptionalFloat(NUFPAR *parser, f32 *value) {
+    char buf[64];
+
+    NuFParGetWord(parser);
+    if (parser->is_utf16) {
+        NuUnicodeToAscii(buf, (u16 *)parser->word_buf);
+    } else {
+        char *dst = buf;
+        char *src = parser->word_buf;
+        if (src != 0) {
+            while (*src != '\0') {
+                *dst++ = *src++;
+            }
+        }
+        *dst = '\0';
+    }
+    if (value != 0 && buf[0] != '\0') {
+        *value = NuAToF(buf);
+        if (*value == 0.0f) {
+            parser->line_pos = old_line_pos;
+        }
+    }
+}
+
+void NuFParGetOptionalInt(NUFPAR *parser, i32 *value) {
+    char buf[64];
+
+    NuFParGetWord(parser);
+    if (parser->is_utf16) {
+        NuUnicodeToAscii(buf, (u16 *)parser->word_buf);
+    } else {
+        char *dst = buf;
+        char *src = parser->word_buf;
+        if (src != 0) {
+            while (*src != '\0') {
+                *dst++ = *src++;
+            }
+        }
+        *dst = '\0';
+    }
+    if (value != 0 && buf[0] != '\0') {
+        *value = NuAToI(buf);
+        if (*value == 0) {
+            parser->line_pos = old_line_pos;
+        }
+    }
+}
+
+extern char *rdp_multichar_tokens;
+
+extern char *rdp_multichar_tokens;
+
+extern int g_unk0099f270;
+
+extern "C" void NuFileExtInitEx(int flags) {
+    memset(extensions, 0, sizeof(extensions));
+    num_extensions = 0;
+    if (flags != 0) {
+        flags = g_unk0099f270;
+    }
+    AddExtension("_360.an3", 0, 6);
+    AddExtension(".cbs", 1, 6);
+    AddExtension("_360.ghg", 2, 6);
+    AddExtension("_360.gsc", 3, 6);
+    AddExtension("_360.tex", 4, 6);
+    AddExtension("_360.cu2", 5, 6);
+    AddExtension(".wavx", 6, 6);
+    AddExtension(".wavm", 7, 6);
+    AddExtension(".wmv", 8, 6);
+    AddExtension("_ps3.an3", 0, 5);
+    AddExtension(".cbs", 1, 5);
+    AddExtension("_ps3.ghg", 2, 5);
+    AddExtension("_ps3.gsc", 3, 5);
+    AddExtension("_ps3.tex", 4, 5);
+    AddExtension("_ps3.cu2", 5, 5);
+    AddExtension(".msf", 6, 5);
+    AddExtension(".mib", 7, 5);
+    AddExtension(".pam", 8, 5);
+    if (flags & 1) {
+        AddExtension("_lr_pc.an3", 0, 4);
+    } else {
+        AddExtension("_pc.an3", 0, 4);
+    }
+    if (flags & 2) {
+        AddExtension("_lr_pc.cu2", 5, 4);
+    } else {
+        AddExtension("_pc.cu2", 5, 4);
+    }
+    if (flags & 4) {
+        AddExtension("_lr_pc.gsc", 3, 4);
+    } else {
+        AddExtension("_pc.gsc", 3, 4);
+    }
+    if (flags & 8) {
+        AddExtension("_lr_pc.ghg", 2, 4);
+    } else {
+        AddExtension("_pc.ghg", 2, 4);
+    }
+    AddExtension(".bsa", 1, 4);
+    AddExtension("_pc.dds", 4, 4);
+    AddExtension(".wav", 6, 4);
+    AddExtension(".mib", 7, 4);
+    AddExtension(".bik", 8, 4);
+    AddExtension("_ngc.an3", 0, 7);
+    AddExtension(".cbs", 1, 7);
+    AddExtension("_wii.ghg", 2, 7);
+    AddExtension("_wii.gsc", 3, 7);
+    AddExtension("_wii.tex", 4, 7);
+    AddExtension("_ngc.cu2", 5, 7);
+    AddExtension(".dsp", 6, 7);
+    AddExtension(".gcm", 7, 7);
+    AddExtension(".h4m", 8, 7);
+    AddExtension("_xbx.an3", 0, 1);
+    AddExtension(".bsa", 1, 1);
+    AddExtension(".hx2", 2, 1);
+    AddExtension(".nx2", 3, 1);
+    AddExtension(".dds", 4, 1);
+    AddExtension(".cu2", 5, 1);
+    AddExtension(".wavx", 6, 1);
+    AddExtension(".wavm", 7, 1);
+    AddExtension(".wmv", 8, 1);
+    AddExtension("_psp.an3", 0, 3);
+    AddExtension(".bsa", 1, 3);
+    AddExtension("_psp.ghg", 2, 3);
+    AddExtension("_psp.gsc", 3, 3);
+    AddExtension("_psp.tex", 4, 3);
+    AddExtension("_psp.cu2", 5, 3);
+    AddExtension(".vag", 6, 3);
+    AddExtension(".at3", 7, 3);
+    AddExtension(".pss", 8, 3);
+    AddExtension("_ps2.an3", 0, 0);
+    AddExtension(".bsa", 1, 0);
+    AddExtension(".ghg", 2, 0);
+    AddExtension(".gsc", 3, 0);
+    AddExtension(".pnt", 4, 0);
+    AddExtension("_ps2.cu2", 5, 0);
+    AddExtension(".vag", 6, 0);
+    AddExtension(".mib", 7, 0);
+    AddExtension(".pss", 8, 0);
+    AddExtension(".an3", 0, -1);
+    AddExtension(".ca3", 0, -1);
+    AddExtension(".cu2", 5, -1);
+    AddExtension(".cc2", 5, -1);
+    AddExtension(".hgo", 2, -1);
+    AddExtension(".nus", 3, -1);
+    AddExtension(".rcu", 5, -1);
+    AddExtension(".ran", 0, -1);
+}
+
+extern int g_unk0099f270;
+
+extern int g_unk0099f270;

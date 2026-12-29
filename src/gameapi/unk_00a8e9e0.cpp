@@ -322,3 +322,13 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
     NuSPrintf(text, "%s", MenuSettingsString(17));
     _DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
+
+extern f32 MenuVideoConfirmDuration;
+
+// from saga-pc gameapi/gamemenuall.cpp
+extern "C" void MenuPCConfirmSettingsDraw(MENU *menu) {
+    char text[256];
+    _DrawMenuEntryEx(menu, (char *)MenuSettingsString(25), (u8)MenuA);
+    NuSPrintf(text, "%s (%ds)", MenuSettingsString(27), (i32)(MenuVideoConfirmDuration - menu->menu_time) + 1);
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+}

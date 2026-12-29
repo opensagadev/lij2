@@ -2695,3 +2695,34 @@ void AISysFindRoute(AIRoutePacketView *packet);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
+
+extern "C" {
+    i32 EdFileReadInt(void);
+    char EdFileReadChar(void);
+    u8 EdFileReadUnsignedChar(void);
+    i16 EdFileReadShort(void);
+    f32 EdFileReadFloat(void);
+    void EdFileRead(void *buffer, i32 length);
+    void EdFileMovePointer(i32 length);
+}
+
+extern "C" {
+    void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+}
+
+NULISTLNK *FUN_009808a0(char *self, const char *name, int unused);
+
+void FUN_009d48d0(char *self, const char *name, f32 value, int item) {
+    NULISTLNK *n = FUN_009808a0(self, name, item);
+    if (n != 0) {
+        *(f32 *)((char *)n + 0x2c) = value;
+    }
+}
+
+f32 FUN_009d4900(char *self, const char *name, int item) {
+    NULISTLNK *n = FUN_009808a0(self, name, item);
+    if (n != 0) {
+        return *(f32 *)((char *)n + 0x2c);
+    }
+    return 0.0f;
+}

@@ -24,3 +24,9 @@ void GizSpecial_ClearProgress(void *world, void *progress_ptr) {
         memset(progress->reversed, 0, sizeof(progress->reversed));
     }
 }
+
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+
+void *GizSpecial_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+    return GizmoBufferAlloc(buf, buf_end, sizeof(GIZSPECIALPROGRESS));
+}
