@@ -3,6 +3,7 @@
 #include "AIBugPit.h"
 #include "../../../nu2api/nu3d/nu3d_types.h"
 #include "../../../nu2api/nu3d/nuspecial.h"
+#include <xmmintrin.h>
 #include "../../../nu2api/nucore/common.h"
 #include "../../../nu2api/nucore/nufile.h"
 #include "../../../nu2api/nucore/nulist.h"
@@ -1807,7 +1808,7 @@ struct AIBLOCKPATHSYS_s {
     void *active_path; // 0x08
 };
 
-#define BP_PATHSYS(sys) (*(AIBLOCKPATHSYS_s **)((u8 *)(sys) + 0x21c))
+#define BP_PATHSYS(sys) (*(AIBLOCKPATHSYS_s **)((u8 *)(sys) + 0x224))
 
 i32 Action_BlockPath(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                      f32 elapsed) {

@@ -113,6 +113,8 @@ void Grab_magnet(NUFPAR *parser);
 
 void Grab_crane(NUFPAR *parser);
 
+void *FUN_008eb670(char *name);
+
 void Grab_grabeffect(NUFPAR *parser);
 
 void Grab_grabsoundeffect(NUFPAR *parser);
@@ -213,7 +215,7 @@ void Grab_swapblowup(NUFPAR *parser) {
 
 void Grab_grabeffect(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
-        Grab_grabber->grab_effect = FindGameDebris((APIDEBRISSYS_s *)(WorldInfo_CurrentlyLoading()->p138), parser->word_buf);
+        *(void **)((u8 *)Grab_grabber + 0x1aa0) = FUN_008eb670(parser->word_buf);
     }
 }
 
@@ -368,7 +370,7 @@ Unk601a40Obj *Grabber_FindControllerObj(void) {
 }
 
 struct Unk601ac0GameChar {
-    char pad0[0x13c];
+    char pad0[0x204];
     u32 b0_14 : 15;
     u32 ghost : 1;
 };

@@ -50,6 +50,7 @@ struct FUN_00632110_sys {
     char *forces;
     short count;
     short pad6;
+    i32 unk8;
 };
 
 struct FUN_00632110_ctx {
@@ -63,12 +64,13 @@ struct FUN_00632110_ctx {
     u8 pad3de8[0x5290 - 0x3de8];
 };
 
-void FUN_008921e0(FUN_00632110_ctx *w) {
+void FUN_008921e0(FUN_00632110_ctx *w, i32 unk) {
     w->sys = 0;
     if ((u8)w->info[0x17a] > 0) {
         w->sys = (FUN_00632110_sys *)GameBufferAlloc((variptr_u *)w->buf104, (variptr_u *)w->buf108, 12);
         w->sys->pad6 = 0;
         w->sys->count = (u8)w->info[0x17a];
+        w->sys->unk8 = unk;
         w->sys->forces = (char *)GameBufferAlloc((variptr_u *)w->buf104, (variptr_u *)w->buf108, w->sys->count * 0x1984);
         for (i32 i = 0; i < w->sys->count; i++) {
             *(i32 *)(w->sys->forces + i * 0x1984 + 0x1964) = -1;
@@ -161,7 +163,7 @@ struct Entry00892620 {
 };
 
 struct Big00892620 {
-    char pad0[0x1648];
+    char pad0[0x22d0];
 };
 
 i32 Rail_GetRailId(List008925e0 *list, Big00892620 *e) {

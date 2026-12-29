@@ -553,7 +553,7 @@ i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center, f32 radi
     delta.x = center->x - origin->x;
     delta.z = center->z - origin->z;
     projection = direction->x * delta.x + direction->z * delta.z;
-    if (!(projection >= 0.0f)) {
+    if (projection < 0.0f) {
         return 0;
     }
     point_squared = delta.x * delta.x + delta.z * delta.z;

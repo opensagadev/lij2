@@ -482,14 +482,13 @@ class CD3DCore {
 extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage, i32 format, i32 pool, void **texture, HANDLE *shared) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
     PCDeviceLastResult =
-        device->CreateCubeTexture(edge_length, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DCubeTexture9 **)texture, shared);
+        device->CreateCubeTexture(edge_length, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DCubeTexture9 **)texture, NULL);
 }
 
 extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
                                              u32 primitive_count) {
     IDirect3DDevice9 *device;
     device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
-    ++PcFrameStats.indexed_primitive_calls;
     PCDeviceLastResult =
         device->DrawIndexedPrimitive((D3DPRIMITIVETYPE)type, base_vertex, minimum_vertex, vertex_count, start_index, primitive_count);
 }
@@ -499,9 +498,11 @@ extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start, u32 coun
     PCDeviceLastResult = device->DrawPrimitive(type, start, count);
 }
 
+extern CD3DCore g_unk0103eb90;
+
 extern "C" void NuVpSubmit(const void *viewport) {
     if (viewport != NULL) {
-        ((CD3DCore *)&g_d3dCoreGrab)->SetViewport((const D3DVIEWPORT9 *)viewport);
+        g_unk0103eb90.SetViewport((const D3DVIEWPORT9 *)viewport);
     }
 }
 

@@ -60,11 +60,11 @@ struct SC_MINI {
     char name[8];
     u8 pad08[0x20 - 0x8];
     i16 level;
+    u8 pad22[0x24 - 0x22];
 };
 
 struct SC_LEVELSAVE {
-    char minikit_names[10][8];
-    u8 pad50[0x140 - 0x50];
+    char minikit_names[10][0x20];
     u8 minikit_count;
     u8 pad_end[0xb];
 };
@@ -176,7 +176,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_, SC_PICKUP **pickup_out) {
     SC_WORLD2 *world = (SC_WORLD2 *)world_;
-    if (world->area != NULL && world->area->super_counters != NULL) {
+    if (world != NULL && world->area != NULL && world->area->super_counters != NULL) {
         SC_COUNTER *counter = world->area->super_counters;
         for (i32 counter_index = 0; counter_index < world->area->super_counter_count;
              ++counter_index, counter = (SC_COUNTER *)((u8 *)counter + 0x908)) {
@@ -288,7 +288,7 @@ void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n) {
                 }
             }
             p = (u16 *)((char *)p + 0x908);
-            mask += 3;
+            mask += 4;
         } while (--r != 0);
     }
 }
@@ -300,7 +300,7 @@ i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base, char *mas
     for (i32 k = 0; k < count; k++, base += 0x908, mask += 8) {
         if (*(u16 *)(base + 0x8fe) < *(u16 *)(base + 0x8fc)) {
             for (i32 i = 0; i < *(u16 *)(base + 0x8fc); i++) {
-                if (*(i16 *)(base + 0x2e + i * 0x5c) == id1 && *(i16 *)(base + 0x2c + i * 0x5c) == id3) {
+                if (*(i16 *)(base + 0x56 + i * 0x5c) == id1 && *(i16 *)(base + 0x54 + i * 0x5c) == id3) {
                     u16 *m = (u16 *)mask;
                     if (m == NULL || !(m[i / 16] & (1 << (i % 16)))) {
                         *(u16 *)(base + 0x8fe) = *(u16 *)(base + 0x8fe) + 1;
@@ -369,7 +369,7 @@ i32 SuperCounter_AreaCheck(nuvec_s *pos, i32 id, char *base, char *mask, i32 cou
 }
 
 struct SUPERCOUNTERSAVE {
-    u16 data[3];
+    u16 data[4];
 };
 
 void SuperCounters_CompleteAll(SUPERCOUNTER *counters, SUPERCOUNTERSAVE *save, i32 count) {

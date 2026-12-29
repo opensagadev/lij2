@@ -13,8 +13,8 @@ struct AITriggerSetView00413230 {
     u8 pad04[0x250 - 0x4];
     u16 flags;
     u8 pad252[0x904 - 0x252];
-    i8 trigger_indices[8];
-    u8 pad_end[0x20];
+    i32 trigger_indices[8];
+    u8 pad_end[0x92c - 0x924];
 };
 
 struct AITriggerSetSys00413230 { // size 0x4b04

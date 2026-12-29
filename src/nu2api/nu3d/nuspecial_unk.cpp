@@ -856,9 +856,6 @@ int NuSpecialGetNoVisiTestFn(nuhspecial_s *special) {
     if (special->scene == 0) {
         return 0;
     }
-    if (special->special != 0) {
-        return special->special->instance->no_visibility_test;
-    }
     NUDISPLAYSPECIAL *display = special->display_special;
     return display != 0 ? display->flags & 0x80 : 0;
 }

@@ -179,7 +179,6 @@ i32 PlaceableInterface::DebugOutputObjects() {
 
 struct PlaceableHelper {
     struct ObjectType {
-        char *name;
         PlaceableInterface *object_interface;
     };
 

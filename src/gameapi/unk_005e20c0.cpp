@@ -82,7 +82,10 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
     }
 }
 
-struct Ai445Entry *FUN_0092c9a0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b, Unk5e2220Cb cb) {
+struct Ai445Entry *FUN_0092c9a0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, i16 b, Unk5e2220Cb cb) {
+    if (b < 0) {
+        return 0;
+    }
     Unk5e22c0 *p = (Unk5e22c0 *)p_;
     if (id == 0 && p != 0) {
         id = p->f3ec;
@@ -91,7 +94,7 @@ struct Ai445Entry *FUN_0092c9a0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, 
     if (t != 0 && id != 0) {
         Unk5e2220Entry *e = t->entries;
         for (i32 i = 0; i < t->count; i++, e++) {
-            if (e->id == id && (e->b0c == 0xff || e->b0c == a) && b == e->b0d) {
+            if (e->id == id && (e->b0c == 0xff || e->b0c == a) && b == *(i16 *)((u8 *)e + 0xe)) {
                 if (cb == 0 || !cb(e, p, id, a, b)) {
                     return (struct Ai445Entry *)e;
                 }
@@ -101,11 +104,11 @@ struct Ai445Entry *FUN_0092c9a0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, 
     return 0;
 }
 
-i32 FUN_0092ca50(struct Ai445Obj *p_, u8 v) {
+i32 FUN_0092ca50(struct Ai445Obj *p_, i16 v) {
     Unk5e22c0 *p = (Unk5e22c0 *)p_;
     Unk5e22c0Inner *in = p->inner;
-    if (in != 0 && p->f3ec == in->id && (in->b0c == 0xff || p->f3f0 == in->b0c)) {
-        return v == in->b0d;
+    if (in != 0 && v >= 0 && p->f3ec == in->id && (in->b0c == 0xff || p->f3f0 == in->b0c)) {
+        return v == *(i16 *)((u8 *)in + 0xe);
     }
     return 0;
 }

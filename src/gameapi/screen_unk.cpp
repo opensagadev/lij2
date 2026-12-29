@@ -184,7 +184,7 @@ void NuRndrRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, numtl_s *material);
 void NuRndrEndScene();
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32, i32);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -590,7 +590,7 @@ void FadeLoop_DrawObj(float alpha) {
         NUMTX matrix;
         NuMtxSetScale(&matrix, &scale);
         matrix.m32 = 1.0f;
-        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha);
+        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha, 0);
     }
 }
 

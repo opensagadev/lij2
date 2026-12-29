@@ -126,7 +126,7 @@ i32 Unk_0047a8a0(Unk432200Obj *obj) {
 }
 
 struct GameObject_s;
-void ReleaseTakeOver(GameObject_s *obj, i32 a);
+void ReleaseTakeOver(GameObject_s *obj, i32 a, i32 b);
 
 void ReleaseEat(GameObject_s *o);
 
@@ -143,12 +143,9 @@ void FUN_004c6fa0(GameObject_s *obj, i32 arg);
 void GameObject_Release_0047a8d0(GameObject_s *obj, i32 flag) {
     FUN_004c6fa0(obj, 0);
     ReleaseEat((GameObject_s *)obj);
-    TightRope_Release(obj);
-    Obj00490af0ClearFlag(obj);
-    Unk_ResetGlowState(obj);
     if (flag != 0) {
         ReleaseTakeOverIfFlagged(obj);
-        ReleaseTakeOver(obj, 0);
+        ReleaseTakeOver(obj, 1, 0);
     }
 }
 
@@ -412,7 +409,7 @@ void CharFlagsUpdate_0047bc60() {
 }
 
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
-    if (g_unk009c5a00 != 0 && (*(EpisodeCheckGame **)&Game_)->flag == 0 && obj->active != 0 && EPISODECOUNT > 0 &&
+    if ((*(EpisodeCheckGame **)&Game_)->flag == 0 && obj->active != 0 && EPISODECOUNT > 0 &&
         obj->id == ((EpisodeCheckEntry *)EDataList)->id) {
         return 1;
     }

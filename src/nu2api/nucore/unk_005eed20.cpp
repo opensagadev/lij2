@@ -149,7 +149,7 @@ struct NuPadUnk0aecb64 {
     int valid; // is_active
 };
 
-extern NuPadUnk0aecb64 g_nuPadUnk0aecb64[3];
+extern NuPadUnk0aecb64 g_nuPadUnk0aecb64[4];
 
 extern int g_nuPadUnk0b038f4;
 
@@ -161,7 +161,7 @@ void NuPadRecordEndFrame(void) {
         case 1:
             *nuapi.pad_record.record.f32_ptr = nuapi.frametime;
             nuapi.pad_record.record.f32_ptr++;
-            if (nuapi.pad_record.record.f32_ptr > ((f32 *)nuapi.pad_record.buf_end) - 0x610) {
+            if (nuapi.pad_record.record.f32_ptr > ((f32 *)nuapi.pad_record.buf_end) - 0x640) {
                 nuapi.pad_record.mode = 0;
             }
             break;
@@ -411,7 +411,7 @@ void NuPtrBlockRelocate(void *block, unsigned int base) {
 
     for (i = 0; i < count; i++) {
         ptr = *(unsigned int *)buf + buf;
-        if (*(unsigned int *)ptr != 0) {
+        if (ptr != 0 && *(unsigned int *)ptr != 0) {
             *(unsigned int *)ptr = *(unsigned int *)ptr + base;
         }
         buf += 4;
@@ -432,7 +432,7 @@ extern int g_nuPadUnk0b038f4;
 
 int NuPadPortUsedByPlayer(int port) {
     int i;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 4; i++) {
         if (g_nuPadUnk0aecb64[i].valid && g_nuPadUnk0aecb64[i].value == port) {
             return 1;
         }

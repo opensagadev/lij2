@@ -2430,6 +2430,15 @@ struct Unk4c51b0 {
     i32 c;
     u8 pad1948[0x1978 - 0x1948];
     i32 d;
+    i32 e;
+    u8 pad1980[0x19b0 - 0x1980];
+    i32 f;
+    i32 g;
+    u8 pad19b8[0x19e8 - 0x19b8];
+    i32 h;
+    i32 i;
+    u8 pad19f0[0x1a20 - 0x19f0];
+    i32 j;
 };
 
 struct Unk4c4d10 {
@@ -4767,10 +4776,10 @@ void MoveUnk4cc9f0Obj::Update() {
 static void UpdateFallAnimationTimer(MoveObj *object) {
     i16 animation = object->requested_animation;
     if (animation == 5 ||
-        ((object->character_data->model_flags & 0x20) != 0 && (animation == 0x4c || animation == 0x4d || animation == 0x4d))) {
-        object->fall_animation_timer += FRAMETIME;
+        ((object->character_data->model_flags & 0x20) != 0 && (animation == 0x28 || animation == 0x4c || animation == 0x4d))) {
+        *(f32 *)((u8 *)object + 0x1880) += FRAMETIME;
     } else {
-        object->fall_animation_timer = 0.0f;
+        *(f32 *)((u8 *)object + 0x1880) = 0.0f;
     }
 }
 
@@ -6513,14 +6522,17 @@ void LetGoOfBalloon(GameObject_s *o_) {
     }
 }
 
-void FUN_00577200(JObj *o, f32 elapsed) {
-    if (o->character_context != 0x5d || o->context_phase != 2) {
+void FUN_007afbd0(void *context, i32 value);
+
+void FUN_00577200(JObj *o_, f32 elapsed) {
+    u8 *o = (u8 *)o_;
+    if (*(u16 *)(o + 0x854) != 0x5a || *(o + 0x851) != 2) {
         return;
     }
-    f32 remaining = o->context_duration - elapsed * 2.0f;
-    o->context_duration = remaining;
+    f32 remaining = *(f32 *)(o + 0x810) - elapsed * 2.0f;
+    *(f32 *)(o + 0x810) = remaining;
     if (remaining <= 0.0f) {
-        o->character_context = 0xff;
+        FUN_007afbd0(o + 0x7c4, -1);
     }
 }
 
@@ -6629,6 +6641,12 @@ void Unk4c51b0_Clear(Unk4c51b0 *p) {
         p->b = 0;
         p->c = 0;
         p->d = 0;
+        p->e = 0;
+        p->f = 0;
+        p->g = 0;
+        p->h = 0;
+        p->i = 0;
+        p->j = 0;
     }
 }
 
@@ -6636,7 +6654,7 @@ void Unk4c51b0_Clear(Unk4c51b0 *p) {
 void BobaRocket_Kill(MovePart *part) {
     EXPLOSION *explosion = Detonate(&part->position, 0x27, 0.75f);
     GameObject_s *owner;
-    if (explosion == 0 || Arcade == 0) {
+    if (explosion == 0 || (u8)Arcade == 0) {
         return;
     }
     owner = part->owner;

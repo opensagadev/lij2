@@ -1,4 +1,5 @@
 // from lb1 gameapi/unk_0058b6d0.cpp
+#include <xmmintrin.h>
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/numem.h"
@@ -753,7 +754,7 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, 
 // from saga-pc gameapi/rtl.cpp
 void edrtlInitBurnset(BURN_SET *set) {
     i32 i;
-    set->parameters.enabled = 1;
+    *(u8 *)&set->parameters.enabled = 1;
     set->parameters.start_angle = 0.0f;
     set->parameters.min_intensity = 0.0f;
     set->parameters.end_angle = 180.0f;

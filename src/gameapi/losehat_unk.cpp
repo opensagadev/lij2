@@ -28,9 +28,9 @@ struct HatObjView {
     short anim;
     u8 pad84a[0x850 - 0x84a];
     unsigned char flag;
-    u8 pad851[0x9db - 0x851];
-    signed char slot;
-    u8 pad9dc[0x1e88 - 0x9dc];
+    u8 pad851[0x854 - 0x851];
+    i16 slot;
+    u8 pad856[0x1e88 - 0x856];
     u32 f1574;
     u8 pad1e8c[0x1fa8 - 0x1e8c];
     char packet[0x24];
@@ -43,6 +43,8 @@ void KillPart(PART_s *part, i32 reason);
 
 struct PART_s;
 struct PART_s;
+
+void FUN_007afbd0(void *context, i32 value);
 
 void HatTimerUpdate(GameObject_s *o_) {
     HatObjView *o = (HatObjView *)o_;
@@ -63,7 +65,7 @@ void HatTimerUpdate(GameObject_s *o_) {
             o->part = 0;
         }
         if (o->timer <= 0.0f) {
-            o->slot = -1;
+            FUN_007afbd0((u8 *)o + 0x7c4, -1);
         }
     }
     if (o->flag == 0) {

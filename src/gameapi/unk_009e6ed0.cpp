@@ -138,7 +138,8 @@ void DebFreeAllCreatedEffects(void) {
 void DebFreeAllPanelEffects(void) {
     i32 j;
     for (j = 0; j < maxdebkeys; ++j) {
-        if (debkeydata[j].effect_index != 0 && debtab[debkeydata[j].effect_index]->time_group == 4) {
+        if (debkeydata[j].effect_index != 0 &&
+            (debtab[debkeydata[j].effect_index]->time_group == 5 || debtab[debkeydata[j].effect_index]->time_group == 4)) {
             i32 key = j;
             DebFreeInstantly(&key);
         }

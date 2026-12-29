@@ -1,6 +1,7 @@
 // from lb1 gameapi/cutscene/gcutscn.cpp
 #include "../../nu2api/nu3d/nu3d_types.h"
 #include "../../nu2api/nu3d/nuspecial.h"
+#include <xmmintrin.h>
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
@@ -569,8 +570,8 @@ i32 g_unk0099f178 = 1;
 i32 g_unk0099f17c = 1;
 i32 g_unk0099f180 = 1;
 i32 g_unk0099f184 = 1;
-char CutLocatorSfxFilter[4] = {3, -1};
-char CutLocatorFilter[4] = {6, 7, -1};
+char CutLocatorSfxFilter[4] = {3, -1, -1, 0x7f};
+char CutLocatorFilter[4] = {6, 7, -1, 0x7f};
 char CutLocatorScaleFilter[4] = {6, 7, 8, -1};
 __declspec(align(16)) numtx_s cutscenecammtx = {0};
 static CUT_TRIGGER_SET *g_unk01075ba0 = 0;
@@ -1041,11 +1042,11 @@ struct CutAngVec3 {
     i32 x, y, z;
 };
 
-f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask);
+f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask, f32 *values);
 void NuMtxSetRotateXYZUnk(numtx_s *m, CutAngVec3 *a);
 
 f32 *PCCutLocatorAni3(CutLocAni3Ref *locator, numtx_s *matrix, f32 frame) {
-    f32 *values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, 0);
+    f32 *values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, 0, 0);
     nuvec_s translation;
     nuvec_s rotation;
     if (locator->animation->node_flags[0] & 1) {
@@ -1123,7 +1124,7 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix, N
     return NULL;
 }
 
-f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask);
+f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask, f32 *values);
 
 i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale, f32 *rate) {
     char *filter;
@@ -1136,7 +1137,7 @@ i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale, 
     } else {
         filter = CutLocatorScaleFilter;
     }
-    values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, filter);
+    values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, filter, 0);
     if (locator->animation->curve_count == 4) {
         // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
         return values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
@@ -1747,7 +1748,7 @@ void Unk_HookUser_006c8d20(void *p) {
 }
 
 void PCCutRigidAni3(CutRigAni3Ref *rigid, f32 frame, numtx_s *matrix) {
-    f32 *values = NuAnimCurveExtractAllNodeCurves_3(rigid->animation, 0, frame, 0);
+    f32 *values = NuAnimCurveExtractAllNodeCurves_3(rigid->animation, 0, frame, 0, 0);
     u32 flags = rigid->animation->node_flags[0];
     nuvec_s translation;
     nuvec_s scale;
@@ -2061,7 +2062,7 @@ void NuMtxPreScaleVU0(numtx_s *m, nuvec_s *s);
 void PCCutCharacterAni3(CUT_CHARACTER_ANIMATION *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index,
                         f32 *animation_rate, f32 *blend_time, f32 *start_frame, i32 *layer_mask) {
     ANI3_HEADER *animation = character->animation;
-    f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, 0, frame, NULL);
+    f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, 0, frame, NULL, NULL);
     u32 flags = animation->node_flags[0];
     NUVEC scale;
     CutAngVec3 angle;

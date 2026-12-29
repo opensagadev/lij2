@@ -87,15 +87,15 @@ f32 Unk_00920880(struct JObj *object) {
 }
 
 struct Obj009208b0 {
-    u8 pad0[0x60];
+    u8 pad0[0x18];
     f32 f60;
-    u8 pad64[0xa8 - 0x64];
-    f32 fa8;
-    u8 padac[0x220 - 0xac];
-    f32 f220;
-    u8 pad224[0x1524 - 0x224];
+    u8 pad1c[0x1e28 - 0x1c];
     f32 f1524;
     f32 f1528;
+    u8 pad1e30[0x2018 - 0x1e30];
+    f32 fa8;
+    u8 pad201c[0x2160 - 0x201c];
+    f32 f220;
     i32 Check();
 };
 

@@ -231,7 +231,7 @@ void FUN_008896f0(Unk5f9090View *o, i32 flag) {
     } else {
         r = 0;
     }
-    GameAudio_PlaySfx(flag == 0 ? (r ? 0x6a : 0x6b) : (r ? 0x6b : 0x6c), (nuvec_s *)o->v80, 0, 0);
+    GameAudio_PlaySfx(flag == 0 ? (r ? 0x6a : 0x68) : (r ? 0x6b : 0x69), (nuvec_s *)o->v80, 0, 0);
 }
 
 u32 SurfaceBit_FindByName(char *name) {

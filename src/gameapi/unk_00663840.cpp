@@ -11,9 +11,11 @@
 #include "timer_unk.h"
 #include <string.h>
 
-struct Unk663db0Entry {
+struct Unk663db0Entry { // size 0x38
     void *key;
-    char pad[0x34];
+    u8 pad04[8 - 0x4];
+    void *object; // 0x08
+    u8 pad0c[0x38 - 0xc];
 };
 
 Unk663db0Entry lbl_01061c28[4] = {0};
@@ -167,7 +169,7 @@ Unk663db0Entry *FUN_00938250(void *key) {
     i32 i;
     if (key != 0) {
         for (i = 0; i < 4; i++) {
-            if (lbl_01061c28[i].key == key) {
+            if (lbl_01061c28[i].object == key) {
                 return &lbl_01061c28[i];
             }
         }

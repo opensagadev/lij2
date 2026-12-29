@@ -43,8 +43,9 @@ typedef struct nuapi_s {
     f32 forced_frame_time;           // 0x48
     f32 unk4c;                       // 0x4c: frame time summed while 0x029f3ee4 == 0
     volatile i32 unk50;              // 0x50: read again on each turn of 0x006db310
-    NUPADREC pad_record;             // 0x54
-    u32 pad7c[2];                    // 0x7c
+    u32 pad54;                       // 0x54
+    NUPADREC pad_record;             // 0x58
+    u32 pad80;                       // 0x80
     void *wind;                      // 0x84: NUWIND *, NuWindAnimate(nuapi.wind, ...)
     i32 reversible_characters;       // 0x88
     i32 loading_hgobj;               // 0x8c

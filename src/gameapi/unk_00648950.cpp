@@ -173,6 +173,7 @@ struct Unk00648d80Area {
     u8 padc4[0xc8 - 0xc4];
     u8 index;
     u8 level_count;
+    u8 padca[0x828 - 0xca];
 };
 
 struct Unk00648d80Obj {

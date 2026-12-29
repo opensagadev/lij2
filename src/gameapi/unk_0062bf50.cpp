@@ -1,6 +1,7 @@
 // from lb1 gameapi/unk_0062bf50.cpp
 
 #include "../batman/pcsettings_unk.h"
+#include <xmmintrin.h>
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -152,7 +153,11 @@ Unk0062c0f0Target *FUN_008b0500(Unk0062c0f0Obj *o) {
 }
 
 struct Unk0062c540Target {
-    char pad0[0xb0];
+    char pad0[0x4e];
+    u8 f4e;
+    char pad4f[0x89 - 0x4f];
+    u8 f89;
+    char pad8a[0xb0 - 0x8a];
     u8 flags;
 };
 
@@ -267,11 +272,15 @@ struct Unk0062c4c0Obj {
 
 i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
 
+struct EatTargetIndy {
+    i32 FUN_007b5c90();
+};
+
 Unk0062c4c0Target *FUN_008b0e60(Unk0062c4c0Obj *o) {
     Unk0062c4c0Target *t = o->target;
     if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0x10) {
-        u8 f = t->flags;
-        if ((f & 1) == 0 || (f & 2) == 0 || Unk5a7b30((struct Unk5a7b30Obj *)t) == 0) {
+        u16 f = *(u16 *)((u8 *)t + 0x4e);
+        if ((f & 2) == 0 || (f & 1) == 0 || ((EatTargetIndy *)t)->FUN_007b5c90() == 0) {
             o->target = 0;
             o->fb6c = 0.0f;
             o->fb68 = 0;
@@ -288,8 +297,7 @@ Unk0062c4c0Target *FUN_008b0e60(Unk0062c4c0Obj *o) {
 Unk0062c540Target *FUN_008b0f50(Unk0062c540Obj *o) {
     Unk0062c540Target *t = o->target;
     if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0x11) {
-        u8 f = t->flags;
-        if ((f & 2) == 0 || (f & 4) != 0) {
+        if ((t->f4e & 2) == 0 || (t->f89 & 1) != 0) {
             o->target = 0;
             o->fb6c = 0.0f;
             o->fb68 = 0;
@@ -454,7 +462,7 @@ i32 Mission_CurrentState(MISSIONSYS *ms) {
     return 0;
 }
 
-i32 Collection_Got(i32 id);
+i32 Collection_Got(i32 id, i32 unk);
 
 i32 Missions_PartyAvailable(MISSIONSYS *ms) {
     i32 i;
@@ -463,7 +471,7 @@ i32 Missions_PartyAvailable(MISSIONSYS *ms) {
     }
     if (ms != 0) {
         for (i = 0; i < ms->party_count; i++) {
-            if (!Collection_Got(ms->party[i])) {
+            if (!Collection_Got(ms->party[i], -1)) {
                 return 0;
             }
         }
@@ -476,7 +484,7 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags, i32 alive_onl
 struct UnkMissionEntry {
     char pad[0x18];
     u16 time;
-    char pad2[6];
+    char pad2[2];
 };
 
 struct UnkMissionSysView {

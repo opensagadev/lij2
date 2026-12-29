@@ -187,11 +187,13 @@ void Backdrop_deletedist(NUFPAR *parser) {
     g_unk0106179c->delete_dist = NuFParGetFloat(parser);
 }
 
+extern char g_unk00cfbd80[];
+
 i32 BackdropIsCurrentPlatform(NUFPAR *parser) {
     i32 n = 0;
     while (NuFParGetWord(parser) != 0) {
         n++;
-        if (NuStrICmp(parser->word_buf, "PC") == 0) {
+        if (NuStrICmp(parser->word_buf, g_unk00cfbd80) == 0) {
             return 1;
         }
     }
@@ -236,7 +238,7 @@ extern "C" NULISTLNK *NuListGetHead(NULISTHDR *list);
 extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 extern "C" NULISTLNK *NuListGetTail(NULISTHDR *list);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx, i32 unk);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
 i32 qrand(void);
 
@@ -552,7 +554,7 @@ void Unk00919480(u8 *obj) {
         for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
             NULISTHDR *list = (NULISTHDR *)(obj + 0xeb0 + i * 0x4ec);
             for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
-                NuSpecialDrawAt((nuhspecial_s *)(*(void **)((u8 *)n + 8)), (numtx_s *)((u8 *)n + 0x10));
+                NuSpecialDrawAt((nuhspecial_s *)(*(void **)((u8 *)n + 8)), (numtx_s *)((u8 *)n + 0x10), 0);
             }
         }
     }

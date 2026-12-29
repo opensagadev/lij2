@@ -32,9 +32,9 @@ struct Unk00419f90Obj {
     f32 f998;
     u8 pad814[0x851 - 0x814];
     u8 f9d9;
-    u8 pad852[0x9db - 0x852];
-    signed char f9db;
-    u8 pad9dc[0x1a59 - 0x9dc];
+    u8 pad852[0x854 - 0x852];
+    i16 f9db;
+    u8 pad856[0x1a59 - 0x856];
     u8 f1325;
 };
 
@@ -46,12 +46,12 @@ i32 FUN_0045a160(GameObject_s *o_) {
         u16 a = o->f896;
         u16 b = o->f246;
         i32 d = RotDiff(a, b);
-        signed char t = o->f9db;
+        u16 t = o->f9db;
         f64 k = (f64)0.8f;
         i32 r = abs(d) < 0x4000;
-        if (t == 0x2a && o->f98c < o->f998 * k) {
+        if (t == 0x29 && o->f98c < o->f998 * k) {
             r = 1 - r;
-        } else if (o->f9db == 0x4b && o->f9d9 == 2 && o->f988 < k) {
+        } else if (t == 0x48 && o->f9d9 == 2 && o->f988 < k) {
             r = 1 - r;
         }
         return r;

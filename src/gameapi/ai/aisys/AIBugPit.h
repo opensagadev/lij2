@@ -48,10 +48,11 @@ struct AIBugPitGridBase {
     float originZ;
     float pad_c;
     float cellSize;
-    float invCellSize;
     int cellCount;
     int width;
     int height;
+    float pad_20;
+    float invCellSize;
 
     void CellOf(int index, int *ix, int *iz);
 };

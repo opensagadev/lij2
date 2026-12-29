@@ -78,10 +78,10 @@ struct Unk5e2220Table;
 struct Unk5e22c0;
 typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
 
-struct Ai445Entry *FUN_0092c9a0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
+struct Ai445Entry *FUN_0092c9a0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, i16 b,
                                 i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
 
-struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
+struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u16 d);
 
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 *d, i32 *e, i32 f);
 

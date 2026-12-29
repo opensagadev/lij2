@@ -3,6 +3,7 @@
 #include "AIBugPit.h"
 #include "../../../nu2api/nu3d/nu3d_types.h"
 #include "../../../nu2api/nu3d/nuspecial.h"
+#include <xmmintrin.h>
 #include "../../../nu2api/nucore/common.h"
 #include "../../../nu2api/nucore/nufile.h"
 #include "../../../nu2api/nucore/nulist.h"

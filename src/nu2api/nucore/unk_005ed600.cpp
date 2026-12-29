@@ -592,7 +592,7 @@ int NuMemFileOpen(void *buf, int buf_size, int mode) {
         for (i = 0; i < 20; i++) {
             if (!((NuFileUnk0afa0a8 *)memfiles)[i].i10) {
                 ((NuFileUnk0afa0a8 *)memfiles)[i].start = (int)buf;
-                ((NuFileUnk0afa0a8 *)memfiles)[i].end = (int)buf + buf_size - 1;
+                ((NuFileUnk0afa0a8 *)memfiles)[i].end = (int)buf + buf_size;
                 ((NuFileUnk0afa0a8 *)memfiles)[i].i8 = ((NuFileUnk0afa0a8 *)memfiles)[i].start;
                 ((NuFileUnk0afa0a8 *)memfiles)[i].ic = mode;
                 ((NuFileUnk0afa0a8 *)memfiles)[i].i10 = 1;
@@ -605,8 +605,8 @@ int NuMemFileOpen(void *buf, int buf_size, int mode) {
 
 int NuMemFileWrite(int file, void *data, int size) {
     file -= 0x400;
-    size = ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1 < size
-               ? ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1
+    size = ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].i8 < size
+               ? ((NuFileUnk0afa0a8 *)memfiles)[file].end - ((NuFileUnk0afa0a8 *)memfiles)[file].i8
                : size;
     if (size != 0) {
         memcpy((void *)((NuFileUnk0afa0a8 *)memfiles)[file].i8, data, size);

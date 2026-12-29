@@ -130,6 +130,12 @@ void FUN_004ee110(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
 
 void FUN_004ee190(Unk4818e0State *s, Unk4818e0Player *p, f32 dt);
 
+struct FadeSystemIndy {
+    void FUN_009baa90(f32 fade);
+};
+
+extern FadeSystemIndy *g_unk0105b7ec;
+
 void FUN_004ee320(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
 
 extern Unk4785a0Ent g_unk00e04998[23];
@@ -498,7 +504,7 @@ void FUN_004eba10(Unk0047a600Stage *stage, StatusPacket64 *packet) {
     g_unk01060c30 = packet->count_c1;
     if (packet->flags & 0x10) {
         if ((stage->step != 5 || !(stage->f24 >= stage->f28)) && stage->step != -1) {
-            i32 done = AllMiniKitsDone((char *)Game_AreaSave, *(u32 *)(packet->area + 0x7c) & 0xc000);
+            i32 done = AllMiniKitsDone((char *)Game_AreaSave, *(u32 *)(packet->area + 0xc0) & 0xc000);
             unsigned __int64 amount;
             if (done) {
                 amount = 1000000;
@@ -519,10 +525,10 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt);
 
 void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x);
 
-i32 AddToCollection(i32 id);
+i32 AddToCollection(i32 id, i32 unk, i32 unk2);
 
 void FUN_004ec1e0(i32 unused, StatusPacket64 *packet) {
-    AddToCollection(-1);
+    AddToCollection(-1, -1, 0);
     NextStatusStage(packet);
 }
 
@@ -872,14 +878,14 @@ void FUN_004ecd70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw);
 
 extern i16 g_unk00ad1260[];
-i32 AddToCollection(i32 id);
+i32 AddToCollection(i32 id, i32 unk, i32 unk2);
 
 void FUN_004ed030(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     if (stage->state <= 0) {
         stage->state = 1;
     }
     while (g_unk00ad1260[stage->state - 1] != -1) {
-        AddToCollection(g_unk00ad1260[stage->state - 1]);
+        AddToCollection(g_unk00ad1260[stage->state - 1], -1, 0);
         stage->state++;
     }
     NextStatusStage((struct StatusPacket64 *)((i32)packet));
@@ -895,7 +901,7 @@ void FUN_004ed0a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
             if (stage->timer >= stage->duration) {
                 stage->state = 1;
                 if (g_unk00ad1260[0] == -1) {
-                    GameAudio_PlaySfx(0x45, 0, 0, 0);
+                    GameAudio_PlaySfx(0x47, 0, 0, 0);
                     NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                     NextStatusStage((struct StatusPacket64 *)packet);
                 } else {
@@ -918,7 +924,7 @@ void FUN_004ed0a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
         default:
             stage->timer += dt;
             if (stage->timer >= stage->duration) {
-                AddToCollection(g_unk00ad1260[stage->state - 1]);
+                AddToCollection(g_unk00ad1260[stage->state - 1], -1, 0);
                 PlaySfx("LegoClicks", 0);
                 stage->state++;
                 stage->timer = 0.0f;
@@ -1027,7 +1033,7 @@ void FUN_004ed840(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
             stage->timer = now;
             if (stage->duration <= now) {
                 NextStatusStage((struct StatusPacket64 *)((i32)packet));
-            } else if (packet->bc9 != 0 && previous < g_unk00c85c50 && now >= g_unk00c85c50) {
+            } else if (packet->bc9 != 0 && g_unk00c85c50 > previous && now >= g_unk00c85c50) {
                 GameAudio_PlaySfx(0x40, 0, 0, 0);
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
             }
@@ -1077,7 +1083,7 @@ void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
                 NextStatusStage((struct StatusPacket64 *)packet);
                 return;
             }
-            if (prev < g_unk00c85c50 && now >= g_unk00c85c50) {
+            if (g_unk00c85c50 > prev && now >= g_unk00c85c50) {
                 if (packet->f6c != 0.0f) {
                     PlaySfx("StatusAward", 0);
                 } else {
@@ -1233,7 +1239,7 @@ void FUN_004ee320(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
             stage->timer = now;
             if (stage->timer >= stage->duration) {
                 FUN_00650410(packet->bc8);
-                FadeSys.fade = 1.0f;
+                g_unk0105b7ec->FUN_009baa90(1.0f);
             }
             break;
         }

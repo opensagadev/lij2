@@ -33,7 +33,7 @@
 #include <stdlib.h>
 extern i32 g_unk0093ae68;
 extern f32 g_unk0093af4c;
-extern f32 g_unk0093af50[4];
+extern f32 g_unk0093af50[3];
 extern f32 FRAMETIME;
 struct GameObject_s;
 
@@ -109,6 +109,8 @@ extern WORLDINFO_s *WORLD;
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
 
+extern i32 g_unk01060534;
+
 static void FUN_0048df30(Unk43d9d0Obj *o, f32 f) {
     f32 t[3];
     t[0] = o->dx * f + o->px;
@@ -118,7 +120,7 @@ static void FUN_0048df30(Unk43d9d0Obj *o, f32 f) {
     o->px = t[0];
     o->py = t[1];
     o->pz = t[2];
-    AddVariableShotDebrisEffectTimed1(((Unk43d9d0World *)WORLD)->p138->p8->f960, (nuvec_s *)t, 10, FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(g_unk01060534, (nuvec_s *)t, 10, FRAMETIME, 0, 0, 0);
 }
 
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, f32 time, NUMTX *emitter_orientation,
@@ -133,7 +135,7 @@ static void FUN_0048dfe0(Unk43d9d0Obj *o, f32 f) {
     v[0] = o->dx * g_unk0093af4c;
     v[1] = o->dy * g_unk0093af4c;
     v[2] = o->dz * g_unk0093af4c;
-    AddVariableShotDebrisEffectTimed3(((Unk43d9d0World *)WORLD)->p138->p8->f960, (nuvec_s *)&o->px, (nuvec_s *)v, 10, FRAMETIME, 0, 0);
+    AddVariableShotDebrisEffectTimed3(g_unk01060534, (nuvec_s *)&o->px, (nuvec_s *)v, 10, FRAMETIME, 0, 0);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_Move)

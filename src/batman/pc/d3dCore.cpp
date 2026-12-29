@@ -83,16 +83,17 @@ class CD3DCore {
     u8 identifier[0x450]; // 0x1ac, D3DADAPTER_IDENTIFIER9
     u8 pad5fc[0x608 - 0x5fc];
     D3DDISPLAYMODE desktop_mode; // 0x608
-    i32 mode_count;              // 0x618
-    D3DDISPLAYMODE *modes;       // 0x61c
-    i32 current_mode;            // 0x620
-    i32 nominal_aspect;          // 0x624
-    f32 aspect;                  // 0x628
-    i32 nominal_aspect2;         // 0x62c
-    f32 aspect2;                 // 0x630
-    u8 pad634[0x65c - 0x634];
+    u8 pad618[0x620 - 0x618];
+    i32 mode_count;        // 0x618
+    D3DDISPLAYMODE *modes; // 0x61c
+    i32 current_mode;      // 0x620
+    i32 nominal_aspect;    // 0x624
+    f32 aspect;            // 0x628
+    i32 nominal_aspect2;   // 0x62c
+    f32 aspect2;           // 0x630
+    u8 pad63c[0x65c - 0x63c];
     u8 flags65c; // 0x65c
-    u8 pad65d[0x664 - 0x65d];
+    u8 pad65d[0x668 - 0x65d];
     u8 requested_windowed; // 0x664
     u8 pad665[3];
     i32 next_mode; // 0x668

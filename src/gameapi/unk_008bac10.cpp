@@ -55,7 +55,7 @@ struct GameObject_s;
 
 void ResetCoinPacket(COINPACKET_s *packet) {
     if (packet != 0) {
-        packet->scale = 1.0f;
+        *(f32 *)((u8 *)packet + 8) = 1.0f;
         packet->double_score_timer = 0.0f;
         packet->active = 1;
     }
@@ -92,10 +92,16 @@ void GameMsg_DrawAdjustNewPos_CoinToTotal(Unk00636060Msg *msg) {
     msg->x = g_unk00acd9c4[msg->index];
 }
 
+struct ArcadeIndy {
+    i32 FUN_0089d250();
+};
+
+extern ArcadeIndy g_unk0105d798;
+
 i32 CanDrawCoins(u32 arg) {
     void *p = *(void **)(arg + 0x134);
     if ((p == 0 || (*(u32 *)((u8 *)p + 0xc0) & 0x140) == 0) && SuperStory == 0 && ChallengeMode == 0 && Mission_Active(0) == 0 &&
-        Arcade_GetMode(&arg) != 0) {
+        g_unk0105d798.FUN_0089d250() != 0 && g_unk0105d798.FUN_0089d250() != 7) {
         return 0;
     }
     return 1;
@@ -103,12 +109,11 @@ i32 CanDrawCoins(u32 arg) {
 
 struct PlatEnt3c {
     char pad0[0x18];
-    char name2[0x10];
-    char name[8];
-    void *g30;
-    void *g34;
-    u32 f38;
-    u8 pad_end[0x28];
+    char name2[0x20];
+    char name[0x20];
+    void *g30; // 0x58
+    void *g34; // 0x5c
+    u32 f38;   // 0x60
 };
 
 struct PlatSys3c {
@@ -149,12 +154,10 @@ struct MiniKit {
     MiniKitInstAnim *inst_anim;
     void *anim_data;
     f32 end_frame;
-    char special_name[16];
-    u8 pad28[0x30 - 0x28];
+    char special_name[0x20]; // 0x18
+    char pickup_name[0x20];  // 0x38
     void *at_gizmo;
     void *pickup;
-    char pickup_name[8];
-    u8 pad40[0x60 - 0x40];
     u32 flags;
 };
 

@@ -161,7 +161,7 @@ struct nugscn_s;
 
 void LoadTerrainFile(WORLDINFO *world) {
     world->terrain = 0;
-    if ((world->current_level->flags & 8) != 0) {
+    if ((*(u64 *)&world->current_level->flags & 8) != 0) {
         LEVELDATA *level = world->current_level;
         world->giz_buffer = (world->giz_buffer + 3) & ~3;
         world->terrain = TerrainInitEx(world->level_idx, &world->giz_buffer, world->giz_buffer_end, 0, world->config_file,

@@ -343,11 +343,11 @@ void NuMusic::InitVoiceManager() {
     i32 i;
     for (i = 0, voice = voices; i < 2; ++i, ++voice) {
         memset(voice, 0, sizeof(*voice));
-        voice->flags_word &= ~1U;
         voice->fade_rate = 0.0f;
-        voice->gain = 1.0f;
         voice->stream_index = i;
         voice->status = NUMUSIC_VOICE_IDLE;
+        voice->gain = 1.0f;
+        *(u8 *)&voice->flags_word = 0;
         voice->last_volume = -1.0f;
         voice->play_time = 0.0f;
     }

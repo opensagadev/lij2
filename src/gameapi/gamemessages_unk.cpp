@@ -229,7 +229,7 @@ struct Unk5d5f70Obj {
     i32 FUN_0087b7e0();
 };
 
-extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask, i32 unk);
 
 i32 Unk5d5f70Obj::FUN_0087b7e0() {
     NUVEC b;
@@ -239,7 +239,7 @@ i32 Unk5d5f70Obj::FUN_0087b7e0() {
     b.x = b.y = 0.0f;
     b.z = p->f1dc + 0.1f;
     NuVecRotateY(&b, &b, angle);
-    if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, z, z)) {
+    if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, z, z, 0xffff)) {
         z = 1;
     }
     IgnoreWallSplines = 0;

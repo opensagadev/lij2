@@ -477,10 +477,12 @@ void edanimParticleDestroy(i32 parameter_index, i32 particle_index) {
         AnimParams[parameter_index].effect_ids[index] = AnimParams[parameter_index].effect_ids[index + 1];
         AnimParams[parameter_index].effect_intervals[index] = AnimParams[parameter_index].effect_intervals[index + 1];
         AnimParams[parameter_index].effect_flags[index] = AnimParams[parameter_index].effect_flags[index + 1];
+        AnimParams[parameter_index].effect_unk100[index] = AnimParams[parameter_index].effect_unk100[index + 1];
         memcpy(AnimParams[parameter_index].effect_positions[index], AnimParams[parameter_index].effect_positions[index + 1], sizeof(NUVEC));
         strcpy(AnimParams[parameter_index].effect_names[index], AnimParams[parameter_index].effect_names[index + 1]);
     }
     --AnimParams[parameter_index].effect_count;
+    AnimParams[parameter_index].effect_unk100[AnimParams[parameter_index].effect_count] = -1;
 }
 
 struct EdSlotAt561450 {
@@ -741,11 +743,13 @@ void DebrisSetUserData(i32 handle, void *user_data) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
+extern NUVEC *g_unk0109a7b0;
+
 float edanimPlayerAnimDistance(i32 parameter_index) {
-    if ((NUVEC *)edmainQueryLocVec() != NULL) {
+    if (g_unk0109a7b0 != NULL) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edanim_page_scene[AnimParams[parameter_index].page], AnimParams[parameter_index].instance_id);
-        return NuVecDist(NuSpecialGetPos(&special), (NUVEC *)edmainQueryLocVec(), NULL);
+        return NuVecDist(NuSpecialGetPos(&special), g_unk0109a7b0, NULL);
     }
     return 0.0f;
 }

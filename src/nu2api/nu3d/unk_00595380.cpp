@@ -1,5 +1,6 @@
 // from lb1 nu2api/nu3d/unk_00595380.cpp
 
+#include <xmmintrin.h>
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include <d3d9.h>

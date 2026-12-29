@@ -63,10 +63,9 @@ struct Unk_WorldInfo5220 {
 // special handle, then what the loader adds. Indexed by level-object id.
 struct LEVEL_OBJECT_RUNTIME_s {
     nuhspecial_s special; // 0x00
-    i16 platform_id;      // 0x0c, saga name
-    u8 active;            // 0x0e, nonzero: the level has this object
-    u8 pad0f;
-    u8 pad_end[0x4];
+    u8 active;            // 0x0c, nonzero: the level has this object
+    u8 pad0d[0x10 - 0xd];
+    i32 platform_id; // 0x10, saga name
 };
 
 struct WORLDINFO_s {

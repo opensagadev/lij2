@@ -143,6 +143,7 @@ extern variptr_u characterbuffer_ptr;
 struct AreaData008ea680 {
     u8 pad00[0xc0 - 0x0];
     u32 flags;
+    u8 padc4[0x828 - 0xc4];
 };
 
 struct AREADATA_s;
@@ -205,7 +206,7 @@ int AllMiniKitsDone(char *p, u32 mask) {
     }
     u32 m = mask | 0x10;
     for (int i = 0; i < AREACOUNT; i++) {
-        if ((m & ((AreaData008ea680 *)ADataList)[i].flags) == m && p[20 + i * 28] == 0) {
+        if ((((AreaData008ea680 *)ADataList)[i].flags & m) == m && (p[20 + i * 28] & 1) == 0) {
             return 0;
         }
     }
@@ -221,11 +222,11 @@ struct Unk00647eb0Msg {
     u16 ffa;
 };
 
-int FindGameMsgs(int type, int unused, int clear, int player, GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out);
+int FindGameMsgs(int type, int unused, int clear, int player, GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out, int unk);
 
 void FUN_008ea7b0(void) {
     Unk00647eb0Msg *msgs[0x80];
-    i32 n = FindGameMsgs(6, 0, 0, -1, 0, (GAMEMESSAGE_s **)msgs);
+    i32 n = FindGameMsgs(6, 0, 0, -1, 0, (GAMEMESSAGE_s **)msgs, 0);
     for (i32 i = 0; i < n; i++) {
         msgs[i]->fe2 = (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25 * 65536.0);
         msgs[i]->ffa = 0;

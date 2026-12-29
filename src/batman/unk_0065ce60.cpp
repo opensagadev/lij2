@@ -197,7 +197,8 @@ extern u8 g_nuKeyboardPages[0x200];
 
 extern i8 g_nuKeyboardPageIndex;
 
-extern i32 (*PcInputCommandFilter)(i32, i32);
+extern i32 g_unk00fd7c70;
+#define PcInputCommandFilter ((i32(*)(i32, i32))g_unk00fd7c70)
 
 struct PC_INPUT_CMD {
     i8 active;

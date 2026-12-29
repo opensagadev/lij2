@@ -42,7 +42,7 @@ static i32 g_unk0093ae68 = 200000;
 i32 g_unk0093ae6c = 3;
 f32 g_unk0093ae70 = 3.0f;
 f32 g_unk0093af4c = 0.1f;
-f32 g_unk0093af50[4] = {0.0f, 0.0f, -0.05f};
+f32 g_unk0093af50[3] = {0.0f, 0.0f, -0.05f};
 u8 g_unk0093af60[3] = {6, 8, 7};
 i32 gizmoerrorlogsize = 2048;
 ADDGIZMOTYPE Default_ADDGIZMOTYPE = {
@@ -1524,8 +1524,8 @@ static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
 struct IDMTL_s {
-    u8 pad0[0x74];
-    u16 tid; // 0x74
+    u8 pad0[0x4c8];
+    i32 tid; // 0x4c8
 };
 
 struct VuVec;
@@ -1565,22 +1565,26 @@ struct InteractiveDisplay {
     virtual void DumpLevel(WORLDINFO_s *world);                              // 3
     virtual i32 GetDoesLevelLoadRender() const;                              // 4
     virtual const char *GetClassNameA() const;                               // 5
-    virtual i32 GetUsesStrobePattern() const;                                // 6
-    virtual i32 GetUsesWhiteNoise() const;                                   // 7
-    virtual i32 GetUsesInterlacePattern() const;                             // 8
-    virtual i32 GetUsesOverlayTexture() const;                               // 9
-    virtual void Update(f32 dt);                                             // 10
-    virtual void Render();                                                   // 11
-    virtual i32 ShouldUpdate() const;                                        // 12
-    virtual i32 IsVisible() const;                                           // 13
-    virtual i32 RenderWhenPaused() const;                                    // 14
-    virtual i32 IsCameraTarget() const;                                      // 15
-    virtual i32 IsInteractiveMode() const;                                   // 16
-    virtual f32 GetDisplayAspectRatio() const;                               // 17
-    virtual void LoadSettings(char *name);                                   // 18
-    virtual f32 GetTextScaleMultiplier() const;                              // 19
-    virtual void Unk005c6df0(f32 *pos, f32 *target);                         // 20
-    virtual i32 IsCameraTransitioning() const;                               // 21
+    virtual void Unk18();
+    virtual void Unk1c();
+    virtual i32 GetUsesStrobePattern() const;    // 6
+    virtual i32 GetUsesWhiteNoise() const;       // 7
+    virtual i32 GetUsesInterlacePattern() const; // 8
+    virtual i32 GetUsesOverlayTexture() const;   // 9
+    virtual void Unk30();
+    virtual void Unk34();
+    virtual void Update(f32 dt);                     // 10
+    virtual void Render();                           // 11
+    virtual i32 ShouldUpdate() const;                // 12
+    virtual i32 IsVisible() const;                   // 13
+    virtual i32 RenderWhenPaused() const;            // 14
+    virtual i32 IsCameraTarget() const;              // 15
+    virtual i32 IsInteractiveMode() const;           // 16
+    virtual f32 GetDisplayAspectRatio() const;       // 17
+    virtual void LoadSettings(char *name);           // 18
+    virtual f32 GetTextScaleMultiplier() const;      // 19
+    virtual void Unk005c6df0(f32 *pos, f32 *target); // 20
+    virtual i32 IsCameraTransitioning() const;       // 21
 
     void UpdateBackgroundAlpha(f32 dt);
     void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character, i32 alt) const;
@@ -1679,10 +1683,10 @@ class HiresTextureManager {
 void NuMtlUpdate(numtl_s *mtl);
 
 void InteractiveDisplay::Unk005c3f20(const IDVEC_s &v) {
-    v100.x = v.x;
-    v100.y = v.y;
-    v100.z = v.z;
-    v100.w = v.w;
+    (*(IDVEC_s *)((u8 *)this + 0x130)).x = v.x;
+    (*(IDVEC_s *)((u8 *)this + 0x130)).y = v.y;
+    (*(IDVEC_s *)((u8 *)this + 0x130)).z = v.z;
+    (*(IDVEC_s *)((u8 *)this + 0x130)).w = v.w;
 }
 
 const char *InteractiveDisplay::Unk00959890() {
@@ -1725,7 +1729,7 @@ void InteractiveDisplay::DumpLevel(WORLDINFO_s *world) {
             mtl_b->tid = 0;
             NuMtlUpdate((numtl_s *)mtl_b);
         }
-        i228 = 0;
+        *(i32 *)((u8 *)this + 0x10) = 0;
     }
 }
 
@@ -2508,7 +2512,7 @@ void InteractiveDisplay::UpdateWhiteNoise(f32 dt) {
 }
 
 struct IDSTROBEMTL_s {
-    u8 pad0[0x54];
+    u8 pad0[0x4a8];
     f32 r, g, b;
 };
 
@@ -2557,7 +2561,7 @@ void InteractiveDisplay::RenderBackground(u8 p2, u8 p3, u8 p4, numtl_s *mtl) {
     u32 colour = TintedColour((IDSTROBEMTL_s *)mtl, p2, p3, p4, a);
     IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
     IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
-    Unk005c47e0(&pos, &size, colour, mtl, f22c, 0);
+    Unk005c47e0(&pos, &size, colour, mtl, *(f32 *)((u8 *)this + 0x268), 0);
 }
 
 void InteractiveDisplay::RenderOverlay() {
@@ -2566,18 +2570,20 @@ void InteractiveDisplay::RenderOverlay() {
         u32 colour = TintedColour((IDSTROBEMTL_s *)mtl_b, 128, 128, 128, a);
         IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
         IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
-        Unk005c47e0(&pos, &size, colour, (numtl_s *)mtl_b, f22c, 0);
-        f22c = f22c + (f64)0.05f;
+        Unk005c47e0(&pos, &size, colour, (numtl_s *)mtl_b, (*(f32 *)((u8 *)this + 0x268)), 0);
+        (*(f32 *)((u8 *)this + 0x268)) = (*(f32 *)((u8 *)this + 0x268)) + (f64)0.05f;
     }
 }
+
+extern const f32 g_unk00d17f00;
 
 void InteractiveDisplay::RenderInterlacePattern() {
     if (GetUsesInterlacePattern()) {
         u32 colour = TintedColour((IDSTROBEMTL_s *)interlace_mtl, 128, 128, 128, g_unk00960880);
         IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
-        IDVEC2_s size = {1.0f, 1.0f, 1.0f, 100.0f};
-        Unk005c47e0(&pos, &size, colour, (numtl_s *)interlace_mtl, f22c, 0);
-        f22c = f22c + (f64)0.05f;
+        IDVEC2_s size = {1.0f, 1.0f, 1.0f, g_unk00d17f00};
+        Unk005c47e0(&pos, &size, colour, (numtl_s *)interlace_mtl, (*(f32 *)((u8 *)this + 0x268)), 0);
+        (*(f32 *)((u8 *)this + 0x268)) = (*(f32 *)((u8 *)this + 0x268)) + (f64)0.05f;
     }
 }
 
@@ -2592,7 +2598,7 @@ void InteractiveDisplay::RenderStrobePattern() {
         f32 y = t + f238;
         pos.y = y;
         size.y = y + (f64)0.075f;
-        Unk005c47e0(&pos, &size, colour, (numtl_s *)strobe_mtl, f22c, 0);
+        Unk005c47e0(&pos, &size, colour, (numtl_s *)strobe_mtl, (*(f32 *)((u8 *)this + 0x268)), 0);
         t = t + (f64)0.2f;
     } while (t < 1.2000000029802322);
 }
@@ -2966,9 +2972,9 @@ void InteractiveDisplay::Update(f32 dt) {
         f238 += dt * 0.2f;
         f238 = f238 > 0.2f ? 0.0f : f238;
     }
-    if (IsInteractiveMode() != i33c) {
+    if ((u8)IsInteractiveMode() != i33c) {
         f338 = 0.0f;
-        i33c = IsInteractiveMode();
+        i33c = (u8)IsInteractiveMode();
     } else {
         f338 += dt;
     }
