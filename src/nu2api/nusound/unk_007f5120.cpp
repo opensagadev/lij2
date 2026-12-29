@@ -22,41 +22,6 @@ static inline f32 NuFabs(f32 f) {
     return f;
 }
 
-void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
-    if (camera == 0) {
-        camera = GameCam;
-    }
-    f32 absolute_amount = NuFabs(amount);
-    if (!(absolute_amount > camera->judder_time)) {
-        return;
-    }
-    if (source != 0) {
-        f32 distance = NuVecDist(&camera->position, source, 0);
-        f32 maximum_distance = (f32)(u8)WORLD->current_level->reflect_range;
-        if (distance < maximum_distance) {
-            f32 attenuated_amount = ((maximum_distance - distance) / maximum_distance) * absolute_amount;
-            if (attenuated_amount > camera->judder_time) {
-                camera->judder_duration = attenuated_amount;
-                camera->judder_time = attenuated_amount;
-                if (amount < 0.0f) {
-                    camera->judder_reverse = 1;
-                } else {
-                    camera->judder_reverse = 0;
-                }
-            }
-        }
-    } else {
-        camera->judder_duration = absolute_amount;
-        camera->judder_time = absolute_amount;
-        if (amount < 0.0f) {
-            camera->judder_reverse = 1;
-        } else {
-            camera->judder_reverse = 0;
-        }
-    }
-    camera->judder_axis = (u8)axis;
-}
-
 struct SceNumtx {
     f32 m[4][4];
 };
