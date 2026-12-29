@@ -1092,7 +1092,7 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" i8 EdFileReadChar(void);
-void FUN_00961700(GameAnimSetIndy *set, i32 world, i32 unk, i32 version, char *type, char *name, i32 unk2);
+void FUN_00961700(GameAnimSetIndy *set, WORLDINFO_s *world, void *read, i32 version, char *type, char *name, i32 unk2);
 
 static __forceinline f32 Limit01(f32 value) {
     if (value < 0.0f) {
@@ -1119,7 +1119,7 @@ i32 GizmoSpellIt::FUN_00886880(i32 world, i32 version) {
     EdFileReadNuVec((nuvec_s *)&unk110);
     EdFileReadNuVec((nuvec_s *)&unk120);
     EdFileReadNuVec((nuvec_s *)&unk130);
-    FUN_00961700(anim_set, world, 0, version, "GizSpellIt", NAME(this), 0);
+    FUN_00961700(anim_set, (WORLDINFO_s *)world, NULL, version, "GizSpellIt", NAME(this), 0);
     unk188 = EdFileReadFloat();
     unk188 = Limit01(unk188);
     studs = EdFileReadShort();
@@ -1168,7 +1168,7 @@ i32 GizmoSpellIt::FUN_00888b40(i32 world, i32 version) {
     EdFileReadNuVec((nuvec_s *)&unk110);
     EdFileReadNuVec((nuvec_s *)&unk120);
     EdFileReadNuVec((nuvec_s *)&unk130);
-    FUN_00961700(anim_set, world, 0, version, "GizSpellIt", NAME(this), 0);
+    FUN_00961700(anim_set, (WORLDINFO_s *)world, NULL, version, "GizSpellIt", NAME(this), 0);
     unk188 = EdFileReadFloat();
     unk188 = Limit01(unk188);
     studs = EdFileReadShort();
