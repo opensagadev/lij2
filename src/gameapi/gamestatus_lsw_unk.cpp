@@ -215,14 +215,15 @@ struct StatusPacket64 {
     u8 minikit_max;
     u8 minikit_count; // 0xc4
     u8 stage_count;
+    u8 pad_current[0x2c];
     i8 current;
     char padc7[0xc9 - 0xc7];
     u8 newly_completed;
-    char padca[0xd6 - 0xca];
+    char padca[0xc];
     i8 stage_types[0x128 - 0xd6];
     i16 area_id;
     i16 next_area;
-    char pad12c[0x130 - 0x12c];
+    char pad12c[0x4];
     StatusStage64 *previous2;
     StatusStage64 *previous;
     StatusStage64 *stage;

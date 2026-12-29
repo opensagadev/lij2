@@ -45,13 +45,15 @@ void Hint_SetHint(HINT *, i32, i32);
 extern float g_unk01058698;
 
 struct Unk5f82b0Hint {
-    u8 pad00[0x2];
-    u8 flags; // 0x2
-    u8 pad03[0x15];
-    f32 repeat_delay; // 0x18
-    u16 count;        // 0x1c
-    u8 completed;     // 0x1e
-    u8 pad1f;
+    u8 pad00[0xe - 0x0];
+    u8 flags;
+    u8 pad0f[0x18 - 0xf];
+    f32 repeat_delay;
+    // 0x18
+    u16 count;
+    // 0x1c
+    u8 completed;
+    u8 pad1f[0x20 - 0x1f];
     f32 cooldown; // 0x20
 };
 
@@ -95,7 +97,7 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
     if (g_unk0105867c.active_hint != NULL && g_unk0105867c.active_hint->id == hint_id) {
         return;
     }
-    if (hint_id < 0 || TTab[hint_id] == NULL) {
+    if (hint_id < 0) {
         g_unk0105867c.active_hint = NULL;
         return;
     }
@@ -115,7 +117,7 @@ struct Unk005f8400View {
 void Hint_SetComplete(i32 id) {
     if (id != -1) {
         Unk005f8400View *h = (Unk005f8400View *)Hint_FindHint(id);
-        if (h != NULL && h->f16 == 0 && h->f14 != 0) {
+        if (h != NULL && h->f16 == 0 && ((((u8 *)h)[0xe] & 1) == 0 || h->f14 != 0)) {
             h->f16 = 1;
             Hint_SaveGameState((HINT *)h);
         }

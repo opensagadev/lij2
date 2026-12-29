@@ -202,6 +202,7 @@ struct HIADATA_s {
     u8 pad7c[0xc0 - 0x7c];
     // 0x60
     u32 flags;
+    u8 pad_c4[0x764];
 };
 
 // Raw view of LEVELDATA_s: only the area index is evidenced.

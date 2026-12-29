@@ -813,11 +813,7 @@ static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
             ret = (void *)((buf->addr + 15) & ~15);
             buf->addr = ((buf->addr + 15) & ~15) + size;
             memset(ret, 0, size);
-        } else {
-            AIDebugUnk006a10a0();
         }
-    } else {
-        AIDebugUnk006a10a0();
     }
     return ret;
 }
@@ -2387,7 +2383,7 @@ void NuFileClose(int file);
 void lij1_fn_006785c0(...);
 
 struct Unk0067d340Sys {
-    u8 pad00[0x1c];
+    u8 pad00[0x24 - 0x0];
     char *names[1]; // 0x1c
 };
 
@@ -5464,15 +5460,15 @@ struct Unk6acb00Hdr;
 struct BPNode;
 
 struct BPLink {
-    char pad0[0x1c];
-    int idx : 9;
+    char pad0[0x10];
+    int idx : 17;
 };
 
 struct BPNode {
-    u8 pad00[0xc - 0x0];
-    BPLink *link;
-    int idx : 9;
-    u8 pad14[0x20 - 0x14];
+    u8 pad00[0x10];
+    int idx : 17;
+    BPLink *link; // 0x14
+    u8 pad18[0x8];
 };
 
 struct BPEnt {
@@ -5488,10 +5484,10 @@ struct BPCtx {
 };
 
 struct BPSrc {
-    u8 pad00[0xc - 0x0];
-    BPNode *node;
-    int idx : 9;
-    u8 pad14[0x20 - 0x14];
+    u8 pad00[0x10];
+    int idx : 17;
+    BPNode *node; // 0x14
+    u8 pad18[0x8];
 };
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -5993,9 +5989,9 @@ void FUN_009800b0(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 
             if (CalculateIntersection(system, packet, object, packet->path_info.connection, packet->movement_target) != 0) {
                 if ((packet->flags & 0x40) != 0) {
                     NuVecSub(&difference, &packet->left_diversion, &object->position);
-                    angle = NuAtan2D(difference.x, difference.z);
+                    angle = (i32)(NuAtan2(difference.x, difference.z) * 10430.3779296875);
                     NuVecSub(&difference, &packet->movement_destination, &object->position);
-                    destination_angle = NuAtan2D(difference.x, difference.z);
+                    destination_angle = (i32)(NuAtan2(difference.x, difference.z) * 10430.3779296875);
                     if (NuAngSub(destination_angle, angle) < 0) {
                         packet->movement_destination = packet->left_diversion;
                         return;
@@ -6003,9 +5999,9 @@ void FUN_009800b0(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 
                 }
                 if ((packet->flags & 0x20) != 0) {
                     NuVecSub(&difference, &packet->right_diversion, &object->position);
-                    angle_2 = NuAtan2D(difference.x, difference.z);
+                    angle_2 = (i32)(NuAtan2(difference.x, difference.z) * 10430.3779296875);
                     NuVecSub(&difference, &packet->movement_destination, &object->position);
-                    destination_angle = NuAtan2D(difference.x, difference.z);
+                    destination_angle = (i32)(NuAtan2(difference.x, difference.z) * 10430.3779296875);
                     if (NuAngSub(destination_angle, angle_2) > 0) {
                         packet->movement_destination = packet->right_diversion;
                     }
@@ -7080,10 +7076,10 @@ struct Unk006b2330Entry {
 };
 
 struct Unk006b2330 {
-    u8 pad0[0x18];
-    i32 count;
-    u8 pad1c[8];
-    Unk006b2330Entry *entries;
+    u8 pad00[0x14];
+    Unk006b2330Entry *entries; // 0x14
+    u8 pad18[0x1c];
+    i32 count; // 0x34
 
     Unk006b2330Entry *Get(i32 index);
 };

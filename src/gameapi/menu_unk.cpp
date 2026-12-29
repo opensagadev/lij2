@@ -34,21 +34,12 @@ static const char *Unk_006bed90(i32 id) {
 
 void MenuEnterSave(MENU *menu);
 void MenuDrawSave(MENU *menu);
-void Unk_006c0660(MENU *menu);
-void Unk_006c05c0(void);
-void Unk_006c0640(void);
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu);
-void Unk_006c03f0(void);
-void Unk_006c73c0(void);
 void MenuUpdateNotEnoughSpace(MENU *menu);
-void Unk_006c0400(void);
 void MenuDrawNoMemoryCard(MENU *menu);
 void MenuUpdateNoMemoryCard(MENU *menu);
 void MenuDrawNotEnoughSpace(MENU *menu);
-void Unk_006c07f0(void);
 void MenuDrawWarningCancel(MENU *menu);
-void Unk_006c0800(MENU *menu);
-void Unk_006c0650(void);
 void Unk_00a98f30(MENU *menu);
 extern "C" void MenuDrawFormatting(MENU *menu);
 void MenuUpdateFormatting(MENU *menu);
@@ -57,96 +48,107 @@ void MenuDrawSaveConfirm(MENU *menu);
 void MenuUpdateSaveConfirm(MENU *menu);
 void MenuDrawSaving(MENU *menu);
 void MenuUpdateSaving(MENU *menu);
-void Unk_006c0440(void);
 void MenuDrawWarningOk(MENU *menu);
 void FUN_00a99280(MENU *menu);
 void MenuEnterAutoSaveCancel(MENU *menu);
 void MenuDrawAutoSaveCancel(MENU *menu);
 void FUN_00a992d0(MENU *menu);
-void FUN_006c0480(MENU *menu);
 void MenuDrawLoad(MENU *menu);
-void FUN_006c0c20(MENU *menu);
-void Unk_006c05d0(void);
 void MenuDrawLoadConfirm(MENU *menu);
 void MenuUpdateLoadConfirm(MENU *menu);
 void MenuDrawLoading(MENU *menu);
-void MenuUpdateLoading(MENU *menu);
 void MenuDrawDeleting(MENU *menu);
 void MenuUpdateDeleting(MENU *menu);
-void Unk_006c0550(void);
 void MenuDrawSaveCancel(MENU *menu);
-void Unk_006c0df0(MENU *menu);
 void MenuDrawLoadCancel(MENU *menu);
 void Unk_00a995f0(MENU *menu);
 void MenuDrawFormatCancel(MENU *menu);
-void FUN_006c0e90(MENU *menu);
-void Unk_006c0560(void);
-void Unk_006c80b0(void);
 void FUN_00a996f0(MENU *menu);
-void Unk_006c05e0(void);
 void MenuDrawFileCorrupt(MENU *menu);
-void FUN_006c0850(MENU *menu);
-void Unk_006c0570(void);
-void Unk_006c05a0(void);
 void MenuDrawDeleteConfirm(MENU *menu);
 void MenuUpdateDeleteConfirm(MENU *menu);
-void Unk_006bf140(void);
 extern "C" void MenuPCVideoSettingsDraw(MENU *menu);
-void Unk_006c42c0(MENU *menu);
-void Unk_006bf150(void);
-void Unk_006bf1c0(void);
 extern "C" void MenuPCEffectsSettingsDraw(MENU *menu);
-void Unk_006c44b0(MENU *menu);
-void Unk_006bf1d0(void);
 void MenuEnterVideoConfirm(MENU *menu);
 extern "C" void MenuPCConfirmSettingsDraw(MENU *menu);
-void Unk_006c4710(MENU *menu);
-void Unk_006bf210(void);
-void Unk_006bf220(i16 *menu);
-void FUN_006c8c60(MENU *menu);
-void MenuUpdateHiresNotice(MENU *menu);
-void Unk_006bf230(void);
-void Unk_006bf240(i16 *menu);
 void MenuDrawQuit(MENU *menu);
 extern "C" void MenuUpdateQuit(MENU *menu);
-void Unk_006bf250(void);
-void Unk_006bf260(void);
-void Unk_006bf270(void);
-void Unk_006bf280(void);
-void Unk_006bf290(void);
+
+void FUN_00a8f130(MENU *menu);
+void FUN_00a99590(MENU *menu);
+void FUN_009aaab0(MENU *menu);
+void Unk_009aaa60(void);
+void Unk_00a98cd0(void);
+
+void FUN_00a99330(MENU *menu);
+
+void FUN_00a99640(MENU *menu);
+void FUN_00a98f50(MENU *menu);
+
+void FUN_00a98d20(struct menu_sLij1 *menu);
+void FUN_009aaad0(MENU *menu);
+void FUN_009aab40(MENU *menu);
+void FUN_009aaa00(MENU *menu);
+void FUN_00a1b7f0(MENU *menu);
+void FUN_009aaa10(MENU *menu);
+void FUN_009aab60(MENU *menu);
+void FUN_00a98ef0(MENU *menu);
+void FUN_009aab50(MENU *menu);
+void FUN_00a98bf0(MENU *menu);
+void FUN_009aaae0(MENU *menu);
+void MenuUpdateLoading(struct menu_sLij1 *menu);
+void FUN_009aaaa0(MENU *menu);
+void FUN_00a99530(MENU *menu);
+void FUN_009aaac0(MENU *menu);
+void FUN_00a8f3c0(MENU *menu);
+void FUN_00a313f0(MENU *menu);
+void FUN_00a98d00(MENU *menu);
+void FUN_009aa4c0(MENU *menu);
+void FUN_00a9e180(MENU *menu);
+void FUN_009aa4d0(MENU *menu);
+void FUN_009aa540(MENU *menu);
+void FUN_00a9e450(MENU *menu);
+void FUN_009aa550(MENU *menu);
+void FUN_00a9e6b0(MENU *menu);
+void FUN_00a1aa00(MENU *menu);
+void FUN_009aa5b0(MENU *menu);
+void FUN_009aa5c0(MENU *menu);
+void FUN_009aa5d0(MENU *menu);
+void FUN_009aa5e0(MENU *menu);
+void FUN_009aa5f0(MENU *menu);
+void FUN_009aa600(MENU *menu);
 
 MENUFNINFO MenuInfo[0x64] = {
-    {1000, MenuEnterSave, MenuDrawSave, Unk_006c0660, (MENUFN)Unk_006c05c0, -1, -1, 0, 1, 0},
-    {1001, 0, (MENUFN)Unk_006c0640, MenuUpdateDoNotRemoveCard, 0, -1, -1, 0, 0, 0},
-    {1002, (MENUFN)Unk_006c03f0, (MENUFN)Unk_006c73c0, MenuUpdateNotEnoughSpace, 0, -1, -1, 0, 1, 0},
-    {1004, (MENUFN)Unk_006c0400, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, 0, -1, -1, 0, 1, 0},
-    {1003, 0, MenuDrawNotEnoughSpace, (MENUFN)Unk_006c07f0, 0, -1, -1, 0, 1, 0},
-    {1005, 0, MenuDrawWarningCancel, Unk_006c0800, 0, -1, -1, 0, 1, 0},
-    {1006, 0, (MENUFN)Unk_006c0650, Unk_00a98f30, 0, -1, -1, 0, 1, 0},
-    {1007, 0, MenuDrawFormatting, MenuUpdateFormatting, 0, -1, -1, 0, 0, 0},
-    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, 0, -1, -1, 0, 1, 1},
-    {1009, 0, MenuDrawSaving, MenuUpdateSaving, 0, -1, -1, 0, 0, 0},
-    {1010, (MENUFN)Unk_006c0440, MenuDrawWarningOk, FUN_00a99280, 0, -1, -1, 0, 1, 0},
-    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, FUN_00a992d0, 0, -1, -1, 0, 1, 0},
-    {1012, FUN_006c0480, MenuDrawLoad, FUN_006c0c20, (MENUFN)Unk_006c05d0, -1, -1, 0, 1, 0},
-    {1013, 0, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, 0, -1, -1, 0, 1, 1},
-    {1014, 0, MenuDrawLoading, MenuUpdateLoading, 0, -1, -1, 0, 0, 0},
-    {1015, 0, MenuDrawDeleting, MenuUpdateDeleting, 0, -1, -1, 0, 0, 0},
-    {1016, (MENUFN)Unk_006c0550, MenuDrawSaveCancel, Unk_006c0df0, 0, -1, -1, 0, 1, 1},
-    {1017, 0, MenuDrawLoadCancel, Unk_00a995f0, 0, -1, -1, 0, 1, 1},
-    {1018, 0, MenuDrawFormatCancel, FUN_006c0e90, 0, -1, -1, 0, 1, 1},
-    {1019, (MENUFN)Unk_006c0560, (MENUFN)Unk_006c80b0, FUN_00a996f0, (MENUFN)Unk_006c05e0, -1, -1, 0, 1, 0},
-    {1020, 0, MenuDrawFileCorrupt, FUN_006c0850, 0, -1, -1, 0, 1, 0},
-    {1021, (MENUFN)Unk_006c0570, 0, 0, 0, -1, -1, 0, 0, 0},
-    {1022, (MENUFN)Unk_006c05a0, 0, 0, 0, -1, -1, 0, 0, 0},
-    {1023, 0, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, 0, -1, -1, 0, 1, 1},
-    {1024, 0, 0, 0, 0, -1, -1, 0, 0, 0},
-    {1025, (MENUFN)Unk_006bf140, MenuPCVideoSettingsDraw, Unk_006c42c0, (MENUFN)Unk_006bf150, -1, -1, 0, 1, 1},
-    {1026, (MENUFN)Unk_006bf1c0, MenuPCEffectsSettingsDraw, Unk_006c44b0, (MENUFN)Unk_006bf1d0, -1, -1, 0, 1, 1},
-    {1027, MenuEnterVideoConfirm, MenuPCConfirmSettingsDraw, Unk_006c4710, (MENUFN)Unk_006bf210, -1, -1, 0, 0, 0},
-    {1028, (MENUFN)Unk_006bf220, FUN_006c8c60, MenuUpdateHiresNotice, (MENUFN)Unk_006bf230, -1, -1, 0, 0, 0},
-    {1029, (MENUFN)Unk_006bf240, MenuDrawQuit, MenuUpdateQuit, (MENUFN)Unk_006bf250, -1, -1, 0, 0, 0},
-    {1030, (MENUFN)Unk_006bf260, (MENUFN)Unk_006bf270, (MENUFN)Unk_006bf280, (MENUFN)Unk_006bf290, -1, -1, 0, 0, 0},
+    {1000, MenuEnterSave, MenuDrawSave, (MENUFN)FUN_00a98d20, FUN_009aaad0, -1, -1, 0, 1, 1, 0, 1},
+    {1001, 0, FUN_009aab40, MenuUpdateDoNotRemoveCard, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1002, FUN_009aaa00, FUN_00a1b7f0, MenuUpdateNotEnoughSpace, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1004, FUN_009aaa10, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1003, 0, MenuDrawNotEnoughSpace, FUN_009aab60, 0, -1, -1, 0, 1, 0, 0, 1},
+    {1005, 0, MenuDrawWarningCancel, FUN_00a98ef0, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1006, 0, FUN_009aab50, Unk_00a98f30, 0, -1, -1, 0, 1, 0, 0, 1},
+    {1007, 0, MenuDrawFormatting, MenuUpdateFormatting, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1009, 0, MenuDrawSaving, MenuUpdateSaving, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1010, (MENUFN)Unk_009aaa60, MenuDrawWarningOk, FUN_00a99280, 0, -1, -1, 0, 1, 0, 0, 1},
+    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, FUN_00a992d0, 0, -1, -1, 0, 1, 0, 0, 1},
+    {1012, FUN_00a98bf0, MenuDrawLoad, FUN_00a99330, FUN_009aaae0, -1, -1, 0, 1, 1, 0, 1},
+    {1013, 0, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1014, 0, MenuDrawLoading, (MENUFN)MenuUpdateLoading, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1015, 0, MenuDrawDeleting, MenuUpdateDeleting, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1016, FUN_009aaaa0, MenuDrawSaveCancel, FUN_00a99530, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1017, 0, MenuDrawLoadCancel, Unk_00a995f0, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1018, FUN_009aaab0, FUN_00a8f130, FUN_00a99590, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1019, 0, MenuDrawFormatCancel, FUN_00a99640, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1020, FUN_009aaac0, FUN_00a8f3c0, FUN_00a996f0, FUN_00a313f0, -1, -1, 0, 1, 0, 0, 1},
+    {1021, 0, MenuDrawFileCorrupt, FUN_00a98f50, 0, -1, -1, 0, 1, 0, 0, 1},
+    {1022, (MENUFN)Unk_00a98cd0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1023, FUN_00a98d00, 0, 0, 0, -1, -1, 0, 0, 0, 0, 1},
+    {1024, 0, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, 0, -1, -1, 0, 1, 1, 0, 1},
+    {1026, FUN_009aa4c0, MenuPCVideoSettingsDraw, FUN_00a9e180, FUN_009aa4d0, -1, -1, 0, 0, 0, 0, 1},
+    {1027, FUN_009aa540, MenuPCEffectsSettingsDraw, FUN_00a9e450, FUN_009aa550, -1, -1, 0, 0, 0, 0, 1},
+    {1028, MenuEnterVideoConfirm, MenuPCConfirmSettingsDraw, FUN_00a9e6b0, FUN_00a1aa00, -1, -1, 0, 0, 0, 0, 1},
+    {1030, FUN_009aa5b0, MenuDrawQuit, MenuUpdateQuit, FUN_009aa5c0, -1, -1, 0, 0, 0, 0, 1},
+    {1031, FUN_009aa5d0, FUN_009aa5e0, FUN_009aa5f0, FUN_009aa600, -1, -1, 0, 0, 0, 0, 1},
 };
 
 extern i32 MenusUsed;
@@ -337,36 +339,10 @@ void Unk6befa0::Apply() {
 
 extern Unk6befa0 g_unk00ad7294;
 
-void Unk_006bf140(void);
-
-void Unk_006bf150(void);
-
-void Unk_006bf1c0(void);
-
-void Unk_006bf1d0(void);
-
 extern f32 MenuVideoConfirmDuration;
 extern i32 MenuVideoConfirmWait;
 
 void MenuEnterVideoConfirm(MENU *menu);
-
-void Unk_006bf210(void);
-
-void Unk_006bf220(i16 *menu);
-
-void Unk_006bf230(void);
-
-void Unk_006bf240(i16 *menu);
-
-void Unk_006bf250(void);
-
-void Unk_006bf260(void);
-
-void Unk_006bf270(void);
-
-void Unk_006bf280(void);
-
-void Unk_006bf290(void);
 
 extern GAMEMENU_s GameMenu[10];
 extern i32 MenuSFX;
@@ -493,10 +469,6 @@ extern unsigned short *g_txt_GEN_SAVEGAME;
 
 void MenuEnterSave(MENU *menu);
 
-void Unk_006c03f0(void);
-
-void Unk_006c0400(void);
-
 extern i32 Menu_Overwriteflag;
 
 void MenuEnterSaveConfirm(MENU *menu);
@@ -507,41 +479,17 @@ extern i32 memcard_autosaveenabled;
 
 extern i32 MenuASCancelFinished;
 
-void Unk_006c0440(void);
-
 void MenuEnterAutoSaveCancel(MENU *menu);
 
 extern i32 saveload_autosave;
 extern i32 MenuLoadOccurred;
 extern i32 g_unk0109b220;
 
-void FUN_006c0480(MENU *menu);
-
 void BackupMenu(void);
-
-void Unk_006c0550(void);
 
 extern i32 g_unk0109b210;
 
-void Unk_006c0560(void);
-
-void Unk_006c0570(void);
-
-void Unk_006c05a0(void);
-
-void Unk_006c05c0(void);
-
-void Unk_006c05d0(void);
-
 extern i32 g_unk0109b224;
-
-void Unk_006c05e0(void);
-
-void Unk_006c0640(void);
-
-void Unk_006c0650(void);
-
-void Unk_006c0660(MENU *menu);
 
 // from lij1 gameapi/menu_unk.cpp
 #include <xmmintrin.h>
@@ -661,17 +609,11 @@ void MenuUpdateNoMemoryCard(MENU *menu) {
     }
 }
 
-void Unk_006c07f0(void);
-
-void Unk_006c0800(MENU *menu);
-
 void Unk_00a98f30(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_unk00ed460c;
     }
 }
-
-void FUN_006c0850(MENU *menu);
 
 void MenuUpdateFormatting(MENU *menu) {
     if (memcard_formatme != 0) {
@@ -804,10 +746,7 @@ void FUN_00a992d0(MENU *menu) {
     }
 }
 
-void FUN_006c0480(MENU *menu);
 extern i32 saveload_slotused[6];
-
-void FUN_006c0c20(MENU *menu);
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateLoadConfirm(MENU *menu) {
@@ -833,10 +772,6 @@ void MenuUpdateLoadConfirm(MENU *menu) {
 extern f32 memcard_loadmessage_delay;
 extern f32 memcard_loadresult_delay;
 
-void MenuUpdateLoading(MENU *menu);
-
-void Unk_006c0df0(MENU *menu);
-
 void Unk_00a995f0(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         if (menu->selected_row == 0) {
@@ -852,8 +787,6 @@ void Unk_00a995f0(MENU *menu) {
         MenuSFX = g_unk00ed460c;
     }
 }
-
-void FUN_006c0e90(MENU *menu);
 
 extern i32 saveload_status;
 
@@ -1215,10 +1148,6 @@ u8 MENUFLASH1G = 0;
 
 void FUN_00a99330(MENU *menu);
 
-void FUN_00a99640(MENU *menu);
-
-void FUN_00a98f50(MENU *menu);
-
 void Unk_00a98cd0(void);
 
 void MenuRememberCursor(MENU *menu);
@@ -1411,7 +1340,7 @@ void FUN_00a98f50(MENU *menu) {
 // from saga-pc gameapi/gamemenuall.cpp
 void FUN_00a99330(MENU *menu) {
     if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
-        FUN_006c0480(menu);
+        FUN_00a98bf0(menu);
         return;
     }
     if (menu->confirm_pressed != 0) {

@@ -388,8 +388,9 @@ class EdFileOutputStream : public EdOutputStream {
     virtual char const *BeginBlock(char const *name);
     virtual void EndBlock();
 
-    EdStack<i32, 8> block_positions; // 0x24
-    i32 file;                        // 0x48
+    u8 pad24[0x1c];
+    EdStack<i32, 32> block_positions; // 0x40
+    i32 file;                         // 0xc4
 };
 
 __int64 NuFilePos(int);
@@ -411,7 +412,7 @@ inline i32 SplinePointList::Count() {
 
 char const *EdFileOutputStream::BeginBlock(char const *name) {
     i32 position = ((NuFilePos_fn)NuFilePos)(file);
-    if (block_positions.count < 8) {
+    if (block_positions.count < 32) {
         block_positions.items[block_positions.count++] = position;
     } else {
         Unk0076b1e0();

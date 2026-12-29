@@ -547,9 +547,10 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
 
 void GizObstacleUpdate_AutoStart(GIZOBSTACLE *obstacle) {
     if (obstacle->config_flags & 0x800) {
-        obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
+        ((u8 *)obstacle)[0x163] |= 8;
         GizObstacleUpdate_Proximity(obstacle);
-    } else if (!obstacle->anim_set->state || obstacle->anim_set->state == GAMEANIMSET_STATE_BACKWARD) {
+    } else if ((((u8 *)obstacle)[0x163] & 8) == 0 &&
+               (obstacle->anim_set->state == 0 || obstacle->anim_set->state == GAMEANIMSET_STATE_BACKWARD)) {
         ((FUN_007d5470_fn)FUN_007d5470)(obstacle);
     }
 }

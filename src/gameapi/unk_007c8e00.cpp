@@ -191,19 +191,16 @@ typedef struct characterdata_s {
 extern "C" GAMEOBJECT *player;
 
 i32 FUN_007c8e00(struct GameObject_s *candidate_, struct GameObject_s *object_, struct GameObject_s *source_) {
-    GAMEOBJECT *candidate = (GAMEOBJECT *)candidate_;
-    GAMEOBJECT *object = (GAMEOBJECT *)object_;
-    GAMEOBJECT *source = (GAMEOBJECT *)source_;
-    PLAYERCHARACTERCONFIG *character;
-    if ((candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
-        candidate->dead != 0 || candidate == object || candidate == source || candidate->player_index != -1 ||
-        (candidate->portal_flags & APIOBJECT_BOSS) != 0 || CannotKill(candidate) != 0 ||
-        (candidate->character_data->model_flags & (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT)) != 0x10) {
+    u8 *candidate = (u8 *)candidate_;
+    u8 *character;
+    if ((*(u32 *)(candidate + 0x4c) & 1) == 0 || (*(u32 *)(candidate + 0x4c) & 0x2000) == 0 || candidate[0x6e] != 0 ||
+        candidate_ == object_ || candidate_ == source_ || (i8)candidate[0x6c] != -1 || CannotKill((GAMEOBJECT *)candidate) != 0 ||
+        (candidate[0x1cf8] & 2) == 0) {
         return 0;
     }
-    character = candidate->character_data->game_character;
-    if ((character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0) {
+    character = *(u8 **)(*(u8 **)(candidate + 0x1fd0) + 0x2c);
+    if ((character[0x204] & 0x40) != 0) {
         return 0;
     }
-    return ((character->flags_094 >> 11) & 1) == 0;
+    return ((*(u32 *)(character + 0x210) >> 21) & 1) == 0;
 }

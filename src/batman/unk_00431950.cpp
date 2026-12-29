@@ -152,33 +152,34 @@ void GameObject_Release_0047a8d0(GameObject_s *obj, i32 flag) {
 struct AISYS_s;
 
 struct Unk432480Char {
-    char pad0[4];
+    u8 pad00[0x10];
     u32 flags4;
-    char pad8[4];
+    u8 pad08[0x4];
     char *scriptName;
 };
 
 struct Unk432480Obj {
-    char pad0[0x54];
-    Unk432480Char *chr;
-    char pad58[0x1fc - 0x58];
+    u8 pad00[0x4c - 0x0];
     u32 f1fc;
-    char pad200[0x24c - 0x200];
+    u8 pad50[0x6c - 0x50];
     u8 b24c;
-    char pad24d[0x290 - 0x24d];
+    u8 pad6d[0xb0 - 0x6d];
     u32 f290;
-    char pad294[0x2f4 - 0x294];
+    u8 padb4[0x114 - 0xb4];
     u32 f2f4;
-    char pad2f8[0x1418 - 0x2f8];
+    u8 pad118[0x1d00 - 0x118];
     u32 f1418;
+    u8 pad1d04[0x1fd0 - 0x1d04];
+    Unk432480Char *chr;
 };
 
 struct Unk432480World {
-    char pad0[0x12c];
+    u8 pad00[0x12c - 0x0];
     char *level;
     void *area;
-    char pad134[0x2bf8 - 0x134];
+    u8 pad134[0x440 - 0x134];
     AISYS_s *aiSys;
+    u8 pad444[0x2bfc - 0x444];
 };
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
@@ -251,7 +252,7 @@ void InitPartyCharacterScript(Unk432480Obj *obj, i32 flag) {
 init:
     obj->f290 = 0;
     obj->f2f4 = 0;
-    if (obj->f1fc & 0x1000) {
+    if (obj->f1fc & 0x2000) {
         ((void (*)(AISYS_s *, void *, void *, void *, char *, void *, i32, void *, void *))AIScriptProcessorInit)(
             ((Unk432480World *)WORLD)->aiSys, &obj->f290, &obj->f290, 0, buf, 0, 1, 0, 0);
     } else {
@@ -285,7 +286,7 @@ struct EDATA_s;
 extern EDATA_s *EDataList;
 
 struct CharDataView {
-    char pad0[4];
+    char pad0[0x10];
     u32 flags;
 };
 
@@ -302,6 +303,7 @@ struct CharDataBlock {
     char pad3;
     i8 f237;
     char pad4[0x240 - 0x238];
+    u8 pad_240[0x158];
 };
 
 extern i32 SecurityDoor_FindTypeIX(char *name);

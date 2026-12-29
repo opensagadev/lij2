@@ -176,6 +176,8 @@ void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
 
 int NuSpecialExistsFn(nuhspecial_s_5a2ee0 *sp);
 
+extern "C" u8 global_camera[];
+
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
     if (alpha <= 0.0f) {
         return 0;
@@ -186,8 +188,8 @@ i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
         matrix = &aligned;
     }
     if (special != NULL && NuSpecialExistsFn(special) != 0) {
-        NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
-        ((NuSpecialDrawAtAlpha_fn)NuSpecialDrawAtAlpha)(special, matrix, alpha);
+        NuMtxMulVU0(matrix, matrix, (numtx_s *)global_camera);
+        NuSpecialDrawAtAlpha(special, matrix, alpha, 0);
     }
     return 0;
 }
@@ -201,6 +203,6 @@ i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
     if (special == NULL || NuSpecialExistsFn(special) == 0) {
         return 0;
     }
-    NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
-    return ((NuSpecialDrawAt_fn)NuSpecialDrawAt)(special, matrix);
+    NuMtxMulVU0(matrix, matrix, (numtx_s *)global_camera);
+    return NuSpecialDrawAt(special, matrix, 0);
 }

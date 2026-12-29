@@ -83,7 +83,8 @@ struct PC_CONTROL_SCREEN {                  // size 0xec4
     i32 release_reset;                      // 0x02c
     f32 x_scale;                            // 0x030
     f32 y_scale;                            // 0x034
-    i16 selected_player;                    // 0x030
+    i8 selected_player;                     // 0x030
+    i8 unknown_31;                          // 0x031
     i16 ports[4];                           // 0x032
     i16 original_ports[4];                  // 0x03a
     i16 saved_ports[4];                     // 0x05c
@@ -261,6 +262,7 @@ PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
     x_scale = 0.9f;
     release_frames = 0;
     selected_player = 0;
+    unknown_31 = 0;
     y_scale = 0.8f;
     missing_binding = 0;
     phase = 0;
@@ -379,8 +381,8 @@ void PC_CONTROL_SCREEN::SaveConfiguration(void) {
         if (ports[i] < 0) {
             continue;
         }
-        i32 port = ports[i];
         changed = 1;
+        i32 port = ports[i];
         PcInputSetDeadzone(port, (i32)deadzone[i]);
         if (PcInput_PortIsKeyboard(port)) {
             PcInputSetAlternateDeadzone(port, (i32)keyboard_deadzone);
@@ -759,7 +761,7 @@ extern const char *PcControlText[670];
 extern char **TTab;
 
 extern "C" struct PC_INPUT_CONFIG *PcInput_FindConfig(u8 mask, i32 port, i32 key);
-extern "C" i32 PcInput_GetValue_00631ed0();
+extern "C" i32 PcInput_GetValue_006310e0();
 extern "C" i32 PcInputIsMouseDevice(i32 port);
 extern "C" i32 PcInputIsJoystickDevice(i32 port);
 
@@ -831,7 +833,7 @@ void PC_CONTROL_SCREEN::RefreshItems(void) {
                         item->label = 0x2a;
                     }
                 }
-                i32 (*filter)(i32, i32) = (i32(*)(i32, i32))PcInput_GetValue_00631ed0();
+                i32 (*filter)(i32, i32) = (i32(*)(i32, i32))PcInput_GetValue_006310e0();
                 if (filter) {
                     if (!filter(ports[0], item->command)) {
                         item->flags |= 0x20;

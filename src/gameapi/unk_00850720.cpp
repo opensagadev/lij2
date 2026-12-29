@@ -29,6 +29,7 @@ typedef struct area_data_s {
     u8 pad8c[0x48];
     i16 minikit_id; // 0xd4
     u8 padd6[0x1e];
+    u8 pad_f4[0x734];
 } AREA_DATA;
 
 i32 AreaFromMiniKitID(i32 id) {

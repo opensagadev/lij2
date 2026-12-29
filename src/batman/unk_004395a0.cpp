@@ -230,8 +230,9 @@ struct RippleType00484e90 {
 };
 
 struct World00484e90 {
-    char pad0[0x4808];
+    char pad0[0x204c];
     RippleType00484e90 *ripple_effects;
+    u8 pad_ripple_effect_count[0x27bc];
     i32 ripple_effect_count;
 
     union {
@@ -260,7 +261,7 @@ struct Obj00484e90 {
     nuvec_s velocity;
     char pad74[0x80 - 0x74];
     nuvec_s collision_position;
-    char pad8c[0x1dc - 0x8c];
+    char pad8c[0x20a0];
     f32 bounds_radius;
     char pad1e0[0x220 - 0x1e0];
     f32 water_height;

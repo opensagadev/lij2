@@ -258,6 +258,7 @@ struct EdClassEntry {
     u32 members[6];         // 0xc
     void *object_interface; // 0x24
     void AddType(EdRef *member);
+    u8 pad_28[0x2c];
 };
 
 extern EdClassEntry *lij1_var_0097a78c;
@@ -315,12 +316,11 @@ extern SceneSlotEntry lij1_var_02a123bc[32];
 class EdStream;
 
 struct EdType {
-    u8 pad00[0x4];
+    u8 pad00[0x4 - 0x0];
     // size 0x10
     char *name;
-    u8 pad08[0x4];
-    i32 size; // 0xc
-    u8 pad10[0x8];
+    i32 size;
+    u8 pad0c[0x18 - 0xc];
 };
 
 struct EdNameMapping {
@@ -356,6 +356,7 @@ struct EdRegistry { // size 0x60
     EdClassEntry *classes;   // 0x1c
     EdNameMapping *mappings; // 0x20
     u32 unknown_24[5];
+    u8 pad_type_count[0x4];
     i32 type_count; // 0x38
     u32 unknown_3c;
     i32 class_count; // 0x40
@@ -479,14 +480,16 @@ class SplineObject : public Placeable, // size 0x60
     virtual void GetCurrentTransform(VuMtx *out) const;
     virtual void GetInitialPosition(VuVec *out) const;
     virtual void GetCurrentPosition(VuVec *out) const;
-    SplineKnotList knots;   // 0x20
+    SplineKnotList knots; // 0x20
+    u8 pad_points[0x4];
     SplinePointList points; // 0x2c
     u32 unknown_3c;         // 0x3c
     VuVec centre;           // 0x40
     f32 step;               // 0x50
     f32 height;             // 0x54
     i32 drop;               // 0x58
-    i32 closed;             // 0x5c
+    u8 pad_closed[0x6c];
+    i32 closed; // 0x5c
 
     void DropPoint(VuVec &point);
     i32 ContainsPoint(VuVec *point);
@@ -777,7 +780,7 @@ void SplineHelper::LoadSceneSplines(u32 slot) {
             if (length < 0.1f) {
                 spline->closed = 1;
             }
-            (*(EdRegistry *)&g_unk00ed6630).NotifyCreateObject(spline, object_class, 0, 0, 0, 4);
+            (*(EdRegistry *)&g_unk00ed6630).NotifyCreateObject(spline, object_class, 0, 0, 0, 0);
         }
     }
 }

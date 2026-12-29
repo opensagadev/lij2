@@ -864,16 +864,17 @@ struct GTLCharacterData_s {
 
 // Action_GoToLocator's view of the object behind packet->pd0 / pe4.
 struct GTLOwner_s {
-    void *objptr; // 0x00
-    u8 pad4[0x54 - 4];
-    GTLCharacterData_s *character_data; // 0x54
-    u8 pad58[0x5c - 0x58];
-    nuvec_s position; // 0x5c
-    u8 pad68[0x22c - 0x68];
-    f32 horizontal_velocity_magnitude; // 0x22c
-    u8 pad230[0x24c - 0x230];
-    i8 locator_name_index; // 0x24c
-    u8 grounded;           // 0x24d
+    void *objptr;
+    GTLCharacterData_s *character_data;
+    u8 pad08[0x14 - 0x8];
+    nuvec_s position;
+    u8 pad20[0x50 - 0x20];
+    f32 horizontal_velocity_magnitude;
+    u8 pad54[0x6c - 0x54];
+    i8 locator_name_index;
+    // 0x24c
+    u8 grounded;
+    u8 pad70[0x250 - 0x70]; // 0x24d
 };
 
 #define GTL_OWNER(p) ((GTLOwner_s *)(p)->owner)

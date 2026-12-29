@@ -170,6 +170,7 @@ class Placeable { // size 0x18
     virtual void GetCurrentPosition(VuVec *out) const;
     virtual void SetCurrentPosition(const VuVec *position);
     virtual void Render(const VuMtx *matrix) const;
+    u8 pad_18[0x4];
 };
 
 struct EdClass;
@@ -454,8 +455,9 @@ class SplineObject : public Placeable, // size 0x60
     VuVec centre;           // 0x40
     f32 step;               // 0x50
     f32 height;             // 0x54
-    i32 drop;               // 0x58
-    i32 closed;             // 0x5c
+    u8 pad_drop[0x6c];
+    i32 drop;   // 0x58
+    i32 closed; // 0x5c
 
     void DropPoint(VuVec &point);
     i32 ContainsPoint(VuVec *point);

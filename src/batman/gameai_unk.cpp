@@ -70,6 +70,7 @@ struct Unk448a10Obj {
     u8 slot;
     u8 pad1ee9[0x1ff0 - 0x1ee9];
     nuvec_s collision_position;
+    u8 pad_1ffc[0x2d4];
 };
 
 struct Unk448a10Inner {

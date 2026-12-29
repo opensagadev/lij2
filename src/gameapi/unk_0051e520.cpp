@@ -48,9 +48,10 @@ enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
 struct HubFadeSystem {
     i32 SetFade(HubFadeType const &type, u32 frames);
     void SetStage(char stage);
+    void FUN_009baac0(f32 value);
 };
 
-extern "C" HubFadeSystem FadeSys;
+extern struct FadeSystemIndy *g_unk0105b7ec;
 
 void Hub_StartLevelEntry(char *level) {
     i32 flag = 0;
@@ -72,9 +73,9 @@ void Hub_StartLevelEntry(char *level) {
     } else {
         g_unk00f0f5bc = 1;
         HubFadeType t = HUBFADE_6;
-        FadeSys.SetFade(t, 2);
-        FadeSys.SetStage(2);
-        lij1_var_00ac16a4 = 1.0f;
+        ((HubFadeSystem *)g_unk0105b7ec)->SetFade(t, 0);
+        ((HubFadeSystem *)g_unk0105b7ec)->SetStage(2);
+        ((HubFadeSystem *)g_unk0105b7ec)->FUN_009baac0(1.0f);
         g_unk00eca530 = 1;
     }
 }

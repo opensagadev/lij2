@@ -215,6 +215,7 @@ struct KnCharData {
     u32 pad0;
     u32 model_flags; // 0x04
     u32 pad08[(0x24 - 8) / 4];
+    u8 pad_gc[0x8];
     KnGameChar *gc; // 0x24
 };
 

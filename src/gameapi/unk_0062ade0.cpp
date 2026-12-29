@@ -136,7 +136,7 @@ CD3DCoreInit::CD3DCoreInit() {
     buffers[5] = 0;
     buffers[6] = 0;
     buffers[7] = 0;
-    buffers[8] = 0;
+    buffers[4] = 0;
     buffers[9] = 0;
     buffers[10] = 0;
     buffers[11] = 0;
@@ -150,7 +150,7 @@ CD3DCoreInit::CD3DCoreInit() {
     counts[5] = 0;
     counts[6] = 0;
     counts[7] = 0;
-    counts[8] = 0;
+    counts[4] = 0;
     counts[9] = 0;
     target_count = 1;
     surfaces[0] = 0;

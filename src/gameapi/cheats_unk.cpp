@@ -108,8 +108,8 @@ void Cheats_SetFlags(void) {
     CheatSystem->flags = 0;
     for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
         if (CheatSystem->cheats[i].enabled != 0 || (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f &&
-                                                    (VehicleArea != 0 ? (CheatSystem->cheats[i].cheat->flags & 0x20000) != 0
-                                                                      : (CheatSystem->cheats[i].cheat->flags & 0x10000) != 0))) {
+                                                    (VehicleArea != 0 ? (CheatSystem->cheats[i].cheat->flags & 0x40000) != 0
+                                                                      : (CheatSystem->cheats[i].cheat->flags & 0x20000) != 0))) {
             CheatSystem->flags |= CheatSystem->cheats[i].cheat->flags;
         }
     }

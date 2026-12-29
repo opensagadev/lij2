@@ -18,7 +18,7 @@ struct Unk_00771460_s {
 };
 
 void Unk_00771460_s::Push(Unk_00771460_Block item) {
-    if (count < 8) {
+    if (count < 32) {
         items[count++] = item;
     }
 }

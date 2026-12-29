@@ -16,22 +16,24 @@ typedef struct nuvec_s {
 struct nuvec_s;
 
 struct APIOBJECT {
-    u8 pad00[0x4c];
-    u32 flags; // 0x4c
-    u8 pad50[0x1f];
-    u8 index; // 0x6f
-    u8 pad70[0x4];
-    APIOBJECT *collision_link; // 0x74
-    u8 pad78[0x1f78];
-    NUVEC collision_position; // 0x1ff0
-    u8 pad1ffc[0x130];
-    f32 bounds_radius;      // 0x212c
-    f32 bounds_half_height; // 0x2130
-    u8 pad2134[0x4];
-    unsigned __int64 collision_identity_mask; // 0x2138
-    unsigned __int64 collision_contact_mask;  // 0x2140
-    u8 pad2148[0x70];
-    unsigned __int64 collision_exclusion_mask; // 0x21b8
+    u8 pad00[0x4c - 0x0];
+    u32 flags;
+    u8 pad50[0x6f - 0x50];
+    u8 index;
+    u8 pad70[0x74 - 0x70];
+    APIOBJECT *collision_link;
+    unsigned __int64 collision_exclusion_mask;
+    u8 pad80[0x1ff0 - 0x80];
+    NUVEC collision_position;
+    u8 pad1ffc[0x212c - 0x1ffc];
+    f32 bounds_radius;
+    // 0x212c
+    f32 bounds_half_height;
+    u8 pad2134[0x2138 - 0x2134];
+    unsigned __int64 collision_identity_mask;
+    // 0x2138
+    unsigned __int64 collision_contact_mask;
+    u8 pad2148[0x21c0 - 0x2148]; // 0x21b8
 };
 
 struct APIOBJECTSYS_s {
@@ -44,13 +46,13 @@ struct APIOBJECTSYS_s {
 extern "C" APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
     i32 index;
     APIOBJECT *object;
-    if (system != 0 && system->object_size != 0) {
-        object = system->objects;
-        for (index = 0; index < 64; ++index, object = (APIOBJECT *)((u8 *)object + system->object_size)) {
-            if ((object->flags & 1) == 0) {
-                memset(object, 0, system->object_size);
-                object->flags |= 1;
-                object->index = index;
+    if (system != 0) {
+        object = *(APIOBJECT **)system;
+        for (index = 0; index < 64; ++index, object = (APIOBJECT *)((u8 *)object + 0x22d0)) {
+            if ((*(u32 *)((u8 *)object + 0x4c) & 1) == 0) {
+                memset(object, 0, 0x22d0);
+                *(u32 *)((u8 *)object + 0x4c) |= 1;
+                ((u8 *)object)[0x6f] = index;
                 return object;
             }
         }

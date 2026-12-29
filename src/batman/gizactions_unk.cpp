@@ -95,7 +95,7 @@ static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char **
         f32 distance_squared;
         i32 type_index;
         GameObject_s *object;
-        if ((Obj[object_index].flags1fc & 1) == 0 || (Obj[object_index].flags1fc & 0x1000) == 0 ||
+        if ((Obj[object_index].flags1fc & 1) == 0 || (Obj[object_index].flags1fc & 0x2000) == 0 ||
             (Obj[object_index].flags1f8 & 0x400) == 0) {
             continue;
         }
@@ -309,7 +309,7 @@ void PlayRadio(char *special, char *blowup, i32 loop);
 struct GAMEANIMSET_s;
 
 struct GIZSPECIAL_s {
-    u8 pad0[0x20];
+    u8 pad0[0x88];
     GAMEANIMSET_s *anim_set; // 0x20
 };
 
@@ -808,7 +808,7 @@ static void GizActions_SetRailSpecial(void *flow, void *box, char **params, i32 
         if (name != 0) {
             if (NuSpecialExistsFn(&special)) {
                 *(f32 *)((char *)NuSpecialGetInstAnim(&special) + 0x4c) = 1.0f;
-                Rail_SetRailSpecial((struct EntryList00632630 *)(*(void **)(world + 0x528c)), player_id, (u32 *)&special);
+                Rail_SetRailSpecial((struct EntryList00632630 *)(*(void **)(world + 0x3de4)), player_id, (u32 *)&special);
             } else {
                 Rail_SetRailSpecial((struct EntryList00632630 *)(*(void **)(world + 0x528c)), player_id, 0);
             }

@@ -16,9 +16,9 @@ class CD3DCore {
     void SetDepthSurfaceFrom(struct D3DSurfaceHolder *holder);
     u8 pad00[0x4];
     IDirect3DDevice9 *device; // 0x4
-    u8 pad08[0x610];
+    u8 pad08[0x618];
     i32 mode_count; // 0x618
-    u8 pad61c[0xc];
+    u8 pad61c[0x4];
     i32 current_mode; // 0x628
     u8 pad62c[0x40];
     i32 next_mode; // 0x66c

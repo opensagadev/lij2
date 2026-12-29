@@ -105,8 +105,8 @@ void FUN_0085d680(GameObject_s *object_, i32 type, i32 shots, BoltTypeIndy *bolt
     } else {
         FUN_0078ed40(object->pad->rumble, 2, 0);
     }
-    object->flags1cf4 |= 0x20000;
     object->shoot_type = type;
+    object->flags1cf4 |= 0x20000;
     object->shots = shots;
     if (bolt != NULL) {
         object->shoot_category = bolt->category;

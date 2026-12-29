@@ -350,7 +350,7 @@ struct nugscn_s;
 
 class SfxTable {
   public:
-    u16 GetSfxId(char *name);
+    i32 GetSfxId(char *name);
 };
 
 #define MAGIC(p) ((GizmoMagic *)(p))
@@ -506,8 +506,8 @@ void FUN_007c95d0(GizmoMagic *gizmo) {
 extern void *g_unk010599c4;
 void *GameBufferAlloc(variptr_u *buffer, variptr_u *end, i32 size);
 
-void FUN_007c95f0(variptr_u *buffer, variptr_u *end) {
-    g_unk010599c4 = GameBufferAlloc(buffer, end, 0xc60);
+void FUN_007c95f0(variptr_u *buffer, variptr_u end) {
+    g_unk010599c4 = GameBufferAlloc(buffer, &end, 0xc60);
 }
 
 struct MagicSpecialKindIndy {
@@ -665,7 +665,7 @@ void *MagicBlowupRefIndy::FUN_007ca950() {
     return blowup;
 }
 
-void NuStrNCpy(char *out, const char *in, i32 size);
+i32 NuStrNCpy(char *out, const char *in, i32 size);
 
 void MagicBlowupRefIndy::FUN_007ca960(char *text) {
     NuStrNCpy(name, text, 0x20);
@@ -744,8 +744,8 @@ static __declspec(noinline) void FUN_007cbde0(GizmoMagic *gizmo) {
 void FUN_00913150(GameAnimSetIndy *set, nuvec_s *centre, f32 *radius, i32 a, i32 b, i32 c, i32 d, i32 e);
 
 static __declspec(noinline) void FUN_007cc6b0(GizmoMagic *gizmo, i32 unk) {
-    gizmo->delta.x = 1.0f;
     gizmo->place = gizmo->position;
+    gizmo->delta.x = 1.0f;
     FUN_00913150(gizmo->anim_set, &gizmo->place, &gizmo->delta.x, 0, unk, 1, 1, 1);
 }
 
@@ -798,10 +798,10 @@ static __declspec(noinline) f32 FUN_007ccbb0(GizmoMagic *gizmo) {
         nuvec_s from;
         nuvec_s to;
         NuSpecialGetBounds((nuhspecial_s *)&piece->special->kind->special, &from, &to);
-        if (low > from.y) {
+        if (from.y < low) {
             low = from.y;
         }
-        if (high < to.y) {
+        if (to.y > high) {
             high = to.y;
         }
     }
@@ -852,11 +852,9 @@ i32 FUN_007cce00(void) {
 }
 
 static __declspec(noinline) f32 FUN_007c9950(f32 a, f32 b) {
+    const f32 zero = 0.0f;
     f32 product = a * b;
-    if (product == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
+    return (f32)(product == zero ? zero : a / b);
 }
 
 // The arc tangent.
@@ -1551,9 +1549,9 @@ static __declspec(noinline) void FUN_007ca7f0(numtx_s *matrix, i32 angle) {
     f32 c = matrix->m20;
     f32 d = matrix->m30;
     matrix->m00 = a * cosine - matrix->m01 * sine;
-    matrix->m01 = matrix->m01 * cosine + a * sine;
+    matrix->m01 = (f32)(matrix->m01 * cosine + a * sine);
     matrix->m10 = b * cosine - sine * matrix->m11;
-    matrix->m11 = b * sine + cosine * matrix->m11;
+    matrix->m11 = (f32)(b * sine + cosine * matrix->m11);
     matrix->m20 = c * cosine - matrix->m21 * sine;
     matrix->m21 = matrix->m21 * cosine + sine * c;
     matrix->m30 = d * cosine - matrix->m31 * sine;
@@ -2478,8 +2476,8 @@ void GizmoMagic::FUN_007cfd40(i32 on) {
         }
         flags &= 0xffffe1ff;
         FUN_00912bd0(anim_set);
-        delta.x = 1.0f;
         place = position;
+        delta.x = 1.0f;
         FUN_00913150(anim_set, &place, &delta.x, 0, 3, 1, 1, 1);
         FUN_009125e0(anim_set, 0);
     } else {
@@ -5081,6 +5079,7 @@ struct LightAdderIndy {
 
 // The name and place of a thing, kept while the rest is copied over it.
 struct MagicKeptIndy {
+    u8 pad_pad00[0x4];
     u8 pad00[0x88];
 
     MagicKeptIndy(MagicCopyIndy *gizmo) {

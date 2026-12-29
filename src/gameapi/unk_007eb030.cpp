@@ -133,6 +133,8 @@ typedef struct APIOBJECT *(*APIOBJECT_FROM_ID)(u8);
 typedef struct APIOBJECT *(*GAMEOBJECT_LOOKUP_CALLBACK)(void *, char *);
 extern "C" void SetSpecialMove(struct gameobject_s *, AIPATHNODE *, AIPATHNODE *, i8);
 
+extern u8 g_unk00ec79dc;
+
 i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unused) {
     i32 far_index;
     AIPATHNODE *near_node;
@@ -197,7 +199,7 @@ i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unu
                     break;
                 case 1:
                     if (current->open != 0) {
-                        SetSpecialMove(object->owner, far_node, NULL, 0);
+                        SetSpecialMove(((struct gameobject_s **)object)[2], far_node, NULL, g_unk00ec79dc);
                     }
                     break;
             }
