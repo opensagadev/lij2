@@ -1410,7 +1410,7 @@ extern "C" void EdFileRead(void *buffer, i32 size);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" i16 EdFileReadShort(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
-void FUN_007dd7d0(char *name);
+i32 FUN_007dd7d0(char *name);
 
 i32 GizmoMixer::FUN_008e32f0(i32 version) {
     if (version < 2) {

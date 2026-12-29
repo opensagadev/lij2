@@ -170,7 +170,7 @@ struct GizmoLightBeamManager : GizmoManagerIndy {
     void FUN_008e4a70(WORLDINFO_s *world, i32 *ids, i32 *count, i32 max);
     i32 FUN_008e5840();
     void FUN_008e6370(GizmoLightBeam *gizmo);
-    GizmoLightBeam *FUN_008e4c90(nuvec_s *position, GizmoLightBeam *from, i32 a, char *name, i32 b, i32 c, i32 d);
+    GizmoLightBeam *FUN_008e4c90(WORLDINFO_s *world, GizmoLightBeam *from, char *name, i32 a, i32 index, i32 b, i32 c);
     void FUN_008e6ae0(GizmoLightBeam *gizmo);
     void FUN_008e6e80(WORLDINFO_s *world, GizmoLightBeam *gizmo);
     GizmoSaveIndy *FUN_008e7bf0(i32 unk);
@@ -374,7 +374,7 @@ void LightRayIndy::FUN_008e58a0(f32 value) {
 
 void FUN_007dd5e0(f32 value); // writes to the file of the level editor
 void FUN_007dd660(u16 value);
-void FUN_007dd7d0(char *name);
+i32 FUN_007dd7d0(char *name);
 extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
@@ -1304,15 +1304,15 @@ void FUN_008e9ed0(GameObject_s *object, i32 by) {
 }
 
 struct LightAdderIndy {
-    GizmoLightBeam *FUN_007dfff0(nuvec_s *position, char *name, i32 unk);
+    GizmoLightBeam *FUN_007dfff0(WORLDINFO_s *world, char *name, i32 index, i32 unk);
 };
 
 // Makes a copy of a light in the editor.
-GizmoLightBeam *GizmoLightBeamManager::FUN_008e4c90(nuvec_s *position, GizmoLightBeam *from, i32 a, char *name, i32 b, i32 c, i32 d) {
-    if (position == NULL || from == NULL) {
+GizmoLightBeam *GizmoLightBeamManager::FUN_008e4c90(WORLDINFO_s *world, GizmoLightBeam *from, char *name, i32 a, i32 index, i32 b, i32 c) {
+    if (world == NULL || from == NULL) {
         return NULL;
     }
-    GizmoLightBeam *gizmo = ((LightAdderIndy *)this)->FUN_007dfff0(position, name, 0);
+    GizmoLightBeam *gizmo = ((LightAdderIndy *)this)->FUN_007dfff0(world, name, index, 0);
     if (gizmo == NULL) {
         return NULL;
     }
