@@ -146,8 +146,8 @@ void Placeable::GetInitialPosition(VuVec *out) const {
 }
 
 Placeable *PlaceableInterface::Find(char *name) {
-    for (Placeable *object = static_cast<Placeable *>(GetNextObject(NULL)); object != NULL;
-         object = static_cast<Placeable *>(GetNextObject(object))) {
+    for (Placeable *object = static_cast<Placeable *>(GetNextObject(NULL, NULL)); object != NULL;
+         object = static_cast<Placeable *>(GetNextObject(object, NULL))) {
         if (NuStrICmp(name, (char *)object->GetName()) == 0) {
             return object;
         }
@@ -156,23 +156,23 @@ Placeable *PlaceableInterface::Find(char *name) {
 }
 
 i32 PlaceableInterface::Find(char *name, Placeable **objects, i32 capacity) {
-    Placeable *object = static_cast<Placeable *>(GetNextObject(NULL));
+    Placeable *object = static_cast<Placeable *>(GetNextObject(NULL, NULL));
     i32 count = 0;
     while (object != NULL && count < capacity) {
         if (NuStrIStr((char *)object->GetName(), name) != NULL) {
             objects[count++] = object;
         }
-        object = static_cast<Placeable *>(GetNextObject(object));
+        object = static_cast<Placeable *>(GetNextObject(object, NULL));
     }
     return count;
 }
 
 i32 PlaceableInterface::DebugOutputObjects() {
-    void *object = GetNextObject(NULL);
+    void *object = GetNextObject(NULL, NULL);
     i32 count = 0;
     while (object != NULL) {
         count++;
-        object = GetNextObject(object);
+        object = GetNextObject(object, NULL);
     }
     return count;
 }
@@ -199,8 +199,8 @@ struct PlaceableHelper {
 Placeable *PlaceableHelper::FindObject(char *name) {
     for (i32 index = 0; index < object_type_count; index++) {
         PlaceableInterface *object_interface = object_types[index].object_interface;
-        for (Placeable *object = static_cast<Placeable *>(object_interface->GetNextObject(NULL)); object != NULL;
-             object = static_cast<Placeable *>(object_interface->GetNextObject(object))) {
+        for (Placeable *object = static_cast<Placeable *>(object_interface->GetNextObject(NULL, NULL)); object != NULL;
+             object = static_cast<Placeable *>(object_interface->GetNextObject(object, NULL))) {
             if (NuStrICmp((char *)object->GetName(), name) == 0) {
                 return object;
             }
@@ -216,7 +216,7 @@ void *PlaceableHelper::GetNextObject(void *object) {
     }
     if (iteration_object_type < object_type_count) {
         while (next == NULL && iteration_object_type < object_type_count) {
-            next = object_types[iteration_object_type].object_interface->GetNextObject(object);
+            next = object_types[iteration_object_type].object_interface->GetNextObject(object, NULL);
             if (next == NULL) {
                 iteration_object_type++;
                 object = NULL;

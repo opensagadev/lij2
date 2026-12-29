@@ -81,23 +81,25 @@ struct EdRegistryNameMapping {
 struct EdRegistry {
     i32 initialised; // 0x0
     u32 unknown_04[4];
-    u8 *table_14;                    // 0x14, 0x20-byte entries, inline name
-    u8 *table_18;                    // 0x18, 0x10-byte entries, name first
+    u8 *table_14; // 0x14, 0x20-byte entries, inline name
+    u8 *table_18; // 0x18, 0x10-byte entries, name first
+    u8 pad_table_1c[0x4];
     u8 *table_1c;                    // 0x1c, 0x28-byte entries, name first
     EdRegistryNameMapping *mappings; // 0x20
     EdObjectNotifier **notifiers;    // 0x24
     u32 unknown_28;
-    i32 table_14_capacity; // 0x2c
-    i32 table_14_count;    // 0x30
-    i32 table_18_cap;      // 0x34
-    i32 table_18_count;    // 0x38
-    i32 table_1c_cap;      // 0x3c
-    i32 table_1c_count;    // 0x40
-    i32 mapping_cap;       // 0x44
-    i32 mapping_count;     // 0x48
-    i32 notifier_cap;      // 0x4c
-    i32 notifier_count;    // 0x50
-    u32 unknown_54[3];     // 0x54
+    i32 table_14_capacity;
+    i32 table_14_count; // 0x30
+    i32 table_18_cap;   // 0x34
+    i32 table_18_count; // 0x38
+    i32 table_1c_cap;   // 0x3c
+    u8 pad_table_1c_count[0x8];
+    i32 table_1c_count;
+    i32 mapping_cap;
+    i32 mapping_count;  // 0x48
+    i32 notifier_cap;   // 0x4c
+    i32 notifier_count; // 0x50
+    u32 unknown_54[3];  // 0x54
     i32 AddTable14Name(char *name);
     u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
 
@@ -243,7 +245,7 @@ i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute, i32 requested_
         if ((attribute & 8) && type_id == g_unk02a12604) {
             __declspec(align(16)) numtx_s matrix;
             GetMemberData(object, g_unk02a12604, &matrix, 0);
-            NuMemCpy(&matrix.m30, data, 0x10);
+            NuMemCpy(&matrix.m30, data, 0x0);
             SetMemberData(object, g_unk02a12604, &matrix, 0, 0);
             return 1;
         }
@@ -282,11 +284,11 @@ void EdRegistry::Initialise(VARIPTR &buffer, VARIPTR &, i32 table_1c_capacity, i
     memset(table_1c, 0, table_1c_cap * 0x28);
     mappings = (EdRegistryNameMapping *)((buffer.addr + 15) & ~15);
     buffer.addr = (buffer.addr + 15) & ~15;
-    buffer.addr += mapping_cap * 8;
+    buffer.addr += mapping_cap * 4;
     memset(mappings, 0, mapping_cap * 8);
     notifiers = (EdObjectNotifier **)((buffer.addr + 15) & ~15);
     buffer.addr = (buffer.addr + 15) & ~15;
-    buffer.addr += notifier_cap * 4;
+    buffer.addr += notifier_cap * 8;
     memset(notifiers, 0, notifier_cap * 4);
     initialised = 1;
 }
@@ -369,9 +371,9 @@ struct Unk_007998b0_Pair {
 };
 
 struct Unk_007998b0_s {
-    u8 unk_00[0x20];
-    Unk_007998b0_Pair *items; // 0x20
-    u8 unk_24[0x24];
+    u8 unk_00[0x28];
+    Unk_007998b0_Pair *items; // 0x28
+    u8 unk_2c[0x28];
     i32 count; // 0x48
     i32 Add(u32 first, u32 second);
 };
@@ -456,9 +458,9 @@ i32 EdRegistry::GetClassIndex(EdClass *object_class) {
 }
 
 u8 *EdRegistry::FindTable1cEntry(char *name) {
-    for (i32 index = 0; index < table_1c_count; index++) {
-        if (NuStrICmp(*(char **)(table_1c + index * 0x28), name) == 0) {
-            return table_1c + index * 0x28;
+    for (i32 index = 0; index < table_18_count; index++) {
+        if (NuStrICmp(*(char **)(table_18 + index * 0x14 + 4), name) == 0) {
+            return table_18 + index * 0x14;
         }
     }
     return NULL;

@@ -92,7 +92,7 @@ struct SurfaceObjView {
     char *character_data;
     char pad58[0x5c - 0x58];
     nuvec_s position;
-    char pad68[0x21c - 0x68];
+    char pad68[0x20f4];
     f32 floor_height;
     f32 water_height;
     f32 roof_height;

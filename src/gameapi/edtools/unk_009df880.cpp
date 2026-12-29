@@ -83,11 +83,11 @@ i32 ClassObjectList::IsInList(EdClass *editor_class) {
 }
 
 // saga: SerialiseShort
-void SerialiseShort(EdStream &stream, void *data, i32) {
+void SerialiseShort(EdStream &stream, void *data, i32 size) {
     if (stream.version < 5) {
         stream.SerialiseBuffer(data, 4, 1);
     } else {
-        stream.SerialiseBuffer(data, 2, 1);
+        stream.SerialiseBuffer(data, size, 1);
     }
 }
 

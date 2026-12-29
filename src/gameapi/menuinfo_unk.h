@@ -17,4 +17,6 @@ typedef struct MENUFNINFO {
     u8 wrap_rows;
     i8 confirm_prompt;
     i8 cancel_prompt;
+    i32 unk1c; // 0x1c
+    i32 unk20; // 0x20
 } MENUFNINFO;

@@ -17,8 +17,6 @@ struct ANIMPACKET_s {
     };
 
     f32 blend_elapsed;
-    // 0x08
-    f32 blend_duration;
 
     // 0x0c
 
@@ -27,18 +25,21 @@ struct ANIMPACKET_s {
         f32 time;
     };
 
-    u8 pad14[0x15 - 0x14];
-    u8 blending;
-    u8 pad16[0x18 - 0x16];
-    // 0x32
-    i16 blend_animation_b;
-    // 0x34
-    i16 animation_index;
-
     union {
         f32 blend_target_time;
         f32 time2;
     };
+
+    u8 pad14[0x15 - 0x14];
+    u8 blending;
+    // 0x31
+    i16 blend_animation_a;
+    // 0x32
+    i16 blend_animation_b;
+    // 0x34
+    i16 animation_index;
+    // 0x08
+    f32 blend_duration;
 
     union {
         f32 field_0x20;
@@ -52,10 +53,7 @@ struct ANIMPACKET_s {
         u8 field_0x30;
     };
 
-    u8 pad31[0x32 - 0x31];
-    // 0x31
-    i16 blend_animation_a;
-    u8 pad34[0x38 - 0x34];
+    u8 pad31[0x38 - 0x31];
 
     // 0x36
 

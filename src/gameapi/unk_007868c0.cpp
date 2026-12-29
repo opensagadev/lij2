@@ -103,7 +103,7 @@ typedef struct PLAYERPACKET {
 } PLAYERPACKET;
 
 typedef struct gameobject_s {
-    u8 pad00[0x48];
+    u8 pad00[0x48 - 0x0];
 
     union { // size 0x4
         u32 flags_1f8;
@@ -114,7 +114,9 @@ typedef struct gameobject_s {
             u32 : 7;                    // 0x01f8:11
             u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
         };
-    }; // 0x01f8
+    };
+
+    // 0x01f8
 
     union { // size 0x4
         u8 flags_1fc;
@@ -135,23 +137,26 @@ typedef struct gameobject_s {
             u32 player_controlled : 1;  // 0x01fc:7
             u32 ai_controlled : 1;      // 0x01fc:8
         };
-    }; // 0x01fc
+    };
 
-    CHARACTER_MODEL_LAYERS *character_model; // 0x50
-    u8 pad54[0x1a];
-    u8 dead; // 0x6e
-    u8 pad6f[0x3d];
-    f32 collision_radius; // 0xac
+    // 0x01fc
+
+    CHARACTER_MODEL_LAYERS *character_model;
+    u8 pad54[0x6e - 0x54];
+    u8 dead;
+    u8 pad6f[0xac - 0x6f];
+    f32 collision_radius;
+    // 0xac
     /* collision_radius scaled by collision_y_scale */
     f32 collision_half_height;
-    u8 padb4[0x128];
-    f32 bounds_radius;      // 0x1dc
-    f32 bounds_half_height; // 0x1e0
-    u8 pad1e4[0x74];
-    u8 origin_joint_ready; // 0x258
-    u8 pad259[0x66f];
-    PLAYERPACKET player; // 0x8c8
-    u8 pad12d0[0xa0];
+    u8 padb4[0x1dc - 0xb4];
+    f32 bounds_radius;
+    // 0x1dc
+    f32 bounds_half_height;
+    u8 pad1e4[0x258 - 0x1e4];
+    u8 origin_joint_ready;
+    u8 pad259[0xef0 - 0x259];
+    PLAYERPACKET player;
 
     union { // size 0x4
         u32 portal_flags;
@@ -173,7 +178,9 @@ typedef struct gameobject_s {
             u8 combat_flags3; // 0x1372
             u8 combat_flags4; // 0x1373
         };
-    }; // 0x1370
+    };
+
+    // 0x1370
 
     union { // size 0x4
         u32 flags_ef0;
@@ -197,7 +204,9 @@ typedef struct gameobject_s {
             u32 : 5;                           // 0x1374:23
             u32 cannot_be_forced_back : 1;     // 0x1374:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
         };
-    }; // 0x1374
+    };
+
+    // 0x1374
 
     union { // size 0x4
         u32 flags_ef4;
@@ -209,26 +218,24 @@ typedef struct gameobject_s {
             u32 : 7;                            // 0x1378:9
             u32 ignore_wall_impacts : 1;        // 0x1378:16 (set by GameAIWallShuffle)
         };
-    }; // 0x1378
+    };
 
-    u8 pad137c[0x114];
-    f32 collision_scale; // 0x1490
-    u8 pad1494[0x84];
-    i16 level_object_index; // 0x1518
-    u8 pad151a[0x3];
-    u8 use_model_origin; // 0x151d
-    u8 pad151e[0x90a];
-    f32 character_bottom; // 0x1e28
-    f32 character_top;    // 0x1e2c
-    u8 pad1e30[0x4];
-    f32 collision_radius_unscaled; // 0x1e34
-    u8 pad1e38[0xc];
-    f32 collision_y_scale; // 0x1e44
-    u8 pad1e48[0x80];
-    i16 id; // 0x1ec8
-    u8 pad1eca[0x106];
-    struct characterdata_s *character_data; // 0x1fd0
-    u8 pad1fd4[0x2fc];
+    f32 collision_scale;
+    i16 level_object_index;
+    u8 use_model_origin;
+    u8 pad190b[0x1e28 - 0x190b];
+    f32 character_bottom;
+    // 0x1e28
+    f32 character_top;
+    u8 pad1e30[0x1e34 - 0x1e30];
+    f32 collision_radius_unscaled;
+    u8 pad1e38[0x1e44 - 0x1e38];
+    f32 collision_y_scale;
+    u8 pad1e48[0x1ec8 - 0x1e48];
+    i16 id;
+    u8 pad1eca[0x1fd0 - 0x1eca];
+    struct characterdata_s *character_data;
+    u8 pad1fd4[0x22d0 - 0x1fd4];
 } GAMEOBJECT;
 
 extern i32 HIGHGAMEOBJECT;
@@ -280,10 +287,10 @@ void GetTopBot(GAMEOBJECT *object) {
 
 i32 FUN_00786bb0(struct GameObject_s *object_) {
     GAMEOBJECT *object = (GAMEOBJECT *)object_;
-    if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+    if ((*(u32 *)((u8 *)object + 0x4c) & 0x100) != 0) {
         return 1;
     }
-    if (object->player.takeover_source != NULL && (object->player.takeover_source->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+    if (object->player.takeover_source != NULL && (*(u32 *)((u8 *)object->player.takeover_source + 0x4c) & 0x100) != 0) {
         return 1;
     }
     return 0;

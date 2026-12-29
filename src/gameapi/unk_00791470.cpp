@@ -15,12 +15,13 @@ struct Unk636440Mid {
 };
 
 struct Unk636440Obj {
-    u8 pad00[0x1fd0];
-    Unk636440Mid *mid; // 0x1fd0
-    u8 pad1fd4[0x11c];
-    f32 pos[3]; // 0x20f0
-    u8 pad20fc[0x9e];
-    u16 rot; // 0x219a
+    u8 pad00[0x64 - 0x0];
+    u16 rot;
+    u8 pad66[0x1fd0 - 0x66];
+    Unk636440Mid *mid;
+    u8 pad1fd4[0x20f0 - 0x1fd4];
+    f32 pos[3];
+    u8 pad20fc[0x219c - 0x20fc]; // 0x219a
 };
 
 typedef struct nuvec_s {

@@ -7,6 +7,7 @@ struct GAMEMESSAGE_s;
 
 typedef struct nuvec_s {
     f32 x;
+    u8 pad_y[0x8];
     f32 y;
     f32 z;
 } NUVEC;

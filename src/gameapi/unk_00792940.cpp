@@ -17,13 +17,12 @@ extern i32 g_unk01056e70;
 extern unsigned char g_unk01056e5c;
 
 void Tag_SetDone(char *obj) {
-    if (*(u32 *)(obj + 0x1fc) & 0x80) {
+    if (*(u32 *)(obj + 0x4c) & 0x100) {
         if (g_unk01056e70 == 0) {
             g_unk01056e70 = 1;
         } else if (g_unk01056e70 == 1) {
             g_unk01056e70 = 2;
         }
-        lij1_var_009c307c = 1;
     }
 }
 
@@ -37,14 +36,15 @@ struct Unk006380a0Entry {
 extern struct PolyjuiceIndy g_unk01056c70[];
 
 struct Unk0060de50Src {
-    u8 pad00[0x24];
-    f32 f17c; // 0x24
-    u8 pad28[0x58];
-    f32 f80; // 0x80
-    u8 pad84[0x1f74];
-    f32 f88; // 0x1ff8
-    u8 pad1ffc[0xfc];
-    f32 f188; // 0x20f8
+    u8 pad00[0x24 - 0x0];
+    f32 f17c;
+    u8 pad28[0x30 - 0x28];
+    f32 f188;
+    u8 pad34[0x80 - 0x34];
+    f32 f80;
+    u8 pad84[0x1ff8 - 0x84];
+    f32 f88;
+    u8 pad1ffc[0x20fc - 0x1ffc]; // 0x20f8
 };
 
 struct Unk0060de50Player {

@@ -59,7 +59,7 @@ extern void *g_unk00ac6f00;
 #include <xmmintrin.h>
 
 typedef struct HINTLij1 {
-    u8 pad00[0xc];
+    u8 pad00[0xc - 0x0];
 
     // size 0x1c
 
@@ -72,12 +72,12 @@ typedef struct HINTLij1 {
             u32 price;            // 0x04
             f32 display_duration; // 0x08
         };
-    }; // 0x00
+    };
 
-    u8 pad18[0x5];
-    u8 unknown_15[3]; // 0x1d
-    u8 pad20[0x8];
-    f32 cooldown; // 0x28
+    u8 pad18[0x1d - 0x18];
+    u8 unknown_15[3];
+    f32 cooldown;
+    u8 pad24[0x2c - 0x24]; // 0x28
 } HINTLij1;
 
 typedef struct HINTSYSLij1 {

@@ -507,9 +507,8 @@ void SuperCounters_CompleteAll(SUPERCOUNTER *counters, SUPERCOUNTERSAVE *save, i
 }
 
 struct SCMsg {
-    u8 pad00[0x28 - 0x0];
+    u8 pad00[0x30];
     f32 f28;
-    u8 pad2c[0x34 - 0x2c];
     u8 b2c;
     u8 b2d;
     u8 pad36[0x3c - 0x36];

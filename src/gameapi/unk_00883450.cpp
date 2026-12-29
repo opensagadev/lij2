@@ -340,7 +340,7 @@ i32 FUN_00883c50(GameObject_s *object_) {
     if (g_unk01059bc0 == 1) {
         return 0;
     }
-    i32 can = g_unk00ec7ba8 != -1;
+    u32 can = g_unk00ec7ba8 != -1;
     can &= FUN_007ad700(object->model, g_unk00ec7ba8) != 0;
     can &= AnimPlaying((ANIMPACKET_s *)object->anim_packet, g_unk00ec7ba8, 1, 1) == NULL;
     can &= (object->character_data->flags10 >> 3) & (object->on_ground != 0) & 1;
@@ -552,7 +552,7 @@ i32 FUN_008837c0(GameObject_s *object) {
 
 // Whether enough of the pattern was traced.
 i32 GizmoSpellIt::FUN_008837e0() {
-    return step >= (u32)((i32)points.Count() * 0.4 + 0.5);
+    return step >= (u32)((i32)points.Count() * 0.4000000059604645 + 0.5);
 }
 
 extern i32 g_unk01060348[7];
@@ -633,11 +633,11 @@ i32 GizmoSpellIt::FUN_00883b70() {
 }
 
 f32 GizmoSpellIt::FUN_00883bc0() {
-    f32 chance = 0.1 - (i32)(points.Count() - step) * 0.002;
+    f32 chance = 0.10000000149011612 - (i32)(points.Count() - step) * 0.0020000000949949026;
     if (chance < 0.01f) {
         chance = 0.01f;
     }
-    return 0.1 * chance;
+    return 0.10000000149011612 * chance;
 }
 
 void FUN_00883c20(i32 unk, GizmoSaveIndy *save) {
@@ -943,8 +943,8 @@ static __forceinline void CopyMtx(SpellMtxIndy *out, SpellMtxIndy *in) {
 
 // Lets the points float up and down when the spell is done.
 void GizmoSpellIt::FUN_00885230(f32 unk) {
-    f32 part = time / end_time;
-    f32 up = NuSinApprox((i32)(part * 180.0 * 182.04444885253906)) * 0.2;
+    f32 part = (f32)(time / end_time);
+    f32 up = NuSinApprox((i32)(part * 180.0 * 182.04444885253906)) * (f64)0.2f;
     for (SpellPointIndy *point = points.first; point != NULL; point = point->next) {
         CopyMtx(&point->shown, &point->traced);
         point->shown.rows[3].y += up;
@@ -1342,7 +1342,7 @@ void FUN_00886160(GameObject_s *object_) {
             AnimPlaying((ANIMPACKET_s *)object->anim_packet, object->animation, 1, 0) == NULL) {
             return;
         }
-        if ((object->pad->held & g_unk00ec63c8) != 0 && ((GizmoSpellIt *)object->context_object)->state != 3 && object->timer < 0.2) {
+        if ((object->pad->held & g_unk00ec63c8) != 0 && ((GizmoSpellIt *)object->context_object)->state != 3 && object->timer < (f64)0.2f) {
             object->timer = g_unk00d0f4ec;
             return;
         }
@@ -1382,9 +1382,9 @@ void FUN_00886160(GameObject_s *object_) {
         if ((object->pad->held & g_unk00ec63c8) != 0 ||
             (FUN_00597250(object_, g_unk00ec6e68) && (object->pad->held & g_unk00ec63c8) != 0)) {
             FUN_007afbd0(&object->cursor, g_unk00ec6e68);
+            object->animation = g_unk00ec7ba8;
             object->timer = 0.5f;
             object->flags1a3c &= ~0x20000;
-            object->animation = g_unk00ec7ba8;
             object->context_object = spell;
             ((u8 *)object)[0x852] = 0;
         }
@@ -1606,6 +1606,7 @@ struct SpellAnglesIndy {
     i32 x;
     i32 y;
     i32 z;
+    u8 pad_c[0x4];
 };
 
 static __declspec(noinline) void FUN_00884270(SpellMtxIndy *out, SpellAnglesIndy *angles) {
@@ -1623,7 +1624,7 @@ static __declspec(noinline) void FUN_00884270(SpellMtxIndy *out, SpellAnglesIndy
     out->rows[1].y = sin_z * sin_y * sin_x + cos_z * cos_x;
     out->rows[1].z = sin_x * cos_y;
     out->rows[1].w = w;
-    w = out->rows[2].w;
+    w = out->rows[4].w;
     out->rows[2].x = cos_z * sin_y * cos_x + sin_z * sin_x;
     out->rows[2].y = sin_z * sin_y * cos_x - cos_z * sin_x;
     out->rows[2].z = cos_x * cos_y;

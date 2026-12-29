@@ -158,11 +158,19 @@ static f32 Unk_00920970(char *obj) {
 
 void FUN_0065c720(Obj65c720 *p);
 
+struct CCBuilderAbilities {
+    i32 FUN_00820ec0(struct WORLDINFO_s *world);
+};
+
+extern CCBuilderAbilities *g_unk0105b664;
+extern struct WORLDINFO_s *WORLD;
+
 i32 FUN_00920b90(char *obj) {
-    if ((*(u32 *)(*(char **)(obj + 0x1fd0) + 16) & 0x2000) == 0 && *(u8 *)(obj + 0x6d) != 0 && *(u8 *)(obj + 0x9db) == 0xff &&
-        (*(u8 *)(obj + 0x218a) != 0 || (*(u8 *)(obj + 0x24f) == 16 && *(f32 *)(obj + 0x24) < *(f32 *)(obj + 0x2160)))) {
+    if ((*(u32 *)(*(char **)(obj + 0x1fd0) + 16) & 0x2000) == 0 && *(u8 *)(obj + 0x6d) != 0 && *(i16 *)(obj + 0x854) == -1 &&
+        (*(u8 *)(obj + 0x218a) != 0 || (*(u8 *)(obj + 0x2185) == 4 && *(f32 *)(obj + 0x24) < *(f32 *)(obj + 0x2160)))) {
         if (*(f32 *)(obj + 0x2160) - (*(f32 *)(obj + 0x2018) * *(f32 *)(obj + 0x1e28) + *(f32 *)(obj + 0x18)) >
-            *(f32 *)(obj + 0x1e0) * 0.5) {
+                *(f32 *)(obj + 0x2130) * 0.5 &&
+            !g_unk0105b664->FUN_00820ec0(WORLD)) {
             return 1;
         }
     }

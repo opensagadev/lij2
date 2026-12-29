@@ -48,9 +48,9 @@ extern "C" PCSettingsView3 PcWindowOptions;
 extern i32 g_unk010497f4;
 
 struct CD3DCoreRes {
-    u8 pad00[0x618];
+    u8 pad00[0x620];
     i32 f618; // 0x618
-    u8 pad61c[0xc];
+    u8 pad61c[0x4];
     i32 f620; // 0x628
     u8 pad62c[0x8];
     i32 f62c; // 0x634

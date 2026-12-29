@@ -26,7 +26,8 @@ struct TIMER_s {
         nuvec_s elapsed_components; // 0x00
     };
 
-    i32 update_count; // 0xc
+    u32 update_count; // 0x0c
+    u32 second_count; // 0x10
 };
 
 typedef struct TIMER_s TIMER;
@@ -36,6 +37,7 @@ void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->time_elapsed = reset_time;
     timer->time_elapsed_mod_seconds = NuFmod(reset_time, 1.0f);
     timer->update_count = 0;
+    timer->second_count = 0;
 }
 
 extern f32 FRAMETIME;
@@ -47,6 +49,9 @@ void UpdateTimer(TIMER *timer) {
 
     while (timer->time_elapsed_mod_seconds >= 1.0f) {
         timer->time_elapsed_mod_seconds -= 1.0f;
+        if (timer->second_count < 0xffffffffu) {
+            timer->second_count++;
+        }
     }
 
     if (timer->update_count >= 0xffffffffu) {
