@@ -166,7 +166,21 @@ void KeepWeaponOut(GameObject_s *object) {
     }
 }
 
-void SetWeaponIn(GameObject_s *object);
+void FUN_007afbd0(void *context, i32 value);
+extern i32 g_unk00ec6e70;
+extern i32 g_unk00ec6e74;
+
+void SetWeaponIn(GameObject_s *object) {
+    if (g_unk00962144 == 0) {
+        i16 context = *(i16 *)((u8 *)object + 0x854);
+        if (context != -1 && (context == g_unk00ec6e70 || context == g_unk00ec6e74)) {
+            FUN_007afbd0((u8 *)object + 0x7c4, -1);
+        }
+        object->flags130c &= ~0x200000;
+        object->weapon_scale = 0.0f;
+        object->weapon_scale_state = 0;
+    }
+}
 
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
 

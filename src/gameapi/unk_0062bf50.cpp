@@ -251,6 +251,93 @@ Unk0062c450Target *FUN_008b0730(Unk0062c450Obj *o) {
     return 0;
 }
 
+struct Unk0062c4c0Target;
+
+struct GizmoSpellIt;
+
+struct GizmoSpellItManager {
+    i32 FUN_00884b90(GizmoSpellIt *gizmo);
+};
+
+struct SpellTargetIndy {
+    u8 pad00[0x4e];
+    u16 active : 1;  // 0x4e:0
+    u16 visible : 1; // 0x4e:1
+    u16 unk4e : 14;
+    u8 pad50[0xe0 - 0x50];
+    i32 state; // 0xe0
+};
+
+struct SpellObjIndy {
+    u8 pad00[0x4c];
+    u32 flags; // 0x4c
+    u8 pad50[0x6e - 0x50];
+    u8 dead; // 0x6e
+    u8 pad6f[0x830 - 0x6f];
+    void *context_object; // 0x830
+    u8 pad834[0x854 - 0x834];
+    i16 context; // 0x854
+    u8 pad856[0x9d4 - 0x856];
+    SpellTargetIndy *target; // 0x9d4
+    i32 fb68;
+    f32 fb6c;
+    f32 fb70;
+    f32 fb74;
+    u8 pad9e8[0x9ec - 0x9e8];
+    f32 fb7c;
+    u8 pad9f0[0x9f2 - 0x9f0];
+    u8 index; // 0x9f2
+    u8 pad9f3[0x1e50 - 0x9f3];
+    f32 health; // 0x1e50
+};
+
+struct SpellWorldIndy {
+    u8 pad000[0x354];
+    void *gizmos; // 0x354
+};
+
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
+extern i32 g_unk00ecb6c0;
+extern i32 g_unk00ec6e64;
+extern i32 g_unk00ec6e68; // the context SpellIt
+extern i32 g_unk01056ac0;
+extern GameObject_s *Player[];
+void *FUN_007ddc00(void *gizmos, i32 type);
+
+// The spell a character can cast, unless somebody casts it already.
+SpellTargetIndy *FUN_008b0ab0(SpellObjIndy *o) {
+    if (o->target != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0xc) {
+        SpellTargetIndy *t = o->target;
+        if (WORLD != 0) {
+            GizmoSpellItManager *manager = (GizmoSpellItManager *)FUN_007ddc00(((SpellWorldIndy *)WORLD)->gizmos, g_unk00ecb6c0);
+            if (manager != 0 && manager->FUN_00884b90((GizmoSpellIt *)t)) {
+                if (!t->visible || !t->active || t->state == 3) {
+                    o->fb68 = 0;
+                    o->fb6c = 0.0f;
+                    o->fb70 = 0.0f;
+                    o->fb7c = 0.0f;
+                    o->fb74 = 0.2f;
+                } else {
+                    if (g_unk00ec6e64 != -1) {
+                        for (i32 i = 0; i < g_unk01056ac0; i++) {
+                            SpellObjIndy *other = (SpellObjIndy *)Player[i];
+                            if (other != 0 && (other->flags & 1) != 0 && (other->flags & 0x2000) != 0 && other->dead == 0 &&
+                                !(other->health > 0.0f) && other->context == g_unk00ec6e68 && other->context_object == t) {
+                                t = 0;
+                                break;
+                            }
+                        }
+                    }
+                    return t;
+                }
+            }
+        }
+        o->target = 0;
+    }
+    return 0;
+}
+
 struct Unk0062c4c0Target {
     char pad0[0x8b];
     u8 flags;

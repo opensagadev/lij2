@@ -1670,3 +1670,24 @@ static void FUN_00567040(i32 area, Unk4a64e0Entry **list, Unk4a64e0Entry **story
         *story = ((Unk4a64e0Entry *)Area_StoryModelList);
     }
 }
+
+struct LESSON_s { // size 0x34
+    char name[0x30];
+    i8 ability; // 0x30
+    u8 pad31[3];
+};
+
+extern LESSON_s g_unk00e077f8[18];
+
+// The lessons of Harry Potter, by name.
+i32 FUN_00565260(char *name) {
+    if (name == NULL) {
+        return -1;
+    }
+    for (i32 i = 0; i < 18; i++) {
+        if (NuStrCmp(name, g_unk00e077f8[i].name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}

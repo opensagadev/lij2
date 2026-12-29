@@ -1465,6 +1465,55 @@ BoltSlotFind *Bolt_Find(i32 type, nuvec_s *pos, void *owner) {
     return found;
 }
 
+struct BoltTypeIndy { // size 0xc8
+    u8 pad00[0xc8];
+};
+
+struct BoltSysIndy {
+    BoltTypeIndy *types; // 0x00
+    u8 pad04[4];
+    i32 count; // 0x08
+};
+
+struct BoltWorldIndy {
+    u8 pad0000[0x2470];
+    BoltTypeIndy types[0x20]; // 0x2470
+};
+
+extern struct BoltSysIndy *g_unk00ecb160;
+
+// A type of bullet: the game's own first, then the level's.
+BoltTypeIndy *FUN_00860550(i32 type, WORLDINFO_s *world) {
+    BoltSysIndy *sys = g_unk00ecb160;
+    if (type >= 0 && type < sys->count) {
+        return &sys->types[type];
+    }
+    if (world != NULL && type >= sys->count && type < sys->count + 0x20) {
+        return &((BoltWorldIndy *)world)->types[type - sys->count];
+    }
+    return NULL;
+}
+
+extern i32 g_unk00962144;
+i32 FUN_0079a1c0(GameObject_s *object);
+
+// The type of bullet a character shoots: its item's, else its own.
+i32 FUN_00860c20(GameObject_s *object) {
+    if (object != NULL) {
+        if (g_unk00962144 != 0) {
+            i32 type = FUN_0079a1c0(object);
+            if (type >= 0) {
+                return type;
+            }
+        }
+        i16 type = *(i16 *)(*(u8 **)(*(u8 **)((u8 *)object + 0x1fd0) + 0x2c) + 0x2b2);
+        if (type != -1) {
+            return type;
+        }
+    }
+    return -1;
+}
+
 void BT_scaletime(NUFPAR *parser) {
     BT_bolttype->scaletime = NuFabs(NuFParGetFloat(parser));
 }
