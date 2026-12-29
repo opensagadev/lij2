@@ -108,7 +108,7 @@ ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
 }
 
 ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size, bool owns) {
-    data = (char *)::operator new(size);
+    data = new char[size];
     capacity = size;
     owns_memory = owns;
     length = 0;
