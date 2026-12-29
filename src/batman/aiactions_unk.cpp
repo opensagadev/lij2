@@ -3240,6 +3240,48 @@ static f32 Condition_PlayerDeflectingPart(AISYS_s *sys, AISCRIPTPROCESS_s *proce
     return 0.0f;
 }
 
+// What a character learns in the lessons of Harry Potter.
+struct LESSON_s { // size 0x34
+    char name[0x30];
+    i8 ability; // 0x30
+    u8 pad31[3];
+};
+
+extern LESSON_s g_unk00e077f8[18];
+
+void *Condition_AbilityUnlockedInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
+    if (NuStrICmp(name, "Broom") == 0) {
+        return (void *)3;
+    }
+    if (NuStrICmp(name, "Invisibility") == 0) {
+        return (void *)5;
+    }
+    if (NuStrICmp(name, "Transfigure") == 0) {
+        return (void *)6;
+    }
+    if (NuStrICmp(name, "Lumos") == 0) {
+        return (void *)2;
+    }
+    if (NuStrICmp(name, "Devilsnare") == 0) {
+        return (void *)4;
+    }
+    if (NuStrICmp(name, "Leviosa") == 0) {
+        return (void *)1;
+    }
+    if (NuStrICmp(name, "Immobillus") == 0) {
+        return (void *)13;
+    }
+    if (NuStrICmp(name, "Broom") == 0) {
+        return (void *)3;
+    }
+    for (i32 i = 0; i < 18; i++) {
+        if (NuStrICmp(name, g_unk00e077f8[i].name) == 0) {
+            return (void *)(i32)g_unk00e077f8[i].ability;
+        }
+    }
+    return (void *)-1;
+}
+
 struct UnkInterfaceTarget4a {
     char pad0[0x58];
     char name[1];
@@ -18757,6 +18799,93 @@ i32 FUN_004dc760(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, c
         GameObjectSetCanUse(obj, 0, 9, 2, 0.0f);
         obj->p112c->buttons8 |= g_unk00ec63c8;
         *(u32 *)((u8 *)obj->p112c + 4) |= g_unk00ec63c8;
+        return 0;
+    }
+    return 1;
+}
+
+// The house a name stands for, left over from Harry Potter.
+static __forceinline void HouseFromName(char *name, u8 &house) {
+    if (name != NULL) {
+        if (NuStrIStr(name, "Gryffindor") != NULL) {
+            house = 1;
+        } else if (NuStrIStr(name, "Slytherin") != NULL) {
+            house = 8;
+        } else if (NuStrIStr(name, "Ravenclaw") != NULL) {
+            house = 2;
+        } else if (NuStrIStr(name, "Hufflepuff") != NULL) {
+            house = 4;
+        }
+    }
+}
+
+struct HouseConfigIndy {
+    u8 pad000[0x364];
+    u8 house; // 0x364
+};
+
+struct HouseDataIndy {
+    u8 pad00[0x2c];
+    HouseConfigIndy *config; // 0x2c
+};
+
+#define HOUSE(o) ((*(HouseDataIndy **)((u8 *)(o) + 0x1fd0))->config->house)
+
+f32 Condition_Player1House(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
+    u8 house = 0;
+    HouseFromName(str, house);
+    if (player != NULL && (HOUSE(player) & house) != 0) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+f32 Condition_Player2House(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
+    u8 house = 0;
+    HouseFromName(str, house);
+    if (player2 != NULL && (HOUSE(player2) & house) != 0) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+f32 Condition_MyHouse(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
+    u8 house = 0;
+    GameObject_s *object = NULL;
+    HouseFromName(str, house);
+    if (packet != NULL && packet->owner != NULL) {
+        object = OWNER(packet);
+    }
+    if ((HOUSE(object) & house) != 0) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+extern i32 g_unk00ec7024; // the context Greet
+i32 FUN_00941140(GameObject_s *object, GameObject_s *target);
+
+i32 Action_Greet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    GameObject_s *obj = NULL;
+    if (packet != NULL) {
+        obj = (GameObject_s *)packet->owner;
+    }
+    if (obj == NULL) {
+        return 1;
+    }
+    GameObject_s *target = *(GameObject_s **)((u8 *)obj + 0x17dc);
+    if (flags != 0) {
+        process->hold_special_button = 0;
+        for (i32 i = 0; i < argc; i++) {
+            if (NuStrIStr(args[i], "Opponent") != NULL && packet->opponent != NULL) {
+                target = (GameObject_s *)packet->opponent;
+            }
+        }
+    }
+    if (target != NULL && FUN_00941140(obj, target)) {
+        process->hold_special_button++;
+    }
+    if ((target == NULL || process->hold_special_button <= 1) && *(i16 *)((u8 *)obj + 0x854) == g_unk00ec7024 && ((u8 *)obj)[0x851] == 1) {
         return 0;
     }
     return 1;

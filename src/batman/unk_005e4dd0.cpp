@@ -248,3 +248,39 @@ i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {
     }
     return 1;
 }
+
+extern i32 g_unk00ec6fc8;
+extern i32 g_unk00ec6e84;
+extern i32 g_unk00ec6e88;
+extern i32 g_unk00ec703c;
+extern i32 g_unk00ec7040;
+extern i32 g_unk00ec6fb8;
+extern i32 g_unk00ec6f7c; // ShootTargetting
+extern i32 g_unk00ec6fe8;
+extern i32 g_unk00ec6ed4; // Whip_Target
+extern i32 g_unk00ec7020; // Throw_Targeting
+extern i32 g_unk00ec6ec8; // SpecialMoveTargeting
+
+struct AimObjIndy {
+    u8 pad00[0x851];
+    u8 phase; // 0x851
+    u8 pad852[2];
+    i16 context; // 0x854
+};
+
+// 2 while the character cannot turn by itself, for example when it aims.
+i32 FUN_007f3190(GameObject_s *object_) {
+    AimObjIndy *object = (AimObjIndy *)object_;
+    if (object->context != -1) {
+        if (object->context == g_unk00ec6fc8 && object->phase == 0) {
+            return 2;
+        }
+        if (object->context == g_unk00ec6e84 || object->context == g_unk00ec6e88 || object->context == g_unk00ec703c ||
+            object->context == g_unk00ec7040 || object->context == g_unk00ec6fb8 || object->context == g_unk00ec6f7c ||
+            object->context == g_unk00ec6fe8 || object->context == g_unk00ec6ed4 || object->context == g_unk00ec7020 ||
+            object->context == g_unk00ec6ec8) {
+            return 2;
+        }
+    }
+    return 1;
+}

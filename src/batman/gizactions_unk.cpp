@@ -2034,61 +2034,6 @@ i32 Unk_HasMatchingListId(UnkIdObj *obj, UnkIdSrc *src) {
     return 0;
 }
 
-i32 GizForce_AnimComplete(GIZFORCE_s *force) {
-    char *o = (char *)force;
-    if (o && *(char **)(o + 0x28)) {
-        char *p = *(char **)(o + 0x28);
-        if (*(u8 *)(o + 0xa0) & 0x40) {
-            if (*(i32 *)(p + 0x18) != 0) {
-                return 0;
-            }
-        } else if (*(i32 *)(p + 0x18) != 2) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-struct Sub007c96a0 {
-    char pad0[0x18];
-    i32 state;
-};
-
-struct Giz007c96a0 {
-    char pad0[0x28];
-    Sub007c96a0 *sub;
-    char pad1[0x4c - 0x2c];
-    f32 f4c;
-    char pad2[0x74 - 0x50];
-    u32 f74;
-    char pad3[0xa0 - 0x78];
-    u32 fa0;
-};
-
-i32 GizForce_Complete(GIZFORCE_s *force) {
-    Giz007c96a0 *g = (Giz007c96a0 *)force;
-    if (g->f74 & 2) {
-        return 0;
-    }
-    if (g->f4c > 0.0f && !(g->fa0 & 0x2000)) {
-        return 0;
-    }
-    if ((g->f74 & 0x40) && !(g->fa0 & 0x800)) {
-        return 0;
-    }
-    if (g->sub == NULL) {
-        return 1;
-    }
-    if (g->fa0 & 0x40) {
-        if (g->sub->state != 0) {
-            return 0;
-        }
-    } else if (g->sub->state != 2) {
-        return 0;
-    }
-    return 1;
-}
-
 GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
     GIZMO_s *gizmo = GizmoFindByName(world->gizmoSys2b0c, force_gizmotype_id, name);
     if (gizmo != NULL) {
