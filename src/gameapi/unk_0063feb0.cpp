@@ -64,7 +64,7 @@ void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
     }
 }
 
-i32 Collection_Got(i32 id);
+i32 Collection_Got(i32 id, i32 unk);
 
 i32 FUN_008c2d10(i32 a, u32 mask) {
     if (g_unk00ad0bf4 == 0) {
@@ -72,9 +72,9 @@ i32 FUN_008c2d10(i32 a, u32 mask) {
     }
     for (i32 i = 0; i < g_unk00ad0bf0; i++) {
         i32 id = *(i16 *)((char *)g_unk00ad0bf4 + i * 0x1c);
-        if (a == -1 || *((i8 *)(GCDataView_s *)GCDataList + id * 0x240 + 0x332) == a) {
+        if (a == -1 || *((i8 *)(GCDataView_s *)GCDataList + id * 0x398 + 0x332) == a) {
             if (mask == 0 || (*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 16) & mask) == mask) {
-                if (Collection_Got(id) != 0) {
+                if (Collection_Got(id, -1) != 0) {
                     return 1;
                 }
             }
@@ -83,17 +83,15 @@ i32 FUN_008c2d10(i32 a, u32 mask) {
     return 0;
 }
 
-i32 AddToCollection(i32 id);
-
-i32 AddToCollection(i32);
+i32 AddToCollection(i32 id, i32 unk, i32 unk2);
 
 // from saga-pc legoapi/collection.cpp
-extern "C" void CollectAllCharacters(i32 only_story) {
+extern "C" void CollectAllCharacters(i32 only_story, i32 unk) {
     i32 i;
 
     for (i = 0; i < g_unk00ad0bf0; i++) {
         if (only_story == 0 || ((COLLECTID *)g_unk00ad0bf4)[i].type == 1) {
-            AddToCollection(((COLLECTID *)g_unk00ad0bf4)[i].id);
+            AddToCollection(((COLLECTID *)g_unk00ad0bf4)[i].id, unk, 0);
         }
     }
 }
@@ -114,7 +112,7 @@ i32 FUN_008c30a0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
     }
     for (i32 i = 0; i < list->count; i++) {
         i32 id = *(i16 *)(list->entries + i * 0x1c);
-        if ((*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 16) & mask) == value && Collection_Got(id) != 0) {
+        if ((*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 16) & mask) == value && Collection_Got(id, -1) != 0) {
             if (out != NULL) {
                 out[n] = (i16)id;
             }

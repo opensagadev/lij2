@@ -49,7 +49,7 @@ void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime, 
 
 void FUN_008c0ba0(unsigned char *counts, int a2, int a3, float f4, float f5, float f6) {
     for (int i = 0; i < 4; i++) {
-        int idx = CoinTab[i];
+        int idx = ((u8 **)GizmoPickupSys)[1][i];
         for (int j = 0; j < counts[idx]; j++) {
             nuvec_s v;
             MakePartVector(&v, (nuvec_s *)a2, f4);

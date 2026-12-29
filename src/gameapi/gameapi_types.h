@@ -208,11 +208,11 @@ typedef struct edanim_param_s { // size 0x2f8
     i32 control_switch;         // 0x010
     f32 control_distance;       // 0x014
     f32 switch_delay;           // 0x018
-    u8 pad20[0x20];             // 0x020
     char effect_names[8][16];   // 0x040
     i32 effect_ids[8];          // 0x09c
     i32 effect_intervals[8];    // 0x0bc
     i32 effect_flags[8];        // 0x0dc
+    i32 effect_unk100[8];       // 0x100 in Indy 2
     f32 effect_positions[8][3]; // 0x0fc
     i16 effect_angles[8];       // 0x15c
     i16 effect_angle_ranges[8]; // 0x16c

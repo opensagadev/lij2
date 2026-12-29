@@ -11,16 +11,37 @@
 #include "gameanim_unk.h"
 #include <stddef.h>
 
+struct GameAnimSpecialIndy {
+    u8 pad00[0x24];
+    i32 special[3]; // 0x24, the handle
+};
+
+// Indy 2 keeps the special handle and the flags in an object of its own.
+struct GameAnimObjectIndy {
+    u8 pad00[0x18];
+    GameAnimSpecialIndy *special_owner; // 0x18
+    u8 pad1c[0x28 - 0x1c];
+    u8 flags; // 0x28
+};
+
+struct GameAnimLinkIndy {
+    void *unk0;
+    GameAnimLinkIndy *next;     // 0x04
+    GameAnimObjectIndy *object; // 0x08
+    f32 start_frame;            // 0x0c
+    f32 end_frame;              // 0x10
+};
+
 void GameAnimSet_GetFrameRangeUnk00912cb0(GAMEANIMSET *set) {
-    GAMEANIMOBJ *obj;
+    GameAnimLinkIndy *obj;
 
     if (set != NULL) {
         set->min_frame = 1000000000.0f;
-        obj = set->objects;
+        obj = (GameAnimLinkIndy *)set->objects;
         set->max_frame = 1.0f;
         set->animated_count = 0;
         for (; obj != NULL; obj = obj->next) {
-            if (obj->instance_anim != NULL) {
+            if ((obj->object->flags & 0x10) != 0) {
                 if (obj->start_frame < set->min_frame) {
                     set->min_frame = obj->start_frame;
                 }
@@ -52,11 +73,11 @@ void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
     if (set == NULL || special == NULL) {
         return;
     }
-    GAMEANIMOBJ *object = set->objects;
-    while (object != NULL && NuSpecialCompare(&object->special, special) == 0) {
-        object = object->next;
-    }
-    if (object != NULL) {
-        GameAnimSet_RemoveObject(set, object, 1);
+    for (GameAnimLinkIndy *link = (GameAnimLinkIndy *)set->objects; link != NULL; link = link->next) {
+        GameAnimObjectIndy *object = link->object;
+        if (NuSpecialCompare((nuhspecial_s *)&object->special_owner->special, special) != 0) {
+            GameAnimSet_RemoveObject(set, (GAMEANIMOBJ *)link, 1);
+            return;
+        }
     }
 }

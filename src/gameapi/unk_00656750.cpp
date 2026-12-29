@@ -259,15 +259,16 @@ struct Obj00916880 {
     void Start(Obj00656ab0Arg *arg);
 };
 
+extern f32 g_unk00d14bd8;
+
 void Obj00916880::Start(Obj00656ab0Arg *arg) {
     if (NuSpecialExistsFn((struct nuhspecial_s *)&arg->sp)) {
         special = &arg->sp;
     }
-    NuSpecialSetVisibility(special, 0, 0);
+    NuSpecialSetVisibility(special, 1, 0);
     arg->b0 = 1;
     f3c8 = 0.1f;
-    NuRandFloat();
-    f3cc = f3c8 - (f64)0.0001f;
+    f3cc = g_unk00d14bd8;
 }
 
 struct Obj00916ef0 {
@@ -333,8 +334,11 @@ struct World00916ef0 {
 
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
+extern struct WORLDINFO_s *WORLD;
+extern f32 g_unk00d14bd8;
+
 void Obj00916ef0::Trigger() {
-    World00656ce0List *list = ((World00916ef0 * (*)()) WorldInfo_CurrentlyActive)()->list;
+    World00656ce0List *list = *(World00656ce0List **)((u8 *)WORLD + 0x338);
     if (list != 0) {
         i32 n = list->count;
         i32 i = 0;
@@ -357,8 +361,7 @@ void Obj00916ef0::Trigger() {
                     NuSpecialSetVisibility(cur, 1, 0);
                     e[j].on = 1;
                     f3c8 = 0.1f;
-                    NuRandFloat();
-                    f3cc = f3c8 - 0.0001f;
+                    f3cc = g_unk00d14bd8;
                 }
             }
         }

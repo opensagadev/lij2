@@ -171,7 +171,7 @@ static void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char
         }
     }
     if (FreePlay == 0 && cutscene != 0 &&
-        ((void *(*)(void *, void *, char *, i32))NewCutScene)(0, *(void **)((u8 *)WORLD + 0x2af0), cutscene, 0) != 0) {
+        ((void *(*)(void *, void *, char *, i32))NewCutScene)(0, *(void **)((u8 *)WORLD + 0x338), cutscene, 0) != 0) {
         return;
     }
     if (netclient == 0) {
@@ -189,6 +189,16 @@ struct DOOR_s;
 DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object, i32 mode);
 
+struct DoorIndy {
+    void GoThrough(WORLDINFO_s *world, i32 a, i32 b, i32 c, i32 d);
+};
+
+struct DoorSystemIndy {
+    DoorIndy *FindByName(WORLDINFO_s *world, char *name);
+};
+
+extern DoorSystemIndy g_unk00ecbe30;
+
 static void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char **params, int param_count) {
     i32 param_index;
     char *door_name = NULL;
@@ -201,9 +211,9 @@ static void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1, cha
     }
 
     if (door_name != NULL) {
-        DOOR_s *door = Door_FindByName(WORLD, door_name);
+        DoorIndy *door = g_unk00ecbe30.FindByName(WORLD, door_name);
         if (door != NULL) {
-            FUN_006158f0(WORLD, door, NULL, 1);
+            door->GoThrough(WORLD, 0, 1, 0, 0);
         }
     }
 }
@@ -514,7 +524,7 @@ static void GizActions_PlayCutscene(GIZFLOW_s *flow, FLOWBOX_s *box, char **para
             name = value + NuStrLen("name=");
         }
     }
-    ((void *(*)(void *, void *, char *, i32))NewCutScene)(0, WorldInfo_CurrentlyActive()->cutscene_sys, name, 0);
+    ((void *(*)(void *, void *, char *, i32))NewCutScene)(0, *(void **)((u8 *)WORLD + 0x338), name, 0);
 }
 
 typedef struct cutsys_s CUTSYS;
@@ -659,7 +669,7 @@ static void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box, char **para
             active = 1;
         }
     }
-    *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
+    *(i32 *)((u8 *)WORLD + 0x3e04) = active;
 }
 
 SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
@@ -732,7 +742,7 @@ static void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box, char 
     }
 }
 
-void ReleaseTakeOver(GameObject_s *obj, i32 a);
+void ReleaseTakeOver(GameObject_s *obj, i32 a, i32 b);
 
 static void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, int count) {
     i32 can_take_over = 1;
@@ -754,8 +764,8 @@ static void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box, char **param
         }
     }
     if (obj != 0) {
-        if (disable != 0 && *(i32 *)((char *)obj + 0x1158) != 0) {
-            ReleaseTakeOver(obj, 0);
+        if (disable != 0 && *(i32 *)((char *)obj + 0x1768) != 0) {
+            ReleaseTakeOver(obj, 0, 0);
         }
         if (can_take_over == 0) {
             if (WORLD->grabber_sys != 0) {

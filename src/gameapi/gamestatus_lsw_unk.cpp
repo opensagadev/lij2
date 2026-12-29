@@ -903,8 +903,7 @@ int FUN_008ef820(u8 *p) {
                 }
             }
             if (k == n) {
-                if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
-                    EpisodeObjMatchesFirst((struct EpisodeCheckObj *)p) != 0) {
+                if (Game_CharacterSave == 0 || Game_CharacterSave[id] == 0 || EpisodeObjMatchesFirst((struct EpisodeCheckObj *)p) != 0) {
                     i32 idx = InCollectList_Index(id, (CollectEntry_s *)(*(Unk0064f380Entry **)&g_unk00ad0bd8), ((u16 *)&g_unk00ad0bd8)[3]);
                     if (idx != -1) {
                         u8 *fl = (u8 *)(*(Unk0064f380Entry **)&g_unk00ad0bd8) + idx * 28 + 8;

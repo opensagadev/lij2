@@ -1,5 +1,6 @@
 // from lb1 nu2api/numath/nuvec_unk.cpp
 
+#include <xmmintrin.h>
 #include <math.h>
 
 #include "../nu2api_types.h"

@@ -169,7 +169,7 @@ struct CutNameEntry_unk {
     char *directory;
     const char *name;
     i16 id;
-    i16 pad2;
+    u8 pad0a[0x3c - 0xa];
 };
 
 struct CS_WORLDINFO_s {
@@ -1694,6 +1694,7 @@ void CS_draw_gizmo_sys(NUFPAR *parser) {
             CS_CutInfo->flags |= 0x8000;
         } else if (NuStrICmp(parser->word_buf, "off") == 0) {
             CS_CutInfo->flags &= ~0x8000;
+            ((u8 *)CS_CutInfo)[0x5a] |= 8;
         }
     }
 }
@@ -2155,8 +2156,7 @@ void FUN_00846b10(char *w) {
 
 void CutScene_DrawGizmos(char *world) {
     GIZMOSYS_s *gizmo_sys;
-    if (world != NULL && (gizmo_sys = *(GIZMOSYS_s **)(world + 0x354)) != NULL && (*(void **)&g_unk0105c230) != NULL &&
-        (*(u32 *)((char *)(*(void **)&g_unk0105c230) + 0x50) & 0x8000)) {
+    if (world != NULL && (gizmo_sys = *(GIZMOSYS_s **)(world + 0x354)) != NULL && (*(void **)&g_unk0105c230) != NULL) {
         GizmoSysDraw(gizmo_sys, world, FRAMETIME);
     }
 }

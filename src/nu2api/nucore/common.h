@@ -1,9 +1,7 @@
 #pragma once
-// The game's TUs see <xmmintrin.h>: its inline _mm_cvtpi8_ps references
-// _mm_cvtpi16_ps (an aligned __m128 local), which keeps ebx out of every
-// custom-convention static in the TU. Proven by 25
-// stubs (CC_ParseLayer*, AIScriptCopyString, make_code, ...).
-#include <xmmintrin.h>
+// A file whose original saw <xmmintrin.h> includes it itself: one of its inlines has an aligned local, which keeps
+// ebx out of the register arguments of every static function in the file. In lb1 every file has it, here some don't
+// (unk_008a00e0.cpp, unk_004b69c0.cpp, gizflock_unk.cpp).
 // Basic typedefs after ref/saga/src/nu2api/nucore/common.h (VC8 has no
 // stdint.h).
 

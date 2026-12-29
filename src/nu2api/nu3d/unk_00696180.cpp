@@ -536,7 +536,8 @@ struct ShaderSourceNode {        // size 0x24
     i32 vertex_register;         // 0x18
     i32 pixel_register;          // 0x1c
     i32 expansion_state;         // 0x20
-    ShaderSourceNode(u32, i32, i32, const char *, i32, const char *, i32, i32);
+    i32 unk24;                   // 0x24
+    ShaderSourceNode(u32, i32, i32, const char *, i32, const char *, i32, i32, i32);
     const char *SemanticName();
     i32 GetComponentCount();
     const char *GetTypeName();
@@ -558,7 +559,8 @@ ShaderMacroDefinition::ShaderMacroDefinition(const char *input_name, const char 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
 ShaderSourceNode::ShaderSourceNode(u32 input_flags, i32 input_type, i32 input_array_count, const char *input_name, i32 input_semantic,
-                                   const char *input_custom_semantic, i32 input_vertex_register, i32 input_pixel_register) {
+                                   const char *input_custom_semantic, i32 input_vertex_register, i32 input_pixel_register,
+                                   i32 input_unk24) {
     flags = input_flags;
     type = input_type;
     array_count = input_array_count;
@@ -567,6 +569,7 @@ ShaderSourceNode::ShaderSourceNode(u32 input_flags, i32 input_type, i32 input_ar
     custom_semantic = input_custom_semantic;
     vertex_register = input_vertex_register;
     pixel_register = input_pixel_register;
+    unk24 = input_unk24;
     expansion_state = 0;
 }
 

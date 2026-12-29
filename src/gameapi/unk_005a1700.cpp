@@ -1,5 +1,6 @@
 // from lb1 gameapi/unk_005a1700.cpp
 
+#include <xmmintrin.h>
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"

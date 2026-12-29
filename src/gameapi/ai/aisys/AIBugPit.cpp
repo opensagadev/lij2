@@ -1730,6 +1730,8 @@ f32 Condition_NearestOpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIP
 
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
+f32 NuAtan2(f32 y, f32 x);
+
 f32 Condition_YawToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     if (packet != NULL && packet->opponent != NULL) {
         nuvec_s difference;
@@ -1737,7 +1739,7 @@ f32 Condition_YawToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
         difference.z = packet->opponent->position.z - packet->owner->position.z;
         // difference.y is left unwritten before this in-place rotation.
         NuVecRotateY(&difference, &difference, -*(u16 *)((char *)packet->owner + 0x64));
-        return (f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0);
+        return (f64)(i32)(NuAtan2(difference.x, difference.z) * 10430.3779296875) * (360.0 / 65536.0);
     }
     return -180.0f;
 }
@@ -3766,9 +3768,14 @@ __declspec(noinline) i32 WithinConnection(void *context, NUVEC *position, AIPATH
 }
 
 void AISysFindRoute(AIRoutePacketView *packet) {
-    u8 route_count = packet->path_info.path->route_count;
+    u8 route_count;
     i32 start_route;
     i32 route;
+
+    if (packet->path_info.path == NULL) {
+        return;
+    }
+    route_count = packet->path_info.path->route_count;
 
     if (route_count == 0 || packet->path_info.connection == NULL) {
         return;
@@ -9452,16 +9459,24 @@ void xConst(NUFPAR *parser) {
 
 f32 Condition_OnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     // 0x166 bit 0: on path.
-    if (packet != NULL && (((u8 *)packet)[0x166] & 1)) {
-        return 1.0f;
+    if (packet != NULL) {
+        if (((u8 *)sys)[4] == 0) {
+            return 1.0f;
+        }
+        if (((u8 *)packet)[0x166] & 1) {
+            return 1.0f;
+        }
     }
     return 0.0f;
 }
 
 f32 Condition_PlayerOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     // 0x1698: player 1; its +4 is its AI packet.
-    u8 *player_1 = *(u8 **)((u8 *)sys + 0x1698);
-    if (player_1 != NULL && ((*(u8 **)(player_1 + 4))[0x166] & 1)) {
+    if (((u8 *)sys)[4] == 0 && packet != NULL && *(u8 **)((u8 *)sys + 0x1720) != NULL) {
+        return 1.0f;
+    }
+    u8 *player_1 = *(u8 **)((u8 *)sys + 0x1720);
+    if (player_1 != NULL && ((*(u8 **)(player_1 + 0xc))[0x166] & 1)) {
         return 1.0f;
     }
     return 0.0f;

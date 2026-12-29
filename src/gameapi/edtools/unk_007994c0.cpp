@@ -798,13 +798,13 @@ void SceneInstance::SetInitialPosition(const VuVec *position) {
 
 void SceneInstance::GetCurrentPosition(VuVec *out) const {
     __declspec(align(16)) EdVec4 position;
-    EdCopyVec4(position, current_transform.translation);
+    EdCopyVec4(position, (*(EdVec4 *)&current_transform));
     EdCopyVec4(*(EdVec4 *)out, position);
 }
 
 void SceneInstance::SetCurrentPosition(const VuVec *position) {
-    EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
-    current_transform.translation.w = 1.0f;
+    EdCopyVec4((*(EdVec4 *)&current_transform), *(const EdVec4 *)position);
+    (*(EdVec4 *)&current_transform).w = 1.0f;
 }
 
 void SceneInstance::Render(const VuMtx *) const {

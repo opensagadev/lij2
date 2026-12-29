@@ -565,7 +565,7 @@ extern void *nurndr_forced_mtl;
 void NuSpecialMtlMap(int count, void **materials);
 void NuSpecialConstAlpha(int enabled, float alpha);
 i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count, i16 *render_indices, NUMTX *joints,
-                      struct DWA_WEIGHT_BLOCK **weights_, i32 flags);
+                      struct DWA_WEIGHT_BLOCK **weights_, i32 flags, i32 unk, i32 unk2);
 
 void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, short *indices, int joints, int weights, int render_flags) {
     char *hierarchy = (char *)hierarchy_;
@@ -601,7 +601,7 @@ void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, s
     object[0x1a8] = 1;
     NuSpecialConstAlpha(1, 0.0f);
     NuHGobjRndrMtxDwa((NUHGOBJ_EVAL *)hierarchy, (numtx_s *)world, render_count, (i16 *)indices, (numtx_s *)joints,
-                      (struct DWA_WEIGHT_BLOCK **)weights, render_flags);
+                      (struct DWA_WEIGHT_BLOCK **)weights, render_flags, 0, 0);
     NuSpecialConstAlpha(0, 0.0f);
     NuSpecialMtlMap(0, NULL);
     nurndr_forced_mtl = NULL;

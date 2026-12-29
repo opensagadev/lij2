@@ -1,5 +1,6 @@
 // from lb1 nu2api/nucore/implode_unk.cpp
 
+#include <xmmintrin.h>
 #include "common.h"
 #include <stdarg.h>
 #include <stdio.h>

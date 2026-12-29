@@ -71,7 +71,8 @@ struct CD3DCoreGrab { // size 0x754
     i32 aspect_mode2;           // 0x62c
     f32 aspect2;                // 0x630
     u8 f634;
-    i32 multisample_index; // 0x638
+    u8 pad638[8];
+    i32 multisample_index; // 0x640
     u8 multisample_tested; // 0x63c
     i32 quality[5];        // 0x640
     u8 pad654[4];

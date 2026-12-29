@@ -98,9 +98,7 @@ void *GetTurretTorpedoPacket();
 
 void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position) {
     TORPEDOPACKET *packet;
-    if (bolt != NULL &&
-        ((bolt->owner != NULL && (packet = bolt->owner->packet) != NULL) || (packet = (TORPEDOPACKET *)GetTurretTorpedoPacket()) != NULL) &&
-        packet->target == NULL) {
+    if (bolt != NULL && bolt->owner != NULL && (packet = bolt->owner->packet) != NULL && packet->target == NULL) {
         if (packet->ricochet_count > 0) {
             packet->flags |= 0x10;
         } else {

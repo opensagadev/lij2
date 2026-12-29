@@ -1,5 +1,6 @@
 // from lb1 nu2api/nu3d/pc/nutex_pc.cpp
 
+#include <xmmintrin.h>
 #include "../../../batman/pcsettings_unk.h"
 #include "../../nucore/nuapi_unk.h"
 #include "../../nucore/nufile.h"

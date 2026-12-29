@@ -174,6 +174,7 @@ static char load_name[32] = {0};
 static i32 load_numgizmos = 0;
 static i32 load_conditiontype = 0;
 static f32 load_t_time = 0.0f;
+static f32 load_t_time2 = 0.0f;
 static i32 numRemaps = 0;
 static i32 load_children[32] = {0};
 static i32 load_parents[16] = {0};
@@ -188,9 +189,8 @@ static i32 load_nchildren = 0;
 // TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
 typedef struct FLOWBOXACTION {
     // size 0x10
+    void *unk0;
     struct FLOWBOXACTION *next;
-    // 0x0
-    u8 pad_parameters[0x4];
     char **parameters;
     // 0x4
     i32 parameter_count;
@@ -227,6 +227,10 @@ struct FLOWBOX {
 
     // 0x09
 
+    u8 pad0a[0xd - 0xa];
+    u8 type;
+    u8 pad0e[0x12 - 0xe];
+
     union { // size 0x2
         u16 state_flags;
 
@@ -245,15 +249,8 @@ struct FLOWBOX {
         };
     };
 
-    u8 pad0c[0xd - 0xc];
-    // 0x02
-    u8 type;
-    u8 pad0e[0x10 - 0xe];
-    // 0x0c
+    void *data; // 0x14
     FLOWBOX **parents;
-    // 0x0a
-
-    void *data;
     // 0x14
     u8 *output_indices;
     // 0x18
@@ -710,6 +707,7 @@ void xGizmo(NUFPAR *parser) {
 
 void xGizTimer(NUFPAR *parser) {
     load_t_time = NuFParGetFloat(parser);
+    load_t_time2 = NuFParGetFloat(parser);
 }
 
 void xAIAssistID(NUFPAR *parser) {

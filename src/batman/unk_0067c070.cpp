@@ -96,7 +96,7 @@ struct nuhspecial_s;
 
 struct numtx_s;
 
-extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx, i32 unk);
 
 struct NuWSrc {
     void *scene;
@@ -247,7 +247,7 @@ void NuWindDraw(void) {
                     }
                     special.scene = group->scene;
                     special.display_special = group->special;
-                    if (NuSpecialDrawAt((nuhspecial_s *)&special, (numtx_s *)matrix) != 0) {
+                    if (NuSpecialDrawAt((nuhspecial_s *)&special, (numtx_s *)matrix, 0) != 0) {
                         group->drawn = 1;
                     }
                 }

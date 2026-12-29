@@ -441,8 +441,10 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask);
 
-f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask) {
-    f32 *values = ((GlobalBufView *)globalbuffer)->animation_values;
+f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask, f32 *values) {
+    if (values == NULL) {
+        values = ((GlobalBufView *)globalbuffer)->animation_values;
+    }
     ANI_Ani3ExtractAllNodeCurves((ANI3_PLAYHEADER *)anim, frame - 1.0, values, node, curve_mask);
     return values;
 }

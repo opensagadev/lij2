@@ -290,20 +290,20 @@ typedef struct GIZFLOCKPOINT_s {
     u8 type;        // 0x1c
     u8 flags;       // 0x1d, 1 moved to the end
     u16 pad1e;      // 0x1e
-    u32 name[0x10]; // 0x20
+    u32 name[0x20]; // 0x20
 } GIZFLOCKPOINT;
 
 typedef struct sGizFlock {
-    char name[0x10];             // 0x00
-    GIZFLOCKCREATURE *creatures; // 0x10
-    u16 creature_count;          // 0x14
-    u16 pad16;
+    char name[0x20];             // 0x00
+    GIZFLOCKCREATURE *creatures; // 0x20
+    u16 creature_count;          // 0x24
+    u16 pad26;
     u32 flags_lo : 16;     // 0x18
     u32 extra_special : 1; // 0x18 bit 16
     u32 char_special : 1;  // 0x18 bit 17
     u32 flags_hi : 14;
-    nuvec_s position; // 0x1c
-    u8 pad28[0x2c - 0x28];
+    nuvec_s position; // 0x2c
+    u8 pad38[0x3c - 0x38];
     f32 f2c; // 0x2c
     u8 pad30[0x34 - 0x30];
     f32 f34[4]; // 0x34
@@ -339,14 +339,14 @@ typedef struct sGizFlock {
     nuvec_s v1a4; // 0x1a4
     nuvec_s v1b0; // 0x1b0
     u16 w1bc;     // 0x1bc
-    u8 pad1be[0x1c4 - 0x1be];
+    u8 pad1ce[0x1dc - 0x1ce];
     nuvec_s v1c4; // 0x1c4
     u16 b0 : 1;
     u16 active : 1;    // 0x1d0 bit 1
     u16 triggered : 1; // 0x1d0 bit 2
     u16 finished : 1;  // 0x1d0 bit 3
     u16 b4 : 1;        // 0x1d0 bit 4
-    u8 pad1d2[0x1ec - 0x1d2];
+    u8 pad1ea[0x1ec - 0x1ea];
 } GIZFLOCK;
 
 typedef struct GIZFLOCKEXTRASCENE_s {
@@ -2003,9 +2003,8 @@ static void FUN_0093b380(FlockDrawView *f) {
 char *FUN_0093bb90(GizFlockAllocOwner *owner, u16 value) {
     GizFlockAlloc *a = owner->alloc;
     GIZFLOCK *item = NULL;
-    u16 idx = a->next;
-    if (idx < a->capacity) {
-        item = a->items + idx;
+    if (a != NULL && a->next < a->capacity) {
+        item = a->items + a->next;
         GIZFLOCKCREATURE *r = FUN_0093bb20(owner, &value);
         item->creatures = r;
         if (r == 0) {

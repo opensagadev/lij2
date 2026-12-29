@@ -111,7 +111,16 @@ void RemoveGameObject(GameObject_s *object, i32 unused);
 
 extern GameObject_s *Player[8];
 
+struct Unk00f12148 {
+    void FUN_0040233d();
+};
+
+extern Unk00f12148 *g_unk00f12148;
+
 void FUN_00462840() {
+    if (g_unk00f12148 != 0) {
+        g_unk00f12148->FUN_0040233d();
+    }
     char *obj = (char *)Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x22d0) {
         if ((*(u8 *)(obj + 0x4c) & 1) && (*(u32 *)(obj + 0x48) & 0x400)) {

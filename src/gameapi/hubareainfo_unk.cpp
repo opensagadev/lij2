@@ -25,7 +25,7 @@ struct HIAREADATA_s {
 struct HILEVELDATA_s {
     u8 pad00[0x1a];
     u8 episode; // 0x1a
-    u8 pad1b[0x20 - 0x1b];
+    u8 pad1b[0x70 - 0x1b];
 };
 
 // 0x40 bytes, terminated by a NULL area name.
@@ -135,8 +135,10 @@ HUBAREAINFO *HubAreaInfo_FindFromAreaIndex(i32 index) {
     return NULL;
 }
 
+bool FUN_00405f79(i32 area);
+
 i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info) {
-    if (((u8 *)Game_AreaSave)[info->areadata->index * 12 + 2]) {
+    if (FUN_00405f79(info->areadata->index)) {
         return 1;
     }
     if (info->gizmo2_ptr != NULL && GizmoGetOutput(world->gizmoSys2b0c, info->gizmo2_ptr, 0, 0)) {

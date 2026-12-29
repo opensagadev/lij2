@@ -5217,7 +5217,7 @@ struct PC_INPUT_DEVICE { // size 0x17c
     i8 pov_count;
     u8 deadzone;
     u8 alternate_deadzone;
-    u8 pad2[0x6e - 0x1e];
+    u8 pad2[0x70 - 0x1e];
     PC_INPUT_BINDING bindings[32];
 
     struct {
@@ -5225,7 +5225,7 @@ struct PC_INPUT_DEVICE { // size 0x17c
         i16 second;
     } reset_pairs[32];
 
-    u8 pad3[0x17c - 0x16e];
+    u8 pad3[0x17c - 0x170];
 };
 
 using pcfull::PC_INPUT_CONFIG;
@@ -5242,9 +5242,9 @@ struct PC_INPUT_RUNTIME {
     u8 pad0[0x4e1b];
     char blocked_keys[0x4e3c - 0x4e1b];
     PC_INPUT_DEVICE devices[14];
-    u8 pad[0x6308 - 0x4e3c - 14 * 0x17c];
-    f32 mouse_accumulated[3]; // 0x6308
-    u8 pad3[0x6360 - 0x6314];
+    u8 pad[0x6310 - 0x4e3c - 14 * 0x17c];
+    f32 mouse_accumulated[3]; // 0x6310
+    u8 pad3[0x6360 - 0x631c];
     PC_INPUT_BINDING auxiliary_bindings[4][32];
     u8 pad1[0x6610 - 0x6560];
     i32 captured_port; // 0x6610
@@ -7329,8 +7329,7 @@ f32 NuTimeGetFrameTime(void);
 extern f32 g_unk01049824;
 
 void PcMouseUpdateInterpolation(void) {
-    f32 elapsed = g_unk01049824;
-    PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, (f32)(elapsed * 4.0));
+    PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, (f32)(g_unk01049824 * 4.0));
 }
 
 extern "C" i32 PcInput_PortIsKeyboard(i32 port) {
@@ -7389,7 +7388,7 @@ extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary, i32 ba
         }
         return 0;
     }
-    if (*(u8 *)((u8 *)g_inputRemap + (port * 0x5f + action) * 4 + 0x4eaa)) {
+    if (*(u8 *)((u8 *)g_inputRemap + (port * 0x5f + action) * 4 + 0x4eac)) {
         return 1;
     }
     return 0;

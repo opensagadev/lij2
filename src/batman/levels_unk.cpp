@@ -351,7 +351,7 @@ void LC_BL_mipmapmode(NUFPAR *parser) {
 }
 
 void LC_BL_fix_strobing_anims(NUFPAR *parser) {
-    levelconfig_ldata->flags |= 0x100;
+    *(unsigned __int64 *)&levelconfig_ldata->flags |= 0x100;
 }
 
 void LC_BL_max_ter_groups(NUFPAR *parser) {
@@ -716,7 +716,7 @@ void LevObj_FixUpPlatIDs(WORLDINFO_s *scene) {
     i32 i;
     if (ObjTabList != 0) {
         for (i = 0; i < LEVELOBJECTCOUNT; i++) {
-            scene->lev_objs[i].platform_id = (i16)0xffff;
+            scene->lev_objs[i].platform_id = -1;
             if (scene->terrain != 0 && NuSpecialExistsFn(&scene->lev_objs[i].special) != 0 && ObjTabList[i].kind == 2) {
                 scene->lev_objs[i].platform_id = FindPlatInst(NuSpecialGetInstanceix(&scene->lev_objs[i].special));
             }

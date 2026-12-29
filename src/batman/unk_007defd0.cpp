@@ -1,5 +1,6 @@
 // from lb1 batman/players_unk.cpp
 
+#include <xmmintrin.h>
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"

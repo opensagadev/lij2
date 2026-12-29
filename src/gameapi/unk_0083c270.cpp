@@ -8,6 +8,7 @@
 #include "../nu2api/nu3d/nulightstate_unk.h"
 #include "../nu2api/nu3d/nurndrlibscene.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include <xmmintrin.h>
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"

@@ -299,6 +299,20 @@ f32 Condition_EitherPlayerInTriggerArea(AiMaskCtx *ctx, AiSlotSrc *src, int a2, 
 
 f32 Condition_InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument);
 
+struct AIPathSysIndy {
+    u8 *FUN_009cc320(char *name, i32 unk);
+};
+
+static __forceinline void *FindLocatorIndy(AISYS_s *sys, char *arg) {
+    if (arg != NULL && sys != NULL && *(AIPathSysIndy **)sys != NULL) {
+        u8 *locator = (*(AIPathSysIndy **)sys)->FUN_009cc320(arg, 0);
+        if (locator != NULL) {
+            return locator + 0x1c;
+        }
+    }
+    return NULL;
+}
+
 void *Condition_LocatorRangeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script);
 
 f32 Condition_OpponentInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument);
@@ -306,6 +320,10 @@ f32 Condition_OpponentInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
 void *Condition_OpponentToLocatorInit(AISYS_s *sys, char *arg, AISCRIPT_s *script);
 
 f32 Condition_OpponentToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument);
+
+struct AISysIndy {
+    AICREATURE_s *FUN_009d4bd0(i32 index);
+};
 
 f32 Condition_OriginRange(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument);
 
@@ -517,7 +535,7 @@ f32 Condition_OriginRange(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
             return NuVecDist(&packet->terrain_origin, origin, NULL);
         }
         if (sys != NULL && packet->creature_index != 0xff) {
-            AICREATURE_s *creature = &sys->creatures[packet->creature_index];
+            AICREATURE_s *creature = ((AISysIndy *)sys)->FUN_009d4bd0(packet->creature_index);
             return NuVecDist(&packet->terrain_origin, &creature->position, NULL);
         }
     }
@@ -531,7 +549,7 @@ f32 Condition_OriginRangeXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
             return NuVecXZDist(&packet->terrain_origin, origin, NULL);
         }
         if (sys != NULL && packet->creature_index != 0xff) {
-            AICREATURE_s *creature = &sys->creatures[packet->creature_index];
+            AICREATURE_s *creature = ((AISysIndy *)sys)->FUN_009d4bd0(packet->creature_index);
             return NuVecXZDist(&packet->terrain_origin, &creature->position, NULL);
         }
     }
@@ -547,7 +565,7 @@ f32 Condition_OpponentToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKE
             }
         }
         if (sys != NULL && packet->creature_index != 0xff) {
-            AICREATURE_s *creature = &sys->creatures[packet->creature_index];
+            AICREATURE_s *creature = ((AISysIndy *)sys)->FUN_009d4bd0(packet->creature_index);
             return NuVecDist(&packet->opponent->position, &creature->position, NULL);
         }
     }
@@ -561,7 +579,7 @@ f32 Condition_PlayerToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_
             return NuVecDist(&((Unk6a42c0Sys *)sys)->p1698->pos, origin, NULL);
         }
         if (packet->creature_index != 0xff) {
-            AICREATURE_s *creature = &sys->creatures[packet->creature_index];
+            AICREATURE_s *creature = ((AISysIndy *)sys)->FUN_009d4bd0(packet->creature_index);
             return NuVecDist(&((Unk6a42c0Sys *)sys)->p1698->pos, &creature->position, NULL);
         }
     }
@@ -735,7 +753,7 @@ struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 
 i32 NuRand(struct NURAND *rand);
 
-#define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1b4))
+#define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1c0))
 
 void FUN_009cf8a0(void *list, void *packet, void *proc);
 
@@ -795,19 +813,19 @@ static AICONDITION *FUN_009cf920(i32 stack_index, AISYS_s *system, NULISTHDR *co
 }
 
 void *Condition_LocatorRangeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
-    return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
+    return FindLocatorIndy(sys, arg);
 }
 
 void *Condition_CurrentLocatorIsInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
-    return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
+    return FindLocatorIndy(sys, arg);
 }
 
 void *Condition_OpponentToLocatorInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
-    return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
+    return FindLocatorIndy(sys, arg);
 }
 
 void *Condition_PlayerToLocatorInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
-    return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
+    return FindLocatorIndy(sys, arg);
 }
 
 i32 Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
@@ -992,7 +1010,7 @@ AIVec AIBugPitGrid32::CellCenterOf(const AIBugPitCell32 *cell) {
     return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-void FollowAPIObject(APIOBJECT_s *api, void *target, u8 flags, f32 param);
+void FollowAPIObject(APIOBJECT_s *api, void *target, u8 flags, f32 param, u8 unk);
 
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
@@ -1075,7 +1093,7 @@ i32 Action_FollowOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s
     }
     APIOBJECT_s *target = packet->opponent;
     if (target != NULL && target->ai != NULL) {
-        FollowAPIObject(packet->owner, target, processor->action_data_1, packet->movement_instruction_parameter);
+        FollowAPIObject(packet->owner, target, processor->action_data_1, packet->movement_instruction_parameter, ((u8 *)sys)[4]);
     }
     return 0;
 }
@@ -1100,9 +1118,9 @@ i32 Action_FollowPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *
         }
     }
     // 0x1698: sys->player_1
-    APIOBJECT_s *player = *(APIOBJECT_s **)((u8 *)sys + 0x1698);
+    APIOBJECT_s *player = *(APIOBJECT_s **)((u8 *)sys + 0x1720);
     if (player != NULL && player->ai != NULL) {
-        FollowAPIObject(packet->owner, player, processor->action_data_1, packet->movement_instruction_parameter);
+        FollowAPIObject(packet->owner, player, processor->action_data_1, packet->movement_instruction_parameter, ((u8 *)sys)[4]);
     }
     return 0;
 }

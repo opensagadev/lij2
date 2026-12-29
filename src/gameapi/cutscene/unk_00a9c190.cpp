@@ -2,6 +2,7 @@
 
 #include "../../nu2api/nu3d/nu3d_types.h"
 #include "../../nu2api/nu3d/nuspecial.h"
+#include <xmmintrin.h>
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
@@ -1008,7 +1009,6 @@ void FUN_00a9c190(i32 a, i32 b, f32 f) {
             FUN_006d14e0(n, a, b, f);
         }
     }
-    g_cutAnyFlagged_ad7540 = AnyNodeFlagged();
 }
 
 struct CutDtorNode_s {

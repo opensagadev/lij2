@@ -351,7 +351,7 @@ struct PartX {
     };
 
     // 0x150
-    NUVEC lighting[7]; // 0x228
+    NUVEC lighting[2]; // 0x228
 };
 
 struct PARTTYPE_s {

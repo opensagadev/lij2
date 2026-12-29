@@ -229,9 +229,8 @@ struct Unk5e7900Obj {
     u8 pad00[0x848 - 0x0];
     i16 anim;
     u8 pad84a[0x1fa8 - 0x84a];
-    char packet[0x50 - 8];
-    u8 pad1ff0[0x3f6c - 0x1ff0];
-    void *model;
+    char packet[0x1fcc - 0x1fa8];
+    void *model; // 0x1fcc
 };
 
 i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {

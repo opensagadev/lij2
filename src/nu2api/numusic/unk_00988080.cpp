@@ -199,13 +199,16 @@ extern "C" {
 }
 
 // from saga-pc gameapi/gameliball.cpp
+void FUN_006adb90(i32 stream, i32 unk);
+void FUN_006f2ef0(void);
+
 void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
-    if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
-        NuSound3StopStereoStream(stream);
-        NuSound3Update();
+    {
+        FUN_006adb90(stream, 1);
+        FUN_006f2ef0();
         NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track, NUSOUND3_TAG_VOLUME, volume,
                            one_shot != 0 ? 12 : NUSOUND3_TAG_NONE, NUSOUND3_TAG_END);
-        NuSound3Update();
+        FUN_006f2ef0();
         Music.secondary_stream = (i16)stream;
         Music.transition_frames = 0;
     }

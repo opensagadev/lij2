@@ -12,9 +12,9 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include <stddef.h>
-i32 g_unk00962ec8 = 1;
+i32 g_unk00962ec8 = 0;
 
-i32 g_unk00962ecc = 1;
+i32 g_unk00962ecc = 0;
 
 i32 g_unk0105b430 = 0;
 
@@ -59,7 +59,7 @@ void FUN_007fdec0(CamPosView *p, nuvec_s *out_) {
         out[1] = p->f60;
         return;
     }
-    if (p->f9e1 == 8) {
+    if (p->f9e1 == 7) {
         f32 t;
         f32 *from;
         f32 *to;
@@ -162,7 +162,7 @@ i32 Unk_007fe0a0(Unk00607140Obj *obj, i32 flag) {
     if (k == 1 || k == 2 || k == 3 || k == 10) {
         return 1;
     }
-    if (k == 4 || k == 5 || k == 6) {
+    if (k == 4 || k == 5) {
         u8 b = obj->b9d9;
         if (b == 0) {
             return 1;

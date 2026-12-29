@@ -1,6 +1,7 @@
 // from lb1 nu2api/gamelib/unk_0067e270.cpp
 
 #include "../nu3d/nuhspecial.h"
+#include <xmmintrin.h>
 #include "../nucore/common.h"
 #include "../nucore/nustring.h"
 #include "../nufile/nufpar.h"
@@ -253,6 +254,8 @@ f32 FUN_0067e680(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
 struct SockSysBlock {
     void *data;
     i32 f4;
+    i32 f8;
+    f32 fc, f10, f14, f18;
 };
 
 void Unk_009b7970(void) {
@@ -826,6 +829,8 @@ void SockParCamLookRatio(NUFPAR *parser, void *context) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
         ratio = 0.0f;
+    } else if (ratio > 1.0f) {
+        ratio = 1.0f;
     }
     sockpar_sock->look_width = ratio;
     sockpar_sock->look_height = ratio;
@@ -837,6 +842,8 @@ void SockParCamLockRatioY(NUFPAR *parser, void *) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
         ratio = 0.0f;
+    } else if (ratio > 1.0f) {
+        ratio = 1.0f;
     }
     *(f32 *)((u8 *)sockpar_sock + 0x84) = ratio;
     *(f32 *)((u8 *)sockpar_sock + 0x8c) = ratio;
@@ -1057,7 +1064,7 @@ void Unk_00680b10(NUFPAR *parser, void *);
 void Unk_00680b30(NUFPAR *, void *);
 
 void Unk_009b9460(NUFPAR *parser, void *) {
-    sockpar_sock->camera_tilt_angle_rate = NuFParGetFloat(parser);
+    *(f32 *)((u8 *)sockpar_sock + 0x154) = NuFParGetFloat(parser);
 }
 
 i32 SockParCamCutPlayerReset(NUFPAR *parser, void *);
@@ -1349,6 +1356,11 @@ SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene) {
     blk->data = *cursor;
     *cursor += 0xd400;
     blk->f4 = 0;
+    blk->f8 = 0;
+    blk->fc = 0.0f;
+    blk->f10 = 1.0f;
+    blk->f14 = 1.0f;
+    blk->f18 = 1.0f;
     memset(blk->data, 0, 0xd400);
     SockSysFindInScene((SOCKSYS *)blk, (NUGSCN *)scene);
     return blk;
@@ -1449,12 +1461,14 @@ SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
 
 // from saga-pc nu2api/socksysall.c
 void SockParCamPosSeek(NUFPAR *parser, void *) {
-    sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
+    f32 value = NuFParGetFloat(parser);
+    sockpar_sock->camera_position_seek = value >= 0.0f ? value : -value;
 }
 
 // from saga-pc nu2api/socksysall.c
 void SockParCamAngSeek(NUFPAR *parser, void *) {
-    sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
+    f32 value = NuFParGetFloat(parser);
+    sockpar_sock->camera_angle_seek = value >= 0.0f ? value : -value;
 }
 
 void Unk_009b90f0(NUFPAR *parser, void *) {
@@ -1661,6 +1675,9 @@ f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 u
 
 void Unk_009b9dc0(Unk681ca0Sock **socks, u32 index) {
     g_unk00ad39bc[0] = 0;
+    g_unk00ad39bc[1] = 0;
+    g_unk00ad39bc[2] = 0;
+    g_unk00ad39bc[3] = 0;
     for (i32 i = 0; i < 0x80; i += 4) {
         if (!((*socks)[i].flags & 0x100)) {
             g_unk00ad39bc[(u32)(i) >> 5] |= 1 << ((i) & 0x1f);

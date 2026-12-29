@@ -65,7 +65,7 @@ i32 Text_StripComments(char *text, char *dest, i32 separators) {
             }
         }
         character = *text++;
-        if (separators != 0 && (character == '=' || character == ',')) {
+        if (separators != 0 && (character == '=' || character == ',' || character == '"')) {
             character = ' ';
         }
         *dest++ = character;

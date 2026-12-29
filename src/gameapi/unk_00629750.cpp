@@ -83,7 +83,10 @@ struct SteerObj {
 
 i32 SteerTowardsTarget(SteerObj *o) {
     SteerTarget *t = o->target;
-    o->outx = (t->x - o->px) * 5.0;
-    o->outz = (t->z - o->pz) * 5.0;
+    if (t != NULL) {
+        o->outx = (t->x - o->px) * 5.0;
+        o->outz = (t->z - o->pz) * 5.0;
+        return 1;
+    }
     return 0;
 }

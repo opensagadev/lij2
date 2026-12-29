@@ -11,8 +11,9 @@
 
 // saga: EdType (0x10 bytes here).
 struct EdType {
-    char *name;          // 0x0
-    i32 size;            // 0x4
+    i32 unk0;
+    char *name;          // 0x4
+    i32 size;            // 0x8
     void (*serialise)(); // 0x8
     void (*extra)();     // 0xc
 
@@ -193,7 +194,8 @@ i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
 struct Unk_0079e130_Entry {
     Unk_0079e130_Entry *next; // 0x0
     i32 unk4;
-    EdString name; // 0x8
+    i32 unk8;
+    EdString name; // 0xc
 
     char *Name() {
         return name.data != NULL ? name.data + 1 : NULL;
