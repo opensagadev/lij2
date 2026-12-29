@@ -7,10 +7,11 @@
 #include "shader_builder_unk.h"
 #include <stddef.h>
 #include <stdio.h>
+#include <new>
 #include <string.h>
 
 char *ShaderCompilerBufferAllocator::CopyTerminated() {
-    char *copy = (char *)::operator new(length + 1);
+    char *copy = new char[length + 1];
     memcpy(copy, data, length);
     copy[length] = 0;
     return copy;
@@ -19,7 +20,6 @@ char *ShaderCompilerBufferAllocator::CopyTerminated() {
 // from lij1 nu2api/nu3d/unk_0066fa90.cpp
 #include <xmmintrin.h>
 #include <stdlib.h>
-#include <new>
 struct VirtualStackAllocatorLij1;
 
 struct ShaderLexicalSliceLij1 { // size 0x8

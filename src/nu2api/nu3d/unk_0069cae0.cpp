@@ -7,6 +7,7 @@
 #include "nu3d_types.h"
 #include "nucamera.h"
 #include "shader_alloc_unk.h"
+#include <new>
 #include <string.h>
 
 struct Unk0069cb00Material {
