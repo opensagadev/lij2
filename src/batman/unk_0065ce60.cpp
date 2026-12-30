@@ -81,6 +81,427 @@ struct PC_INPUT_RUNTIME {
 
 class InputRemapClass;
 
+// from lb1 batman/unk_0051e910.cpp
+#include <xmmintrin.h>
+#include <guiddef.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+
+namespace pcfull {
+
+    struct PC_INPUT_SAMPLELb1 {
+        u8 analog[8];
+        u32 buttons;
+    };
+
+    struct PC_INPUT_RAW_SAMPLELb1 {
+        i16 axes[32];
+        u8 buttons[132];
+    };
+
+    struct PC_INPUT_CAPTURELb1 {
+        i8 kind[3];
+        u8 unknown_03;
+        i16 value[3];
+    };
+
+    struct PC_INPUT_MOUSE_RUNTIMELb1 {
+        i16 current[3];
+        i16 previous[3];
+        f32 accumulated[3];
+        f32 delta[3];
+        f32 smoothed[3];
+        f32 position[2];
+        u8 buttons[16];
+        u8 clear_end;
+        u8 port_activity[14];
+        u8 unknown_57;
+        i32 custom_bindings_active;
+    };
+
+#pragma pack(push, 2)
+
+    struct PC_INPUT_CONFIGLb1 {
+        char name[64];
+        u32 product_id;
+
+        union {
+            u8 unknown_44[0x1a];
+
+            struct {
+                u32 guid_data2;
+                u32 guid_data3;
+                u8 guid_data4[8];
+                i16 button_count;
+                i16 pov_count;
+                i16 axis_count;
+                i16 deadzone;
+                i16 alternate_deadzone;
+            };
+        };
+
+        i16 key;
+        u8 unknown_60[4];
+        // Capture indexes both as one run of eight rows through axes.
+        u8 axes[4][3];
+        u8 axis_bindings[4][3];
+        u8 buttons[16][2];
+    };
+
+#pragma pack(pop)
+
+    struct PC_INPUT_COMMANDLb1 {
+        i8 active;
+        i8 axis;
+        i8 button;
+        u8 unknown_03;
+        u16 value;
+    };
+
+    struct PC_INPUT_BINDINGLb1 {
+        u8 kind;
+        u8 unknown_01;
+        i16 value;
+    };
+
+    struct PC_INPUT_DEVICELb1 {
+        i32 kind;
+        void *device;
+        GUID product;
+        i16 button_count;
+        i8 axis_count;
+        i8 pov_count;
+        u8 deadzone;
+        u8 alternate_deadzone;
+        u8 unknown_1e[2];
+        i32 left_trigger;
+        i32 right_trigger;
+        u8 action_keys_active;
+        u8 back_pressed;
+        u8 config_dirty;
+        u8 config_installed;
+        u8 config_present;
+        u8 capabilities_valid;
+        char name[64];
+        PC_INPUT_BINDINGLb1 bindings[32];
+
+        struct {
+            u16 first;
+            u16 second;
+        } reset_pairs[32];
+
+        u8 unknown_16e[2];
+        PC_INPUT_SAMPLELb1 sample;
+    };
+
+    struct PC_INPUT_RUNTIMELb1 {
+        PC_INPUT_CONFIGLb1 primary[64];
+        PC_INPUT_CONFIGLb1 secondary[64];
+        i32 pending_binding;
+        u32 read_mask;
+        u32 action_mask;
+        u32 completed_mask;
+        u8 keyboard_polled;
+        u8 mouse_polled;
+        u8 suppress_key_1;
+        char blocked_keys[33];
+        PC_INPUT_DEVICELb1 devices[14];
+        PC_INPUT_MOUSE_RUNTIMELb1 mouse;
+        PC_INPUT_BINDINGLb1 auxiliary_bindings[4][32];
+        i32 auxiliary_ports[4];
+        i32 axis_threshold;
+        i32 motion_threshold;
+        f32 ramp_seconds;
+        u8 capture_available;
+        u8 unknown_6575;
+        PC_INPUT_CAPTURELb1 staged_capture[14];
+        u8 unknown_6602[2];
+        i32 preferred_key;
+        i32 captured_port;
+        PC_INPUT_CAPTURELb1 captures[14];
+        u8 unknown_6698[0x82];
+        u8 first_mouse;
+        u8 unknown_671b;
+        PC_INPUT_RAW_SAMPLELb1 raw_sample;
+        i8 keyboard_ui_override;
+        u8 mouse_ui_override;
+        u8 unknown_67e2[2];
+        i32 shutdown_state;
+        i32 replay_frame;
+        i32 replay_length;
+        PC_INPUT_COMMANDLb1 commands[32];
+        u8 *keyboard_state;
+
+        PC_INPUT_RUNTIMELb1();
+        i32 UpdateMouse();
+        i32 ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_count);
+        void FormatConfigText(char *destination, PC_INPUT_CONFIGLb1 *config);
+        void InitKeyboardProfiles();
+        void PromoteConfig(PC_INPUT_CONFIGLb1 *configs, i32 count, PC_INPUT_CONFIGLb1 *config);
+        PC_INPUT_CONFIGLb1 *FindConfig(u8 mask, i32 port, i32 key);
+        PC_INPUT_CONFIGLb1 *FindConfigByName(u8 mask, const char *name);
+        void InstallConfig(PC_INPUT_CONFIGLb1 *config, i32 port, i32 key, i32 auxiliary, i32 auxiliary_port);
+        void ExportConfig(i32 port, PC_INPUT_CONFIGLb1 *config, i32 auxiliary, i32 bank, i32 key);
+        void CaptureBinding(i32 port);
+        void ApplyMouseAxis(PC_INPUT_SAMPLELb1 *sample);
+        i32 ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback, i32 alternate_labels,
+                       char *delimiters);
+        i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
+        i32 TranslateBindings(i32 port, PC_INPUT_SAMPLELb1 *out, i32 valid, PC_INPUT_RAW_SAMPLELb1 *raw, PC_INPUT_MOUSE_RUNTIMELb1 *motion,
+                              u8 **keys);
+        i32 SampleDevice(i32 port, PC_INPUT_RAW_SAMPLELb1 *sample);
+        u32 MergeKeyMouseButton(i32 port, u32 buttons, i32 key, i32 mouse_button, i32 axis, i32 direction, u32 bit);
+    };
+
+} // namespace pcfull
+
+class InputRemapClass;
+extern InputRemapClass *g_inputRemap;
+
+struct PC_INPUT_BINDINGLb1 {
+    u8 kind; // 0x0
+    u8 pad01;
+    i16 value; // 0x2
+};
+
+struct PC_INPUT_DEVICELb1 {
+    // size 0x17c
+    i32 kind;
+    u8 pad04[0x18];
+    u8 deadzone;           // 0x1c
+    u8 alternate_deadzone; // 0x1d
+    u8 pad1e[0x50];
+    PC_INPUT_BINDINGLb1 bindings[32]; // 0x6e
+    u8 padee[0x8e];
+};
+
+struct PC_INPUT_RUNTIMELb1 {
+    u8 pad00[0x4e13];
+    char blocked_keys[0x4e34 - 0x4e13]; // 0x4e13
+    PC_INPUT_DEVICELb1 devices[14];     // 0x4e34
+    u8 pad62fc[0x5c];
+    PC_INPUT_BINDINGLb1 auxiliary_bindings[4][32]; // 0x6358
+    u8 pad6558[0x358];
+};
+
+extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
+    PC_INPUT_DEVICELb1 *device = (PC_INPUT_DEVICELb1 *)((u8 *)g_inputRemap + 0x4e3c) + port;
+    if ((u32)(port - 10) > 3) {
+        device->deadzone = value;
+    } else {
+        device->deadzone = 0;
+    }
+}
+
+namespace pcfull {
+
+    struct PC_INPUT_SAMPLELb1_65f000 {
+        u8 analog[8];
+        u32 buttons;
+    };
+
+    struct PC_INPUT_RAW_SAMPLELb1_65f000 {
+        i16 axes[32];
+        u8 buttons[132];
+    };
+
+    struct PC_INPUT_CAPTURELb1_65f000 {
+        i8 kind[3];
+        u8 unknown_03;
+        i16 value[3];
+    };
+
+    struct PC_INPUT_MOUSE_RUNTIMELb1_65f000 {
+        i16 current[3];
+        i16 previous[3];
+        f32 accumulated[3];
+        f32 delta[3];
+        f32 smoothed[3];
+        f32 position[2];
+        u8 buttons[16];
+        u8 clear_end;
+        u8 port_activity[14];
+        u8 unknown_57;
+        i32 custom_bindings_active;
+    };
+
+#pragma pack(push, 2)
+
+    struct PC_INPUT_CONFIGLb1_65f000 {
+        char name[64];
+        u32 product_id;
+
+        union {
+            u8 unknown_44[0x1a];
+
+            struct {
+                u32 guid_data2;
+                u32 guid_data3;
+                u8 guid_data4[8];
+                i16 button_count;
+                i16 pov_count;
+                i16 axis_count;
+                i16 deadzone;
+                i16 alternate_deadzone;
+            };
+        };
+
+        i16 key;
+        u8 unknown_60[4];
+        // Capture indexes both as one run of eight rows through axes.
+        u8 axes[4][3];
+        u8 axis_bindings[4][3];
+        u8 buttons[16][2];
+    };
+
+#pragma pack(pop)
+
+    struct PC_INPUT_COMMANDLb1_65f000 {
+        i8 active;
+        i8 axis;
+        i8 button;
+        u8 unknown_03;
+        u16 value;
+    };
+
+    struct PC_INPUT_BINDINGLb1_65f000 {
+        u8 kind;
+        u8 unknown_01;
+        i16 value;
+    };
+
+    struct PC_INPUT_DEVICELb1_65f000 {
+        i32 kind;
+        void *device;
+        GUID product;
+        i16 button_count;
+        i8 axis_count;
+        i8 pov_count;
+        u8 deadzone;
+        u8 alternate_deadzone;
+        u8 unknown_1e[2];
+        i32 left_trigger;
+        i32 right_trigger;
+        u8 action_keys_active;
+        u8 back_pressed;
+        u8 config_dirty;
+        u8 config_installed;
+        u8 config_present;
+        u8 capabilities_valid;
+        char name[64];
+        PC_INPUT_BINDINGLb1_65f000 bindings[32];
+
+        struct {
+            u16 first;
+            u16 second;
+        } reset_pairs[32];
+
+        u8 unknown_16e[2];
+        PC_INPUT_SAMPLELb1_65f000 sample;
+    };
+
+    struct PC_INPUT_RUNTIMELb1_65f000 {
+        PC_INPUT_CONFIGLb1_65f000 primary[64];
+        PC_INPUT_CONFIGLb1_65f000 secondary[64];
+        i32 pending_binding;
+        u32 read_mask;
+        u32 action_mask;
+        u32 completed_mask;
+        u8 keyboard_polled;
+        u8 mouse_polled;
+        u8 suppress_key_1;
+        char blocked_keys[33];
+        PC_INPUT_DEVICELb1_65f000 devices[14];
+        PC_INPUT_MOUSE_RUNTIMELb1_65f000 mouse;
+        PC_INPUT_BINDINGLb1_65f000 auxiliary_bindings[4][32];
+        i32 auxiliary_ports[4];
+        i32 axis_threshold;
+        i32 motion_threshold;
+        f32 ramp_seconds;
+        u8 capture_available;
+        u8 unknown_6575;
+        PC_INPUT_CAPTURELb1_65f000 staged_capture[14];
+        u8 unknown_6602[2];
+        i32 preferred_key;
+        i32 captured_port;
+        PC_INPUT_CAPTURELb1_65f000 captures[14];
+        u8 unknown_6698[0x82];
+        u8 first_mouse;
+        u8 unknown_671b;
+        PC_INPUT_RAW_SAMPLELb1_65f000 raw_sample;
+        i8 keyboard_ui_override;
+        u8 mouse_ui_override;
+        u8 unknown_67e2[2];
+        i32 shutdown_state;
+        i32 replay_frame;
+        i32 replay_length;
+        PC_INPUT_COMMANDLb1_65f000 commands[32];
+        u8 *keyboard_state;
+
+        PC_INPUT_RUNTIMELb1_65f000();
+        i32 UpdateMouse();
+        i32 ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_count);
+        void FormatConfigText(char *destination, PC_INPUT_CONFIGLb1_65f000 *config);
+        void InitKeyboardProfiles();
+        void PromoteConfig(PC_INPUT_CONFIGLb1_65f000 *configs, i32 count, PC_INPUT_CONFIGLb1_65f000 *config);
+        PC_INPUT_CONFIGLb1_65f000 *FindConfig(u8 mask, i32 port, i32 key);
+        PC_INPUT_CONFIGLb1_65f000 *FindConfigByName(u8 mask, const char *name);
+        void InstallConfig(PC_INPUT_CONFIGLb1_65f000 *config, i32 port, i32 key, i32 auxiliary, i32 auxiliary_port);
+        void ExportConfig(i32 port, PC_INPUT_CONFIGLb1_65f000 *config, i32 auxiliary, i32 bank, i32 key);
+        void CaptureBinding(i32 port);
+        void ApplyMouseAxis(PC_INPUT_SAMPLELb1_65f000 *sample);
+        i32 ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback, i32 alternate_labels,
+                       char *delimiters);
+        i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
+        i32 TranslateBindings(i32 port, PC_INPUT_SAMPLELb1_65f000 *out, i32 valid, PC_INPUT_RAW_SAMPLELb1_65f000 *raw,
+                              PC_INPUT_MOUSE_RUNTIMELb1_65f000 *motion, u8 **keys);
+        i32 SampleDevice(i32 port, PC_INPUT_RAW_SAMPLELb1_65f000 *sample);
+        u32 MergeKeyMouseButton(i32 port, u32 buttons, i32 key, i32 mouse_button, i32 axis, i32 direction, u32 bit);
+    };
+
+} // namespace pcfull
+
+class InputRemapClass;
+extern InputRemapClass *g_inputRemap;
+
+struct PC_INPUT_BINDINGLb1_65f000 {
+    u8 kind; // 0x0
+    u8 pad01;
+    i16 value; // 0x2
+};
+
+struct PC_INPUT_DEVICELb1_65f000 {
+    // size 0x17c
+    i32 kind;
+    u8 pad04[0x18];
+    u8 deadzone;           // 0x1c
+    u8 alternate_deadzone; // 0x1d
+    u8 pad1e[0x50];
+    PC_INPUT_BINDINGLb1_65f000 bindings[32]; // 0x6e
+    u8 padee[0x8e];
+};
+
+struct PC_INPUT_RUNTIMELb1_65f000 {
+    u8 pad00[0x4e13];
+    char blocked_keys[0x4e34 - 0x4e13];    // 0x4e13
+    PC_INPUT_DEVICELb1_65f000 devices[14]; // 0x4e34
+    u8 pad62fc[0x5c];
+    PC_INPUT_BINDINGLb1_65f000 auxiliary_bindings[4][32]; // 0x6358
+    u8 pad6558[0x358];
+};
+
+extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
+    PC_INPUT_DEVICELb1_65f000 *device = (PC_INPUT_DEVICELb1_65f000 *)((u8 *)g_inputRemap + 0x4e3c) + port;
+    if ((u32)(port - 10) <= 3) {
+        device->alternate_deadzone = value;
+    } else {
+        device->alternate_deadzone = 0;
+    }
+}
+
 extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 auxiliary, i32 bank) {
     ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->InstallConfig((PC_INPUT_CONFIG *)config, port, key, auxiliary, bank);
 }

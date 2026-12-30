@@ -42,12 +42,12 @@ extern "C" i16 LEGOACT_WALK;
 extern "C" i16 LEGOACT_MAGNET_WALK_METAL;
 
 extern "C" void Climb_SetMagnetAction(GAMEOBJECT *object) {
-    object->player.context_animation = LEGOACT_IDLE;
+    *(i16 *)((u8 *)object + 0x848) = LEGOACT_IDLE;
     if (object->player.pad->input_magnitude > 0.0f) {
         if (LEGOACT_MAGNET_WALK_METAL != -1) {
-            object->player.context_animation = LEGOACT_MAGNET_WALK_METAL;
+            *(i16 *)((u8 *)object + 0x848) = LEGOACT_MAGNET_WALK_METAL;
         } else if (LEGOACT_WALK != -1) {
-            object->player.context_animation = LEGOACT_WALK;
+            *(i16 *)((u8 *)object + 0x848) = LEGOACT_WALK;
         }
     }
 }

@@ -246,6 +246,115 @@ void FUN_0083a760(nuhspecial_s *sp) {
     FUN_005e6400();
 }
 
+// from lb1 gameapi/screen_unk.cpp
+typedef struct LEVELDATA_s {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0x43];
+    i8 area_index; // 0xab
+    u8 padac[0xa4];
+} LEVELDATA;
+
+static f32 FUN_00839e90(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+extern f32 lb1_var_00a97d4c;
+static f32 FUN_00839e90(i32 angle);
+
+struct FADEMTL_s {
+    u8 pad00[0x78];
+};
+
+extern FADEMTL_s *g_unk0105b7fc;
+i32 NuRndrBeginScene(i32 flags);
+void FUN_00846e20(void *);
+typedef void (*FUN_00846e20_fn)();
+struct Unk5a5330Flags;
+struct CutStopInfo_unk;
+extern CutStopInfo_unk *g_unk0105c230;
+
+struct CutStopInfo_unk {
+    u8 pad00[0x7c];
+    f32 camera_near_clip; // 0x7c
+    u8 pad80[0x78];
+    u16 camera_far_clip; // 0xf8
+    u8 padfa[0x2];
+};
+
+extern LEVELDATA_s *TITLES_LDATA;
+
+struct Unk5a5330Flags {
+    u8 pad00[0x50];
+    int flags; // 0x50
+};
+
+struct Unk5a5330Ref {
+    Unk5a5330Flags **inner; // 0x0
+    int kind;               // 0x4
+};
+
+struct Unk5a5330World {
+    u8 pad00[0x12c];
+    int f12c; // 0x12c
+    u8 pad130[0x29c0];
+    Unk5a5330Ref *ref; // 0x2af0
+};
+
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+void lb1_fn_0061ce10(void *p);
+
+void FUN_0083aae0(i32 widescreen) {
+    f32 border_scale;
+    i32 height;
+    if (((Unk5a5330World *)g_unk0105c230)->f12c == (int)TITLES_LDATA || !(lb1_var_00a97d4c > 0.0f)) {
+        return;
+    }
+    NuRndrBeginScene(1);
+    if (((Unk5a5330Flags *)g_unk0105c230 != NULL && (((Unk5a5330Flags *)g_unk0105c230)->flags & 0x4000) != 0) ||
+        (((Unk5a5330World *)g_unk0105c230)->ref != NULL && ((Unk5a5330World *)g_unk0105c230)->ref->kind == 1 &&
+         ((*((Unk5a5330World *)g_unk0105c230)->ref->inner)->flags & 0x4000) != 0)) {
+        border_scale = 0.21631205f;
+    } else {
+        border_scale = 0.125f;
+    }
+    if (widescreen != 0) {
+        border_scale = (f32)((border_scale * 4.0 - 0.5) / 3.0);
+    }
+    if (border_scale < 0.02f) {
+        border_scale = 0.02f;
+    }
+    height = (i32)(FUN_00839e90((i32)(lb1_var_00a97d4c * 16384.0)) * (border_scale * 3616.0));
+    NuRndrRect2di(-10, -10, 0x2814, height + 10, 0x80000000, g_unk0105b7fc);
+    NuRndrRect2di(-10, 0xe20 - height, 0x2814, height + 10, 0x80000000, g_unk0105b7fc);
+    if ((Unk5a5330Flags *)g_unk0105c230 != NULL) {
+        lb1_fn_0061ce10((Unk5a5330Flags *)g_unk0105c230);
+    }
+    ((FUN_00846e20_fn)FUN_00846e20)();
+}
+
 extern "C" void DrawPauseScreenWipe(void) {
     i32 x;
     i32 y;

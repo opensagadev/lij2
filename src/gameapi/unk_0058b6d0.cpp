@@ -1385,6 +1385,154 @@ int NuFileOpen(char *path, int mode);
 int NuFileWrite(int file, void *data, int size);
 void NuFileClose(int file);
 
+// from lb1 gameapi/unk_0058b6d0.cpp
+#include <stdlib.h>
+#include <new>
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct numtx_s;
+
+struct nuvec_sLb1;
+
+void NuVecMtxTransform(struct nuvec_sLb1 *out, struct nuvec_sLb1 *v, struct numtx_s *m);
+
+void NuVecMtxTransform(NUVECLb1 *out, NUVECLb1 *v, NUMTX *m);
+typedef struct nuvec_sLb1 NUVECLb1;
+struct RTL_SETLb1;
+static void NuVecZeroInline(f32 *v);
+
+typedef struct RTL_LIGHTLb1 {
+    u8 pad00[0x58];
+    u8 type; // 0x58
+    u8 pad59[0x20];
+    i8 next_index;     // 0x79
+    i8 previous_index; // 0x7a
+    u8 pad7b[0x1ed3];
+    // size 0x8c
+    NUVECLb1 position;
+    u8 pad1f5a[0x38];
+    f32 parameters[4]; // 0x1f92
+    u8 pad1fa2[0x2];
+    i16 uid;       // 0x1fa4
+    f32 intensity; // 0x1fa6
+    u8 pad1faa[0xb];
+    i8 modifier;                       // 0x1fb5
+    struct RTL_LIGHTLb1 *chain_lights; // 0x1fb6
+    u8 pad1fba[0x2];
+} RTL_LIGHTLb1;
+
+typedef struct rtl_fog_migration_sLb1 {
+    u8 pad00[0x14];
+    i32 type;                // 0x14
+    u8 depth_of_field_fstop; // 0x18
+    u8 unknown_19[3];        // 0x19
+    f32 radius;              // 0x1c
+    NUVECLb1 position;       // 0x20
+    u8 pad2c[0x14];
+    u8 unknown_40[0xc]; // 0x40
+} RTL_FOG_MIGRATIONLb1;
+
+typedef struct RTL_SETLb1 {
+    u8 pad00[0x110c];
+    // size 0x4f84
+    u32 header;
+
+    union { // size 0x4600
+        RTL_LIGHTLb1 lights[128];
+
+        /* Version 2 and 3 files kept their fog table in the light slots from 64
+         * onwards. */
+        struct {                                 // size 0x2c80
+            RTL_LIGHTLb1 low_lights[64];         // 0x0004
+            RTL_FOG_MIGRATIONLb1 legacy_fog[32]; // 0x2304
+        };
+    }; // 0x0004
+
+    u8 pad5710[0x1100];
+    RTL_FOG_MIGRATIONLb1 fog[32]; // 0x6810
+} RTL_SETLb1;
+
+extern i32 lb1_var_0095e234;
+extern u16 rtl_uid_unk;
+static void NuVec4Copy(f32 *dst, f32 *src);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+static void NuMtxSetTransInline(f32 *m, f32 *v);
+void FUN_009b3950(struct RTL_SET *, union variptr_u *, void *);
+typedef void (*FUN_009b3950_fn)(RTL_SETLb1 *set, VARIPTR *buffer, void *buffer_end);
+void lb1_fn_00588c70(char *path);
+extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
+
+void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
+    u32 *buffer = (u32 *)buffer_;
+    RTL_SETLb1 *set;
+    i32 i;
+    *buffer = (*buffer + 3) & ~3u;
+    set = (RTL_SETLb1 *)*buffer;
+    memset(set, 0, sizeof(*set));
+    NuFileLoadBuffer((char *)path, (void *)*buffer, (u32)buffer_end - *buffer);
+    switch (set->header) {
+        case 1:
+            lb1_fn_00588c70((char *)path);
+            break;
+        case 2:
+            set->legacy_fog[0].radius = 10.0f;
+            NuVecZeroInline(&set->legacy_fog[0].position.x);
+            set->legacy_fog[0].type = 1;
+            for (i = 1; i < 32; ++i) {
+                set->legacy_fog[i].type = 0;
+            }
+        case 3:
+            i = 32;
+            while (i--) {
+                set->fog[i] = set->legacy_fog[i];
+            }
+            for (i = 64; i < 128; ++i) {
+                set->lights[i].type = 0;
+            }
+        case 4:
+            for (i = 0; i < 128; ++i) {
+                set->lights[i].next_index = -1;
+                set->lights[i].previous_index = -1;
+                set->lights[i].modifier = 0;
+                set->lights[i].intensity = 1.0f;
+            }
+        case 5:
+            for (i = 0; i < 32; ++i) {
+                if (set->fog[i].type != 0) {
+                    *(f32 *)&set->fog[i].unknown_40[0] = 0.0f;
+                    *(f32 *)&set->fog[i].unknown_40[4] = 1.0f;
+                }
+            }
+        case 6:
+            for (i = 0; i < 32; ++i) {
+                set->fog[i].unknown_19[0] = set->fog[i].depth_of_field_fstop <= 220;
+            }
+        default:
+            for (i = 0; i < 128; ++i) {
+                set->lights[i].uid = rtl_uid_unk++;
+                if (rtl_uid_unk == 0) {
+                    rtl_uid_unk = 1;
+                }
+                set->lights[i].chain_lights = set->lights;
+            }
+            break;
+    }
+    set->header = lb1_var_0095e234;
+    *buffer += sizeof(*set);
+    ((FUN_009b3950_fn)FUN_009b3950)(set, (VARIPTR *)buffer, buffer_end);
+    return set;
+}
+
+struct RTL_LIGHTLb1;
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 void rtlSaveSet(char *path, RTL_SET *set) {

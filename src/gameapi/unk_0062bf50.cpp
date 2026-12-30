@@ -305,6 +305,77 @@ extern i32 g_unk01056ac0;
 extern GameObject_s *Player[];
 void *FUN_007ddc00(void *gizmos, i32 type);
 
+extern i32 g_unk01056ac0;
+
+extern struct Unk0062c340Entry g_unk0062c340Table[];
+
+struct Unk0062c240Target {
+    u8 pad00[0x4e];
+    u16 flags; // 0x4e
+    u8 pad50[0xb0];
+    u8 f71; // 0x100
+    u8 pad101[0x3];
+};
+
+struct Unk0062c240Obj {
+    u8 pad00[0x9d4];
+    Unk0062c240Target *target; // 0x9d4
+    i32 fb68;                  // 0x9d8
+    f32 fb6c;                  // 0x9dc
+    f32 fb70;                  // 0x9e0
+    f32 fb74;                  // 0x9e4
+    u8 pad9e8[0x4];
+    f32 fb7c; // 0x9ec
+    u8 pad9f0[0x2];
+    u8 index; // 0x9f2
+    u8 pad9f3;
+};
+
+struct Unk0062c240Player {
+    u8 pad00[0x4c];
+    u32 flags; // 0x4c
+    u8 pad50[0x1e];
+    u8 b257; // 0x6e
+    u8 pad6f[0x7c1];
+    Unk0062c240Target *p9bc; // 0x830
+    u8 pad834[0x1b];
+    i8 b9db; // 0x84f
+    u8 pad850[0x1600];
+    f32 f1544; // 0x1e50
+    u8 pad1e54[0x18c];
+};
+
+extern i32 g_unk00ec6e64;
+extern struct GameObject_s *Player[];
+
+struct GIZBUILDIT_s *FUN_008b09b0(Unk0062c240Obj *o) {
+    if (o->target && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 11) {
+        Unk0062c240Target *r = o->target;
+        if ((r->flags & 1) && (r->flags & 2) && r->f71 == 0) {
+            i32 b = g_unk00ec6e64;
+            if (b != -1) {
+                i32 n = g_unk01056ac0;
+                for (i32 i = 0; i < n; i++) {
+                    Unk0062c240Player *p = (Unk0062c240Player *)Player[i];
+                    if (p != 0 && (p->flags & 1) && (p->flags & 0x2000) && p->b257 == 0 && !(p->f1544 > 0.0f) && p->b9db == b &&
+                        p->p9bc == r) {
+                        r = 0;
+                        break;
+                    }
+                }
+            }
+            return (struct GIZBUILDIT_s *)r;
+        }
+        o->target = 0;
+        o->fb6c = 0.0f;
+        o->fb68 = 0;
+        o->fb70 = 0.0f;
+        o->fb7c = 0.0f;
+        o->fb74 = 0.2f;
+    }
+    return 0;
+}
+
 // The spell a character can cast, unless somebody casts it already.
 SpellTargetIndy *FUN_008b0ab0(SpellObjIndy *o) {
     if (o->target != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0xc) {

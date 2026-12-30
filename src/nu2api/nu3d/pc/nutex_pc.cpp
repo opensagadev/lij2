@@ -82,6 +82,130 @@ extern i32 NuQFntScanY;
 extern i32 NuQFntScanX;
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+#include <vector>
+#include <math.h>
+#include <stdlib.h>
+#include <windows.h>
+#include <stddef.h>
+#include <xmemory>
+#include <float.h>
+#include <stdarg.h>
+
+template <class T, int N> struct NuStaticPool {
+    T items[N];
+    i8 occupied[(N + 7) / 8];
+    i32 cursor;
+
+    NuStaticPool();
+    bool Contains(const T *item) const;
+    bool IsOccupied(i32 index) const;
+    void SetOccupied(i32 index, bool set);
+    void Free(T *item);
+    T *Alloc();
+};
+
+template <class T, int N> NuStaticPool<T, N>::NuStaticPool() {
+    memset(occupied, 0, sizeof(occupied));
+    cursor = 0;
+}
+
+template <class T, int N> bool NuStaticPool<T, N>::Contains(const T *item) const {
+    i32 index = item - items;
+    return index >= 0 && index < N;
+}
+
+template <class T, int N> bool NuStaticPool<T, N>::IsOccupied(i32 index) const {
+    return (occupied[index >> 3] >> (index & 7)) & 1;
+}
+
+template <class T, int N> void NuStaticPool<T, N>::SetOccupied(i32 index, bool set) {
+    i32 bit = index & 7;
+    if (set) {
+        occupied[index >> 3] |= 1 << bit;
+    } else {
+        occupied[index >> 3] &= ~(1 << bit);
+    }
+}
+
+template <class T, int N> void NuStaticPool<T, N>::Free(T *item) {
+    i32 index = item - items;
+    SetOccupied(index, false);
+    cursor = index;
+}
+
+template <class T, int N> T *NuStaticPool<T, N>::Alloc() {
+    i32 i;
+    for (i = cursor; i < N; i++) {
+        if (!IsOccupied(i)) {
+            SetOccupied(i, true);
+            cursor = (i + 1) % N;
+            return &items[i];
+        }
+    }
+    for (i = 0; i < cursor; i++) {
+        if (!IsOccupied(i)) {
+            SetOccupied(i, true);
+            cursor = (i + 1) % N;
+            return &items[i];
+        }
+    }
+    return 0;
+}
+
+template <class T, int N> inline void *operator new(size_t size, NuStaticPool<T, N> &pool) {
+    return pool.Alloc();
+}
+
+struct nunativetex_s *NuTextureGetDimensions(i32 tex_id);
+struct NuTexUnk006e6880Tex;
+struct nunativetex_s;
+
+struct NuTexUnk006e6880Tex {
+    u8 pad00[0x7c];
+    IDirect3DTexture9 *d3dtex; // 0x7c
+};
+
+static inline void *Alloc(u32 *p, i32 size) {
+    void *r = (void *)((*p + 0x7f) & ~0x7f);
+    *p = ((*p + 0x7f) & ~0x7f) + size;
+    return r;
+}
+
+u32 FUN_005e7f70(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h, i32 mode) {
+    u32 ret = 0;
+    IDirect3DTexture9 *tex = ((NuTexUnk006e6880Tex * (*)(i32)) NuTextureGetDimensions)(tex_id)->d3dtex;
+    D3DLOCKED_RECT lr;
+    tex->LockRect(0, &lr, 0, 0x10);
+    switch (mode) {
+        case 0: {
+            void *dst = Alloc(offset, w * h * 4);
+            memcpy(dst, lr.pBits, w * h * 4);
+            ret = (u32)dst;
+            break;
+        }
+        case 1: {
+            void *dst = Alloc(offset, w * h * 16);
+            memcpy(dst, lr.pBits, w * h * 16);
+            ret = (u32)dst;
+            break;
+        }
+    }
+    tex->UnlockRect(0);
+    return ret;
+}
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct nunativetex_s {
+    u8 pad00[0x20];
+    u32 size; // 0x20
+    u8 pad24[0x4];
+} NUNATIVETEX;
+
+nunativetex_s *NuTextureGetDimensions(i32 tex_id);
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {

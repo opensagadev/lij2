@@ -483,6 +483,132 @@ struct BugPitList {
     void FUN_00a04d90(int a, float b, float c);
 };
 
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+extern NUMTX numtx_identity;
+struct numtx_s;
+struct nuvec_sLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+
+struct GameObject_s {
+    u8 pad00[0x1dc];
+    f32 radius; // 0x1dc
+    u8 pad1e0[0x79];
+    u8 b259; // 0x259
+    u8 pad25a[0x13ee];
+};
+
+struct AISYS_sLb1;
+struct AILOCATORSET_s;
+
+struct AILOCATORSET_s {
+    u8 pad00[0x1c];
+};
+
+struct AISYS_sLb1 {
+    u8 pad00[0x16a4];
+};
+
+void NuVecMtxTransform(struct nuvec_sLb1 *out, struct nuvec_sLb1 *v, struct numtx_s *m);
+
+float NuVecDistSqr(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef f32 (*NuVecDistSqr_fn)(nuvec_sLb1 *a, nuvec_sLb1 *b, nuvec_sLb1 *d);
+u32 NuRandInt(void);
+
+struct Unk6af250Obj {
+    u8 pad00[0x238];
+};
+
+struct Unk6af250Arg {
+    u8 pad00[0x10];
+    signed char count; // 0x10
+    u8 pad11[0x3];
+    unsigned char *a14; // 0x14
+    unsigned char *a18; // 0x18
+};
+
+void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj, Unk6af250Arg *arg);
+
+struct Unk6af2e0Inner {
+    u8 pad00[0xa8];
+    void *a8; // 0xa8
+};
+
+struct Unk6af2e0Ent {
+    u8 pad00[0xc];
+    Unk6af2e0Inner *inner; // 0xc
+    u8 pad10[0x251];
+    unsigned char b259; // 0x261
+};
+
+struct Unk6af2e0Obj {
+    u8 pad00[0x234];
+    char *arr; // 0x234
+};
+
+extern "C++" int lb1_fn_NuCameraClipTestSphere(nuvec_sLb1 *v, f32 r, numtx_s *m);
+extern numtx_s numtx_identity;
+extern "C++" unsigned int NuRandInt(void);
+
+void AILocatorSet_AssignRandomLocator(AISYS_sLb1 *obj_, AILOCATORSET_s *arg_, GameObject_s *ent_, f32 r, nuvec_sLb1 *pos, f32 radius,
+                                      int flag) {
+    Unk6af2e0Obj *obj = (Unk6af2e0Obj *)obj_;
+    Unk6af250Arg *arg = (Unk6af250Arg *)arg_;
+    Unk6af2e0Ent *ent = (Unk6af2e0Ent *)ent_;
+    f32 best = (f32)3.4028234663852886e38;
+    nuvec_sLb1 tmp;
+    int n;
+    int i;
+    int pick;
+    if (arg && ent && ent->inner) {
+        if (!pos) {
+            pos = (nuvec_sLb1 *)((char *)ent + 0x14);
+        }
+        if (r > 0.0f) {
+            best = r * r;
+        }
+        if (flag) {
+            AILocatorSet_CheckLocatorsStillAssigned((Unk6af250Obj *)obj, arg);
+        }
+        n = 0;
+        for (i = 0; i < arg->count; i++) {
+            if (flag && arg->a18[i] != 0xff) {
+                continue;
+            }
+            char *item = obj->arr + arg->a14[i] * 0x44;
+            if (radius != 0.0f && !lb1_fn_NuCameraClipTestSphere((nuvec_sLb1 *)(item + 0x10), radius, &numtx_identity)) {
+                continue;
+            }
+            if (((NuVecDistSqr_fn)NuVecDistSqr)(pos, (nuvec_sLb1 *)(item + 0x10), &tmp) <= best) {
+                n++;
+            }
+        }
+        if (n) {
+            pick = NuRandInt() % n;
+            n = 0;
+            for (i = 0; i < arg->count; i++) {
+                if (flag && arg->a18[i] != 0xff) {
+                    continue;
+                }
+                char *item = obj->arr + arg->a14[i] * 0x44;
+                if (((NuVecDistSqr_fn)NuVecDistSqr)(pos, (nuvec_sLb1 *)(item + 0x10), &tmp) <= best) {
+                    if (pick == n) {
+                        ent->inner->a8 = item;
+                        arg->a18[i] = ent->b259;
+                        return;
+                    }
+                    n++;
+                }
+            }
+        }
+    }
+}
+
 void BugPitList::FUN_00a04d90(int a, float b, float c) {
     for (BugPitNode *n = head; n; n = n->next) {
         n->obj->FUN_009d52b0(a, b, c);

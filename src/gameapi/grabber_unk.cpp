@@ -350,6 +350,304 @@ struct GameObject_s;
 extern WORLDINFO_s *WORLD;
 struct GameObject_s;
 
+// from lb1 gameapi/grabber_unk.cpp
+#include <xmmintrin.h>
+struct APIDEBRISSYS_s;
+struct nugscn_s;
+struct nugscn_s;
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct numtx_s;
+struct nuvec_sLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+struct nuspecial_s;
+
+struct nuhspecial_sLb1 {
+    u8 pad00[0x8];
+    struct nuspecial_s *special; // 0x8
+    u8 pad0c[0x4];
+};
+
+struct WORLDINFO_sLb1 {
+    u8 pad00[0x104];
+    variptr_u buffer_ptr; // 0x104
+    u8 pad108[0x28];
+    struct LEVELDATA_sLb1 *current_level; // 0x130
+    u8 pad134[0x48];
+    struct APIDEBRISSYS_s *debris_sys; // 0x17c
+    u8 pad180[0x4];
+    nugscn_s *current_gscn; // 0x184
+    u8 pad188[0x1ebc];
+    struct GRABBERSYS_s *grabber_sys; // 0x2044
+    u8 pad2048[0x3380];
+};
+
+int NuSpecialFind(struct nugscn_s *, struct nuhspecial_s *, char *, int);
+typedef i32 (*NuSpecialFind_fn)(nugscn_s *scene, nuhspecial_sLb1 *dest, char *name, i32 flags);
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+struct GRABBERSYS_s {
+    u8 pad00[0x692];
+    u8 active; // 0x692
+};
+
+typedef struct LEVELDATA_sLb1 {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0xe8];
+} LEVELDATALb1;
+
+i32 NuStrICmp(const char *a, const char *b);
+
+typedef struct nufpar_sLb1 {
+    u8 pad00[0x910];
+    char *word_buf; // 0x910
+    u8 pad914[0x70];
+} NUFPARLb1;
+
+struct APICHARACTERMODEL;
+
+struct GRABBER_sLb1 {
+    u8 pad00[0x1428];
+    numtx_s matrix; // 0x1428
+    u8 pad1468[0x540];
+    NUVECLb1 initial_position; // 0x19a8
+    u8 pad19b4[0x24];
+    APICHARACTERMODEL *character_model; // 0x19d8
+    u8 pad19dc[0x48];
+    nuhspecial_sLb1 special;        // 0x1a24
+    nuhspecial_sLb1 shadow_special; // 0x1a30
+    u8 pad1a3c[0x34];
+    f32 scale;  // 0x1a70
+    f32 speed;  // 0x1a74
+    f32 radius; // 0x1a78
+    u8 pad1a7c[0x24];
+    i32 grab_effect; // 0x1aa0
+    u8 pad1aa4[0x4];
+    i16 max_rot;     // 0x1aa8
+    i16 character;   // 0x1aaa
+    i16 platform_id; // 0x1aac
+    u8 pad1aae[0x2];
+    i16 min_rot; // 0x1ab0
+    u8 pad1ab2[0x2];
+    i16 rot_min_cur; // 0x1ab4
+    i16 rot_max_cur; // 0x1ab6
+    u8 pad1ab8[0x4];
+    i16 start_ang; // 0x1abc
+    u8 pad1abe;
+    u8 move;     // 0x1abf
+    u8 invert_x; // 0x1ac0
+    u8 pad1ac1;
+    u8 active;       // 0x1ac2
+    u8 show_grabber; // 0x1ac3
+
+    union {
+        u32 flags; // 0x694
+
+        struct {
+            u32 flags_lo : 4;
+            u32 rotate : 1; // 0x10
+        } bits;
+    };
+
+    i16 sfx[7]; // 0x1ac8
+    u8 pad1ad6[0x2];
+};
+
+typedef struct nufpcomjmp_s {
+    u8 pad00[0x8];
+} nufpcomjmp_s;
+
+extern nufpcomjmp_s g_unk00ecb520[25];
+extern struct GRABBER_s *Grab_grabber;
+static void NuVec4Copy(f32 *dst, f32 *src);
+int NuFParGetWord(struct nufpar_s *);
+typedef i32 (*NuFParGetWord_fn)(NUFPARLb1 *parser);
+extern i32 (*g_unk010964f0)(char *name);
+extern i32 VehicleArea;
+struct nufpar_s *NuFParCreateMem(char *, char *, int);
+typedef NUFPARLb1 *(*NuFParCreateMem_fn)(char *name, char *buffer, i32 bufferSize);
+int NuFParPushCom(struct nufpar_s *, void *);
+typedef i32 (*NuFParPushCom_fn)(NUFPARLb1 *parser, void *commands);
+int NuFParGetLine(struct nufpar_s *);
+typedef int (*NuFParGetLine_fn)(NUFPARLb1 *parser);
+int NuFParInterpretWord(struct nufpar_s *);
+typedef i32 (*NuFParInterpretWord_fn)(NUFPARLb1 *parser);
+void NuFParDestroy(struct nufpar_s *);
+typedef void (*NuFParDestroy_fn)(NUFPARLb1 *parser);
+int FUN_007a9cf0(void *, int);
+typedef APICHARACTERMODEL *(*FUN_007a9cf0_fn)(i32 character_id);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+struct numtx_s *NuSpecialGetDrawMtx(struct nuhspecial_s *);
+typedef numtx_s *(*NuSpecialGetDrawMtx_fn)(nuhspecial_sLb1 *sp);
+i32 GameAudio_GetSfxId(i32 sfx);
+
+void Grabber_Configure(WORLDINFO_sLb1 *world, char *config) {
+    nuhspecial_sLb1 special;
+    NUFPARLb1 *parser;
+    u8 active;
+    if (VehicleArea != 0 || (world->current_level->flags & 0xe0) != 0 || world->grabber_sys != 0) {
+        return;
+    }
+    if (((NuSpecialFind_fn)NuSpecialFind)(world->current_gscn, &special, "grabber", 1) == 0) {
+        return;
+    }
+    world->grabber_sys = (GRABBERSYS_s *)((world->buffer_ptr.addr + 15) & ~15u);
+    world->buffer_ptr.void_ptr = (GRABBER_sLb1 *)world->grabber_sys + 1;
+    (*(GRABBER_sLb1 **)&Grab_grabber) = (GRABBER_sLb1 *)world->grabber_sys;
+    (*(GRABBER_sLb1 **)&Grab_grabber)->special = special;
+    parser = ((NuFParCreateMem_fn)NuFParCreateMem)("grabbers", config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    ((NuFParPushCom_fn)NuFParPushCom)(parser, g_unk00ecb520);
+    active = 0;
+    while (((NuFParGetLine_fn)NuFParGetLine)(parser) != 0) {
+        if (((NuFParGetWord_fn)NuFParGetWord)(parser) != 0) {
+            if (NuStrICmp(parser->word_buf, "grabber_start") == 0) {
+                (*(GRABBER_sLb1 **)&Grab_grabber)->move = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->radius = 0.5f;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->speed = 1.0f;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->flags &= ~0x10;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->scale = 1.0f;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->invert_x = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->flags |= 0x20;
+                active = 1;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->character = g_unk010964f0("grabbercontrol");
+                (*(GRABBER_sLb1 **)&Grab_grabber)->min_rot = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->max_rot = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->rot_min_cur = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->rot_max_cur = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->start_ang = 0;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->show_grabber = 1;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->active = 1;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->grab_effect = -1;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->flags &= ~0x800;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->flags &= ~0x200;
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[0] = GameAudio_GetSfxId(0x89);
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[1] = GameAudio_GetSfxId(0x8a);
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[2] = GameAudio_GetSfxId(0x8b);
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[3] = GameAudio_GetSfxId(0x8c);
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[4] = GameAudio_GetSfxId(0x8d);
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[5] = GameAudio_GetSfxId(0x8e);
+                (*(GRABBER_sLb1 **)&Grab_grabber)->sfx[6] = GameAudio_GetSfxId(0x8f);
+            } else if (NuStrICmp(parser->word_buf, "grabber_end") == 0) {
+                break;
+            } else if (active != 0) {
+                ((NuFParInterpretWord_fn)NuFParInterpretWord)(parser);
+            }
+        }
+    }
+    ((NuFParDestroy_fn)NuFParDestroy)(parser);
+    if ((*(GRABBER_sLb1 **)&Grab_grabber)->character != -1) {
+        (*(GRABBER_sLb1 **)&Grab_grabber)->character_model = ((FUN_007a9cf0_fn)FUN_007a9cf0)((*(GRABBER_sLb1 **)&Grab_grabber)->character);
+    } else {
+        (*(GRABBER_sLb1 **)&Grab_grabber)->character_model = 0;
+    }
+    if ((*(GRABBER_sLb1 **)&Grab_grabber)->character_model != 0) {
+        NuSpecialSetVisibility(&(*(GRABBER_sLb1 **)&Grab_grabber)->special, 0);
+    } else {
+        NuSpecialSetVisibility(&(*(GRABBER_sLb1 **)&Grab_grabber)->special, 1);
+        (*(GRABBER_sLb1 **)&Grab_grabber)->character = -1;
+    }
+    (*(GRABBER_sLb1 **)&Grab_grabber)->matrix = *((NuSpecialGetDrawMtx_fn)NuSpecialGetDrawMtx)(&(*(GRABBER_sLb1 **)&Grab_grabber)->special);
+    NuMemCpy(&(*(GRABBER_sLb1 **)&Grab_grabber)->initial_position, &(*(GRABBER_sLb1 **)&Grab_grabber)->matrix.m30, sizeof(NUVECLb1));
+    ((NuSpecialFind_fn)NuSpecialFind)(world->current_gscn, &(*(GRABBER_sLb1 **)&Grab_grabber)->shadow_special, "grabber_shadow", 1);
+    ((GRABBER_sLb1 *)world->grabber_sys)->platform_id = -1;
+}
+
+struct WORLDINFO_sLb1;
+
+// from lb1 gameapi/grabber_unk.cpp
+struct GameObject_s;
+
+typedef struct nuvec_sLb1_877dc0 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1_877dc0;
+
+struct numtx_s;
+struct nuvec_sLb1_877dc0;
+typedef struct nuvec_sLb1_877dc0 NUVECLb1_877dc0;
+
+struct TERRSURFACE_sLb1_877dc0 {
+    u8 pad00[0x14];
+    u32 flags; // 0x14
+    i16 sfx;   // 0x18
+    u8 pad1a[0x2];
+};
+
+#undef ClimbTypes
+#define ClimbTypes ((struct ClimbType_s *)&((struct TERRSURFACE_sLb1_877dc0 *)&SurfaceTypes)[0].flags)
+
+struct ClimbTypeEntLb1_877dc0 {
+    u32 flags; // 0x0
+    u8 pad04[0x18];
+};
+
+struct GrabberTerrainViewLb1_877dc0 {
+    u8 pad00[0x1a88];
+    f32 f660; // 0x1a88
+    u8 pad1a8c[0x4];
+    f32 f668; // 0x1a90
+    u8 pad1a94[0x10];
+    u16 a678; // 0x1aa4
+    u16 a67a; // 0x1aa6
+    u8 pad1aa8[0x1c];
+    u32 flags694; // 0x1ac0
+};
+
+static void NuVec4Copy(f32 *dst, f32 *src);
+struct ClimbType_s;
+extern struct TERRSURFACE_s SurfaceTypes[];
+extern f32 g_unk009ca98c;
+extern struct nuvec_s g_unk01084150;
+float GameShadow(struct GameObject_s *, struct nuvec_s *, float, int);
+typedef f32 (*GameShadow_fn)(GameObject_s *object, nuvec_sLb1_877dc0 *position, f32 probe_height, i32 terrain_mask);
+extern "C" i32 ShadowInfo(void);
+extern "C" void NewTerrPlatformsOff(void);
+void FindAnglesZX(struct nuvec_s *, unsigned short *, unsigned short *);
+typedef void (*FindAnglesZX_fn)(nuvec_sLb1_877dc0 *normal, u16 *x_rotation, u16 *z_rotation);
+
+i32 Grabber_Terrain(GrabberTerrainViewLb1_877dc0 *g, nuvec_sLb1_877dc0 *pos, i32 off) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        NuVec4Copy(0, 0);
+    }
+    f32 p[3];
+    p[0] = pos->x;
+    p[1] = pos->y + 0.25;
+    p[2] = pos->z;
+    if (off != 0) {
+        NewTerrPlatformsOff();
+    }
+    f32 h = ((GameShadow_fn)GameShadow)(0, (nuvec_sLb1_877dc0 *)p, g_unk009ca98c, -1);
+    if (h != 2000000.0) {
+        u32 idx = ShadowInfo();
+        if (idx <= 0x1f) {
+            ClimbTypeEntLb1_877dc0 *c = &((ClimbTypeEntLb1_877dc0 *)ClimbTypes)[idx];
+            if ((c->flags & 0x200) || (g->flags694 & 0x200)) {
+                g->f660 = h;
+                ((FindAnglesZX_fn)FindAnglesZX)((nuvec_sLb1_877dc0 *)((f32 *)&(*(nuvec_sLb1_877dc0 *)&g_unk01084150)), &g->a678, &g->a67a);
+                if (c->flags & 2) {
+                    g->f668 = h;
+                } else {
+                    g->f668 = 2000000.0f;
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 Unk601a40Obj *Grabber_FindControllerObj(void) {
     Unk601a40Obj *o;
     i32 i;

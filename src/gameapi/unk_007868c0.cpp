@@ -273,6 +273,73 @@ void RecomputeHighGameObject(void) {
 
 extern i32 HIGHGAMEOBJECT;
 
+// from lb1 batman/unk_005be5b0.cpp
+struct Unk_GameObject50;
+struct Unk_GameObject54_24;
+
+struct Unk_GameObject54 {
+    u8 pad00[0x2c];
+    Unk_GameObject54_24 *p24; // 0x2c
+    f32 radius2c;             // 0x30
+    f32 collision_radius;     // 0x34
+    f32 bottom34;             // 0x38
+    f32 top38;                // 0x3c
+};
+
+struct GameObject_s {
+    u8 pad00[0x10];
+    f32 collision_radius; // 0x10
+    u8 pad14[0x58];
+    char b24c; // 0x6c
+    u8 pad6d[0x1783];
+    f32 f11cc; // 0x17f0
+    u8 pad17f4[0x63c];
+    f32 f152c; // 0x1e30
+    f32 f1530; // 0x1e34
+    u8 pad1e38[0xc];
+    f32 collision_y_scale; // 0x1e44
+    u8 pad1e48[0x99];
+    u8 b15c1; // 0x1ee1
+    u8 pad1ee2[0xea];
+    Unk_GameObject50 *p50; // 0x1fcc
+    Unk_GameObject54 *p54; // 0x1fd0
+    u8 pad1fd4[0x40];
+    f32 scaled_radius;    // 0x2014
+    f32 scale;            // 0x2018
+    f32 collision_height; // 0x201c
+    f32 scaled_height;    // 0x2020
+    u8 pad2024[0x108];
+    f32 radius; // 0x212c
+    f32 height; // 0x2130
+    u8 pad2134[0x58];
+    u8 b258; // 0x218c
+    u8 pad218d[0x3];
+};
+
+typedef struct AREADATA_s {
+    u8 pad00[0xc4];
+    f32 object_scale; // 0xc4
+} AREADATA;
+
+struct WORLDINFO_s {
+    u8 pad00[0x134];
+    struct AREADATA_s *area; // 0x134
+    u8 pad138[0x5290];
+};
+
+extern WORLDINFO_s *WORLD;
+
+void ScaleGameObject(GameObject_s *object) {
+    if (object->b24c != -1 && WORLD->area != NULL) {
+        object->scaled_radius = object->p54->radius2c * object->scale * WORLD->area->object_scale;
+    } else {
+        object->scaled_radius = object->p54->radius2c * object->scale;
+    }
+    object->collision_radius = object->f1530 * object->scale;
+    object->collision_height = object->collision_radius * object->collision_y_scale;
+    object->scaled_height = (object->p54->top38 - object->p54->bottom34) * object->f152c;
+}
+
 void GetTopBot(GAMEOBJECT *object) {
     CHARACTERDATA *character = object->character_data;
     object->character_bottom = character->bottom;

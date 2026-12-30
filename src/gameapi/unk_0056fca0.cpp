@@ -89,6 +89,44 @@ extern f32 PauseMenus_X;
 extern i16 lij1_var_009c5224;
 extern "C" i32 MenuStopDraw;
 
+extern "C" struct FRAME_PAD **Game_NuPad;
+struct menu_sLb1;
+
+typedef struct menu_sLb1 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0x1e];
+    i32 selected_item; // 0x34
+    u8 pad38[0x2c];
+    i32 confirm_pressed; // 0x64
+    u8 pad68[0x78];
+} MENULb1;
+
+extern u8 g_unk00f106bf;
+void BackupMenu(void);
+extern f32 FRAMETIME;
+extern i32 UsePlayerList;
+void FUN_0047f270(i32);
+void FUN_0080ec50();
+i32 PcControlUpdate(struct FRAME_PAD *, struct FRAME_PAD *, f32);
+
+void FUN_0056fd70(MENULb1 *) {
+    if (!PcControlUpdate(Game_NuPad[0], Game_NuPad[1], FRAMETIME)) {
+        BackupMenu();
+        if (g_unk00f106bf) {
+            g_unk00f106bf = 0;
+        } else {
+            FUN_0047f270(0);
+            FUN_0080ec50();
+            UsePlayerList = 2;
+        }
+    }
+}
+
+i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed);
+
+extern "C" FRAME_PAD **Game_NuPad;
+
 void MenuDrawPauseRestart(MENU *menu) {
     if (MenuStopDraw == 0) {
         SmartTextEx(TTab[lij1_var_009c5224], PauseMenus_X, (f32)(menu->draw_y - MENUDY * 1.5), 1.0f, MenuTextScale, MenuTextScale,

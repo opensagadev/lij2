@@ -1436,6 +1436,622 @@ inline void NUVEC4::Cross(const NUVEC4 &a, const NUVEC4 &b) {
     OccluderCross(&xyz, a, b);
 }
 
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+#include <xmmintrin.h>
+#include <math.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <stdarg.h>
+#include <float.h>
+struct IDirect3DPixelShader9;
+struct IDirect3DVertexShader9;
+struct PCEffectTexView;
+struct UnkGraphicsRenderTexture;
+struct nueffecttex_s;
+struct IDirect3DPixelShader9;
+struct IDirect3DVertexShader9;
+struct PCEffectTexView;
+struct UnkGraphicsRenderTexture;
+struct nueffecttex_s;
+struct numtx_s;
+
+typedef struct nuvec4_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} NUVEC4Lb1;
+
+struct nushaderprogram_s;
+struct UnkRenderTexFilter;
+struct NU_POST_DOF_PARAMETERSLb1;
+
+struct NuPostFilterGenLb1 {
+    NuPostFilterGenLb1();
+
+    virtual ~NuPostFilterGenLb1() {
+    }
+
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+    virtual void reset();
+    virtual void resetAll();
+    virtual bool isEnabled();
+    void releaseAllResources();
+
+    bool enabled; // 0x04
+};
+
+struct NuPostFilter : NuPostFilterGenLb1 {
+    NuPostFilter();
+
+    virtual ~NuPostFilter() {
+    }
+
+    i32 program; // 0x08
+    static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, nushaderprogram_s *program,
+                     nueffecttex_s *extra);
+    static void blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
+                        nushaderprogram_s *program);
+};
+
+struct NuBloomParameters {
+    u8 pad00[0x4];
+    f32 near_angle; // 0x4
+    f32 near_scale; // 0x8
+    f32 far_angle;  // 0xc
+    f32 far_scale;  // 0x10
+    f32 intensity;  // 0x14
+    u8 pad18[0x8];
+    f32 blend;                // 0x20
+    f32 threshold;            // 0x24
+    i32 directional;          // 0x28
+    f32 direction[3];         // 0x2c
+    f32 direction_near_angle; // 0x38
+    f32 direction_far_scale;  // 0x3c
+    f32 direction_far_angle;  // 0x40
+    f32 direction_near_scale; // 0x44
+    f32 direction_bias;       // 0x48
+};
+
+struct NuMainFilterGen : NuPostFilterGenLb1 {
+    NuMainFilterGen();
+
+    virtual ~NuMainFilterGen() {
+    }
+
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void render();
+    virtual bool isEnabled();
+    void SetFilterEnabled(i32 filter, bool enable);
+    void SetDofParameters(const NU_POST_DOF_PARAMETERSLb1 *parameters);
+    void SetBloomParameters(NuBloomParameters *parameters);
+    void SetMotion(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff);
+    void Unk_006fdda0(i32 a, f32 b, f32 c, i32 d);
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void reset();
+    void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
+    void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
+
+    i32 program; // 0x08
+    // 0x0c .. 0x18: the dof / motion blur shader variants, then render's
+    Unk006fe540Shaders *programs[14]; // 0x0c
+    nushaderprogram_s *program44;     // 0x44
+    nushaderprogram_s *program48;     // 0x48
+    u8 pad4c[4];
+    Unk006fe540Shaders *program50; // 0x50
+
+    union {
+        u16 u54; // 0x54, one word store in initResources
+
+        struct {
+            bool dof_enabled;   // 0x54
+            bool bloom_enabled; // 0x55
+        };
+    };
+
+    bool motion_blur_enabled;          // 0x56
+    u8 u57;                            // 0x57
+    i32 active_filter_count;           // 0x58
+    nueffecttex_s *blur_texture;       // 0x5c
+    nueffecttex_s *downsample_texture; // 0x60
+    nueffecttex_s *texture64;          // 0x64
+    i32 texture64_size;                // 0x68
+    u32 texture64_levels;              // 0x6c
+    f32 blur_gain;                     // 0x70
+    u32 downsample_lod;                // 0x74
+    f32 blur_radius;                   // 0x78
+    NuBloomParameters *bloom;          // 0x7c
+    f32 dof_strength;                  // 0x80
+    f32 dof_near;                      // 0x84
+    f32 dof_far;                       // 0x88
+    f32 dof_blur;                      // 0x8c
+    i32 dof_mode;                      // 0x90
+    i32 dof_bias;                      // 0x94
+    NUMTX motion_previous;             // 0x98
+    NUMTX motion_current;              // 0xd8
+    f32 motion_scale;                  // 0x118
+    f32 motion_maximum;                // 0x11c
+    f32 motion_falloff;                // 0x120
+    i32 unk124;                        // 0x124
+    f32 unk128;                        // 0x128
+    f32 unk12c;                        // 0x12c
+    i32 unk130;                        // 0x130
+};
+
+struct NuMotionAccumFilterGen : NuPostFilterGenLb1 {
+    NuMotionAccumFilterGen();
+
+    virtual ~NuMotionAccumFilterGen() {
+    }
+
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+    f32 FUN_005da780(i32 *out);
+    f32 *FUN_00701810();
+
+    i32 program;                         // 0x08
+    nueffecttex_s *accumulation_texture; // 0x0c
+    i32 f10;                             // 0x10
+    f32 blend;                           // 0x14
+    f32 f18;                             // 0x18
+    i32 frames;                          // 0x1c
+    i32 mode;                            // 0x20
+    i32 current_frame;                   // 0x24
+    bool b28;                            // 0x28
+    bool b29;                            // 0x29
+};
+
+struct NuSpeedBlurCam {
+    u8 pad00[0x4];
+    NUMTX view; // 0x4
+    NUMTX proj; // 0x44
+    u8 pad84[0x4];
+    f32 scale; // 0x88
+};
+
+struct NuSpeedBlurFilterGen : NuPostFilterGenLb1 {
+    NuSpeedBlurFilterGen();
+
+    virtual ~NuSpeedBlurFilterGen() {
+    }
+
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+    NUVEC4Lb1 computeBlurVec();
+
+    i32 program; // 0x08
+    u8 pad0c[0x14 - 0xc];
+    nueffecttex_s *texture; // 0x14
+    NuSpeedBlurCam *cam;    // 0x18
+};
+
+typedef struct NU_POST_DOF_PARAMETERSLb1 {
+    // size 0x18
+    i32 enabled;
+    u8 pad04[0xc];
+    i32 mode; // 0x10
+    u8 pad14[0x4];
+} NU_POST_DOF_PARAMETERSLb1;
+
+void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, u32 low, u32 high);
+
+void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first, i32 second, i32 third);
+
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first, i32 second);
+
+void FUN_006e84b0();
+void FUN_006f49e0(i32 mode);
+extern struct NuPostFilterGen *g_v6ff600B;
+extern nushaderprogram_s *g_unk029f3e2c;
+
+struct nuvec_s;
+
+struct nuvec4_sLb1;
+
+inline void NuMainFilterGen::initResources() {
+    u54 = 0;
+    motion_blur_enabled = false;
+    active_filter_count = 0;
+}
+
+inline void NuMainFilterGen::destroyResources() {
+}
+
+void AnimationDiagnosticNoOp(void);
+void FUN_006ea620();
+
+static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage);
+
+struct Unk6f3d80Tex;
+extern f32 g_unk009a779c;
+extern i32 g_unk029dcc24;
+
+inline void NuMainFilterGen::render() {
+    i32 mode = g_unk029dcc24;
+    UnkGraphicsRenderTexture *color = (UnkGraphicsRenderTexture *)((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
+    UnkGraphicsRenderTexture *normal = (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)g_d3dCoreGrab.textures[1]);
+    UnkGraphicsRenderTexture *depth = (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) != 0
+                                          ? (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2])
+                                          : (UnkGraphicsRenderTexture *)((UnkRenderTexFilter *)g_d3dCoreGrab.textures[3]);
+    if (bloom_enabled || dof_enabled) {
+        preprocessBlurTextures((nueffecttex_s *)color, (UnkRenderTexFilter *)normal);
+    }
+    if (dof_enabled || motion_blur_enabled) {
+        preprocessDofMotionBlur(depth);
+    }
+    Unk006fe540Shaders *program = 0;
+    i32 selection = (bloom_enabled && bloom->directional ? 1 : 0) | (bloom_enabled && !bloom->directional ? 2 : 0) | (dof_enabled ? 4 : 0);
+    switch (selection) {
+        case 1:
+            program = programs[7];
+            break;
+        case 2:
+            program = programs[5];
+            break;
+        case 4:
+            program = programs[4];
+            break;
+        case 5:
+            program = programs[8];
+            break;
+        case 6:
+            program = programs[6];
+            break;
+        case 9:
+            program = programs[12];
+            break;
+        case 10:
+            program = programs[10];
+            break;
+        case 12:
+            program = programs[9];
+            break;
+        case 13:
+            program = programs[13];
+            break;
+        case 14:
+            program = programs[11];
+            break;
+        default:
+            AnimationDiagnosticNoOp();
+            break;
+    }
+    Nu3dSetShaders(program);
+    if (dof_enabled) {
+        f32 params[4] = {dof_blur, g_unk009a779c, 0.0f, 0.0f};
+        f32 jitter[4] = {(f32)(rand() / 32767.0), (f32)(rand() / 32767.0), 0.0f, 0.0f};
+        PCDeviceSetVertexShaderConstantsF(0x80, params, 1);
+        PCDeviceSetVertexShaderConstantsF(0x81, jitter, 1);
+        PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)blur_texture, 2, 2, 2);
+        PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)blur_texture, 2, 2);
+        PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)blur_texture, 0, 13);
+        Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)blur_texture, 1);
+    }
+    if (bloom_enabled) {
+        f32 blend = bloom->blend / 10.0;
+        f32 params[4] = {bloom->intensity * blur_gain, blend, 0.0f, 0.0f};
+        PCDeviceSetVertexShaderConstantsF(0x82, params, 1);
+        f32 scale_range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
+        f32 angle_start = bloom->near_angle / 180.0;
+        f32 angle_range = 180.0 / (bloom->far_angle - bloom->near_angle);
+        f32 angle[4] = {bloom->near_scale * bloom->intensity, scale_range, angle_start, angle_range};
+        PCDeviceSetVertexShaderConstantsF(0x88, angle, 1);
+        if (bloom->directional) {
+            f32 direction_scale_range = (bloom->direction_far_scale - bloom->direction_near_scale) * bloom->intensity;
+            f32 direction_angle_start = bloom->direction_near_angle * 3.1415927410125732 / 180.0;
+            f32 direction_angle_range = 180.0 / ((bloom->direction_far_angle - bloom->direction_near_angle) * 3.1415927410125732);
+            f32 directional[4] = {bloom->direction_near_scale * bloom->intensity, direction_scale_range, direction_angle_start,
+                                  direction_angle_range};
+            PCDeviceSetVertexShaderConstantsF(0x89, directional, 1);
+            const f32 *source = bloom->direction;
+            f32 direction_y = source[1];
+            f32 direction_z = source[2];
+            __declspec(align(16)) NUVEC4Lb1 direction = {source[0], direction_y, direction_z, 1.0f};
+            // Inlined in the original: the normalise leaves w at 1.
+            NuVecNorm((nuvec_s *)(&direction), (nuvec_s *)(&direction));
+            (&direction)->w = 1.0f;
+            direction.w = bloom->direction_bias;
+            PCDeviceSetVertexShaderConstantsF(0x8a, &direction.x, 1);
+        }
+        PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)downsample_texture, 2, 2, 0);
+        PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)downsample_texture, 2, 2);
+        Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)downsample_texture, 3);
+    }
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
+    Nu3dIncludesBindEffectTexture(color, 0);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)texture64, 2, 2, 2);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)texture64, 2, 2);
+    PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)texture64, 0, texture64_levels);
+    Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)texture64, 4);
+    if (normal != 0) {
+        PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)normal, 2, 2, 0);
+        PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)normal, 2, 2);
+        Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dcc0c, 5);
+    }
+    if (depth != 0) {
+        PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 1, 1, 0);
+        Nu3dIncludesBindEffectTexture(depth, 2);
+    }
+    if (mode != 3) {
+        FUN_006ea620();
+    }
+    FUN_006f49e0(mode);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x34, 0);
+    FUN_006e84b0();
+    PCGraphicsBindEffectTexture(0, 0);
+    PCGraphicsBindEffectTexture(0, 1);
+    PCGraphicsBindEffectTexture(0, 2);
+    PCGraphicsBindEffectTexture(0, 3);
+    PCGraphicsBindEffectTexture(0, 4);
+    PCGraphicsBindEffectTexture(0, 5);
+}
+
+inline NuPostFilterGenLb1::NuPostFilterGenLb1() : enabled(false) {
+}
+
+static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
+    if (texture != 0) {
+        u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
+        if ((u32)((u32(*)[2])PCDeviceSamplerInvalidation)[stage][0] != sampler_tuple[0] ||
+            (u32)((u32(*)[2])PCDeviceSamplerInvalidation)[stage][1] != sampler_tuple[1]) {
+            PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
+        }
+    }
+    PCGraphicsBindEffectTexture((struct PCEffectTexView *)texture, stage);
+}
+
+template <class T, int N> struct NuStaticPool {
+    T items[N];
+    i8 occupied[(N + 7) / 8];
+    i32 cursor;
+
+    NuStaticPool();
+    bool Contains(const T *item) const;
+    bool IsOccupied(i32 index) const;
+    void SetOccupied(i32 index, bool set);
+    void Free(T *item);
+    T *Alloc();
+};
+
+template <class T, int N> NuStaticPool<T, N>::NuStaticPool() {
+    memset(occupied, 0, sizeof(occupied));
+    cursor = 0;
+}
+
+template <class T, int N> bool NuStaticPool<T, N>::Contains(const T *item) const {
+    i32 index = item - items;
+    return index >= 0 && index < N;
+}
+
+template <class T, int N> bool NuStaticPool<T, N>::IsOccupied(i32 index) const {
+    return (occupied[index >> 3] >> (index & 7)) & 1;
+}
+
+template <class T, int N> void NuStaticPool<T, N>::SetOccupied(i32 index, bool set) {
+    i32 bit = index & 7;
+    if (set) {
+        occupied[index >> 3] |= 1 << bit;
+    } else {
+        occupied[index >> 3] &= ~(1 << bit);
+    }
+}
+
+template <class T, int N> void NuStaticPool<T, N>::Free(T *item) {
+    i32 index = item - items;
+    SetOccupied(index, false);
+    cursor = index;
+}
+
+template <class T, int N> T *NuStaticPool<T, N>::Alloc() {
+    i32 i;
+    for (i = cursor; i < N; i++) {
+        if (!IsOccupied(i)) {
+            SetOccupied(i, true);
+            cursor = (i + 1) % N;
+            return &items[i];
+        }
+    }
+    for (i = 0; i < cursor; i++) {
+        if (!IsOccupied(i)) {
+            SetOccupied(i, true);
+            cursor = (i + 1) % N;
+            return &items[i];
+        }
+    }
+    return 0;
+}
+
+template <class T, int N> inline void *operator new(size_t size, NuStaticPool<T, N> &pool) {
+    return pool.Alloc();
+}
+
+extern i32 motionBlurAccumActiveThisFrame;
+
+f32 NuPostEffectTiming(i32 *last_frame) {
+    if ((NuMotionAccumFilterGen *)(*(NuPostFilterGenLb1 **)&g_v6ff600B) != 0 && motionBlurAccumActiveThisFrame != 0) {
+        motionBlurAccumActiveThisFrame = 0;
+        return ((NuMotionAccumFilterGen *)(*(NuPostFilterGenLb1 **)&g_v6ff600B))->FUN_005da780(last_frame);
+    }
+    *last_frame = 1;
+    return 0.0f;
+}
+
+inline NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
+    f10 = 0;
+    blend = 1.0f;
+    f18 = 0.0f;
+    frames = 1;
+    mode = 0;
+    current_frame = 0;
+    b28 = false;
+    b29 = false;
+}
+
+inline NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {
+}
+
+extern f32 g_unk009a22e0;
+
+struct __declspec(align(16)) NuSpeedBlurConstants {
+    NuSpeedBlurConstants(NuSpeedBlurFilterGen *filter)
+        : zero(0.0f), scale(filter->cam->scale * g_unk009a22e0), blur(filter->computeBlurVec()) {
+    }
+
+    f32 zero;
+    f32 scale;
+    f32 pad[2];
+    NUVEC4Lb1 blur;
+};
+
+inline void NuSpeedBlurFilterGen::render() {
+    i32 mode = g_unk029dcc24;
+    UnkGraphicsRenderTexture *color = (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[0];
+    UnkGraphicsRenderTexture *depth = (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2] != 0
+                                          ? (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2]
+                                          : (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[3];
+    NuSpeedBlurConstants values(this);
+    if (texture != 0) {
+        NuPostFilter::copy(texture, 0, (nueffecttex_s *)color, 0, g_unk029f3e2c, 0);
+    }
+    Unk006fe540Shaders *shaders = (Unk006fe540Shaders *)program;
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x34, 0);
+    Nu3dSetShaders(shaders);
+    PCDeviceSetVertexShaderConstantsF(0x80, &values.zero, 2);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 1);
+    PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)color, 0, 2);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
+    Nu3dIncludesBindEffectTexture(color, 0);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 2, 2, 1);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)depth, 2, 2);
+    Nu3dIncludesBindEffectTexture(depth, 4);
+    Nu3dIncludesBindEffectTexture(texture != 0 ? (UnkGraphicsRenderTexture *)texture : color, 9);
+    FUN_006f49e0(mode);
+    FUN_006e84b0();
+    PCGraphicsBindEffectTexture(0, 0);
+    PCGraphicsBindEffectTexture(0, 1);
+    PCGraphicsBindEffectTexture(0, 4);
+    PCGraphicsBindEffectTexture(0, 9);
+}
+
+struct __declspec(align(16)) PostVuVec {
+    union {
+        struct {
+            f32 x, y, z;
+        };
+
+        NUVEC xyz;
+    };
+
+    f32 w;
+
+    PostVuVec() {
+    }
+
+    PostVuVec(f32 x, f32 y, f32 z, f32 w);
+    f32 Dot(const PostVuVec &o) const;
+    void Cross(const PostVuVec &a, const PostVuVec &b);
+
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
+        x = new_x;
+        y = new_y;
+        z = new_z;
+        w = new_w;
+    }
+
+    PostVuVec &Set(const PostVuVec &v) {
+        SetXYZW(v.x, v.y, v.z, v.w);
+        return *this;
+    }
+
+    PostVuVec operator-(const PostVuVec &o) const {
+        PostVuVec difference;
+        {
+            NUVEC &difference_ = difference.xyz;
+            const NUVEC &a = xyz;
+            const NUVEC &b = o.xyz;
+            difference_.x = a.x - b.x;
+            difference_.y = a.y - b.y;
+            difference_.z = a.z - b.z;
+        }
+        return difference;
+    }
+
+    PostVuVec operator+(const PostVuVec &o) const {
+        PostVuVec result;
+        result.x = x + o.x;
+        result.y = y + o.y;
+        result.z = z + o.z;
+        return result;
+    }
+
+    PostVuVec operator-() const {
+        PostVuVec result;
+        result.x = -x;
+        result.y = -y;
+        result.z = -z;
+        result.w = 1.0f;
+        return result;
+    }
+};
+
+static inline void OccluderVertexSetLb1(PostVuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    v->w = w;
+}
+
+static inline void OccluderCrossLb1(NUVEC *dst, const PostVuVec &a, const PostVuVec &b) {
+    NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
+}
+
+inline PostVuVec::PostVuVec(f32 x, f32 y, f32 z, f32 w) {
+    OccluderVertexSetLb1(this, x, y, z, w);
+}
+
+inline f32 PostVuVec::Dot(const PostVuVec &o) const {
+    return x * o.x + y * o.y + z * o.z;
+}
+
+inline void PostVuVec::Cross(const PostVuVec &a, const PostVuVec &b) {
+    OccluderCrossLb1(&xyz, a, b);
+}
+
+static inline PostVuVec operator*(f32 scale, const PostVuVec &v) {
+    PostVuVec result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct NuPostFilterGenLb1;
+
+void PCGraphicsEffectTextureSetFilterFields(struct nueffecttex_s *tex, i32 first, i32 second, i32 third);
+
 bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
     if (!queries_prepared || valid_count == 0) {
         return false;

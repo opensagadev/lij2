@@ -2212,6 +2212,242 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj, AIPACKET_s *pa
 
 void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 checks);
 
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+struct AIPATHCNX_s;
+struct AIPATH_s;
+struct GameObject_s;
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct nuvec_sLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+
+typedef struct AIPATHINFO_sLb1 {
+    AIPATH_s *path;          // 0x0
+    AIPATHCNX_s *connection; // 0x4
+    u8 direction;            // 0x8
+    u8 path_index;           // 0x9
+    u8 pad0a[0x2];
+    u16 next_check; // 0xc
+
+    union {
+        u16 flags_word; // 0x0e
+
+        struct {
+            u16 on_path : 1;
+            u16 was_on_path : 1;
+            u16 route_checked : 1;
+            u16 narrow_path : 1;
+        };
+
+        u8 flags;
+    };
+
+    f32 distance; // 0x10
+    f32 width;    // 0x14
+    u8 pad18[0x4];
+} AIPATHINFOLb1;
+
+struct Unk_AIPacketObjLb1;
+typedef Unk_AIPacketObjLb1 APIOBJECT_sLb1;
+struct AIPACKET_sLb1;
+
+struct Unk_AIPacketObjLb1 {
+    u8 pad00[0x10];
+    f32 collision_radius; // 0x10
+    u8 pad14[0x38];
+
+    union {
+        u32 flags; // 0x1fc, bit 0: in use
+
+        struct {
+            u32 : 7;
+            u32 player_controlled : 1; // 0x80
+        };
+    };
+
+    u8 pad50[0x42];
+    nuvec_sLb1 position; // 0x92
+    u8 pad9e[0x1ee6];
+    // size 0x270
+    GameObject_s *obj;
+};
+
+struct AIROW_sLb1 {
+    // size 0x38
+    AIPATHINFOLb1 path_info;
+    nuvec_sLb1 position; // 0x1c
+    i32 rotation;        // 0x28
+    u8 pad2c[0x5];
+    u8 is_alive; // 0x31
+    u8 pad32[0x2];
+
+    union {
+        u32 flags; // 0x34
+
+        struct {
+            u32 is_clockwise : 1;
+            u32 is_turning : 1;
+        };
+    };
+};
+
+struct AIGROUP_sLb1 {
+    // size 0x144
+    APIOBJECT_sLb1 *leader;
+    u8 pad04[0x2];
+    u8 row_count; // 0x6
+    u8 pad07;
+    u8 count_across; // 0x8
+    u8 pad09[0x47];
+
+    union {
+        u32 flags; // 0x050
+
+        struct {
+            u32 flags_bits_0_1 : 2;
+            u32 is_reversed : 1;
+            u32 is_in_formation : 1;
+            u32 is_row_turning : 1;
+        };
+    };
+
+    AIROW_sLb1 rows[4]; // 0x54
+    f32 radius;         // 0x134
+    f32 x_spacing;      // 0x138
+    u8 pad13c[0x8];
+};
+
+struct AIPACKET_sLb1 {
+    u8 pad00[0xd0];
+    APIOBJECT_sLb1 *owner; // 0xd0
+    u8 padd4[0x50];
+    i16 inside_path_node; // 0x124
+    u8 pad126[0x13];
+    u8 path_update_flag; // 0x139
+    u8 pad13a[0x2];
+    u8 current_route; // 0x13c
+    u8 next_route;    // 0x13d
+    u8 pad13e[0x6];
+    AIGROUP_sLb1 *groupLb1; // 0x144
+    u8 pad148;
+    u8 group_column; // 0x149
+    u8 group_row;    // 0x14a
+    u8 pad14b;
+    nuvec_sLb1 terrain_origin;     // 0x14c
+    AIPATHINFOLb1 path_info;       // 0x158
+    nuvec_sLb1 last_path_position; // 0x174
+    u8 pad180[0x8];
+    void *path_target; // 0x188
+    u8 pad18c[0x3c];
+    f32 movement_parameter; // 0x1c8
+    u8 pad1cc[0x20];
+    nuvec_sLb1 *movement_look_target; // 0x1ec
+    u8 pad1f0[0x14];
+
+    union {
+        u32 flags; // 0x1f0
+
+        struct {
+            u32 movement_mode : 3; // bits 0-2, AIMoveInstruction
+            u32 : 6;
+            u32 circle_clockwise : 1; // bit 9, Action_CircleLocator
+            u32 : 1;
+            u32 opponent_is_a_threat : 1; // bit 11
+            u32 : 3;
+            u32 antinode_clockwise : 1; // bit 15
+        };
+    };
+
+    u32 navigation_flags; // 0x208
+    u8 pad20c[0xa4];
+};
+
+extern "C" void AIMoveInstruction(AIPACKET_sLb1 *packet, nuvec_sLb1 *destination, f32 stopping_distance, AIPATHINFOLb1 *path_info, i32 mode,
+                                  f32 movement_parameter);
+
+int RowMoveWander(struct AIGROUP_s *, struct AIROW_s *, struct AIROW_s *, struct Unk_AIPacketObj *);
+typedef i32 (*RowMoveWander_fn)(AIGROUP_sLb1 *groupLb1, AIROW_sLb1 *rowLb1, AIROW_sLb1 *previousLb1, APIOBJECT_sLb1 *leader);
+int RowMoveTowards(struct AIGROUP_s *, struct AIROW_s *, struct AIROW_s *, struct Unk_AIPacketObj *);
+typedef i32 (*RowMoveTowards_fn)(AIGROUP_sLb1 *groupLb1, AIROW_sLb1 *rowLb1, AIROW_sLb1 *previousLb1, APIOBJECT_sLb1 *leader);
+
+typedef i32 (*AIROWMOVEFNLb1)(AIGROUP_sLb1 *groupLb1, AIROW_sLb1 *rowLb1, AIROW_sLb1 *previousLb1, APIOBJECT_sLb1 *leader);
+
+void AIFormationFollow(AIPACKET_sLb1 *packet);
+static void FormationMove(AIGROUP_sLb1 *groupLb1, AIROWMOVEFNLb1 move);
+
+extern "C" void AIMoveInstruction(AIPACKET_sLb1 *packet, nuvec_sLb1 *destination, f32 stopping_distance, AIPATHINFOLb1 *path_info, i32 mode,
+                                  f32 movement_parameter) {
+    AIGROUP_sLb1 *groupLb1 = packet->groupLb1;
+    if (groupLb1 != NULL && groupLb1->is_in_formation) {
+        switch (mode) {
+            case 1:
+                if (groupLb1->leader == packet->owner) {
+                    FormationMove(groupLb1, ((RowMoveTowards_fn)RowMoveTowards));
+                }
+                AIFormationFollow(packet);
+                return;
+            case 4:
+                if (groupLb1->leader == packet->owner) {
+                    FormationMove(groupLb1, ((RowMoveWander_fn)RowMoveWander));
+                }
+                AIFormationFollow(packet);
+                return;
+            case 5:
+                mode = 1;
+                break;
+        }
+    }
+    if (destination != NULL) {
+        *(nuvec_sLb1 *)((u8 *)packet + 0x1c4) = *destination;
+    }
+    if (path_info != NULL) {
+        *(AIPATHINFOLb1 *)((u8 *)packet + 0x1e0) = *path_info;
+    }
+    *(f32 *)((u8 *)packet + 0x1d8) = stopping_distance;
+    packet->movement_mode = mode;
+    *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
+}
+
+static void FormationMove(AIGROUP_sLb1 *groupLb1, AIROWMOVEFNLb1 move) {
+    AIROW_sLb1 *previousLb1 = NULL;
+    i32 turning = 0;
+    if (move != NULL && groupLb1->is_in_formation) {
+        if (groupLb1->is_reversed) {
+            for (i32 i = groupLb1->row_count - 1; i >= 0; --i) {
+                AIROW_sLb1 *rowLb1 = &groupLb1->rows[i];
+                if (rowLb1->is_alive) {
+                    if (move(groupLb1, rowLb1, previousLb1, groupLb1->leader) != 0) {
+                        break;
+                    }
+                    if (rowLb1->is_turning) {
+                        turning = 1;
+                    }
+                    previousLb1 = rowLb1;
+                }
+            }
+        } else {
+            for (i32 i = 0; i < groupLb1->row_count; ++i) {
+                AIROW_sLb1 *rowLb1 = &groupLb1->rows[i];
+                if (rowLb1->is_alive) {
+                    if (move(groupLb1, rowLb1, previousLb1, groupLb1->leader) != 0) {
+                        break;
+                    }
+                    if (rowLb1->is_turning) {
+                        turning = 1;
+                    }
+                    previousLb1 = rowLb1;
+                }
+            }
+        }
+    }
+    groupLb1->is_row_turning = turning;
+}
+
 void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     if (Unk_99e278 > 1) {
         FUN_006b7360(system, packet, object, checks);

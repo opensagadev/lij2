@@ -119,6 +119,22 @@ struct Unk5e0970Cam {
 extern struct GAMECAMERA_s *GameCam;
 extern f32 g_unk00ecf684;
 
+struct Unk5e1e80 {
+    u8 pad00[0x7d0];
+    f32 f958, f95c, f960; // 0x7d0
+    u8 pad7dc[0x1568];
+    f32 o1440, o1444, o1448; // 0x1d44
+    u8 pad1d50[0x394];
+    f32 f190, f194, f198; // 0x20e4
+};
+
+i32 FUN_008d5320(Unk5e1e80 *p) {
+    p->o1440 = (f32)((p->f958 - p->f190) * 20.0);
+    p->o1444 = (f32)((p->f95c - p->f194) * 20.0);
+    p->o1448 = (f32)((p->f960 - p->f198) * 20.0);
+    return 3;
+}
+
 i32 Ledge_LateralMiss(nuvec_s *pos, Unk5cad10Obj *obj) {
     nuvec_s v;
     v.x = pos->x - obj->f5c;

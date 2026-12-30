@@ -1162,7 +1162,7 @@ void FUN_007c9db0(void) {
         RINGS[i].target = NULL;
         RINGS[i].size = 0.0f;
         RINGS[i].size2 = 0.0f;
-        RINGS[i].flags &= ~3;
+        RINGS[i].flags &= ~2;
     }
 }
 

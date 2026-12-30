@@ -26,25 +26,6 @@ extern i32 AREACOUNT;
 extern i16 *g_AreaIdList_aca5a8;
 extern i32 g_AreaIdCount_aca5ac;
 
-AREADATA *Area_FindByName(char *name, i32 *indexDest) {
-    if (name != 0) {
-        for (i32 i = 0; i < AREACOUNT; i++) {
-            if (NuStrICmp(ADataList[i].file, name) == 0) {
-                if (indexDest != 0) {
-                    *indexDest = i;
-                }
-                return &ADataList[i];
-            }
-        }
-    }
-
-    if (indexDest != 0) {
-        *indexDest = -1;
-    }
-
-    return 0;
-}
-
 struct AreaExtraModel {
     i16 *model_list; // 0x0
     i32 type;        // 0x4

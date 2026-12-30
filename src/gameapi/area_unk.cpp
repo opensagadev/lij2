@@ -327,6 +327,95 @@ unsigned char *FUN_008fa660(nuhspecial_s *special) {
     return (unsigned char *)(0);
 }
 
+// from lb1 gameapi/unk_005f7790.cpp
+#include <stddef.h>
+struct nuvec_sLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+float NuVecMag(struct nuvec_s *);
+typedef f32 (*NuVecMag_fn)(NUVECLb1 *v);
+
+static f32 NuSinApproxLb1(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+struct PART_sLb1 {
+    u8 pad00[0x25c];
+
+    union {
+        f32 reflection_height; // 0x22c
+        f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
+    };
+};
+
+void NuVecAdd(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef void (*NuVecAdd_fn)(NUVECLb1 *out, NUVECLb1 *a, NUVECLb1 *b);
+float NuVecMagSqr(struct nuvec_s *);
+typedef float (*NuVecMagSqr_fn)(NUVECLb1 *v);
+extern f32 g_unk00ed1274;
+extern f32 brickimpactwait;
+static f32 NuSinApproxLb1(i32 angle);
+extern struct nuvec_s g_unk00f08050;
+void KillPart(struct PART_s *, int);
+typedef void (*KillPart_fn)(PART_sLb1 *part, i32 reason);
+void GameAudio_PlaySfxAndSetVolume(int, struct nuvec_s *, float);
+typedef void (*GameAudio_PlaySfxAndSetVolume_fn)(i32 sfx, nuvec_sLb1 *position, f32 volume);
+
+void PartImpact_Brick(struct PART_s *part_) {
+    PART_sLb1 *part = (PART_sLb1 *)part_;
+    f32 t = ((NuVecMagSqr_fn)NuVecMagSqr)(&(*(nuvec_sLb1 *)&g_unk00f08050));
+    nuvec_sLb1 *v80;
+    if (t > 0.0f) {
+        part->f22c = part->f22c + 1.0;
+        if (g_unk00ed1274 < part->f22c) {
+            ((KillPart_fn)KillPart)(part, 0);
+        }
+    }
+    v80 = (nuvec_sLb1 *)((char *)part + 0x80);
+    if (((NuVecMagSqr_fn)NuVecMagSqr)(v80) < t) {
+        ((NuVecAdd_fn)NuVecAdd)(v80, &(*(nuvec_sLb1 *)&g_unk00f08050), v80);
+    }
+    if (brickimpactwait <= 0.0f) {
+        f32 m = ((NuVecMag_fn)NuVecMag)(v80);
+        if (m > 0.0f) {
+            if (m > 1.0f) {
+                m = 1.0f;
+            }
+            ((GameAudio_PlaySfxAndSetVolume_fn)GameAudio_PlaySfxAndSetVolume)(0x52, (nuvec_sLb1 *)((char *)part + 0x30),
+                                                                              NuSinApproxLb1(0x4000 - (i32)((1.0f - m) * -16384.0)));
+            brickimpactwait = 0.1f;
+        }
+    }
+}
+
 Part8380 *FUN_008fafb0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, i32 directional,
                        i32 bolt_id) {
     TargeterView *object = (TargeterView *)object_;

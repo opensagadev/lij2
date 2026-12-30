@@ -257,3 +257,256 @@ void NuWindDraw(void) {
         }
     }
 }
+
+// from lb1 batman/unk_0067c070.cpp
+#include <xmmintrin.h>
+
+static f32 FUN_009645b0(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+static f32 NuCosApproxLb1(i32 angle) {
+    return FUN_009645b0(angle + 0x4000);
+}
+struct nuvec_s;
+struct numtx_s;
+
+struct NuWMtxLb1 {
+    u8 pad00[0x10];
+    f32 m10; // 0x10
+    f32 m11; // 0x14
+    f32 m12; // 0x18
+    u8 pad1c[0x10];
+    f32 m23; // 0x2c
+    f32 m30; // 0x30
+    f32 m31; // 0x34
+    f32 m32; // 0x38
+    f32 m33; // 0x3c
+};
+
+static f32 FUN_009645b0(i32 angle);
+static f32 NuCosApproxLb1(i32 angle);
+
+struct NuWNewGrpLb1 {
+    u16 in_use; // 0x0
+    u16 flags;  // 0x2
+    u8 pad04[0x8];
+    NuWMtxLb1 *matrices; // 0xc
+
+    struct {
+        f32 x, y, z;
+    } center;
+
+    u8 drawn;           // 0x1c
+    u8 visible;         // 0x1d
+    i16 matrix_count;   // 0x1e
+    f32 value20;        // 0x20
+    f32 value24;        // 0x24
+    f32 radius_squared; // 0x28
+    u8 pad2c[0xc];
+    f32 extended_radius_squared; // 0x38
+    u8 pad3c[0x4];
+    f32 max_bend;          // 0x40
+    f32 max_bend_squared;  // 0x44
+    f32 contact_stiffness; // 0x48
+};
+
+void NuWindUpdateArray(NuWVec **positions) {
+    i32 instance;
+    i32 index;
+    i32 object;
+    i32 any_interaction;
+    i32 closest;
+    f32 scale;
+    f32 contact_height;
+    f32 contact_radius;
+    f32 contact_x;
+    f32 contact_z;
+    NuWMtxLb1 *matrix;
+    NuWNewGrpLb1 *group;
+    f32 closest_squared;
+    f32 squared;
+    f32 target_x;
+    f32 target_z;
+    NuWVec wind;
+    i32 nearby[8];
+
+    group = (NuWNewGrpLb1 *)g_nuWindBuf;
+    g_nuWindState0 += 501;
+    g_nuWindState2 += 133;
+    g_nuWindState1 += 377;
+    wind.x = FUN_009645b0(0x4000 - (i32)(FUN_009645b0(g_nuWindState2) * -8192.0f)) * 0.75f + FUN_009645b0(g_nuWindState1 + 0x4000) * 0.15f;
+    wind.z = FUN_009645b0((i32)(FUN_009645b0(g_nuWindState2) * 8192.0f)) * 0.75f - FUN_009645b0(g_nuWindState1) * 0.15f;
+    any_interaction = 0;
+    for (index = 0; index < g_nuWindCount; ++index, ++group) {
+        if (group->in_use != 0) {
+            if (((group->center.x - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) *
+                 (group->center.x - (*(f32 *)(NUVEC *)&global_camera.mtx.m30))) +
+                    ((group->center.y - global_camera.mtx.m31) * (group->center.y - global_camera.mtx.m31)) +
+                    ((group->center.z - global_camera.mtx.m32) * (group->center.z - global_camera.mtx.m32)) <
+                group->extended_radius_squared) {
+                group->visible = 1;
+                if (group->drawn != 0 && group->value20 > 0.0f) {
+                    matrix = group->matrices;
+                    if (group->flags != 0) {
+                        for (object = 0; object < 8; ++object) {
+                            if (positions[object] == 0) {
+                                nearby[object] = 0;
+                            } else if (((group->center.x - positions[object]->x) * (group->center.x - positions[object]->x)) +
+                                           ((group->center.y - positions[object]->y) * (group->center.y - positions[object]->y)) +
+                                           ((group->center.z - positions[object]->z) * (group->center.z - positions[object]->z)) <
+                                       group->radius_squared) {
+                                nearby[object] = 1;
+                                any_interaction = 1;
+                            } else {
+                                nearby[object] = 0;
+                            }
+                        }
+                    }
+                    if (group->flags == 0 || any_interaction == 0) {
+                        for (instance = 0; instance < group->matrix_count; ++instance, ++matrix) {
+                            target_x = matrix->m33 * wind.x *
+                                       (FUN_009645b0((i32)((f32)g_nuWindState0 + (matrix->m30 + matrix->m32) * 8192.0f)) * 0.5f + 1.0f);
+                            target_z = matrix->m33 * wind.z *
+                                       (NuCosApproxLb1((i32)((f32)g_nuWindState0 + (matrix->m30 + matrix->m32) * 8192.0f)) * 0.5f + 1.0f);
+                            matrix->m10 += (target_x - matrix->m10) * 0.2f;
+                            matrix->m12 += (target_z - matrix->m12) * 0.2f;
+                            scale = 1.0f - NuFsqrt(matrix->m10 * matrix->m10 + matrix->m12 * matrix->m12) * 0.35f;
+                            if (scale < 0.05f) {
+                                scale = 0.05f;
+                            }
+                            matrix->m10 *= scale;
+                            matrix->m12 *= scale;
+                            matrix->m23 = 1.0f / scale;
+                            if (scale < 0.19f) {
+                                scale = 0.19f;
+                            }
+                            matrix->m11 = (matrix->m33 / group->value20) * scale;
+                        }
+                    } else {
+                        for (instance = 0; instance < group->matrix_count; ++instance, ++matrix) {
+                            closest_squared = 1000000.0f;
+                            closest = -1;
+                            for (object = 0; object < 8; ++object) {
+                                if (positions[object] != 0) {
+                                    squared = ((matrix->m30 - positions[object]->x) * (matrix->m30 - positions[object]->x)) +
+                                              ((matrix->m32 - positions[object]->z) * (matrix->m32 - positions[object]->z));
+                                    if (squared < closest_squared) {
+                                        closest_squared = squared;
+                                        closest = object;
+                                    }
+                                }
+                            }
+                            if (closest == -1) {
+                                break;
+                            }
+                            if (positions[closest]->y - matrix->m31 > (group->value24 * matrix->m33) / group->value20) {
+                                contact_radius = 0.0f;
+                                contact_height = (matrix->m33 * 0.2f) / group->value20;
+                            } else {
+                                contact_radius = 0.45f;
+                                if (positions[closest]->y - matrix->m31 < 0.0f) {
+                                    contact_height = (matrix->m33 * 0.2f) / group->value20;
+                                } else {
+                                    contact_height = (((positions[closest]->y - matrix->m31) * 0.5f + 0.2f) * matrix->m33) / group->value20;
+                                }
+                            }
+                            matrix->m10 *= matrix->m23;
+                            matrix->m12 *= matrix->m23;
+                            contact_x = (matrix->m10 * contact_height + matrix->m30) - positions[closest]->x;
+                            contact_z = (matrix->m12 * contact_height + matrix->m32) - positions[closest]->z;
+                            scale = (contact_x * contact_x) + (contact_z * contact_z);
+                            if (scale >= (contact_radius * contact_radius)) {
+                                target_x = matrix->m33 * wind.x *
+                                           (FUN_009645b0((i32)((f32)g_nuWindState0 + (matrix->m30 + matrix->m32) * 8192.0f)) * 0.5f + 1.0f);
+                                target_z =
+                                    matrix->m33 * wind.z *
+                                    (NuCosApproxLb1((i32)((f32)g_nuWindState0 + (matrix->m30 + matrix->m32) * 8192.0f)) * 0.5f + 1.0f);
+                                contact_x = 0.2f * (target_x - matrix->m10);
+                                contact_z = 0.2f * (target_z - matrix->m12);
+                                scale = (contact_x * contact_x) + (contact_z * contact_z);
+                                if (scale > 0.000144f) {
+                                    scale = 0.012f / NuFsqrt(scale);
+                                    contact_x *= scale;
+                                    contact_z *= scale;
+                                }
+                                matrix->m10 += contact_x;
+                                matrix->m12 += contact_z;
+                            } else {
+                                if (scale == 0.0f) {
+                                    contact_x = contact_radius;
+                                    contact_z = 0.0f;
+                                } else {
+                                    scale = contact_radius / NuFsqrt(scale);
+                                    contact_x *= scale;
+                                    contact_z *= scale;
+                                }
+                                contact_x = (0.3f * ((positions[closest]->x + contact_x) - matrix->m30)) / contact_height;
+                                contact_z = (0.3f * ((positions[closest]->z + contact_z) - matrix->m32)) / contact_height;
+                                scale = (contact_x * contact_x) + (contact_z * contact_z);
+                                if (scale > 0.25f) {
+                                    scale = 0.5f / NuFsqrt(scale);
+                                    contact_x *= scale;
+                                    contact_z *= scale;
+                                }
+                                contact_x = (contact_x - matrix->m10) * group->contact_stiffness;
+                                contact_z = (contact_z - matrix->m12) * group->contact_stiffness;
+                                scale = (contact_x * contact_x) + (contact_z * contact_z);
+                                if (scale > group->max_bend_squared) {
+                                    scale = group->max_bend / NuFsqrt(scale);
+                                    contact_x *= scale;
+                                    contact_z *= scale;
+                                }
+                                matrix->m10 += contact_x;
+                                matrix->m12 += contact_z;
+                                target_x =
+                                    matrix->m33 * wind.x *
+                                    (1.0f + (FUN_009645b0((i32)((f32)g_nuWindState0 + (matrix->m30 + matrix->m32) * 8192.0f)) * 0.5f));
+                                target_z =
+                                    matrix->m33 * wind.z *
+                                    (NuCosApproxLb1((i32)((f32)g_nuWindState0 + (matrix->m30 + matrix->m32) * 8192.0f)) * 0.5f + 1.0f);
+                                matrix->m10 += (target_x - matrix->m10) * 0.05f;
+                                matrix->m12 += (target_z - matrix->m12) * 0.05f;
+                            }
+                            scale = 1.0f - (NuFsqrt(matrix->m10 * matrix->m10 + matrix->m12 * matrix->m12) * 0.35f);
+                            if (scale < 0.05f) {
+                                scale = 0.05f;
+                            }
+                            matrix->m10 *= scale;
+                            matrix->m12 *= scale;
+                            matrix->m23 = 1.0f / scale;
+                            if (scale < 0.19f) {
+                                scale = 0.19f;
+                            }
+                            matrix->m11 = (matrix->m33 / group->value20) * scale;
+                        }
+                    }
+                }
+            } else {
+                group->visible = 0;
+            }
+        }
+    }
+}

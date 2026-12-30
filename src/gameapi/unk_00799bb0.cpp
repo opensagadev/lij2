@@ -116,6 +116,32 @@ i32 FUN_00799de0(GameObject_s *object, ItemLinkIndy *item) {
     return -1;
 }
 
+// from lb1 gameapi/playeritems_unk.cpp
+#include <xmmintrin.h>
+#include <stddef.h>
+#include <stdlib.h>
+extern i32 g_unk00aca8f8;
+
+struct Unk5edb40Type {
+    u8 pad00[0x40];
+    u64 flags; // 0x40
+};
+
+struct Unk5edb40Item {
+    u8 pad00[0xa8];
+    Unk5edb40Type *type; // 0xa8
+    u8 padac[0x19];
+    u8 f25; // 0xc5
+    u8 padc6[0x2];
+};
+
+__declspec(noinline) i32 FUN_00799e90(Unk5edb40Item *item) {
+    if (g_unk00aca8f8 != 0 && ((item->f25 & 1) != 0 || (item->type->flags & 0x3001) != 0)) {
+        return 1;
+    }
+    return 0;
+}
+
 ItemLinkIndy *FUN_0079a040(GameObject_s *object, ItemTypeIndy *type) {
     if (object != NULL && type != NULL) {
         NULISTHDR *items = &OBJ(object)->items;
@@ -283,6 +309,50 @@ i32 FUN_0079a470(ItemTakerIndy *taker, ItemIndy *item) {
         }
     }
     return 0;
+}
+
+// from lb1 gameapi/playeritems_unk.cpp
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct nuvec_sLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+
+extern i32 g_unk00ec6524;
+
+struct Unk005f25e0Opts {
+    u8 pad00[0xc];
+    u8 flag; // 0xc
+};
+
+struct Unk005f25e0Msg {
+    u8 pad00[0x100];
+    u8 r, g, b, a; // 0x100
+};
+
+struct OPTIONSSAVE_s;
+extern "C" OPTIONSSAVE_s *Game_OptionsSave;
+extern char *g_unk01056bd4;
+extern char *g_unk01056bd8;
+
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+
+void FUN_0079ab00(Unk005f25e0Msg *message, nuvec_sLb1 *position, f32 scale) {
+    f32 size = (Unk005f25e0Opts *)Game_OptionsSave != 0 && ((Unk005f25e0Opts *)Game_OptionsSave)->flag != 0 ? 0.85f : 1.0f;
+    size *= 0.15f;
+    if (g_unk00ec6524 != 0) {
+        Text3DEx((char *)g_unk01056bd8, position->x, position->y + scale * 0.18f, position->z, scale, scale, scale, 0, message->r,
+                 message->g, message->b, message->a);
+        Text3DEx((char *)g_unk01056bd4, position->x, position->y - scale * 0.18f, position->z, scale, scale, scale, 0, message->r,
+                 message->g, message->b, message->a);
+    }
+    Text3DEx(">", position->x - size * scale, position->y, position->z, scale, scale, scale, 0, message->r, message->g, message->b,
+             message->a);
+    Text3DEx("<", position->x + size * scale, position->y, position->z, scale, scale, scale, 0, message->r, message->g, message->b,
+             message->a);
 }
 
 void FUN_0079acf0(ItemIndy *item, ItemTypeIndy *type, nuvec_s *position) {

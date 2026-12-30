@@ -106,6 +106,94 @@ static i32 slideright = 0;
 
 static i32 lastslot = 0;
 
+// from lb1 gameapi/saveload_unk.cpp
+#include <xmmintrin.h>
+extern f32 MenuTextScale;
+int PcInput_GetCtrlStringPlayer();
+extern f32 g_unk00ed59a8;
+int NuPadGetPort(int i);
+void DrawMenuButtonPromptsEx(i32, i32, i32, i32, u8, u8, u8, u8);
+
+void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
+
+extern unsigned short *g_txt_GEN_SELECT;
+extern unsigned short *g_txt_GEN_BACK;
+extern f32 MENUDY;
+extern "C" i32 PcInput_PortIsKeyboard(i32 port);
+extern "C" i32 PcInput_PortIsUC(i32 port);
+extern "C" i32 PcInput_GetValue_006310c0();
+
+void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
+    char accept_text[128];
+    char cancel_text[128];
+    char axes_text[128];
+    char *accept = "[[accept]]";
+    char *back = "[[back]]";
+    char *left = "[[padleft]]";
+    char *right = "[[padright]]";
+    char **keys;
+    i32 device;
+    f64 row_delta;
+    f32 y;
+    f32 scale;
+    f64 x;
+    device = NuPadGetPort(PcInput_GetCtrlStringPlayer());
+    if (PcInput_PortIsKeyboard(device)) {
+        keys = (char **)PcInput_GetValue_006310c0();
+        accept = keys[0x70 / 4];
+        back = keys[1];
+        left = keys[0x32c / 4];
+        right = keys[0x334 / 4];
+    }
+    if (enabled) {
+        sprintf(accept_text, "%s ~0%s", (char *)g_txt_GEN_SELECT, accept);
+        sprintf(cancel_text, "%s ~0%s", (char *)g_txt_GEN_BACK, back);
+    } else {
+        sprintf(accept_text, "~0$s~~ %s", accept, g_txt_GEN_SELECT);
+        sprintf(cancel_text, "~0%s~~ %s", back, (char *)g_txt_GEN_BACK);
+    }
+    if (!PcInput_PortIsUC(device)) {
+        sprintf(axes_text, "%s ~0%s~~ / ~0$s", (char *)g_txt_GEN_SELECT, left, right);
+    } else {
+        sprintf(axes_text, "~0$s~~ %s ~0$s", left, g_txt_GEN_SELECT, right);
+    }
+
+    row_delta = (f64)MENUDY * (f64)0.8f * g_unk00ed59a8;
+    y = (f32)(row_delta - (f64)0.85f);
+    y = y + row_delta;
+    y = y - 0.05f;
+    if (confirm) {
+        y = (f32)((f64)y - row_delta);
+    }
+    if (cancel) {
+        y = (f32)((f64)y - row_delta);
+    }
+    if (flags) {
+        y = (f32)((f64)y - row_delta);
+    }
+    if (confirm) {
+        x = enabled ? 0.85f : -0.85f;
+        scale = 0.8f * MenuTextScale;
+        MenuText3DShadow(accept_text, x, y, 1, scale, scale, scale, enabled ? 12 : 6, red, green, blue, alpha);
+        row_delta = (f64)MENUDY * (f64)0.8f * g_unk00ed59a8;
+        y = y + row_delta;
+    }
+    if (cancel) {
+        x = enabled ? 0.85f : -0.85f;
+        scale = 0.8f * MenuTextScale;
+        MenuText3DShadow(cancel_text, x, y, 1, scale, scale, scale, enabled ? 12 : 6, red, green, blue, alpha);
+        row_delta = (f64)MENUDY * (f64)0.8f * g_unk00ed59a8;
+        y = y + row_delta;
+    }
+    if (flags) {
+        x = enabled ? 0.85f : -0.85f;
+        scale = 0.8f * MenuTextScale;
+        MenuText3DShadow(axes_text, x, y, 1, scale, scale, scale, enabled ? 12 : 6, red, green, blue, alpha);
+    }
+}
+
+void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
+
 // from saga gameapi/gamemenuall.cpp
 void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     i32 count;

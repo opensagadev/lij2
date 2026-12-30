@@ -846,6 +846,364 @@ namespace CutGlobal {
     extern "C" f32 NuFsign(f32 value);
 }
 
+// from lb1 gameapi/cutscene/gcutscn.cpp
+#include <xmmintrin.h>
+#include <float.h>
+typedef struct cut_load_character_instance_system_sLb1 CUT_LOAD_CHARACTER_INSTANCE_SYSTEMLb1;
+typedef struct cut_load_character_system_sLb1 CUT_LOAD_CHARACTER_SYSTEMLb1;
+typedef struct cut_load_locator_system_sLb1 CUT_LOAD_LOCATOR_SYSTEMLb1;
+struct GCutscene;
+struct SwCharSys;
+struct SwLocSys;
+struct Unk006c9a80Obj;
+struct numtl_s;
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct numtx_s;
+
+typedef struct nugscn_sLb1 {
+    u8 pad00[0x8];
+    struct nutexdim_s **textures; // 0x8
+    struct numtl_s **materials;   // 0xc
+    u8 pad10[0x1fc];
+} NUGSCNLb1;
+
+struct nugscn_sLb1;
+
+struct nuvec_sLb1;
+
+void NuVecMtxTransform(struct nuvec_sLb1 *out, struct nuvec_sLb1 *v, struct numtx_s *m);
+
+void NuVecMtxTransform(NUVECLb1 *out, NUVECLb1 *v, NUMTX *m);
+typedef struct nuvec_sLb1 NUVECLb1;
+typedef struct nugscn_sLb1 NUGSCNLb1;
+typedef struct cut_scene_load_sLb1 CUT_SCENE_LOADLb1;
+
+typedef struct instnugcutscene_sLb1 {
+    u8 pad00[0x8];
+    char name[16]; // 0x8
+    u8 pad18[0x40];
+    CUT_SCENE_LOADLb1 *scene;       // 0x58
+    CUT_SCENE_LOADLb1 *saved_scene; // 0x5c
+    u8 pad60[0x28];
+
+    union { // size 0x4
+        u32 flags_88;
+
+        struct {                          // size 0x4
+            u32 flags_88_bits_0_1 : 2;    // 0x88:0
+            u32 paused : 1;               // 0x88:2
+            u32 flags_88_bits_3_12 : 10;  // 0x88:3
+            i32 repeat_count : 5;         // 0x88:13
+            u32 flags_88_bit_18 : 1;      // 0x88:18
+            u32 synchro : 8;              // 0x88:19
+            u32 flags_88_bit_27 : 1;      // 0x88:27
+            i32 active_stream_buffer : 1; // 0x88:28
+            u32 flags_88_bit_29 : 1;      // 0x88:29
+        };
+    }; // 0x88
+
+    union { // size 0x4
+        u32 flags_8c;
+
+        struct {                        // size 0x4
+            i32 skip_frames : 4;        // 0x8c:0
+            u32 flags_8c_bits_4_12 : 9; // 0x8c:4
+            i32 flags_8c_bit_13 : 1;    // 0x8c:13
+            u32 flags_8c_bit_14 : 1;    // 0x8c:14
+        };
+    }; // 0x8c
+
+    f32 current_frame; // 0x90
+    u8 pad94[0x8];
+    f32 rate; // 0x98
+    u8 pad9c[0x4];
+    CUT_LOAD_CHARACTER_INSTANCE_SYSTEMLb1 *character_instance; // 0xa4
+    u8 pada8[0x20];
+
+    union { // size 0x8
+
+        struct {                   // size 0x8
+            void *stream_buffer_0; // 0xbc
+            void *stream_buffer_1; // 0xc0
+        };
+
+        void *stream_buffers[2];
+    }; // 0xbc
+
+    u8 padd0[0x1b];
+    u8 stream_index; // 0xeb
+    u8 padec[0x4];
+    f32 elapsed; // 0xf0
+    u8 padf4[0x4];
+    volatile VARIPTR pending_stream; // 0xf8
+    u8 padfc[0x8];
+} INSTNUGCUTSCENELb1;
+
+struct cut_scene_load_sLb1 {
+    u8 pad00[0x8];
+    f32 duration; // 0x8
+    u8 pad0c[0xc];
+    CUT_LOAD_CHARACTER_SYSTEMLb1 *character_system; // 0x18
+    CUT_LOAD_LOCATOR_SYSTEMLb1 *locator_system;     // 0x1c
+    u8 pad20[0xc];
+    char *filename;         // 0x2c
+    void *stream_buffer_0;  // 0x30
+    void *stream_buffer_1;  // 0x34
+    u32 flags;              // 0x38
+    i32 stream_buffer_size; // 0x3c
+    u8 last_stream;         // 0x40
+    u8 pad41[0x3];
+    struct nugscn_sLb1 *scene; // 0x44
+    u8 pad48[0x14];
+};
+
+extern i32 g_unk00ed33a0;
+extern struct instnugcutscene_s volatile *g_cutSceneLoadingInstance;
+
+static void Unk_006c8d50Lb1(...) {
+}
+
+struct instnugcutscene_sLb1;
+
+struct SwScene {
+    u8 pad00[0x18];
+    SwCharSys *character_system; // 0x18
+    SwLocSys *locator_system;    // 0x1c
+    u8 pad20[0xc];
+    u32 filename;        // 0x2c
+    u32 stream_buffer_0; // 0x30
+    u32 stream_buffer_1; // 0x34
+    u32 flags;           // 0x38
+};
+
+struct SwInstance {
+    u8 pad00[0x58];
+    SwScene *scene;       // 0x58
+    SwScene *saved_scene; // 0x5c
+    u8 pad60[0x28];
+    i32 pad_bits : 28;            // 0x88
+    i32 active_stream_buffer : 1; // 0x88
+    u8 pad8c[0x30];
+    SwScene *stream_buffers[2]; // 0xbc
+};
+
+void CutSceneSwapStreamAsset(SwInstance *instance);
+void copyAnims(struct cut_scene_load_s *, struct cut_scene_load_s *);
+typedef void (*copyAnims_fn)(CUT_SCENE_LOADLb1 *target, CUT_SCENE_LOADLb1 *source);
+i32 instNuGCutSceneSwapBuffersLb1(Unk006c9a80Obj *o, i32 arg);
+void instNuGCutSceneStart(struct instnugcutscene_s *);
+typedef void (*instNuGCutSceneStart_fn)(INSTNUGCUTSCENELb1 *);
+i32 instNuGCutSceneSwapBuffersLb1(Unk006c9a80Obj *instance, i32 force);
+void CutSceneSwapStreamAsset(struct SwInstance *instance);
+
+static inline i32 instNuGCutSceneSwapBuffersLb1(INSTNUGCUTSCENELb1 *instance, i32 force) {
+    if ((instance->flags_8c & 0x80) != 0 && force == 0) {
+        Unk_006c8d50Lb1(instance->scene->filename);
+        return 0;
+    }
+    if (instance->pending_stream.void_ptr != 0) {
+        Unk_006c8d50Lb1(instance->scene->filename);
+        return 0;
+    }
+    if ((instance->flags_88 & 0x10000000) != 0) {
+        instance->flags_88 &= ~0x10000000;
+        instance->pending_stream.void_ptr = instance->stream_buffer_1;
+    } else {
+        instance->flags_88 |= 0x10000000;
+        instance->pending_stream.void_ptr = instance->stream_buffer_0;
+    }
+    Unk_006c8d50Lb1(instance->scene->filename);
+    return 1;
+}
+
+void FUN_009db590(INSTNUGCUTSCENELb1 *instance, f32 elapsed) {
+    if (instance->stream_index == instance->saved_scene->last_stream) {
+        instance->current_frame = (f32)(instance->scene->duration - 1.0);
+    }
+    instance->current_frame -= instance->rate * elapsed;
+    if ((*(INSTNUGCUTSCENELb1 **)&g_cutSceneLoadingInstance) != 0) {
+        return;
+    }
+    if (instance->stream_index == instance->saved_scene->last_stream - 1) {
+        instNuGCutSceneSwapBuffersLb1(instance, 0);
+        if (g_unk00ed33a0 < 2) {
+            ((copyAnims_fn)copyAnims)(instance->scene, (CUT_SCENE_LOADLb1 *)instance->stream_buffers[instance->active_stream_buffer & 1]);
+        } else {
+            CutSceneSwapStreamAsset((struct SwInstance *)instance);
+        }
+        instance->stream_index = instance->scene->last_stream;
+        ((instNuGCutSceneStart_fn)instNuGCutSceneStart)(instance);
+        instance->current_frame = (f32)(instance->scene->duration - 1.0);
+    } else {
+        instance->stream_index = (u8)(instance->scene->last_stream - 1);
+        if ((instance->flags_88 & 0x10000000) != 0) {
+            instance->pending_stream.void_ptr = instance->stream_buffer_0;
+        } else {
+            instance->pending_stream.void_ptr = instance->stream_buffer_1;
+        }
+        (*(INSTNUGCUTSCENELb1 **)&g_cutSceneLoadingInstance) = instance;
+    }
+}
+
+struct SwInstance;
+
+// from lb1 gameapi/cutscene/gcutscn.cpp
+typedef struct cut_load_character_system_sLb1_9dbd70 CUT_LOAD_CHARACTER_SYSTEMLb1_9dbd70;
+struct GCutscene;
+struct numtl_s;
+
+typedef struct nuvec_sLb1_9dbd70 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1_9dbd70;
+
+struct numtx_s;
+
+typedef struct nugscn_sLb1_9dbd70 {
+    u8 pad00[0x8];
+    struct nutexdim_s **textures; // 0x8
+    struct numtl_s **materials;   // 0xc
+    u8 pad10[0x1fc];
+} NUGSCNLb1_9dbd70;
+
+struct nugscn_sLb1_9dbd70;
+i32 NuStrICmp(const char *a, const char *b);
+
+struct nuvec_sLb1_9dbd70;
+
+void NuVecMtxTransform(struct nuvec_sLb1_9dbd70 *out, struct nuvec_sLb1_9dbd70 *v, struct numtx_s *m);
+
+void NuVecMtxTransform(NUVECLb1_9dbd70 *out, NUVECLb1_9dbd70 *v, NUMTX *m);
+typedef struct nuvec_sLb1_9dbd70 NUVECLb1_9dbd70;
+typedef struct nugscn_sLb1_9dbd70 NUGSCNLb1_9dbd70;
+
+typedef struct cut_load_locator_type_sLb1_9dbd70 {
+    // size 0xc
+    char *name;
+    u8 flags; // 0x4
+    u8 pad05;
+    u16 function_index; // 0x6
+    u8 pad08[0x4];
+} CUT_LOAD_LOCATOR_TYPELb1_9dbd70;
+
+typedef struct cut_load_locator_system_sLb1_9dbd70 {
+    u8 pad00[0x4];
+    CUT_LOAD_LOCATOR_TYPELb1_9dbd70 *types; // 0x4
+    u8 pad08;
+    u8 type_count; // 0x9
+    u8 pad0a[0x2];
+} CUT_LOAD_LOCATOR_SYSTEMLb1_9dbd70;
+
+typedef struct cut_scene_load_sLb1_9dbd70 CUT_SCENE_LOADLb1_9dbd70;
+
+struct cut_locator_function_entry_s {
+    // size 0x14
+    char *name;
+    u8 pad04[0x10];
+};
+
+typedef struct cut_locator_function_entry_s CUT_LOCATOR_FUNCTION_ENTRY;
+
+struct cut_scene_load_sLb1_9dbd70 {
+    u8 pad00[0x8];
+    f32 duration; // 0x8
+    u8 pad0c[0xc];
+    CUT_LOAD_CHARACTER_SYSTEMLb1_9dbd70 *character_system; // 0x18
+    CUT_LOAD_LOCATOR_SYSTEMLb1_9dbd70 *locator_system;     // 0x1c
+    u8 pad20[0xc];
+    char *filename;         // 0x2c
+    void *stream_buffer_0;  // 0x30
+    void *stream_buffer_1;  // 0x34
+    u32 flags;              // 0x38
+    i32 stream_buffer_size; // 0x3c
+    u8 last_stream;         // 0x40
+    u8 pad41[0x3];
+    struct nugscn_sLb1_9dbd70 *scene; // 0x44
+    u8 pad48[0x14];
+};
+
+extern i32 (*LookupLocatorVfxFn)(char *);
+extern i32 CutSceneLookupAllDebrisPages;
+extern u16 (*NuCutSceneRequestSFX)(char *);
+extern CUT_LOCATOR_FUNCTION_ENTRY *CutSceneLocatorFunctions;
+
+static void Unk_006c8d40(...) {
+}
+
+struct cut_locator_function_entry_s;
+extern cut_locator_function_entry_s *CutSceneLocatorFunctions;
+extern int NuStrICmp(const char *a, const char *b);
+
+#define CUTLOCATOR_DEBRISLb1_9dbd70 0x1 /* a debris effect by name (LookupDebrisEffectPage) */
+
+#define CUTLOCATOR_FUNCTION 0x2 /* a locator function by name (CutFindLocatorFunction) */
+
+#define CUTLOCATOR_SFX 0x4 /* a sound (NuCutSceneRequestSFX, NuCutSceneSFXUpdate) */
+
+#define CUTSCENE_HAS_SFX 0x4 /* a locator type requested a sound */
+
+static i32 CutFindLocatorFunction(char *name) {
+    i32 i = 0;
+    if (CutSceneLocatorFunctions != NULL) {
+        for (; CutSceneLocatorFunctions[i].name != NULL; ++i) {
+            if (NuStrICmp(name, CutSceneLocatorFunctions[i].name) == 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+i32 LookupDebrisEffectPage(char *name, i32 page);
+int LookupDebrisEffect(char *);
+typedef i32 (*LookupDebrisEffect_fn)(char *name, char page);
+char *NuStrRChr(char *s, char c);
+
+void CutSceneLocatorFixUp(struct cut_scene_load_s *scene_, i32 page) {
+    CUT_SCENE_LOADLb1_9dbd70 *scene = (CUT_SCENE_LOADLb1_9dbd70 *)scene_;
+    CUT_LOAD_LOCATOR_SYSTEMLb1_9dbd70 *system = scene->locator_system;
+    u32 i;
+    for (i = 0; i < system->type_count; ++i) {
+        CUT_LOAD_LOCATOR_TYPELb1_9dbd70 *type = &system->types[i];
+        if ((type->flags & CUTLOCATOR_DEBRISLb1_9dbd70) != 0) {
+            if (CutSceneLookupAllDebrisPages != 0) {
+                type->function_index = (u16)LookupDebrisEffectPage(type->name, page);
+            } else {
+                type->function_index = (u16)((LookupDebrisEffect_fn)LookupDebrisEffect)(type->name, page);
+            }
+        } else if ((type->flags & CUTLOCATOR_FUNCTION) != 0) {
+            type->function_index = (u16)CutFindLocatorFunction(type->name);
+        } else if ((type->flags & CUTLOCATOR_VFX) != 0) {
+            if (LookupLocatorVfxFn != NULL) {
+                char *underscore = NuStrRChr(type->name, '_');
+                if (underscore != NULL && underscore[1] >= '0' && underscore[1] <= '9') {
+                    *underscore = 0;
+                }
+                type->function_index = (u16)LookupLocatorVfxFn(type->name);
+            } else {
+                type->function_index = 65535;
+            }
+        } else if ((type->flags & CUTLOCATOR_SFX) != 0 && NuCutSceneRequestSFX != NULL) {
+            type->function_index = (u16)NuCutSceneRequestSFX(type->name);
+            if (type->function_index != 65535) {
+                scene->flags |= CUTSCENE_HAS_SFX;
+            }
+        }
+        if (type->function_index == 65535) {
+            Unk_006c8d40(type->name);
+        }
+    }
+}
+
+void CutSceneLocatorFixUp(struct cut_scene_load_s *, int);
+
 CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {
     CUT_SCENE_LOAD *scene;
     i32 delta;

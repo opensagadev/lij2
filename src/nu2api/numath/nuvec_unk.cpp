@@ -901,6 +901,79 @@ void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles) {
     m->m33 = 1.0f;
 }
 
+// from lb1 nu2api/numath/nuvec4_unk.cpp
+#include <stdarg.h>
+#include <stdlib.h>
+struct numtx_s;
+struct nuvec_s;
+
+static f32 NuSinApproxLb1(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+static f32 NuCosApproxLb1(i32 angle) {
+    return NuSinApproxLb1(angle + 0x4000);
+}
+
+extern "C" void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left, const struct nuvec_s *right);
+
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+
+void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v, struct numtx_s *m);
+
+static f32 NuSinApproxLb1(i32 angle);
+static f32 NuCosApproxLb1(i32 angle);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+void FUN_0061a2e0(NUMTX *m, i32 *a) {
+    f32 cosx = NuCosApproxLb1(a[0]);
+    f32 sinx = NuSinApproxLb1(a[0]);
+    f32 cosy = NuCosApproxLb1(a[1]);
+    f32 siny = NuSinApproxLb1(a[1]);
+    f32 cosz = NuSinApproxLb1(0x4000);
+    f32 sinz = NuSinApproxLb1(0);
+
+    m->m00 = cosy * cosz;
+    m->m01 = cosy * sinz;
+    m->m02 = -siny;
+    m->m03 = 0.0f;
+    m->m10 = sinx * siny * cosz - cosx * sinz;
+    m->m11 = sinx * siny * sinz + cosx * cosz;
+    m->m12 = sinx * cosy;
+    m->m13 = 0.0f;
+    m->m20 = cosx * siny * cosz + sinx * sinz;
+    m->m21 = cosx * siny * sinz - sinx * cosz;
+    m->m22 = cosx * cosy;
+    m->m23 = 0.0f;
+    m->m30 = 0.0f;
+    m->m31 = 0.0f;
+    m->m32 = 0.0f;
+    m->m33 = 1.0f;
+}
+
 void NuMtxSetRotateXYZUnk2(numtx_s *m, NuAngVecUnk *a) {
     f32 cosx = NuCosApprox(a->x);
     f32 sinx = NuSinApprox(a->x);
@@ -1750,6 +1823,68 @@ void NuMtxSetOrthoBlend(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     mtx->m31 = (t + b) / (b - t);
     mtx->m32 = (f + n) / (n - f);
     mtx->m33 = 1.0f;
+}
+
+// from lb1 nu2api/numath/numath_includes.cpp
+struct numtx_s;
+struct nuvec_s;
+
+extern "C" void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left, const struct nuvec_s *right);
+
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+
+void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v, struct numtx_s *m);
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+
+void NuVecMax(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
+void NuVecMin(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
+void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+
+void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+    f32 Q = mtx->m22;
+    *zNear = -mtx->m32 / Q;
+    *zFar = (*zNear * Q) / (Q - 1.0f);
+    *aspect = mtx->m11 / mtx->m00;
+    f32 angle = NuAtan2D(1.0f / mtx->m11, 1.0f);
+    f32 degrees = angle * 9.58738019107841e-05;
+    *fovy = (degrees * 360.0f) / 3.1415927410125732;
+}
+
+// from lb1 nu2api/numath/numath_includes.cpp
+struct numtx_s;
+struct nuvec_s;
+
+extern "C" void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left, const struct nuvec_s *right);
+
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+
+void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v, struct numtx_s *m);
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+
+void NuVecMax(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
+void NuVecMin(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
+void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+
+extern "C" void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+    f32 Q = (mtx->m22 + 1.0f) * 0.5f;
+    *zNear = -(mtx->m32 * 0.5f) / Q;
+    *zFar = (*zNear * Q) / (Q - 1.0f);
+    *aspect = mtx->m11 / mtx->m00;
+    f32 angle = NuAtan2D(1.0f / mtx->m11, 1.0f);
+    f32 degrees = angle * 9.58738019107841e-05;
+    *fovy = (degrees * 360.0f) / 3.1415927410125732;
 }
 
 // from saga-pc nu2api/numath_includes.cpp

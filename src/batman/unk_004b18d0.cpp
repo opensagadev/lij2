@@ -113,6 +113,128 @@ void legoSetMusicVolume(float v);
 
 void BackupMenu(void);
 
+// from lb1 batman/unk_004b18d0.cpp
+#include <xmmintrin.h>
+
+struct OPTIONSSAVE_sLb1 {
+    u8 pad00[0x6];
+    u8 master_volume; // 0x6
+    u8 music_enabled; // 0x7
+    u8 pad08[0x10];
+};
+
+struct Save4_00434120Lb1 {
+    // size 0x10
+    i32 a;
+    u8 pad04[0x2];
+    u8 master_volume; // 0x6
+    u8 music_enabled; // 0x7
+    i32 c;            // 0x8
+    u8 pad0c[0x4];
+};
+
+extern struct Save4_00434120 TempOptions;
+void legoSetMusicVolume(float v);
+float GameGetMusicVolume(struct OPTIONSSAVE_s *);
+typedef f32 (*GameGetMusicVolume_fn)(OPTIONSSAVE_sLb1 *options);
+
+#define OPTIONSMUSICVOLUME004B2250(options)                                                                                                \
+    ((options)->music_enabled == 0                                                                                                         \
+         ? 0.0f                                                                                                                            \
+         : ((GameGetMusicVolume_fn)GameGetMusicVolume)((OPTIONSSAVE_sLb1 *)((char *)&(*(Save4_00434120Lb1 *)&TempOptions))))
+
+f32 FUN_0056f850(OPTIONSSAVE_sLb1 *options) {
+    f32 volume = OPTIONSMUSICVOLUME004B2250(options);
+    legoSetMusicVolume(volume);
+    return volume;
+}
+
+struct OPTIONSSAVE_sLb1;
+
+struct menu_sLb1_56f8f0;
+
+typedef struct menu_sLb1_56f8f0 {
+    u8 pad00[0xa];
+    i16 selected_row; // 0xa
+    u8 pad0c[0x8];
+    i16 menu; // 0x14
+    u8 pad16[0x76];
+    i32 draw_item;  // 0x8c
+    f32 item_scale; // 0x90
+    u8 pad94[0x4c];
+} MENULb1_56f8f0;
+
+i32 NuStrCpy(char *dst, const char *src);
+void NuStrCat(char *str, const char *ext);
+extern "C" i32 NuSPrintf(char *dest, const char *format, ...);
+
+struct Save4_00434120Lb1_56f8f0 {
+    // size 0x10
+    i32 a;
+    u8 pad04[0x2];
+    u8 master_volume; // 0x6
+    u8 music_enabled; // 0x7
+    i32 c;            // 0x8
+    u8 pad0c[0x4];
+};
+
+extern struct Save4_00434120 TempOptions;
+void MenuDrawOptions(MENULb1_56f8f0 *menu);
+void lb1_fn_PCInitStrings(void);
+extern i32 g_pcStringsInit;
+extern const char *g_pcStringTable[40];
+extern char **TTab;
+extern i32 menu_flash;
+struct GAMESAVE_s;
+extern GAMESAVE_s *Game_;
+extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+extern "C" void GameDrawMenuEntry(MENULb1_56f8f0 *menu, char *text);
+extern "C" f32 dme_sy;
+extern i16 tAUDIOVOLUME;
+extern i16 tMUSIC;
+extern i16 tON;
+extern i16 tOFF;
+extern i16 tACCEPT;
+extern i16 tBACK;
+extern i16 tOPT_EXTRA;
+
+void MenuDrawOptions(MENULb1_56f8f0 *menu) {
+    char text[256];
+    i32 changed;
+    menu->item_scale = 1.0f;
+
+    NuSPrintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], (*(Save4_00434120Lb1_56f8f0 *)&TempOptions).master_volume, 10);
+    dme_sy = menu->item_scale;
+    GameDrawMenuEntry(menu, text);
+
+    NuStrCpy(text, TTab[tMUSIC]);
+    NuStrCat(text, ": ");
+    NuStrCat(text, (*(Save4_00434120Lb1_56f8f0 *)&TempOptions).music_enabled != 0 ? TTab[tON] : TTab[tOFF]);
+    dme_sy = menu->item_scale;
+    GameDrawMenuEntry(menu, text);
+
+    GameDrawMenuEntry(menu, TTab[tOPT_EXTRA]);
+    if (g_pcStringsInit == 0) {
+        lb1_fn_PCInitStrings();
+    }
+    GameDrawMenuEntry(menu, (char *)g_pcStringTable[18]);
+    if (g_pcStringsInit == 0) {
+        lb1_fn_PCInitStrings();
+    }
+    GameDrawMenuEntry(menu, (char *)g_pcStringTable[29]);
+
+    changed = memcmp(((char *)&(*(Save4_00434120Lb1_56f8f0 *)&TempOptions)), (char *)Game_ + 4, 16) != 0;
+    if (menu->selected_row != menu->draw_item && changed && menu_flash != 0) {
+        text[0] = '\0';
+    } else if (changed) {
+        NuStrCpy(text, TTab[tACCEPT]);
+    } else {
+        NuStrCpy(text, TTab[tBACK]);
+    }
+    dme_sy = menu->item_scale;
+    GameDrawMenuEntry(menu, text);
+}
+
 // from saga-pc legogame/menu.cpp
 void MenuEnterNewGame(MENU *menu) {
     if (MenuLoadOccurred == 0 && startnewgame_initiated == 0 && startnewgame == 0) {

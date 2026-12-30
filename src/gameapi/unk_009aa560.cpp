@@ -234,6 +234,33 @@ i32 MenuAutosaveBusyCheck(void) {
     return 1;
 }
 
+struct GAMEMENU_sLb1 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0xca];
+};
+
+i32 FUN_009aac00(void) {
+    if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
+        if (!(memcard_saveresult_delay > 0.0f) && !(memcard_autosavepostdelay > 0.0f)) {
+            if (MenuValidated == 0) {
+                return 0;
+            }
+            switch (MenuInfo[((GAMEMENU_sLb1 *)&GameMenu)[g_unk00ed45fc].menu].id) {
+                case 1001:
+                case 1007:
+                case 1009:
+                case 1014:
+                case 1015:
+                    return 1;
+                default:
+                    return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 i32 Unk_009aaca0(void) {
     return MenuValidated != 0 ? g_unk0109b220 : 0;
 }
