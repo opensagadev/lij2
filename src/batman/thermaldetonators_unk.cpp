@@ -145,6 +145,111 @@ struct WorldInfoView {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
+// from lb1 batman/thermaldetonators_unk.cpp
+#include <xmmintrin.h>
+
+struct numtx_s;
+
+struct PART_sLb1 {
+    u8 pad00[0x148];
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+    };
+    struct nuhspecial_sLb1 *source_special; // 0x14c
+
+    struct {
+        void *scene; // 0x150
+        u32 pad[2];
+    } special; // 0x150
+
+    u8 pad15c[0xd0];
+
+    union {
+        f32 reflection_height; // 0x22c
+        f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
+    };
+
+    u8 pad230[0x20];
+};
+
+typedef struct LEVELDATA_sLb1 {
+    u8 pad00[0x12c];
+    f32 reflect_y; // 0x12c
+    u8 pad130[0x20];
+} LEVELDATALb1;
+
+struct nuspecial_s;
+
+struct nuhspecial_sLb1 {
+    u8 pad00[0x4];
+    struct nuspecial_s *special; // 0x4
+    u8 pad08[0x4];
+};
+
+struct LEVEL_OBJECT_RUNTIME_sLb1 {
+    u8 pad00[0x4];
+    nuhspecial_sLb1 special; // 0x4
+    u8 pad10[0x2];
+    u8 active; // 0x12
+    u8 pad13;
+};
+
+struct WORLDINFO_sLb1 {
+    u8 pad00[0x130];
+    struct LEVELDATA_sLb1 *current_level; // 0x130
+    u8 pad134[0x218];
+    LEVEL_OBJECT_RUNTIME_sLb1 *lev_objs; // 0x34c
+    u8 pad350[0x5078];
+};
+
+extern struct WORLDINFO_s *WORLD;
+int PartDraw_Flickerer(struct PART_s *);
+typedef i32 (*PartDraw_Flickerer_fn)(PART_sLb1 *part);
+
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *result);
+
+void FUN_00644990(i32 value);
+void FUN_006449c0(void);
+int NuSpecialDrawAt(struct nuhspecial_s *, struct numtx_s *, int);
+typedef int (*NuSpecialDrawAt_fn)(nuhspecial_sLb1 *sp, numtx_s *mtx);
+
+i32 PartDraw_ThermalDetonator(struct PART_s *part_) {
+    PART_sLb1 *part = (PART_sLb1 *)part_;
+    numtx_s matrix;
+    i32 draw = ((PartDraw_Flickerer_fn)PartDraw_Flickerer)(part);
+    numtx_s reflection;
+    i32 reflected = 0;
+    i32 level_index;
+    matrix = *(numtx_s *)part;
+    if ((part->flags148 & 0x20000) != 0 && (f64)part->reflection_height != 2000000.0 &&
+        MatrixReflection(&matrix, 2, part->reflection_height, (*(WORLDINFO_sLb1 **)&WORLD)->current_level->reflect_y, &reflection) != 0) {
+        reflected = 1;
+    }
+    if ((*(WORLDINFO_sLb1 **)&WORLD)->lev_objs[0xd1].active != 0 && (*(WORLDINFO_sLb1 **)&WORLD)->lev_objs[0xd2].active != 0) {
+        level_index = draw != 0 ? 0xd1 : 0xd2;
+        ((NuSpecialDrawAt_fn)NuSpecialDrawAt)(&(*(WORLDINFO_sLb1 **)&WORLD)->lev_objs[level_index].special, &matrix);
+    } else {
+        level_index = -1;
+    }
+    if (reflected != 0) {
+        FUN_00644990(1);
+        if (part->source_special != NULL) {
+            ((NuSpecialDrawAt_fn)NuSpecialDrawAt)((nuhspecial_sLb1 *)&part->special, &reflection);
+        }
+        if (level_index != -1) {
+            ((NuSpecialDrawAt_fn)NuSpecialDrawAt)(&(*(WORLDINFO_sLb1 **)&WORLD)->lev_objs[level_index].special, &reflection);
+        }
+        FUN_006449c0();
+    }
+    return 1;
+}
+
+struct WORLDINFO_sLb1;
+int PartDraw_ThermalDetonator(struct PART_s *);
+struct PART_sLb1;
+
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
     u8 *obj = (u8 *)obj_;
     if (obj != NULL) {

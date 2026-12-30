@@ -399,6 +399,58 @@ struct GrappleAngleObj {
 
 i32 RotDiff(u16 current, u16 target);
 
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct nuvec_sLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+
+float NuVecDistSqr(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef float (*NuVecDistSqr_fn)(NUVECLb1 *a, NUVECLb1 *b, NUVECLb1 *d);
+
+struct Unk5a9b80Ent {
+    u8 pad00[0x1fa8];
+    f32 f24; // 0x1fa8
+    f32 f28; // 0x1fac
+    f32 f2c; // 0x1fb0
+    f32 f30; // 0x1fb4
+    f32 f34; // 0x1fb8
+    f32 f38; // 0x1fbc
+};
+
+struct Unk5a9b80Obj {
+    u8 pad00[0x51f4];
+    Unk5a9b80Ent *ents; // 0x51f4
+    i32 count;          // 0x51f8
+};
+
+Unk5a9b80Ent *FUN_007bc250(Unk5a9b80Obj *obj, nuvec_sLb1 *pos) {
+    nuvec_sLb1 center;
+    Unk5a9b80Ent *found = 0;
+    f32 best = 1e9f;
+    Unk5a9b80Ent *e = obj->ents;
+    i32 i;
+    if (e == 0) {
+        return 0;
+    }
+    for (i = 0; i < obj->count; i++, e++) {
+        f32 d;
+        f64 h = 0.5;
+        center.x = (e->f30 + e->f24) * h;
+        center.y = (e->f34 + e->f28) * h;
+        center.z = (e->f38 + e->f2c) * h;
+        d = ((NuVecDistSqr_fn)NuVecDistSqr)(&center, pos, 0);
+        if (d < best) {
+            best = d;
+            found = e;
+        }
+    }
+    return found;
+}
+
 u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {
     if (abs(RotDiff(angle, (u16)(obj->angle + 0x4000))) <= 0x4000) {
         return obj->angle + 0x4000;

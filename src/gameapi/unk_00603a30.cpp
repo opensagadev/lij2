@@ -117,6 +117,216 @@ int FUN_007df0f0(struct nugscn_s *, struct nuhspecial_s *, char *, int, struct G
 typedef i32 (*FUN_007df0f0_fn)(nugscn_s *scene, nuhspecial_sLij1 *special, char *name, i32 report, GIZMOSYS_s *ptr, char *prefix,
                                char *suffix);
 
+// from lb1 gameapi/unk_00603a30.cpp
+#include <string.h>
+typedef struct GAMEANIMOBJPOOL_sLb1 GAMEANIMOBJPOOLLb1;
+typedef struct GAMEANIMSYS_sLb1 GAMEANIMSYSLb1;
+struct nugscn_s;
+struct nuspecial_s;
+
+typedef struct nulistlnk_sLb1 {
+    u8 pad00[0x1f84];
+    struct nulistlnk_sLb1 *next; // 0x1f84
+} NULISTLNKLb1;
+
+struct nuhspecial_sLb1 {
+    struct nugscn_s *scene;      // 0x0
+    struct nuspecial_s *special; // 0x4
+    u8 pad08[0x4];
+};
+
+struct nuinstanim_sLb1;
+struct GAMEANIMSET_sLb1;
+
+typedef struct GAMEANIMOBJ_sLb1 {
+    u8 pad00[0x4];
+    struct GAMEANIMOBJ_sLb1 *next;  // 0x4
+    nuhspecial_sLb1 special;        // 0x8
+    nuinstanim_sLb1 *instance_anim; // 0x14
+    void *animation;                // 0x18
+    f32 start_frame;                // 0x1c
+    f32 end_frame;                  // 0x20
+
+    union {
+        u16 serialized_flags; // 0x20, as the .giz file has them
+        u8 flags20;           // 0x20
+
+        struct {
+            u16 f0 : 3;
+            u16 check_visibility : 1; // bit 3
+            u16 f4 : 12;
+        };
+    };
+
+    u16 no_visi_test : 1; // 0x26
+    void *object_data;    // 0x28
+} GAMEANIMOBJLb1;
+
+typedef struct GAMEANIMSET_sLb1 {
+    NULISTLNKLb1 links; // 0x0
+    u8 object_count;    // 0x8
+    u8 animated_count;  // 0x9
+
+    union {
+        u16 flags;    // 0x0a: 1, 2 stop requested, 4 active, 8 stopped
+        u8 flags_low; // 0x0a
+
+        struct {
+            u16 playing : 1;
+            u16 stopped : 1;
+            u16 in_active_list : 1;
+        };
+    };
+
+    u8 pad0c[0xc];
+    i32 state;                // 0x18
+    GAMEANIMOBJPOOLLb1 *pool; // 0x1c
+    GAMEANIMSYSLb1 *system;   // 0x20
+    GAMEANIMOBJLb1 *objects;  // 0x24
+} GAMEANIMSETLb1;
+
+typedef struct nuinstanim_sLb1 {
+    u8 pad00[0x4c];
+    f32 ltime; // 0x4c
+
+    union {
+        u32 flags; // 0x50, 1 playing
+
+        struct {
+            u32 playing : 1;
+            u32 b1 : 1;
+            u32 b2 : 1;
+            u32 repeating : 1; // bit 3
+        };
+    };
+
+    u8 pad54[0x4];
+} NUINSTANIMLb1;
+
+f32 FUN_00913650(struct GameAnimSetIndy *set_) {
+    GAMEANIMSETLb1 *set = (GAMEANIMSETLb1 *)set_;
+    GAMEANIMOBJLb1 *obj;
+
+    if (set != NULL) {
+        for (obj = set->objects; obj != NULL; obj = obj->next) {
+            if (obj->instance_anim != NULL) {
+                return obj->instance_anim->ltime;
+            }
+        }
+    }
+    return 0.0f;
+}
+
+// from lb1 gameapi/unk_00603a30.cpp
+typedef struct GAMEANIMOBJPOOL_sLb1_913810 GAMEANIMOBJPOOLLb1_913810;
+typedef struct GAMEANIMSYS_sLb1_913810 GAMEANIMSYSLb1_913810;
+struct nugscn_s;
+struct nuspecial_s;
+
+typedef struct nulistlnk_sLb1_913810 {
+    u8 pad00[0x1f84];
+    struct nulistlnk_sLb1_913810 *next; // 0x1f84
+} NULISTLNKLb1_913810;
+
+struct nuhspecial_sLb1_913810 {
+    struct nugscn_s *scene;      // 0x0
+    struct nuspecial_s *special; // 0x4
+    u8 pad08[0x4];
+};
+
+struct nuinstanim_sLb1_913810;
+struct GAMEANIMSET_sLb1_913810;
+
+typedef struct GAMEANIMOBJ_sLb1_913810 {
+    u8 pad00[0x4];
+    struct GAMEANIMOBJ_sLb1_913810 *next;  // 0x4
+    nuhspecial_sLb1_913810 special;        // 0x8
+    nuinstanim_sLb1_913810 *instance_anim; // 0x14
+    void *animation;                       // 0x18
+    f32 start_frame;                       // 0x1c
+    f32 end_frame;                         // 0x20
+
+    union {
+        u16 serialized_flags; // 0x20, as the .giz file has them
+        u8 flags20;           // 0x20
+
+        struct {
+            u16 f0 : 3;
+            u16 check_visibility : 1; // bit 3
+            u16 f4 : 12;
+        };
+    };
+
+    u16 no_visi_test : 1; // 0x26
+    void *object_data;    // 0x28
+} GAMEANIMOBJLb1_913810;
+
+typedef struct GAMEANIMSET_sLb1_913810 {
+    NULISTLNKLb1_913810 links; // 0x0
+    u8 object_count;           // 0x8
+    u8 animated_count;         // 0x9
+
+    union {
+        u16 flags;    // 0x0a: 1, 2 stop requested, 4 active, 8 stopped
+        u8 flags_low; // 0x0a
+
+        struct {
+            u16 playing : 1;
+            u16 stopped : 1;
+            u16 in_active_list : 1;
+        };
+    };
+
+    u8 pad0c[0xc];
+    i32 state;                       // 0x18
+    GAMEANIMOBJPOOLLb1_913810 *pool; // 0x1c
+    GAMEANIMSYSLb1_913810 *system;   // 0x20
+    GAMEANIMOBJLb1_913810 *objects;  // 0x24
+} GAMEANIMSETLb1_913810;
+
+typedef struct nuinstanim_sLb1_913810 {
+    u8 pad00[0x4c];
+    f32 ltime; // 0x4c
+
+    union {
+        u32 flags; // 0x50, 1 playing
+
+        struct {
+            u32 playing : 1;
+            u32 b1 : 1;
+            u32 b2 : 1;
+            u32 repeating : 1; // bit 3
+        };
+    };
+
+    u8 pad54[0x4];
+} NUINSTANIMLb1_913810;
+
+f32 FUN_00913810(struct GameAnimSetIndy *set_) {
+    GAMEANIMSETLb1_913810 *set = (GAMEANIMSETLb1_913810 *)set_;
+    GAMEANIMOBJLb1_913810 *obj;
+    f32 ratio = 0.0f;
+
+    if (set != NULL) {
+        for (obj = set->objects; obj != NULL; obj = obj->next) {
+            if (obj->instance_anim != NULL) {
+                if (obj->start_frame == obj->end_frame) {
+                    ratio = 1.0f;
+                } else {
+                    ratio = (obj->instance_anim->ltime - obj->start_frame) / (obj->end_frame - obj->start_frame);
+                    if (ratio > 1.0f) {
+                        ratio = 1.0f;
+                    } else if (ratio < 0.0f) {
+                        ratio = 0.0f;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return ratio;
+}
+
 void *FUN_009141a0(void *set, void *scene, char *name, f32 a, f32 b, i32 c, void *ptr, char *prefix, char *suffix, i32 d) {
     nuhspecial_sLij1 special;
     if (set && ((FUN_007df0f0_fn)FUN_007df0f0)((nugscn_s *)scene, &special, name, 1, (GIZMOSYS_s *)ptr, prefix, suffix)) {

@@ -645,6 +645,343 @@ char *FUN_007b5780(char *obj) {
     return 0;
 }
 
+struct TechnoSteerView {
+    u8 pad00[0xc8];
+    f32 x5c; // 0xc8
+    u8 padcc[0x4];
+    f32 x64; // 0xd0
+    u8 padd4[0x1c70];
+    f32 out0, out1, out2; // 0x1d44
+    u8 pad1d50[0x288];
+    f32 x68, x6c, x70; // 0x1fd8
+    u8 pad1fe4[0x948];
+    TechnoSteerView *target; // 0x292c
+};
+
+i32 FUN_007b57c0(TechnoSteerView *obj) {
+    TechnoSteerView *t = obj->target;
+    if (t != 0 && (*(u8 *)(*(char **)((char *)t + 0xe4) + 0x12) & 0x1ff0)) {
+        obj->x70 = 0.0f;
+        obj->x6c = 0.0f;
+        obj->x68 = 0.0f;
+        obj->out2 = 0.0f;
+        obj->out1 = 0.0f;
+        obj->out0 = 0.0f;
+        return 0;
+    }
+    obj->out0 = (t->x5c - obj->x5c) * 5.0;
+    obj->out2 = (t->x64 - obj->x64) * 5.0;
+    return 0;
+}
+
+// from lb1 gameapi/unk_005a63c0.cpp
+struct FRAME_PAD;
+struct TECHNOTYPE;
+struct TechnoType_005a7e40;
+struct nuspecial_s;
+struct nupad_s;
+struct nugscn_s;
+
+typedef struct nuvec_sLb1_7b5d40 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1_7b5d40;
+
+struct GAMEPAD_s;
+
+struct GameObject_sLb1_7b5d40 {
+    u8 pad00[0x5c];
+    nuvec_sLb1_7b5d40 position; // 0x5c
+    u8 pad68[0x194];
+
+    union {
+        u32 flags1fc; // 0x1fc
+
+        struct {
+            u8 : 7;
+            u8 player_controlled : 1; // 0x1fc bit 7, tested as a byte
+        };
+
+        // low byte; bit 7 = active player (PlayerIdToGameObj)
+        u8 b1fc;
+
+        struct {
+            u32 b1fc_0 : 1;    // 0x1fc bit 0
+            u32 dont_push : 1; // 0x1fc bit 1
+            u32 b1fc_2 : 1;    // 0x1fc bit 2
+            u32 b1fc_3 : 1;    // 0x1fc bit 3
+            u32 b1fc_4 : 1;    // 0x1fc bit 4
+            u32 : 1;
+            u32 b1fc_6 : 1;              // 0x1fc bit 6
+            u32 player_active : 1;       // 0x1fc bit 7
+            u32 ai_override_control : 1; // 0x1fc bit 8
+            u32 b1fc_9 : 1;              // 0x1fc bit 9
+            u32 : 2;
+            u32 is_character : 1; // 0x1fc bit 12
+            u32 b1fc_13 : 1;      // 0x1fc bit 13
+            u32 jumping : 1;      // 0x1fc bit 14
+            u32 : 1;
+            u32 b1fc_16 : 1; // 0x1fc bit 16
+            u32 b1fc_17 : 1; // 0x1fc bit 17
+        };
+    };
+
+    u8 pad200[0x630];
+
+    union {
+        void *context_object;                    // 0x9bc, what the context is about
+        struct ATTRACTO_s *attracto;             // 0x9bc
+        struct GIZPANEL_s *gizpanel;             // 0x9bc
+        struct GRAPPLE_s *grapple;               // 0x9bc
+        struct LEDGE_s *ledge;                   // 0x9bc
+        struct LEVER_s *lever;                   // 0x9bc
+        struct SIGNAL_s *signal;                 // 0x9bc
+        struct TECHNO_sLb1_7b5d40 *techno;       // 0x9bc
+        struct TIGHTROPE_s *tightrope;           // 0x9bc
+        struct TUBE_s *tube;                     // 0x9bc
+        struct ZIPUP_s *zipup;                   // 0x9bc
+        nuvec_sLb1_7b5d40 *big_jump_destination; // 0x9bc, StartBigJump
+    };
+
+    u8 pad834[0x1b];
+    char character_context; // 0x84f
+    u8 pad850[0xee0];
+    GAMEPAD_s *p112c; // 0x1730
+    u8 pad1734[0x518];
+};
+
+struct nuvec_sLb1_7b5d40;
+typedef struct nuvec_sLb1_7b5d40 NUVECLb1_7b5d40;
+
+struct nuhspecial_sLb1_7b5d40 {
+    struct nugscn_s *scene;      // 0x0
+    struct nuspecial_s *special; // 0x4
+    u8 pad08[0x4];
+};
+
+typedef struct nugscn_s {
+    u8 pad00[0x20c];
+} NUGSCN;
+
+extern i32 LEGOCONTEXT_TECHNO;
+
+struct GAMEPAD_s {
+    // size 0x60
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    };
+
+    u8 pad04[0x5c];
+};
+
+typedef struct TECHNO_sLb1_7b5d40 {
+    u8 pad00[0x40];
+    char name[0x10];            // 0x40
+    nuvec_sLb1_7b5d40 position; // 0x50
+    u8 pad5c[0x10];
+    f32 f6c; // 0x6c
+    u8 pad70[0x8];
+    struct TECHNOTYPE *type; // 0x78
+    i16 s7c;                 // 0x7c
+    u8 pad7e[0x4];
+    u8 b82;  // 0x82
+    u8 b83;  // 0x83
+    i32 i84; // 0x84
+    u8 pad88[0x4];
+    char name8c[0x10]; // 0x8c
+    char name9c[0x1c]; // 0x9c
+    u8 padb8[0xa4];
+    struct GameObject_sLb1_7b5d40 *pb8; // 0x15c
+    u8 pad160[0x8];
+    f32 fc4; // 0x168
+    u8 pad16c[0x4];
+} TECHNOLb1_7b5d40;
+
+struct GameObject_sLb1_7b5d40;
+struct nuhspecial_sLb1_7b5d40;
+extern struct GameObject_s *Player[];
+
+struct TechnoView_005a7bd0 {
+    u8 pad00[0x78];
+    TechnoType_005a7e40 *type; // 0x78
+    u8 pad7c[0x89];
+    u8 target_mode; // 0x105
+    u8 pad106[0x56];
+    void *controlled_object; // 0x15c
+    u8 pad160[0x10];
+};
+
+int NuSpecialCompare(struct nuhspecial_s *, struct nuhspecial_s *);
+typedef i32 (*NuSpecialCompare_fn)(nuhspecial_sLb1_7b5d40 *a, nuhspecial_sLb1_7b5d40 *b);
+
+i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_, struct GameObject_s **operator_object_) {
+    GameObject_sLb1_7b5d40 **operator_object = (GameObject_sLb1_7b5d40 **)operator_object_;
+    GAMEPAD_s **pad = (GAMEPAD_s **)pad_;
+    if (LEGOCONTEXT_TECHNO == -1) {
+        return 0;
+    }
+    for (i32 index = 0; index < 8; ++index) {
+        if (((GameObject_sLb1_7b5d40 **)&Player)[index] != 0 &&
+            ((GameObject_sLb1_7b5d40 **)&Player)[index]->character_context == LEGOCONTEXT_TECHNO &&
+            ((GameObject_sLb1_7b5d40 **)&Player)[index]->techno != 0) {
+            TechnoView_005a7bd0 *techno = (TechnoView_005a7bd0 *)((GameObject_sLb1_7b5d40 **)&Player)[index]->techno;
+            if ((techno->target_mode == 2 &&
+                 ((NuSpecialCompare_fn)NuSpecialCompare)((nuhspecial_sLb1_7b5d40 *)target,
+                                                         (nuhspecial_sLb1_7b5d40 *)techno->controlled_object) != 0) ||
+                ((GameObject_sLb1_7b5d40 **)&Player)[index]->techno->pb8 == target) {
+                if (pad != 0) {
+                    *pad = ((GameObject_sLb1_7b5d40 **)&Player)[index]->p112c;
+                }
+                if (operator_object != 0) {
+                    *operator_object = ((GameObject_sLb1_7b5d40 **)&Player)[index];
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// from lb1 gameapi/unk_005a63c0.cpp
+extern i32 LEGOCONTEXT_TECHNO;
+
+char *FUN_007b5df0(char *obj) {
+    if (LEGOCONTEXT_TECHNO != -1 && obj) {
+        char *o = *(char **)(obj + 0xdc);
+        if (o && *(signed char *)(o + 0x9db) == LEGOCONTEXT_TECHNO && *(char **)(o + 0x830) == obj) {
+            return o;
+        }
+    }
+    return 0;
+}
+
+// from lb1 gameapi/unk_005a63c0.cpp
+struct FRAME_PAD;
+struct TECHNOTYPE;
+struct nupad_s;
+struct nupad_s;
+
+typedef struct nuvec_sLb1_7b5ea0 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1_7b5ea0;
+
+struct GAMEPAD_s;
+
+struct GameObject_sLb1_7b5ea0 {
+    u8 pad00[0x5c];
+    nuvec_sLb1_7b5ea0 position; // 0x5c
+    u8 pad68[0x194];
+
+    union {
+        u32 flags1fc; // 0x1fc
+
+        struct {
+            u8 : 7;
+            u8 player_controlled : 1; // 0x1fc bit 7, tested as a byte
+        };
+
+        // low byte; bit 7 = active player (PlayerIdToGameObj)
+        u8 b1fc;
+
+        struct {
+            u32 b1fc_0 : 1;    // 0x1fc bit 0
+            u32 dont_push : 1; // 0x1fc bit 1
+            u32 b1fc_2 : 1;    // 0x1fc bit 2
+            u32 b1fc_3 : 1;    // 0x1fc bit 3
+            u32 b1fc_4 : 1;    // 0x1fc bit 4
+            u32 : 1;
+            u32 b1fc_6 : 1;              // 0x1fc bit 6
+            u32 player_active : 1;       // 0x1fc bit 7
+            u32 ai_override_control : 1; // 0x1fc bit 8
+            u32 b1fc_9 : 1;              // 0x1fc bit 9
+            u32 : 2;
+            u32 is_character : 1; // 0x1fc bit 12
+            u32 b1fc_13 : 1;      // 0x1fc bit 13
+            u32 jumping : 1;      // 0x1fc bit 14
+            u32 : 1;
+            u32 b1fc_16 : 1; // 0x1fc bit 16
+            u32 b1fc_17 : 1; // 0x1fc bit 17
+        };
+    };
+
+    u8 pad200[0x630];
+
+    union {
+        void *context_object;                    // 0x9bc, what the context is about
+        struct ATTRACTO_s *attracto;             // 0x9bc
+        struct GIZPANEL_s *gizpanel;             // 0x9bc
+        struct GRAPPLE_s *grapple;               // 0x9bc
+        struct LEDGE_s *ledge;                   // 0x9bc
+        struct LEVER_s *lever;                   // 0x9bc
+        struct SIGNAL_s *signal;                 // 0x9bc
+        struct TECHNO_sLb1_7b5ea0 *techno;       // 0x9bc
+        struct TIGHTROPE_s *tightrope;           // 0x9bc
+        struct TUBE_s *tube;                     // 0x9bc
+        struct ZIPUP_s *zipup;                   // 0x9bc
+        nuvec_sLb1_7b5ea0 *big_jump_destination; // 0x9bc, StartBigJump
+    };
+
+    u8 pad834[0x1b];
+    char character_context; // 0x84f
+    u8 pad850[0xee0];
+    GAMEPAD_s *p112c; // 0x1730
+    u8 pad1734[0x518];
+};
+
+struct nuvec_sLb1_7b5ea0;
+typedef struct nuvec_sLb1_7b5ea0 NUVECLb1_7b5ea0;
+
+typedef struct TECHNO_sLb1_7b5ea0 {
+    u8 pad00[0x40];
+    char name[0x10];            // 0x40
+    nuvec_sLb1_7b5ea0 position; // 0x50
+    u8 pad5c[0x10];
+    f32 f6c; // 0x6c
+    u8 pad70[0x8];
+    struct TECHNOTYPE *type; // 0x78
+    i16 s7c;                 // 0x7c
+    u8 pad7e[0x4];
+    u8 b82;  // 0x82
+    u8 b83;  // 0x83
+    i32 i84; // 0x84
+    u8 pad88[0x4];
+    char name8c[0x10]; // 0x8c
+    char name9c[0x1c]; // 0x9c
+    u8 padb8[0xa4];
+    struct GameObject_sLb1_7b5ea0 *pb8; // 0x15c
+    u8 pad160[0x8];
+    f32 fc4; // 0x168
+    u8 pad16c[0x4];
+} TECHNOLb1_7b5ea0;
+
+struct GameObject_sLb1_7b5ea0;
+void Hint_SetComplete(i32 id);
+void FUN_0078ed40(int *, int, int);
+typedef void (*FUN_0078ed40_fn)(nupad_s *pad, i32 frames, i32);
+void PlaySfxById(int, struct nuvec_s *);
+typedef void (*PlaySfxById_fn)(i32 sfx_id, nuvec_sLb1_7b5ea0 *position);
+extern i32 g_unk00ec66f4;
+
+struct ViewA_005a7d20 {
+    u8 pad00[0xe4];
+    char *p78; // 0xe4
+    u8 pade8[0xf];
+    u8 f8b; // 0xf7
+};
+
+void FUN_007b5ea0(ViewA_005a7d20 *a, GameObject_sLb1_7b5ea0 *b) {
+    a->f8b |= 0x10;
+    ((FUN_0078ed40_fn)FUN_0078ed40)(b->p112c->pad, 2, 0);
+    ((PlaySfxById_fn)PlaySfxById)(*(short *)(a->p78 + 0xa0), (nuvec_sLb1_7b5ea0 *)((char *)b + 0x1ff0));
+    if (b->flags1fc & 0x1ff0) {
+        Hint_SetComplete(g_unk00ec66f4);
+    }
+}
+
 void *FUN_007b6320(char *obj) {
     if (obj == 0) {
         return 0;
