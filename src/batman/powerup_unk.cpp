@@ -324,6 +324,51 @@ void FUN_008c0690(char *obj) {
     }
 }
 
+// from lb1 gameapi/unk_006334f0.cpp
+#include <stddef.h>
+#include <stdlib.h>
+
+extern i32 netclient;
+
+extern i32 g_unk0105f778;
+extern i32 g_unk0105d0f4;
+extern u32 g_unk01059b58;
+
+i32 FUN_008bebf0(char *worldLb1, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5, i32 *o6, i32 *o7);
+
+struct Cfg00636110 {
+    u8 pad00[0xc0];
+    u32 f7c; // 0xc0
+    u8 padc4[0x40];
+    u32 fb4; // 0x104
+};
+
+struct Obj00636110 {
+    u8 pad00[0x134];
+    Cfg00636110 *cfg; // 0x134
+};
+
+void SetBonusCoinTarget(Obj00636110 *w) {
+    u32 v;
+    if ((w->cfg != 0 && (v = w->cfg->fb4) > 0) || (v = g_unk0105f778) != 0) {
+        g_unk01059b58 = v;
+        return;
+    }
+    i32 t;
+    v = FUN_008bebf0((char *)w, &t, 0, 0, 0, 0, 0, 0);
+    g_unk01059b58 = v;
+    if (g_unk0105d0f4 != 0 && w->cfg != 0 && (w->cfg->f7c & 0x40000) != 0) {
+        v = (u32)t;
+        g_unk01059b58 = v;
+    }
+    if (v > 1000000) {
+        g_unk01059b58 = 1000000;
+    }
+    if (netclient != 0) {
+        g_unk01059b58 = 1000000;
+    }
+}
+
 void FUN_008c0ba0(unsigned char *counts, int a2, int a3, float f4, float f5, float f6) {
     for (int i = 0; i < 4; i++) {
         int idx = ((u8 **)GizmoPickupSys)[1][i];

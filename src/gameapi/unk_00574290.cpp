@@ -248,6 +248,138 @@ static __inline f32 Unk4b8940Short(f32 a, f32 b) {
     return 0.0f;
 }
 
+struct GameObject_sLb1;
+
+struct GameObject_sLb1 {
+    u8 pad00[0x1fc];
+
+    union {
+        u32 flags1fc; // 0x1fc
+
+        struct {
+            u8 : 7;
+            u8 player_controlled : 1; // 0x1fc bit 7, tested as a byte
+        };
+
+        // low byte; bit 7 = active player (PlayerIdToGameObj)
+        u8 b1fc;
+
+        struct {
+            u32 b1fc_0 : 1;    // 0x1fc bit 0
+            u32 dont_push : 1; // 0x1fc bit 1
+            u32 b1fc_2 : 1;    // 0x1fc bit 2
+            u32 b1fc_3 : 1;    // 0x1fc bit 3
+            u32 b1fc_4 : 1;    // 0x1fc bit 4
+            u32 : 1;
+            u32 b1fc_6 : 1;              // 0x1fc bit 6
+            u32 player_active : 1;       // 0x1fc bit 7
+            u32 ai_override_control : 1; // 0x1fc bit 8
+            u32 b1fc_9 : 1;              // 0x1fc bit 9
+            u32 : 2;
+            u32 is_character : 1; // 0x1fc bit 12
+            u32 b1fc_13 : 1;      // 0x1fc bit 13
+            u32 jumping : 1;      // 0x1fc bit 14
+            u32 : 1;
+            u32 b1fc_16 : 1; // 0x1fc bit 16
+            u32 b1fc_17 : 1; // 0x1fc bit 17
+        };
+    };
+
+    u8 pad200[0x1448];
+};
+
+struct nuvec_s;
+extern i16 lb1_var_009618d0;
+
+extern "C" f32 lb1_fn_NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
+
+f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
+void NuVecScale(NUVEC *out, NUVEC *v, float s);
+#define ACTION_FALL 5
+#define ACTION_FALL2 40
+#define ACTION_FALL3 75
+#define ACTION_FALL4 76
+#define ACTION_EXTRA_FALL 116
+
+i32 IsAFallAnim(i32 animation) {
+    if (animation == ACTION_FALL) {
+        return 1;
+    }
+    if (animation == ACTION_FALL2) {
+        return 1;
+    }
+    if (animation == ACTION_FALL3) {
+        return 1;
+    }
+    if (animation == ACTION_FALL4) {
+        return 1;
+    }
+    return animation == ACTION_EXTRA_FALL;
+}
+
+extern nuvec_s v000;
+extern i16 lb1_var_00961a88;
+extern i32 lb1_var_00960498;
+extern f32 g_unk01060158;
+extern f32 g_unk0105ff1c;
+extern f32 g_unk0105ff20;
+extern f32 FRAMETIME;
+void FUN_008728c0(struct GameObject_s *, struct nuvec_s *);
+typedef void (*FUN_008728c0_fn)(char *obj, f32 *out);
+
+struct Unk4b8c10Suit {
+    u8 pad00[0x18];
+    u32 flags; // 0x18
+};
+
+void FUN_005745a0(struct GameObject_s *go_, i32 reset) {
+    GameObject_sLb1 *go = (GameObject_sLb1 *)go_;
+    char *o = (char *)go;
+    nuvec_s delta;
+    f32 speed = 0.4f;
+    nuvec_s target = v000;
+    Unk4b8c10Suit *suit = *(Unk4b8c10Suit **)(o + 0x174c);
+    if (suit != NULL && *(u8 *)(o + 0x9db) != 0x4e && *(u8 *)(o + 0x9db) != 0x5b && *(u8 *)(o + 0x9db) != 0x55) {
+        if (suit->flags & 0x10) {
+            target.y = g_unk0105ff1c;
+            speed = 1.5f;
+        } else if (suit->flags & 0x40) {
+            target.y = g_unk0105ff20;
+            speed = 1.5f;
+        }
+    }
+    if (*(u8 *)(o + 0x9db) == 0x44 && (lb1_var_00961a88 == -1 || *(i16 *)(o + 0x9d0) != lb1_var_00961a88) &&
+        (lb1_var_009618d0 == -1 || *(i16 *)(o + 0x9d0) != lb1_var_009618d0)) {
+        target = *(nuvec_s *)(o + 0x7dc);
+    } else if (*(u8 *)(o + 0x9db) == 0x43 && *(u8 *)(o + 0x9dd) == 5) {
+        target = *(nuvec_s *)(o + 0x7dc);
+    } else if (*(u8 *)(o + 0x9db) == 0x30) {
+        ((FUN_008728c0_fn)FUN_008728c0)(o, &target.x);
+        reset = 1;
+    } else if (*(i8 *)(o + 0x9db) == lb1_var_00960498 && suit != NULL && (suit->flags & 0x40) && *(u8 *)(o + 0x9dd) == 5) {
+        target.y = g_unk01060158;
+        speed = 1.5f;
+    }
+#define RENDER (*(nuvec_s *)(o + 0x1c84))
+    if (reset != 0) {
+        RENDER = target;
+        return;
+    }
+    if (RENDER.x == target.x && RENDER.y == target.y && RENDER.z == target.z) {
+        return;
+    }
+    f32 distance = NuVecDist(&target, &RENDER, &delta);
+    f32 step = FRAMETIME * speed;
+    if (step >= distance) {
+        RENDER = target;
+        return;
+    }
+    lb1_fn_NuVecNorm(&delta, &delta);
+    NuVecScale(&delta, &delta, step);
+    NuVecAdd(&RENDER, &RENDER, &delta);
+}
+
 f32 FUN_00574310(GameObject_s *obj, f32 *out) {
     JObj *o = (JObj *)obj;
     f32 v;

@@ -365,6 +365,78 @@ struct SMObj0062ef90 {
     char packet[0x9a8 - 8]; // 0x1fa8
 };
 
+struct nuvec_s;
+
+struct SPECIALMOVE_sLb1 {
+    u8 pad00[0x60];
+    f32 attacker_speed_x; // 0x60
+    u8 pad64[0x4];
+    f32 victim_speed_x; // 0x68
+    u8 pad6c[0x38];
+    f32 victim_speed_z; // 0xa4
+    u8 pada8[0x4];
+    f32 attacker_speed_z; // 0xac
+    u8 padb0[0x48];
+};
+
+extern struct SpecialMoveIndy g_unk0105d2d4[];
+extern i32 SpecialMoveCount;
+extern i32 g_unk00ec6ec0;
+
+struct SMAnimView_s {
+    u8 pad00[0x4];
+    u32 flags4; // 0x4
+};
+
+struct SMAnimList_s {
+    u8 pad00[0x8];
+    SMAnimView_s **anims; // 0x8
+};
+
+struct SMObjView_s {
+    u8 pad00[0x852];
+    i8 b9db; // 0x852
+    u8 pad853[0x4];
+    i8 move9de; // 0x857
+    u8 pad858[0x1774];
+    SMAnimList_s *list50; // 0x1fcc
+};
+
+struct SMMoveView_s {
+    i16 anim; // 0x0
+    u8 pad02[0xf6];
+};
+
+i32 SpecialMove_AnimFlag2(SMObjView_s *obj) {
+    if (g_unk00ec6ec0 != -1 && obj != 0 && obj->b9db == g_unk00ec6ec0) {
+        i32 a = ((SMMoveView_s *)(*(SPECIALMOVE_sLb1 **)&g_unk0105d2d4))[obj->move9de].anim;
+        return obj->list50->anims[a]->flags4 & 2;
+    }
+    return 0;
+}
+
+void FUN_00871d40(i32 idx, f32 *x, f32 *z) {
+    if (idx >= 0 && idx < SpecialMoveCount) {
+        if (x != 0) {
+            *x = (*(SPECIALMOVE_sLb1 **)&g_unk0105d2d4)[idx].attacker_speed_x;
+        }
+        if (z != 0) {
+            *z = (*(SPECIALMOVE_sLb1 **)&g_unk0105d2d4)[idx].attacker_speed_z;
+        }
+    }
+}
+
+void FUN_00871cf0(i32 idx, f32 *x, f32 *z) {
+    if (idx >= 0 && idx < SpecialMoveCount) {
+        if (x != 0) {
+            *x = (*(SPECIALMOVE_sLb1 **)&g_unk0105d2d4)[idx].victim_speed_x;
+        }
+        if (z != 0) {
+            *z = (*(SPECIALMOVE_sLb1 **)&g_unk0105d2d4)[idx].victim_speed_z;
+        }
+    }
+}
+
 f32 *__fastcall FUN_00871ab0(SMObj0062ef90 *obj) {
     if (obj != 0 && g_unk00ec6ec0 != -1) {
         if (g_unk00ec6ec4 != -1) {

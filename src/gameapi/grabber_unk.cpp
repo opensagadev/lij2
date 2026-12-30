@@ -648,6 +648,43 @@ i32 Grabber_Terrain(GrabberTerrainViewLb1_877dc0 *g, nuvec_sLb1_877dc0 *pos, i32
     return 0;
 }
 
+extern NUMTX numtx_identity;
+struct numtx_s;
+
+struct Unk00601460Mtx {
+    u32 m[16];
+};
+
+struct Unk00601460Sub {
+    u8 pad00[0x14];
+    i32 f14; // 0x14
+};
+
+struct Unk00601460 {
+    u8 pad00[0x40];
+    Unk00601460Mtx mtx; // 0x40
+    u8 pad80[0x530];
+    Unk00601460Sub *sub5b0; // 0x5b0
+    u8 pad5b4[0xe0];
+    u8 flags694; // 0x694
+    u8 pad695[0x3];
+};
+
+static void NuVec4Copy(f32 *dst, f32 *src);
+
+void *FUN_00877fe0(Unk00601460 *p, Unk00601460Mtx *out) {
+    if (p->sub5b0 != 0 && (p->flags694 & 1) && p->sub5b0->f14 != 0) {
+        if (out != 0) {
+            *out = p->mtx;
+        }
+        return (char *)p + 0x70;
+    }
+    if (out != 0) {
+        *out = *(Unk00601460Mtx *)&numtx_identity;
+    }
+    return (char *)p + 0x58c;
+}
+
 Unk601a40Obj *Grabber_FindControllerObj(void) {
     Unk601a40Obj *o;
     i32 i;
