@@ -122,7 +122,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat) {
                 return 1;
             }
             if (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f) {
-                if (VehicleArea != 0 ? (cheat->flags & 0x20000) != 0 : (cheat->flags & 0x10000) != 0) {
+                if (VehicleArea != 0 ? (cheat->flags & 0x40000) != 0 : (cheat->flags & 0x20000) != 0) {
                     return 1;
                 }
             }
@@ -133,7 +133,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat) {
 
 void Cheats_TurnOff(i32 cheat) {
     for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
-        if (cheat == 0 || (CheatSystem->cheats[i].cheat->flags & 0x2200000) != 0) {
+        if (cheat == 0 || (CheatSystem->cheats[i].cheat->flags & 0x4400000) != 0) {
             CheatSystem->cheats[i].enabled = 0;
         }
     }

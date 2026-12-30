@@ -635,6 +635,29 @@ extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
 
 static i32 MenuFormattingResultShown = 0;
 
+// from lb1 gameapi/saveload_unk.cpp
+#include <xmmintrin.h>
+extern i32 g_unk0109b350;
+extern i32 MenuA;
+extern f32 MenuTextScale;
+extern u8 MENUNORMALB;
+extern u8 MENUNORMALR;
+extern u8 MENUNORMALG;
+
+void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
+
+void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
+                     i32 max_lines, void *box, i32 suppress, i32 alpha);
+
+extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
+
+void Unk_006c7300(void) {
+    char message[1024];
+    f32 scale = MenuTextScale;
+    sprintf(message, (char *)g_txt_PC_AUTOSAVE_ENABLED, g_unk0109b350 + 1);
+    MenuSmartTextEx(message, 0.0f, 0.45f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0, MenuA);
+}
+
 // from saga-pc gameapi/gamemenuall.cpp
 extern "C" void MenuDrawFormatting(MENU *menu) {
     if (memcard_formatting != 0 || memcard_formatme != 0 || memcard_formatmessage_delay > 0.0f) {

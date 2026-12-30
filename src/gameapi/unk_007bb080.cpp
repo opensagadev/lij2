@@ -90,7 +90,7 @@ extern "C" i32 Grapple_LookAtPos(GAMEOBJECT *object, NUVEC *position);
 
 extern "C" i32 Grapple_LookAtPos(GAMEOBJECT *object, NUVEC *position) {
     position->x = object->player.grapple_motion->hook_position.x;
-    position->y = object->player.grapple_motion->hook_position.y - object->player.context_hover_target_y;
+    position->y = object->player.grapple_motion->hook_position.y - *(f32 *)((u8 *)object + 0x800);
     position->z = object->player.grapple_motion->hook_position.z;
     return 1;
 }

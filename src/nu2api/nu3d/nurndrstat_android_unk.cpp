@@ -1158,11 +1158,11 @@ extern i32 NuDebrisVertexBufferSize;
 
 f32 g_unk009a195c = -1.0f;
 i32 g_unk009a1960 = 1;
-i32 DwaWeightCapacity = 16384;
-i32 DwaPointerCapacity = 16384;
-i32 DwaBlockCapacity = 8192;
-i32 g_dwa_limit = 61184;
-i32 g_dwa_count = 2048;
+i32 DwaWeightCapacity = 0;
+i32 DwaPointerCapacity = 0;
+i32 DwaBlockCapacity = 0;
+i32 g_dwa_limit = 0;
+i32 g_dwa_count = 0;
 i32 DwaEnabled = 1;
 i32 DwaStreamCapacity = 8192;
 f32 NuRndrFxHeight = -10000.0f;

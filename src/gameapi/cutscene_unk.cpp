@@ -1802,6 +1802,29 @@ void CS_go_through_door(NUFPAR *parser) {
     }
 }
 
+// from lb1 gameapi/characters_unk.cpp
+#include <xmmintrin.h>
+#include <string.h>
+i32 NuStrICmp(const char *a, const char *b);
+
+struct CHARACTERDATA {
+    u8 pad00[0xc];
+    char *file; // 0xc
+    u8 pad10[0x28];
+};
+
+extern i32 g_unk0105c3fc;
+extern CHARACTERDATA *g_unk0105c3f8;
+
+CHARACTERDATA *FUN_00847f10(char *name) {
+    for (i32 i = 0; i < g_unk0105c3fc; i++) {
+        if (NuStrICmp(g_unk0105c3f8[i].file, name) == 0) {
+            return &g_unk0105c3f8[i];
+        }
+    }
+    return NULL;
+}
+
 void CS_sfx(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         CS_CutInfo->music_handle = music_man.GetTrackHandle(0x10, parser->word_buf);

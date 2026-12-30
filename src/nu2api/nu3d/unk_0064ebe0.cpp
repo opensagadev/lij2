@@ -16,6 +16,42 @@ extern void *g_unk0103eb94;
 // IDirect3DDevice9::SetGammaRamp, slot 21 of its table
 typedef void(__stdcall *GammaRampFn)(void *device, u32 chain, u32 flags, const void *ramp);
 
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+#include <d3d9.h>
+#include <vector>
+#include <stdlib.h>
+#include <windows.h>
+#include <float.h>
+#include <stdarg.h>
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+struct MtlShaderDescBlob {
+    u8 pad00[0x1f98];
+    u32 diffuse_colours[4]; // 0x1f98
+};
+
+struct MtlColourView {
+    u8 pad00[0x4a8];
+    f32 r, g, b; // 0x4a8
+    u8 pad4b4[0x21c];
+    MtlShaderDescBlob desc; // 0x6d0
+};
+
+void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
+
+void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src) {
+    mtl->desc = *src;
+    f64 k = 255.0;
+    f64 r = mtl->desc.diffuse_colours[0] & 0xff;
+    f64 g = (mtl->desc.diffuse_colours[0] >> 8) & 0xff;
+    f64 b = (mtl->desc.diffuse_colours[0] >> 16) & 0xff;
+    mtl->r = (f32)(r / k);
+    mtl->g = (f32)(g / k);
+    mtl->b = (f32)(b / k);
+}
+
 void PCSetGammaRamp(f32 gamma) {
     u16 ramp[3][256];
     for (i32 i = 0; i < 256; ++i) {
