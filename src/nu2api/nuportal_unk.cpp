@@ -222,6 +222,33 @@ void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {
     }
 }
 
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+#include <math.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include <float.h>
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct NUTIMEBARLb1 {
+    u8 pad00[0xc];
+    // partial layout
+    i32 *buffers[4];
+    u8 pad1c[0x20];
+    i32 *current; // 0x3c
+    i32 *values;  // 0x40
+} NUTIMEBARLb1;
+
+i32 FUN_005e35d0(i32 bar, i32 slot) {
+    NUTIMEBARLb1 *b;
+    if (g_nuTimeBarEnabled == 0) {
+        return 0;
+    }
+    b = (NUTIMEBARLb1 *)g_timeBarTable[bar + 1];
+    return b->buffers[b->current[slot] + 2][slot];
+}
+
 void Unk_005e3610(i32 value) {
     g_unk029f3fd4 = value;
 }

@@ -55,6 +55,67 @@ struct numemfile_s {
 extern numemfile_s memfiles[20];
 extern NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20];
 
+// from lb1 nu2api/nucore/nucore_includes.cpp
+#include <xmmintrin.h>
+#include <stddef.h>
+#include <stdlib.h>
+
+typedef struct fileinfo_s {
+    __int64 file_len; // 0x0
+    __int64 pos;      // 0x8
+    u8 pad10[0x18];
+} FILEINFO;
+
+struct NuFileUnk0afa0a8Lb1 {
+    int start; // 0x0
+    int end;   // 0x4
+    u8 pad08[0xc];
+};
+
+struct NuFileUnk0ae3f80Lb1 {
+    u8 pad00[0x18];
+    int i18; // 0x18
+    int i1c; // 0x1c
+    u8 pad20[0x8];
+    int i28; // 0x28
+    u8 pad2c[0x4];
+};
+
+extern FILEINFO file_info[0x21];
+
+struct numemfile_sLb1 {
+    u8 pad00[0x4];
+    char *end; // 0x4
+    u8 pad08[0xc];
+};
+
+extern struct numemfile_s memfiles[];
+extern struct NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[];
+int lb1_fn_006d3060(int file);
+
+__int64 NuFileOpenSize(int id) {
+    if (id >= 0x2000) {
+        return lb1_fn_006d3060(id);
+    }
+    if (id >= 0x1000) {
+        return 0;
+    }
+    if (id >= 0x800) {
+        NuFileUnk0ae3f80Lb1 *e = &((NuFileUnk0ae3f80Lb1 *)&g_nuFileUnk0ae3f80)[id - 0x800];
+        if (e->i28) {
+            return e->i1c;
+        }
+        return e->i18;
+    }
+    if (id >= 0x400) {
+        return ((NuFileUnk0afa0a8Lb1 *)((numemfile_sLb1 *)&memfiles))[id - 0x400].end -
+               ((NuFileUnk0afa0a8Lb1 *)((numemfile_sLb1 *)&memfiles))[id - 0x400].start;
+    }
+    return file_info[id - 1].file_len;
+}
+
+__int64 NuFileOpenSize(int id);
+
 __int64 NuMemFilePos(int id) {
     if (id >= 0x800) {
         NuFileUnk0ae3f80 *e = &g_nuFileUnk0ae3f80[id - 0x800];

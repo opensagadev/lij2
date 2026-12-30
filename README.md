@@ -1,14 +1,14 @@
 # LEGO Indiana Jones 2: The Adventure Continues
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 16.563%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 13.321%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 5,793 / 39,513" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 18.113%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 13.415%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 5,894 / 39,513" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 1,255,404 of 9,424,589 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 10.61%, data alone: 20.13%.
-- **Functions**: 5,793 of 39,513 are exact, 936 are written but not exact, 32,784 are not written. 1,354 of them are from the libraries that the original is linked with, such as the C runtime; 1,331 of those are exact.
+- **Exact match**: 1,264,407 of 9,425,088 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 10.74%, data alone: 20.14%.
+- **Functions**: 5,894 of 39,513 are exact, 1,307 are written but not exact, 32,312 are not written. 1,354 of them are from the libraries that the original is linked with, such as the C runtime; 1,331 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>

@@ -178,6 +178,95 @@ int NuSpecialExistsFn(nuhspecial_s_5a2ee0 *sp);
 
 extern "C" u8 global_camera[];
 
+// from lb1 gameapi/utilities_unk.cpp
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+typedef struct numtx_sLb1 {
+    f32 m00;
+    f32 m01;
+    f32 m02;
+    f32 m03;
+    f32 m10;
+    f32 m11;
+    f32 m12;
+    f32 m13;
+    f32 m20;
+    f32 m21;
+    f32 m22;
+    f32 m23;
+    f32 m30;
+    f32 m31;
+    f32 m32;
+    f32 m33;
+} NUMTXLb1;
+
+struct numtx_sLb1;
+struct nuvec_sLb1;
+typedef struct numtx_sLb1 NUMTXLb1;
+typedef struct nuvec_sLb1 NUVECLb1;
+struct nuspecial_s;
+
+struct nuhspecial_sLb1 {
+    u8 pad00[0x1f88];
+    struct nuspecial_s *special; // 0x1f88
+};
+
+struct LEVEL_OBJECT_RUNTIME_s {
+    nuhspecial_sLb1 special; // 0x0
+    u8 pad0c[0x2];
+    u8 active; // 0xe
+    u8 pad0f;
+};
+
+struct WORLDINFO_s {
+    u8 pad00[0x34c];
+    LEVEL_OBJECT_RUNTIME_s *lev_objs; // 0x34c
+    u8 pad350[0x5078];
+};
+
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+struct nuspecial_s {
+    u8 pad00[0x50];
+};
+
+typedef struct numtx_sLb1 NUMTXLb1;
+
+void NuMtxSetScale(struct numtx_s *, struct nuvec_s *);
+typedef void (*NuMtxSetScale_fn)(NUMTXLb1 *m, NUVECLb1 *s);
+void NuMtxTranslate(struct numtx_s *, struct nuvec_s *);
+typedef void (*NuMtxTranslate_fn)(NUMTXLb1 *m, NUVECLb1 *v);
+void RotateGameMatrix(struct numtx_s *, int, unsigned short, unsigned short, unsigned short);
+typedef void (*RotateGameMatrix_fn)(numtx_sLb1 *matrix, i32 order, u16 x, u16 y, u16 z);
+int NuSpecialDrawAt(struct nuhspecial_s *, struct numtx_s *, int);
+typedef int (*NuSpecialDrawAt_fn_7c6970)(nuhspecial_sLb1 *sp, numtx_sLb1 *mtx);
+
+i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_sLb1 *position, u16 x_rotation, u16 y_rotation, u16 z_rotation, f32 scale_x,
+                 f32 scale_y, f32 scale_z, i32 rotate_order) {
+    if (object_index == -1) {
+        return 1;
+    }
+    if (world == NULL) {
+        world = WorldInfo_CurrentlyActive();
+        if (world == NULL) {
+            return 1;
+        }
+    }
+    if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
+        nuvec_sLb1 scale = {scale_x, scale_y, scale_z};
+        numtx_sLb1 matrix;
+        ((NuMtxSetScale_fn)NuMtxSetScale)(&matrix, &scale);
+        ((RotateGameMatrix_fn)RotateGameMatrix)(&matrix, rotate_order, x_rotation, y_rotation, z_rotation);
+        ((NuMtxTranslate_fn)NuMtxTranslate)(&matrix, position);
+        return ((NuSpecialDrawAt_fn_7c6970)NuSpecialDrawAt)(&world->lev_objs[object_index].special, &matrix);
+    }
+    return 0;
+}
+
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
     if (alpha <= 0.0f) {
         return 0;

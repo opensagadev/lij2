@@ -107,6 +107,94 @@ struct Unk006c9110CutScene {
     Unk006c9110Target *target;
 };
 
+// from lb1 gameapi/cutscene/gcutscn.cpp
+#include <xmmintrin.h>
+#include <stddef.h>
+
+typedef struct nugscn_s {
+    u8 pad00[0x20c];
+} NUGSCN;
+
+struct nugscn_s;
+
+typedef struct cut_load_locator_s {
+    u8 pad00[0x58];
+    u8 flags;      // 0x58
+    u8 type_index; // 0x59
+    u8 pad5a[0xa];
+} CUT_LOAD_LOCATORLb1;
+
+typedef struct nugscn_s NUGSCN;
+
+typedef struct state_anim_s {
+    // size 0xc
+    u16 count;
+    u8 pad02[0xa];
+} STATE_ANIM;
+
+typedef struct cut_load_locator_type_s {
+    u8 pad00[0x4];
+    u8 flags; // 0x4
+    u8 pad05[0x7];
+} CUT_LOAD_LOCATOR_TYPE;
+
+typedef struct cut_load_locator_system_s {
+    // size 0xc
+    CUT_LOAD_LOCATORLb1 *locators;
+    CUT_LOAD_LOCATOR_TYPE *types; // 0x4
+    u8 count;                     // 0x8
+    u8 pad09[0x3];
+} CUT_LOAD_LOCATOR_SYSTEMLb1;
+
+typedef struct cut_scene_load_sLb1 CUT_SCENE_LOADLb1;
+
+typedef struct cut_load_camera_system_s {
+    // size 0x24
+    i32 count;
+    u8 pad04[0x1c];
+    STATE_ANIM *focus_state_animation; // 0x20
+} CUT_LOAD_CAMERA_SYSTEMLb1;
+
+struct cut_scene_load_sLb1 {
+    // size 0x5c
+    i32 version;
+    u8 pad04[0xc];
+    CUT_LOAD_CAMERA_SYSTEMLb1 *camera_system; // 0x10
+    u8 pad14[0x8];
+    CUT_LOAD_LOCATOR_SYSTEMLb1 *locator_system; // 0x1c
+    u8 pad20[0xc];
+    char *filename;        // 0x2c
+    void *stream_buffer_0; // 0x30
+    void *stream_buffer_1; // 0x34
+    u32 flags;             // 0x38
+    u8 pad3c[0x8];
+    struct nugscn_s *scene; // 0x44
+    u8 pad48[0xc];
+    u16 *focus_indices; // 0x54
+    u8 pad58[0x4];
+};
+
+void CutSceneRemapFocus(struct cut_scene_load_s *scene_, union variptr_u *buffer_) {
+    CUT_SCENE_LOADLb1 *scene = (CUT_SCENE_LOADLb1 *)scene_;
+    VARIPTR *buffer = (VARIPTR *)buffer_;
+    CUT_LOAD_LOCATORLb1 *locator;
+    i32 i;
+    if ((scene->version & 0xff) < 5 || scene->camera_system == NULL || scene->camera_system->focus_state_animation == NULL ||
+        scene->locator_system == NULL) {
+        return;
+    }
+    locator = scene->locator_system->locators;
+    buffer->addr = (buffer->addr + 1) & ~1;
+    scene->focus_indices = (u16 *)buffer->addr;
+    for (i = 0; i < scene->locator_system->count; ++i, ++locator) {
+        if ((scene->locator_system->types[locator->type_index].flags & 8) != 0) {
+            u16 *index = (u16 *)buffer->addr;
+            buffer->addr += 2;
+            *index = (u16)i;
+        }
+    }
+}
+
 void ListMoveAllToFront(void) {
     while (g_listA_ad74d0 != NULL) {
         ListNodeView *set = g_listA_ad74d0;

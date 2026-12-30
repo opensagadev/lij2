@@ -1702,29 +1702,6 @@ struct List0093cb30 {
     u16 b_count;
 };
 
-struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
-    WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
-    List0093cb30 *l;
-    i32 i;
-    if (wi != 0) {
-        l = *(List0093cb30 **)((char *)wi + 0x4818);
-        if (l != 0) {
-            for (i = 0; i < l->a_count; i++) {
-                if (NuStrCmp(l->a[i].name, name) == 0) {
-                    return (struct sGizFlockAntinode *)&l->a[i];
-                }
-            }
-            for (i = 0; i < l->b_count; i++) {
-                if (NuStrCmp(l->b[i].name, name) == 0) {
-                    return (struct sGizFlockAntinode *)&l->b[i];
-                }
-            }
-            return 0;
-        }
-    }
-    return 0;
-}
-
 i32 GizFlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     if (gizmo != NULL && gizmo->object != NULL) {
         GIZFLOCK *flock = (GIZFLOCK *)gizmo->object;

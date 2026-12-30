@@ -425,14 +425,14 @@ void FUN_008ca350(char *obj) {
     if (g_unk00ace090 != NULL) {
         if (g_unk00ace090(obj) == 2) {
             *(f32 *)(obj + 0x18c4) = 0.0f;
-            *(u8 *)(obj + 0x9db) = 0xff;
+            *(i16 *)(obj + 0x854) = 0xff;
         } else if (g_unk00960480 != -1 && NewBlockAction((Unk63a200Obj *)obj) != 0) {
             u8 c = (u8)g_unk00960480;
             *(f32 *)(obj + 0x804) = 0.3f;
-            *(u8 *)(obj + 0x9db) = c;
+            *(i16 *)(obj + 0x854) = c;
             FUN_005a0300(0, obj, NULL, 1);
         } else {
-            *(u8 *)(obj + 0x9db) = 0xff;
+            *(i16 *)(obj + 0x854) = 0xff;
         }
     }
 }

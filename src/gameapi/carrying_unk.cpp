@@ -200,6 +200,53 @@ void CharacterMiniKits_Dump(Unk647660Obj *o) {
     }
 }
 
+// from lb1 gameapi/carrying_unk.cpp
+#include <xmmintrin.h>
+
+struct numtx_s;
+
+typedef struct AREASAVE_sLb1_8ea610 {
+    u8 pad00[0x6];
+    u8 minikit_complete; // 0x6
+    u8 pad07[0xd];
+    u8 pad_0x4[0x2]; // 0x14
+    u8 pad16[0x6];
+} AREASAVE_sLb1_8ea610;
+
+struct AreaData006477f0 {
+    u8 pad00[0xc0];
+    u32 flags; // 0xc0
+    u8 padc4[0x764];
+};
+
+struct AREADATA_s;
+extern AREADATA_s *ADataList;
+extern int AREACOUNT;
+void lb1_fn_005fcbd0(i32 v);
+
+void CollectAllMiniKits(AREASAVE_sLb1_8ea610 *save, u8 *count) {
+    if (save != NULL) {
+        if (count != NULL) {
+            *count = 0;
+        }
+        for (i32 i = 0; i < AREACOUNT; i++) {
+            if (((AreaData006477f0 *)ADataList)[i].flags & 0x10) {
+                save[i].minikit_complete = 1;
+                save[i].pad_0x4[1] = 10;
+                if (count != NULL) {
+                    save[i].pad_0x4[0] = *count;
+                    *count += 1;
+                } else {
+                    save[i].pad_0x4[0] = 0;
+                }
+            }
+        }
+        if (count != NULL) {
+            lb1_fn_005fcbd0(*count);
+        }
+    }
+}
+
 int AllMiniKitsDone(char *p, u32 mask) {
     if (!p) {
         return 1;
@@ -245,6 +292,62 @@ struct Unk00648040Obj {
     Unk00648040Ent ents[2];
     u8 pad208[0x29c4 - 0x208];
 };
+
+// from lb1 gameapi/carrying_unk.cpp
+#include <xmmintrin.h>
+i32 NuStrCpy(char *dst, const char *src);
+
+typedef struct AREASAVE_sLb1 {
+    u8 pad00[0x6];
+    u8 minikit_complete; // 0x6
+    u8 pad07[0xd];
+    u8 pad_0x4[0x2]; // 0x14
+    u8 pad16[0x6];
+} AREASAVE_sLb1;
+
+extern i32 g_unk00aca428;
+
+struct Unk00647f80Save {
+    u8 pad00[0x1f89];
+    u8 count5; // 0x1f89
+    u8 pad1f8a[0x2];
+};
+
+struct Unk00647f80Rec {
+    char name[8]; // 0x0
+    u8 pad08[0x18];
+    i16 idx; // 0x20
+    u8 pad22[0x2];
+};
+
+struct Unk00647f80Entry {
+    char names[0x50]; // 0x0
+    u8 pad50[0xf0];
+    u8 n; // 0x140
+    u8 pad141[0xb];
+};
+
+extern struct AREASAVE_s *Game_AreaSave;
+struct SC_LEVELSAVE;
+extern SC_LEVELSAVE *g_unk00aca8fc;
+struct SC_MINI;
+extern SC_MINI g_unk00ad10e0[];
+
+void FUN_008ea860(i32 idx) {
+    if (idx != -1 && ((Unk00647f80Save *)(*(AREASAVE_sLb1 **)&Game_AreaSave)) != 0 && (Unk00647f80Entry *)g_unk00aca8fc != 0) {
+        for (i32 i = 0; i < g_unk00aca428; i++) {
+            if (((Unk00647f80Save *)(*(AREASAVE_sLb1 **)&Game_AreaSave))[idx].count5 < 10) {
+                ((Unk00647f80Save *)(*(AREASAVE_sLb1 **)&Game_AreaSave))[idx].count5++;
+            }
+            i32 k = ((Unk00647f80Rec *)g_unk00ad10e0)[i].idx;
+            if (((Unk00647f80Entry *)g_unk00aca8fc)[k].n < 10) {
+                NuStrCpy(((Unk00647f80Entry *)g_unk00aca8fc)[k].names + ((Unk00647f80Entry *)g_unk00aca8fc)[k].n * 8,
+                         ((Unk00647f80Rec *)g_unk00ad10e0)[i].name);
+                ((Unk00647f80Entry *)g_unk00aca8fc)[k].n++;
+            }
+        }
+    }
+}
 
 void FUN_008ea930(Unk00648040Obj *o) {
     for (i32 i = 0; i < 2; i++) {
