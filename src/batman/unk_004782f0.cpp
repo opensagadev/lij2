@@ -314,6 +314,29 @@ void FUN_00478f30(i32 unused, StatusPacket64 *packet);
 
 #define KIND(r) ((*(Unk478f40Type **)((r) + 0x138))->type)
 
+// from lb1 batman/unk_004782f0.cpp
+#include <xmmintrin.h>
+
+extern i32 g_unk00ecdaf8[];
+extern i32 g_unk00ecdafc;
+extern f32 g_unk009c61ec;
+extern f32 g_unk009c61f0;
+extern f32 g_unk00f09884;
+extern f32 g_unk0093d774;
+extern f32 g_unk0093d778;
+
+extern const f32 g_unk00c85c98;
+
+i32 FUN_004787b0(void) {
+    g_unk009c61ec = -g_unk0093d774;
+    g_unk00ecdaf8[0] = g_unk00ecdafc = 0xb9;
+    g_unk009c61f0 = -g_unk0093d778;
+    g_unk00f09884 = g_unk00c85c98;
+    return 0;
+}
+
+i32 FUN_004787b0(void);
+
 void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     u8 *raw = (u8 *)pkt;
     f32 now;
@@ -1137,6 +1160,121 @@ static inline f32 StatusFinishedAlpha(STATUSPACKET_s *packet) {
         return 0.0f;
     }
     return 1.0f;
+}
+
+// from lb1 batman/unk_004782f0.cpp
+#include <stdio.h>
+#include <stdlib.h>
+struct GAMEMESSAGE_s;
+struct nuvec_sLb1_4edc20;
+typedef struct nuvec_sLb1_4edc20 NUVECLb1_4edc20;
+
+typedef struct nuvec_sLb1_4edc20 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1_4edc20;
+
+extern f32 g_unk00c85c38;
+
+typedef struct ADDGAMEMSG_sLb1_4edc20 {
+    char *text;                         // 0x0
+    nuvec_sLb1_4edc20 *position;        // 0x4
+    nuvec_sLb1_4edc20 *target_position; // 0x8
+    f32 scale;                          // 0xc
+    f32 target_scale;                   // 0x10
+    u8 pad14[0x4];
+    u32 flags;    // 0x18
+    f32 duration; // 0x1c
+    u8 pad20[0x2f];
+    u8 b4f; // 0x4f
+} ADDGAMEMSGLb1_4edc20;
+
+void PlaySfx(char *, struct nuvec_s *);
+typedef void (*PlaySfx_fn)(char *name, nuvec_sLb1_4edc20 *pos);
+float NuFmod(float a, float b);
+
+struct StatusPacket64Lb1_4edc20;
+struct STATUS_STAGE_sLb1_4edc20;
+struct STATUSPACKET_sLb1_4edc20;
+
+void BonusWin_Update(STATUS_STAGE_sLb1_4edc20 *stage, STATUSPACKET_sLb1_4edc20 *packet, f32 elapsed);
+
+struct StatusPacket64Lb1_4edc20 {
+    u8 pad00[0xbc];
+    u32 flags; // 0xbc
+    u8 padc0[0x7c];
+};
+
+void NextStatusStage(struct StatusPacket64 *);
+typedef void (*NextStatusStage_fn)(StatusPacket64Lb1_4edc20 *packet);
+void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
+
+struct STATUS_STAGE_sLb1_4edc20 {
+    u8 pad00[0xc];
+    i32 type; // 0xc
+    u8 pad10[0x10];
+    i32 state;    // 0x20
+    f32 timer;    // 0x24
+    f32 duration; // 0x28
+};
+
+struct STATUSPACKET_sLb1_4edc20 {
+    u8 pad00[0xe8];
+    u32 fbc; // 0xe8
+    u8 padec[0x78];
+    STATUS_STAGE_sLb1_4edc20 *stage; // 0x164
+};
+
+struct AimMessageLiveIndy *FUN_008dd1d0(struct AimMessageIndy *);
+typedef struct GAMEMESSAGE_s *(*FUN_008dd1d0_fn)(ADDGAMEMSGLb1_4edc20 *message);
+extern struct AimMessageIndy g_unk00ecf930;
+extern i32 g_unk01059b78[];
+
+void BonusWin_Update(STATUS_STAGE_sLb1_4edc20 *stage, STATUSPACKET_sLb1_4edc20 *packet, f32 elapsed) {
+    switch (stage->state) {
+        case 0:
+            stage->state = 1;
+            stage->timer = 0.0f;
+            stage->duration = 4.0f;
+            break;
+        case 1: {
+            f32 previous = stage->timer;
+            f32 accumulated = stage->timer + elapsed;
+            stage->timer = accumulated;
+            if (stage->duration <= accumulated) {
+                ((NextStatusStage_fn)NextStatusStage)((StatusPacket64Lb1_4edc20 *)((i32)packet));
+            } else if (previous < 2.0f && accumulated >= 2.0f) {
+                ADDGAMEMSGLb1_4edc20 message = (*(ADDGAMEMSGLb1_4edc20 *)&g_unk00ecf930);
+                char text[256];
+                nuvec_sLb1_4edc20 position;
+                ((PlaySfx_fn)PlaySfx)("TrueJedi_100pc", 0);
+                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                g_unk01059b78[(packet->fbc >> 5) & 1]++;
+                sprintf(text, "%i", g_unk01059b78[(packet->fbc >> 5) & 1]);
+                if ((packet->fbc & 0x20) == 0) {
+                    position.x = -0.015f;
+                    message.b4f = 8;
+                } else {
+                    position.x = 0.015f;
+                    message.b4f = 2;
+                }
+                position.y = g_unk00c85c38;
+                position.z = 1.0f;
+                message.text = text;
+                message.position = &position;
+                message.target_position = &position;
+                message.scale = 0.7f;
+                message.target_scale = 2.1f;
+                message.flags = 0x4028;
+                message.duration = 1.0f;
+                ((FUN_008dd1d0_fn)FUN_008dd1d0)(&message);
+            } else if (accumulated < 2.0f && (f64)NuFmod(previous, 0.2f) < (f64)0.1f && (f64)NuFmod(stage->timer, 0.2f) >= (f64)0.1f) {
+                ((PlaySfx_fn)PlaySfx)("PickupHeart", 0);
+            }
+            break;
+        }
+    }
 }
 
 void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {

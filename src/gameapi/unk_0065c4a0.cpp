@@ -333,6 +333,79 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 angle, i32 a, i32 b, CONTE
 #define O65_DEBRIS(type)                                                                                                                   \
     AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138), type, *(f32 *)(o + 0x80), *(f32 *)(o + 0x220), *(f32 *)(o + 0x88))
 
+// from lb1 gameapi/unk_0065c4a0.cpp
+#include <xmmintrin.h>
+extern "C" f32 NuFsqrtLb1(f32 f);
+
+static f32 FUN_00921250(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+static f32 NuCosApproxLb1(i32 angle) {
+    return FUN_00921250(angle + 0x4000);
+}
+struct nuvec_s;
+
+i32 FUN_00921110(f32 dx, f32 dy);
+
+struct TERRSURFACE_sLb1 {
+    u8 pad00[0x14];
+    u32 flags; // 0x14
+    u8 pad18[0x4];
+};
+
+extern i32 (*g_unk00ed1628)(char *obj, nuvec_s *v);
+
+static f32 FUN_00921250(i32 angle);
+static f32 NuCosApproxLb1(i32 angle);
+extern i32 g_unk00960574;
+struct TERRSURFACE_sLb1;
+extern struct TERRSURFACE_s LayerTypes[];
+extern nuvec_s v000;
+
+i32 FUN_009213a0(struct JObj *object) {
+    char *obj = (char *)object;
+    nuvec_s v;
+    if ((*(u8 *)(obj + 0x1fc) & 0x80) != 0 && g_unk00960574 != -1 && *(signed char *)(obj + 0x9db) == g_unk00960574) {
+        if (*(signed char *)(obj + 0x2185) >= 0) {
+            if (*(signed char *)(obj + 0x2185) < 0x11 &&
+                (((TERRSURFACE_sLb1 *)&LayerTypes)[*(signed char *)(obj + 0x2185)].flags & 8) != 0) {
+                v = v000;
+                if (g_unk00ed1628 != 0 && g_unk00ed1628(obj, &v) != 0) {
+                    u16 a = (u16)FUN_00921110(v.x, v.z);
+                    f32 d = NuFsqrtLb1(v.x * v.x + v.z * v.z);
+                    *(f32 *)(obj + 0x1d44) += FUN_00921250(a) * d * *(f32 *)(*(char **)(*(char **)(obj + 0x1fd0) + 0x2c) + 0x16c);
+                    *(f32 *)(obj + 0x1d4c) += NuCosApproxLb1(a) * d * *(f32 *)(*(char **)(*(char **)(obj + 0x1fd0) + 0x2c) + 0x16c);
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 // Per w climb/ledge-grab update for a character (the ledge-hang state is
 // context g_unk00960574).
 void FUN_00921520(char *o) {

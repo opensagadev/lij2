@@ -602,6 +602,117 @@ extern "C" void BoltTypeStoreConfigPrivate(BOLTTYPE *type, WORLDINFO *world) {
     }
 }
 
+// from lb1 gameapi/bolts_unk.cpp
+struct GameObject_s;
+
+struct nuvec_sLb1;
+struct numtx_s;
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+typedef struct bolt_sLb1 {
+    u8 pad00[0x4];
+    struct GameObject_s *owner; // 0x4
+    u8 pad08[0x38];
+    // size 0x138
+    struct BoltTypeKw_sLb1 *type;
+    u8 pad44[0x54];
+    NUVECLb1 velocity;  // 0x98
+    NUVECLb1 direction; // 0xa4
+    u8 padb0[0x18];
+    NUVECLb1 position;          // 0xc8
+    NUVECLb1 previous_position; // 0xd4
+    u8 pade0[0x28];
+    f32 time;  // 0x108
+    f32 speed; // 0x10c
+    u8 pad110[0x4];
+    f32 radius;           // 0x114
+    f32 collision_radius; // 0x118
+    u8 pad11c[0x4];
+    f32 ray_radius; // 0x120
+    u8 pad124[0x14];
+    unsigned __int64 flags; // 0x138
+    u32 hit_flags;          // 0x140
+    u8 pad144[0x8];
+    u8 active;  // 0x14c
+    u8 type_id; // 0x14d
+    u8 pad14e[0x2];
+    u8 index;          // 0x150
+    i8 impact_surface; // 0x151
+    u8 pad152[0x2];
+} BOLTLb1;
+
+i32 NuStrICmp(const char *a, const char *b);
+i32 NuStrLen(const char *str);
+typedef struct nuvec_sLb1 NUVECLb1;
+
+struct BoltTypeKw_sLb1 {
+    char name[16]; // 0x0
+    f32 speed;     // 0x10
+    u8 pad14[0x8];
+    f32 radius; // 0x1c
+    u8 pad20[0x10];
+    i16 debris_moving[2]; // 0x30
+    u8 pad34[0x6];
+    u8 damage;       // 0x3a
+    i8 reflect_type; // 0x3b
+    u8 pad3c[0x4];
+    void (*fn[5])(struct bolt_sLb1 *); // 0x40
+    u8 pad54[0x4];
+    unsigned __int64 flags; // 0x58
+    u8 pad60[0x68];
+};
+
+struct BTWorld_sLb1 {
+    u8 pad00[0x138];
+    i32 i138; // 0x138
+    u8 pad13c[0x35f4];
+    BoltTypeKw_sLb1 bolt_types[8]; // 0x3730
+};
+
+static void NuVec4Copy(f32 *dst, f32 *src);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+struct BoltTypeKw_sLb1;
+
+struct GizForceBoltSysLb1 {
+    BoltTypeKw_sLb1 *types; // 0x0
+    u8 pad04[0x4];
+    i32 count;                                                            // 0x8
+    void (*stop_targeting)(GameObject_s *, NUVECLb1 *, i32);              // 0xc
+    void (*debris)(struct bolt_sLb1 *, NUVECLb1 *, i32, NUVECLb1 *, i32); // 0x10
+    u8 pad14[0x8];
+    i32 (*hit_part)(struct bolt_sLb1 *, void *); // 0x1c
+    u8 pad20[0x4];
+};
+
+extern struct BoltSysIndy *g_unk00ecb160;
+BoltTypeKw_sLb1 *BoltType_FindByName(char *name, BTWorld_sLb1 *world);
+
+BoltTypeKw_sLb1 *BoltType_FindByName(char *name, BTWorld_sLb1 *world) {
+    if (NuStrLen(name) != 0) {
+        if (world != 0) {
+            for (i32 i = 7; i >= 0; i--) {
+                if (NuStrICmp(name, world->bolt_types[i].name) == 0) {
+                    return &world->bolt_types[i];
+                }
+            }
+        }
+        for (i32 i = (*(GizForceBoltSysLb1 **)&g_unk00ecb160)->count + 31; i >= 0; i--) {
+            if ((*(GizForceBoltSysLb1 **)&g_unk00ecb160)->types == 0) {
+                return 0;
+            }
+            if (NuStrICmp(name, (*(GizForceBoltSysLb1 **)&g_unk00ecb160)->types[i].name) == 0) {
+                return &(*(GizForceBoltSysLb1 **)&g_unk00ecb160)->types[i];
+            }
+        }
+    }
+    return 0;
+}
+
 i32 BoltType_FindIDByName(char *name_, struct BTWorld_s *world_) {
     const char *name = (const char *)name_;
     WORLDINFO *world = (WORLDINFO *)world_;
@@ -621,6 +732,59 @@ i32 BoltType_FindIDByName(char *name_, struct BTWorld_s *world_) {
         }
     }
     return -1;
+}
+
+// from lb1 gameapi/bolts_unk.cpp
+struct Unk5e9370InnerLb1 {
+    u8 pad00[0x6c];
+    u8 kind; // 0x6c
+    u8 pad6d[0x1e0];
+};
+
+struct Unk5e9370ObjLb1 {
+    u8 pad00[0x4];
+    Unk5e9370InnerLb1 *inner; // 0x4
+};
+
+struct numtx_s;
+
+int qrand(void);
+static void NuVec4Copy(f32 *dst, f32 *src);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+struct BTVec_sLb1_860720 {
+    i32 x, y, z;
+};
+
+struct BTObject_sLb1_860720 {
+    u8 pad00[0x1ff0];
+    BTVec_sLb1_860720 collision_position; // 0x1ff0
+    u8 pad1ffc[0x20];
+    f32 collision_height; // 0x201c
+};
+
+i32 qrand();
+
+f32 FUN_00860720(struct GameObject_s *object_) {
+    BTObject_sLb1_860720 *object = (BTObject_sLb1_860720 *)object_;
+    f32 height = object->collision_height;
+    f64 random = qrand();
+    return (f32)(random * ((height * 2.0f) / 65535.0) - height);
+}
+
+i32 FUN_00860760(struct Unk5e9370Obj *o_) {
+    Unk5e9370ObjLb1 *o = (Unk5e9370ObjLb1 *)o_;
+    Unk5e9370InnerLb1 *p = o->inner;
+    if (p) {
+        u8 k = p->kind;
+        if (k == 0) {
+            return 4;
+        }
+        if (k == 1) {
+            return 5;
+        }
+    }
+    return 3;
 }
 
 void BT_name(NUFPAR *parser) {

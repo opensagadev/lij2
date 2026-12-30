@@ -826,6 +826,52 @@ struct LEVEL_PROGRESS {
 
 #define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x138))
 
+struct numtx_s;
+
+typedef struct LEVELDATA_sLb1 {
+    u8 pad00[0x40];
+    char name[0x20]; // 0x40
+    u8 pad60[0x4];
+    u32 flags; // 0x64
+    u8 pad68[0x43];
+    i8 area_index; // 0xab
+    u8 padac[0x464];
+} LEVELDATALb1;
+
+struct Trailer004b01d0 {
+    char *name; // 0x0
+    u8 pad04[0x4];
+};
+
+extern LEVELDATALb1 *g_unk0105b57c;
+struct LEVELDATA_sLb1;
+extern "C" LEVELDATA_sLb1 *HUB_LDATA;
+extern struct LEVELDATA_s *NewLData;
+extern char *PrevLevelData;
+extern LEVELDATA_sLb1 *Chapter1IntroALevel;
+extern LEVELDATA_sLb1 *GothamStreetsIntroLevel;
+extern i32 g_unk00ec8324;
+extern Trailer004b01d0 lb1_var_00936e80[];
+void FUN_0080b720(const char *name, char *bik, char *sub);
+i32 NuFileExists(char *name);
+
+void FUN_0080ec50() {
+    char buf[128];
+    i32 v = (i32)Chapter1IntroALevel;
+    if (v == 0) {
+        v = (i32)HUB_LDATA;
+    }
+    (*(LEVELDATALb1 **)&NewLData) = g_unk0105b57c;
+    if (v != 0 && lb1_var_00936e80[2].name != 0) {
+        FUN_0080b720(lb1_var_00936e80[2].name, buf, 0);
+        if (NuFileExists(buf) != 0) {
+            (*(LEVELDATALb1 **)&NewLData) = (LEVELDATALb1 *)v;
+            g_unk00ec8324 = 2;
+            (*(i32 *)&(*(LEVELDATALb1 **)&PrevLevelData)) = (i32)GothamStreetsIntroLevel;
+        }
+    }
+}
+
 void FUN_0080ed00(WORLDINFO_sLij1_80ed00 *world, LEVELSCRIPTPROCESS_s *processor, LEVEL_PROGRESS *progress) {
     i32 index;
     i32 parameter;

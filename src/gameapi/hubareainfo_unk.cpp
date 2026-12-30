@@ -183,7 +183,7 @@ HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
         HUBEPISODEINFO *e = info;
         do {
             if (e->level != NULL) {
-                if (e->level->episode == e->episode && e->episode == index) {
+                if (((u8 *)e->level)[0x22] == e->episode && e->episode == index) {
                     return e;
                 }
             } else if (e->episode >= EPISODECOUNT && e->episode == index) {

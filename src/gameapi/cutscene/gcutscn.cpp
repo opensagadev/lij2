@@ -1939,6 +1939,216 @@ GCutsceneItemCallback g_cutsceneCallback_ad758c;
 
 typedef void (*CutCharacterCreateFn)(CUT_LOAD_CHARACTER *, CUT_LOAD_CHARACTER_INSTANCE *, VARIPTR *);
 
+// from lb1 gameapi/cutscene/gcutscn.cpp
+#include <float.h>
+typedef struct cut_load_character_instance_system_sLb1 CUT_LOAD_CHARACTER_INSTANCE_SYSTEMLb1;
+typedef struct cut_load_character_system_sLb1 CUT_LOAD_CHARACTER_SYSTEMLb1;
+typedef struct cut_load_locator_sLb1 CUT_LOAD_LOCATORLb1;
+typedef struct cut_load_locator_system_sLb1 CUT_LOAD_LOCATOR_SYSTEMLb1;
+typedef struct cut_load_trigger_instance_sLb1 CUT_LOAD_TRIGGER_INSTANCELb1;
+typedef struct cut_load_trigger_system_sLb1 CUT_LOAD_TRIGGER_SYSTEMLb1;
+struct GCutscene;
+struct NUANIMDATA2_SKELETAL;
+struct NUDISPLAYSPECIAL;
+typedef struct state_anim_sLb1 STATE_ANIMLb1;
+struct nuinstanim_s;
+
+typedef struct nuvec_sLb1 {
+    f32 x;
+    f32 y;
+    f32 z;
+} NUVECLb1;
+
+struct numtx_s;
+
+typedef struct nugscn_sLb1 {
+    u8 pad00[0x1d4];
+
+    struct {            // size 0xc
+        u8 *data;       // 0x1d4
+        u32 size;       // 0x1d8
+        u32 unknown_08; // 0x1dc
+    } ingest;           // 0x1d4
+
+    u8 pad1e0[0x2c];
+} NUGSCNLb1;
+
+struct nugscn_sLb1;
+struct nuspecial_sLb1;
+
+struct nuhspecial_sLb1 {
+    struct nugscn_sLb1 *scene;                // 0x0
+    struct nuspecial_sLb1 *special;           // 0x4
+    struct NUDISPLAYSPECIAL *display_special; // 0x8
+};
+
+struct nuinstance_sLb1 {
+    u8 pad00[0x44];
+
+    union {
+        unsigned int flags; // 0x44, bit 0 = visible
+
+        struct {
+            unsigned int visible : 1;            // bit 0
+            unsigned int on_screen : 1;          // bit 1
+            unsigned int bit2 : 1;               // bit 2
+            unsigned int no_visibility_test : 1; // bit 3
+        };
+    };
+    struct nuinstanim_s *animation; // 0x48
+    u8 pad4c[0x4];
+};
+
+struct nuspecial_sLb1 {
+    u8 pad00[0x40];
+    struct nuinstance_sLb1 *instance; // 0x40
+    char *name;                       // 0x44
+    unsigned int flags;               // 0x48
+    u8 pad4c[0x4];
+};
+
+struct nuvec_sLb1;
+
+void NuVecMtxTransform(struct nuvec_sLb1 *out, struct nuvec_sLb1 *v, struct numtx_s *m);
+
+void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+void NuVecMtxTransform(NUVECLb1 *out, NUVECLb1 *v, NUMTX *m);
+typedef struct nuvec_sLb1 NUVECLb1;
+typedef struct nugscn_sLb1 NUGSCNLb1;
+typedef struct cut_scene_load_sLb1 CUT_SCENE_LOADLb1;
+struct nuhspecial_sLb1;
+
+typedef struct cut_load_rigid_instance_sLb1 {
+    // size 0x10
+    nuhspecial_sLb1 special;
+    u8 state_index; // 0xc
+    u8 visible;     // 0xd
+    u8 pad0e[0x6];
+} CUT_LOAD_RIGID_INSTANCELb1;
+
+typedef struct cut_load_rigid_instance_system_sLb1 {
+    CUT_LOAD_RIGID_INSTANCELb1 *rigids;
+} CUT_LOAD_RIGID_INSTANCE_SYSTEMLb1;
+
+typedef struct instnugcutscene_sLb1 {
+    u8 pad00[0x8];
+    char name[16];            // 0x8
+    NUMTX matrix;             // 0x18
+    CUT_SCENE_LOADLb1 *scene; // 0x58
+    u8 pad5c[0x2c];
+
+    union { // size 0x4
+        u32 flags_88;
+
+        struct {                          // size 0x4
+            u32 flags_88_bits_0_1 : 2;    // 0x88:0
+            u32 paused : 1;               // 0x88:2
+            u32 flags_88_bits_3_12 : 10;  // 0x88:3
+            i32 repeat_count : 5;         // 0x88:13
+            u32 flags_88_bit_18 : 1;      // 0x88:18
+            u32 synchro : 8;              // 0x88:19
+            u32 flags_88_bit_27 : 1;      // 0x88:27
+            i32 active_stream_buffer : 1; // 0x88:28
+            u32 flags_88_bit_29 : 1;      // 0x88:29
+        };
+    }; // 0x88
+
+    u8 pad8c[0x20];
+    CUT_LOAD_RIGID_INSTANCE_SYSTEMLb1 *rigid_instance;         // 0xa0
+    CUT_LOAD_CHARACTER_INSTANCE_SYSTEMLb1 *character_instance; // 0xa4
+    u8 pada8[0x4];
+    CUT_LOAD_TRIGGER_INSTANCELb1 *trigger_instance; // 0xac
+    u8 padb0[0x34];
+    u32 allocation_size; // 0xf0
+    u8 padf4[0x4];
+} INSTNUGCUTSCENELb1;
+
+typedef struct cut_load_rigid_sLb1 {
+    u8 pad00[0x8];
+    // size 0x5c
+    NUMTX matrix;
+    char *name;                             // 0x48
+    struct nugscn_sLb1 *scene;              // 0x4c
+    void *special;                          // 0x50
+    struct NUANIMDATA2_SKELETAL *animation; // 0x54
+    STATE_ANIMLb1 *state_animation;         // 0x58
+
+    union { // size 0x4
+        i32 index;
+        CUT_LOAD_LOCATORLb1 *pointer;
+    } locator; // 0x54
+
+    u8 flags;         // 0x60
+    u8 uses_locator;  // 0x61
+    u8 locator_index; // 0x62
+    u8 pad63;
+} CUT_LOAD_RIGIDLb1;
+
+typedef struct cut_load_rigid_system_sLb1 {
+    CUT_LOAD_RIGIDLb1 *rigids; // 0x0
+    u16 count;                 // 0x4
+    u8 pad06[0x2];
+} CUT_LOAD_RIGID_SYSTEMLb1;
+
+struct cut_scene_load_sLb1 {
+    // size 0x5c
+    i32 version;
+    i32 string_delta; // 0x4
+    u8 pad08[0x4];
+    char *strings; // 0xc
+    u8 pad10[0x4];
+    CUT_LOAD_RIGID_SYSTEMLb1 *rigid_system;         // 0x14
+    CUT_LOAD_CHARACTER_SYSTEMLb1 *character_system; // 0x18
+    CUT_LOAD_LOCATOR_SYSTEMLb1 *locator_system;     // 0x1c
+    u8 pad20[0x4];
+    CUT_LOAD_TRIGGER_SYSTEMLb1 *trigger_system; // 0x24
+    i32 relocation_delta;                       // 0x28
+    u8 pad2c[0xc];
+    u32 flags; // 0x38
+    u8 pad3c[0x8];
+    struct nugscn_sLb1 *scene; // 0x44
+    u8 pad48[0x8];
+    struct cut_load_character_animation_sLb1 *character_animations; // 0x50
+    u8 pad54[0x4];
+    i32 loaded_size; // 0x58
+};
+
+typedef struct cut_load_character_animation_sLb1 {
+    u8 pad00[0x4];
+    void *animation; // 0x4
+    u8 pad08[0x8];
+} CUT_LOAD_CHARACTER_ANIMATIONLb1;
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+struct instnugcutscene_sLb1;
+struct cut_load_character_animation_sLb1;
+void NuGCutRigidCalcMtx(CUT_LOAD_RIGIDLb1 *rigid, f32 frame, NUMTX *matrix);
+
+i32 instNuGCutGetNextRigidInfo(INSTNUGCUTSCENELb1 *instance, f32 frame, i32 index, NUMTX *matrix, nuhspecial_sLb1 *special) {
+    CUT_LOAD_RIGID_SYSTEMLb1 *system = instance->scene->rigid_system;
+    CUT_LOAD_RIGIDLb1 *rigid;
+    CUT_LOAD_RIGID_INSTANCELb1 *object;
+    if (system == NULL) {
+        return 0;
+    }
+    if (index >= system->count) {
+        return 0;
+    }
+    rigid = &system->rigids[index];
+    object = &instance->rigid_instance->rigids[index];
+    if ((rigid->flags & (CUTRIGID_INSTANCED | CUTRIGID_FOUND)) != 0) {
+        NuGCutRigidCalcMtx(rigid, frame, matrix);
+        if ((instance->flags_88 & 0x80) != 0) {
+            NuMtxMul(matrix, matrix, &instance->matrix);
+        }
+        *special = object->special;
+    }
+    return index + 1;
+}
+
+void NuGCutRigidCalcMtx(struct cut_load_rigid_sLb1 *rigid, f32 frame, NUMTX *matrix);
+
 void __fastcall Unk_00990650(void *cs) {
     if (g_cutsceneCallback_ad759c != 0) {
         g_cutsceneCallback_ad759c(cs);

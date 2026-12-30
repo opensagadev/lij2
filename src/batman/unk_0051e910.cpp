@@ -7520,17 +7520,6 @@ void PcInput_SetValue_006310d0(i32 v) {
 }
 
 // from saga-pc nu2api/PCInput.cpp
-i32 PC_INPUT_RUNTIME::KeyboardPortFor(i32 port, i32 index) {
-    if (port >= 10 && port <= 13) {
-        if (index != captured_port) {
-            ++port;
-        }
-        if (index >= 0) {
-            port += index * 2;
-        }
-    }
-    return port;
-}
 
 struct KNOWNJOYPADMAPPINGS;
 extern "C" int sprintf(char *, const char *, ...);
@@ -8078,28 +8067,6 @@ struct SvcCaptureView {
     i32 keyboard_state;
     void ServicePendingCapture();
 };
-
-void SvcCaptureView::ServicePendingCapture() {
-    if (action_mask == 0) {
-        return;
-    }
-    if (!keyboard_polled) {
-        keyboard_polled = 1;
-        keyboard_state = (i32)((Unk009d0888Obj *)&nu_keyboard_owner)->Fn51eb90();
-    }
-    ((pcfull::PC_INPUT_RUNTIME *)this)->UpdateMouse();
-    for (i32 port = 0; port < 14; ++port) {
-        if (!(action_mask & (1u << port))) {
-            u32 mask = 1u << port;
-            read_mask |= mask;
-            action_mask &= ~mask;
-            i32 valid = ((pcfull::PC_INPUT_RUNTIME *)this)->SampleDevice(port, (pcfull::PC_INPUT_RAW_SAMPLE *)raw_sample);
-            if (valid || (u32)(port - 10) <= 3) {
-                ((pcfull::PC_INPUT_RUNTIME *)this)->CaptureBinding(port);
-            }
-        }
-    }
-}
 
 // saga-pc PC_INPUT_RUNTIME (nu2api/PCInput.h) view: only what AssignBinding
 // touches.
@@ -8811,59 +8778,6 @@ extern "C" const GUID GUID_SysKeyboard;
 extern "C" i32 __stdcall XInputGetCapabilities(u32 port, u32 flags, void *caps);
 
 i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused);
-
-void RsOwner::RescanDevices() {
-    RsDevice *devices = ((RsRuntime *)g_inputRemap)->devices;
-    RsRuntime *runtime = (RsRuntime *)g_inputRemap;
-    device_count = 0;
-    PcXInputDeviceCount = 0;
-    for (i32 port = 0; port < 4; ++port) {
-        u32 caps[5];
-        RsDevice *record = &devices[port];
-        if (XInputGetCapabilities(port, 1, caps) == 0) {
-            record->capabilities_valid = 1;
-            ((XIRuntimeView *)runtime)->InitXInputCaps((XICapsView *)caps, (XIRecordView *)record);
-            record->config_dirty = 1;
-            ++device_count;
-        } else {
-            record->kind = 0;
-            record->capabilities_valid = 0;
-            record->device = NULL;
-        }
-    }
-    for (i32 port = 4; port < 10; ++port) {
-        RsDevice *record = &devices[port];
-        if (record->device != NULL) {
-            record->device->methods->unacquire(record->device);
-            if (record->device != NULL) {
-                record->device->methods->release(record->device);
-                record->device = NULL;
-            }
-        }
-        record->kind = 0;
-        record->capabilities_valid = 0;
-    }
-    if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
-        ((RsCom *)nu_keyboard_owner.keyboard)->methods->unacquire(((RsCom *)nu_keyboard_owner.keyboard));
-        if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
-            ((RsCom *)nu_keyboard_owner.keyboard)->methods->release(((RsCom *)nu_keyboard_owner.keyboard));
-            nu_keyboard_owner.keyboard = NULL;
-        }
-        for (i32 port = 10; port < 14; ++port) {
-            devices[port].device = NULL;
-            devices[port].kind = 0;
-            devices[port].capabilities_valid = 0;
-        }
-    }
-    RsCom *f = factory;
-    device_count = 0;
-    PcXInputDeviceCount = 0;
-    f->methods->enum_devices(f, 3, DIEnumDevicesCallback, NULL, 1);
-    f = factory;
-    f->methods->enum_devices(f, 2, DIEnumDevicesCallback, NULL, 1);
-    f = factory;
-    f->methods->enum_devices(f, 4, DIEnumDevicesCallback, NULL, 1);
-}
 
 void NuPadMapPlayerToPort(int player, int port);
 void NuPadSetConnected(int pad, char connected);

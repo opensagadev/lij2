@@ -1130,6 +1130,32 @@ extern Unk5e2ae0Mtl *g_unk010598b0;
 struct numtl_s;
 extern "C" i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
 
+struct numtx_s;
+
+extern f32 g_unk00ec74b8;
+extern f32 g_unk00ec74bc;
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+f32 FUN_007c40e0(f32 t, f32 a) {
+    if (t > 0.0f) {
+        f32 total = g_unk00ec74b8 + (g_unk00ec74b8 + a) + g_unk00ec74bc;
+        if (total > t) {
+            if (t < g_unk00ec74b8) {
+                return t / g_unk00ec74b8;
+            }
+            f32 u = g_unk00ec74b8 + a;
+            if (u > t) {
+                return 1.0f;
+            }
+            f32 v = u + g_unk00ec74b8;
+            if (v > t) {
+                return 1.0f - (t - u) / (v - u);
+            }
+        }
+    }
+    return 0.0f;
+}
+
 void FUN_007c4250(char *name, VARIPTR *buffer, void **tex) {
     char path[0x40] = "stuff\\";
     g_unk010598b0 = 0;
