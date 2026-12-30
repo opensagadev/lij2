@@ -1841,7 +1841,7 @@ struct Unk489c60Pool {
 };
 
 extern Unk489c60Target g_unk009c71c0[461];
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 
 i32 SuperWeirdo(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);

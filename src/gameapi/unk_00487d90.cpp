@@ -178,10 +178,10 @@ struct BogGizmoIndy {
 };
 
 extern WORLDINFO_s *WORLD;
-extern i16 g_unk00df9afc; // characters
+extern i16 id_RAT;
 extern i16 g_unk00df8a24;
 extern i16 g_unk00df8a28;
-extern i16 g_unk00df9b34;
+extern i16 id_DEMENTOR;
 i32 FUN_007a9cf0(void *list, i32 character);
 BogObjectIndy *FUN_0049eae0(i32 character, nuvec_s *position, u16 yaw, char *script, i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g, i32 h,
                             i32 i);
@@ -201,7 +201,7 @@ void FUN_004891e0(BogGizmoIndy *gizmo) {
         character = ((BogConfigIndy *)OBJ(gizmo->user)->character_data->config)->boggart;
     }
     if (character < 0 || FUN_007a9cf0(WORLD != NULL ? (u8 *)WORLD + 0x13c : NULL, character) == 0) {
-        character = g_unk00df9afc;
+        character = id_RAT;
     }
     if (gizmo->visible && character > -1 && gizmo->boggart == NULL && gizmo->anim_set->state == 2) {
         gizmo->boggart = FUN_0049eae0(character, &gizmo->position, gizmo->yaw + 0x8000, "boggart", 0, 0, 1, 0, 0, 0, 0, 0, -1);
@@ -219,7 +219,7 @@ void FUN_004891e0(BogGizmoIndy *gizmo) {
     }
     if (gizmo->boggart != NULL) {
         if ((gizmo->boggart->unk1cf4 && gizmo->boggart->killed_by == g_unk00df8a24) || gizmo->boggart->dead != 0 ||
-            (gizmo->boggart->unk1cf4 && gizmo->boggart->killed_by == g_unk00df8a28 && gizmo->boggart->character == g_unk00df9b34)) {
+            (gizmo->boggart->unk1cf4 && gizmo->boggart->killed_by == g_unk00df8a28 && gizmo->boggart->character == id_DEMENTOR)) {
             FUN_00487660(gizmo, gizmo->flags & 1);
             gizmo->done = 1;
             FUN_009139b0(gizmo->anim_set, 0);

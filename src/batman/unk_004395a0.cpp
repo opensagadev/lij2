@@ -21,80 +21,344 @@
 #include "../nu2api/numath/nurand.h"
 #include <stddef.h>
 struct RIPPLE_SET;
-extern i16 g_unk009cd9d8;
-extern i16 g_unk009cd9dc;
-extern i16 g_unk009cd9e0;
-extern i16 g_unk009cd9e4;
-extern i16 g_unk009cd9e8;
-extern i16 g_unk009cd9ec;
-extern i16 g_unk009cd9f0;
-extern i16 g_unk009cd9f4;
-extern i16 g_unk009cd9f8;
-extern i16 g_unk009cd9fc;
-extern i16 g_unk009cda00;
-extern i16 g_unk009cda04;
-extern i16 g_unk009cda08;
-extern i16 g_unk009cda0c;
-extern i16 g_unk009cda10;
-extern i16 g_unk009cda14;
-extern i16 g_unk009cda18;
-extern i16 g_unk009cda1c;
-extern i16 g_unk009cda20;
-extern i16 g_unk009cda24;
-extern i16 g_unk009cda28;
-extern i16 g_unk009cda2c;
-extern i16 g_unk009cda30;
-extern i16 g_unk009cda34;
-extern i16 g_unk009cda38;
-extern i16 g_unk009cda3c;
-extern i16 g_unk009cda40;
-extern i16 g_unk009cda44;
-extern i16 g_unk009cda48;
-extern i16 g_unk009cda4c;
-extern i16 g_unk009cda50;
-extern i16 g_unk009cda54;
-extern i16 g_unk009cda58;
-extern i16 g_unk009cdab4;
-extern i16 g_unk009cdab8;
-extern i16 g_unk009cdabc;
-extern i16 g_unk009cdac8;
-extern i16 g_unk009cdacc;
-extern i16 g_unk009cdad0;
-extern i16 g_unk009cdad4;
-extern i16 g_unk009cdad8;
-extern i16 g_unk009cdadc;
-extern i16 g_unk009cdae0;
-extern i16 g_unk009cdae4;
-extern i16 g_unk009cdae8;
-extern i16 g_unk009cdaec;
-extern i16 g_unk009cdaf0;
-extern i16 g_unk009cdaf4;
-extern i16 g_unk009cdaf8;
-extern i16 g_unk009cdafc;
-extern i16 g_unk009cdb00;
-extern i16 g_unk009cdb04;
-extern i16 g_unk009cdb08;
-extern i16 g_unk009cdb0c;
-extern i16 g_unk009cdb10;
-extern i16 g_unk009cdb14;
-extern i16 g_unk009cdb18;
-extern i16 g_unk009cdb1c;
-extern i16 g_unk009cdb20;
-extern i16 g_unk009cdb24;
-extern i16 g_unk009cdb28;
-extern i16 g_unk009cdb2c;
-extern i16 g_unk009cdb30;
-extern i16 g_unk009cdb34;
-extern i16 g_unk009cdb38;
-extern i16 g_unk009cdb3c;
-extern i16 g_unk009cdb40;
-extern i16 g_unk009cdb44;
-extern i16 g_unk009cdb48;
-extern i16 g_unk009cdb4c;
-extern i16 g_unk009cdb50;
 // The cheats. Code reaches them by number from the first, so they stay together
 // and in this order.
-extern CHEAT_s g_unk00dfb180[71];
+CHEAT_s g_unk00dfb180[74] = {
+    {"CHEAT_EXTRATOGGLE", 0, 0x200},
+    {"CHEAT_POO", 0, 0},
+    {"CHEAT_DISGUISES", 0, 0},
+    {"CHEAT_DAISYCHAINS", 0, 0},
+    {"CHEAT_C3POBITS", 0, 0},
+    {"CHEAT_TOWDEATHSTAR", 0, 0},
+    {"CHEAT_SILHOUETTES", 0, 0x1},
+    {"CHEAT_BEEPBEEP", 0, 0},
+    {"CHEAT_HITBUBBLES", 0, 0},
+    {"CHEAT_ICERINK", 0, 0x40000000},
+    {"CHEAT_SUPERGONK", 0, 0},
+    {"CHEAT_POOMONEY", 0, 0x400000},
+    {"CHEAT_WALKIETALKIEDISABLE", 0, 0},
+    {"CHEAT_POWERBRICK_DETECTOR", 0, 0x80000},
+    {"CHEAT_SUPERSLAP", 0, 0},
+    {"CHEAT_MAGICZIPUP", 0, 0x1000000},
+    {"CHEAT_STUD_MAGNET", 0, 0x470000},
+    {"CHEAT_DISARM_GOONS", 0, 0},
+    {"CHEAT_CHARACTER_STUDS", 0, 0x400000},
+    {"CHEAT_PERFECTDEFLECT", 0, 0x200000},
+    {"CHEAT_EXPLODINGBLASTERBOLTS", 0, 0},
+    {"CHEAT_MAGICPULL", 0, 0},
+    {"CHEAT_VEHICLESMARTBOMB", 0, 0},
+    {"CHEAT_SUPERASTROMECH", 0, 0},
+    {"CHEAT_SUPERJEDISLAM", 0, 0},
+    {"CHEAT_SUPERTHERMALDETONATOR", 0, 0},
+    {"CHEAT_DEFLECTBOLTS", 0, 0x160000},
+    {"CHEAT_DARKSIDE", 0, 0},
+    {"CHEAT_SUPERBLASTERS", 0, 0x64002},
+    {"CHEAT_FASTMAGIC", 0, 0x824000},
+    {"CHEAT_SUPERSABRES", 0, 0x24800},
+    {"CHEAT_TRACTORBEAM", 0, 0x40000},
+    {"CHEAT_INVINCIBILITY", 0, 0x64100},
+    {"CHEAT_SCOREX2", 0, 0x460004},
+    {"CHEAT_SCOREX3", 0, 0x460008},
+    {"CHEAT_SELFDESTRUCT", 0, 0},
+    {"CHEAT_FASTBUILD", 0, 0x2c000},
+    {"CHEAT_SCOREX4", 0, 0x400010},
+    {"CHEAT_REGENERATE_HEARTS", 0, 0x66000},
+    {"CHEAT_MINIKIT_DETECTOR", 0, 0x400},
+    {"CHEAT_SCOREX6", 0, 0x400020},
+    {"CHEAT_SUPERZAPPER", 0, 0x4000},
+    {"CHEAT_ROCKETS", 0, 0x4000},
+    {"CHEAT_SCOREX8", 0, 0x400040},
+    {"CHEAT_SUPEREWOKCATAPULT", 0, 0},
+    {"CHEAT_INFINITE_TORPEDOS", 0, 0},
+    {"CHEAT_SCOREX10", 0, 0x400080},
+    {"CHEAT_FASTDIG", 0, 0x10024000},
+    {"CHEAT_FASTFIX", 0, 0x20024000},
+    {"CHEAT_INSTANT_CABLEZAP", 0, 0},
+    {"CHEAT_SUPERFREEZE", 0, 0},
+    {"CHEAT_IMMUNETOFREEZE", 0, 0x800000000ULL},
+    {"CHEAT_IMMUNETOPHOBIA", 0, 0},
+    {"CHEAT_EXTRAHEARTS", 0, 0},
+    {"CHEAT_ALWAYS_SCORE_MULTIPLY", 0, 0x400000},
+    {"CHEAT_SNAKEWHIP", 0, 0},
+    {"CHEAT_ADAPTIVE_DIFFICULTY", 0, 0x2000000},
+    {"CHEAT_SONAR_DISABLE", 0, 0x4000000},
+    {"CHEAT_AREA_EFFECT", 0, 0x4000000},
+    {"CHEAT_SONARBATS", 0, 0x4000000},
+    {"CHEAT_MOREDETONATORS", 0, 0x4000000},
+    {"CHEAT_GLIDESLAM", 0, 0x84000000},
+    {"CHEAT_MAGNETMOVE", 0, 0x4000000},
+    {"CHEAT_MIXERSPEED", 0, 0x104000000ULL},
+    {"CHEAT_TECHNODECOY", 0, 0x4000000},
+    {"CHEAT_BOOMERANG_MAXTARGET", 0, 0x4000000},
+    {"CHEAT_BOOMERANG_MAXDAMAGE", 0, 0x4000000},
+    {"CHEAT_BOOMERANGS_FAST", 0, 0x4000000},
+    {"CHEAT_SHARDDETECTOR", 0, 0x204000000ULL},
+    {"CHEAT_FASTGRAPPLE", 0, 0x404000000ULL},
+    {"CHEAT_BOOMERANG_FLAMING", 0, 0x4000000},
+    {"CHEAT_BOOMERANG_FREEZE", 0, 0x4000000},
+    {"CHEAT_ARMOUR_PLATING", 0, 0x4000000},
+    {0, 0, 0},
+};
+
+// The kinds of character that a character can be.
+CHARVARIANT g_unk00dfb630[28] = {{"weirdo"},
+                                 {"stormtrooper"},
+                                 {"fett"},
+                                 {"battledroid"},
+                                 {"clone"},
+                                 {"tie"},
+                                 {"luke"},
+                                 {"critter"},
+                                 {"henchman"},
+                                 {"police"},
+                                 {"civvy"},
+                                 {"joker"},
+                                 {"catwoman"},
+                                 {"wreckingball"},
+                                 {"indianajones"},
+                                 {"enemysoldier"},
+                                 {"marion"},
+                                 {"willie"},
+                                 {"salah"},
+                                 {"pupil"},
+                                 {"pixie"},
+                                 {"harry"},
+                                 {"chesspiece_pawn"},
+                                 {"chesspiece_king"},
+                                 {"chesspiece_queen"},
+                                 {"chesspiece_rook"},
+                                 {"chesspiece_bishop"},
+                                 {"chesspiece_knight"}};
+
+// A suit of Batman or Robin, left over from LEGO Batman.
+struct SUIT_s {
+    char *character;
+    char *other_character;
+    char *model;
+    char *name;
+    i16 *text_id;
+    i32 unk14;
+    u32 flags;
+    u8 character_letter; // 0x1c
+    u8 suit_letter;      // 0x1d
+    i16 unk1e;
+    u32 abilities[4]; // 0x20
+    u32 unk30;
+    u32 other_abilities[4]; // 0x34
+    u32 unk44;
+    u32 unk48;
+    u32 unk4c;
+    u32 unk50;
+};
+
+extern i16 g_unk00f11de8;
+extern i16 g_unk00f11dec;
+extern i16 g_unk00f11df0;
+extern i16 g_unk00f11df4;
+extern i16 g_unk00f11df8;
+extern i16 g_unk00f11dfc;
+extern i16 g_unk00f11e00;
+extern i16 g_unk00f11e04;
+extern i16 g_unk00f11e08;
+extern i16 g_unk00f11e0c;
+
+SUIT_s g_unk00dfb8b0[10] = {
+    {"batman",
+     "batgirl",
+     "SUIT_BATSUIT",
+     0,
+     &g_unk00f11de8,
+     0,
+     0,
+     'b',
+     'b',
+     -1,
+     {0x100919, 0x100919, 0x100919, 0x100919},
+     0x110008,
+     {0x100900, 0x100900, 0x100900, 0x100900},
+     0,
+     0,
+     0,
+     0},
+    {"batman",
+     "batgirl",
+     "SUIT_HEATSUIT",
+     "heat",
+     &g_unk00f11dec,
+     0,
+     0x1,
+     'b',
+     'i',
+     -1,
+     {0x40448c, 0x40448c, 0x40448c, 0x40448c},
+     0x480008,
+     {0x404400, 0x404400, 0x404400, 0x404400},
+     0,
+     0,
+     0,
+     0},
+    {"batman",
+     "batgirl",
+     "SUIT_GLIDESUIT",
+     "glide",
+     &g_unk00f11df0,
+     0,
+     0x302,
+     'b',
+     'a',
+     -1,
+     {0x100819, 0x100819, 0x100819, 0x100819},
+     0x110008,
+     {0x100800, 0x100800, 0x100800, 0x100800},
+     0,
+     0x4,
+     0,
+     0},
+    {"batman",
+     "batgirl",
+     "SUIT_DEMOSUIT",
+     "demolition",
+     &g_unk00f11df4,
+     0,
+     0x304,
+     'b',
+     'c',
+     -1,
+     {0x80a029, 0x80a029, 0x80a029, 0x80a029},
+     0x828008,
+     {0x80a000, 0x80a000, 0x80a000, 0x80a000},
+     0,
+     0,
+     0,
+     0},
+    {"batman",
+     "batgirl",
+     "SUIT_SONARSUIT",
+     "sonar",
+     &g_unk00f11df8,
+     0,
+     0x8,
+     'b',
+     'h',
+     -1,
+     {0x20124a, 0x20124a, 0x20124a, 0x20124a},
+     0x240008,
+     {0x201200, 0x201200, 0x201200, 0x201200},
+     0,
+     0,
+     0,
+     0},
+    {"robin",
+     "nightwing",
+     "SUIT_ROBINSUIT",
+     0,
+     &g_unk00f11dfc,
+     0,
+     0,
+     'r',
+     'r',
+     -1,
+     {0x200399, 0x200399, 0x200399, 0x200399},
+     0x20018,
+     {0x2002a0, 0x2002a0, 0x2002a0, 0x2002a0},
+     0,
+     0,
+     0,
+     0},
+    {"robin",
+     "nightwing",
+     "SUIT_WATERSUIT",
+     "scuba",
+     &g_unk00f11e00,
+     0,
+     0x110,
+     'r',
+     'w',
+     -1,
+     {0x404589, 0x404589, 0x404589, 0x404589},
+     0x44008,
+     {0x404420, 0x404420, 0x404420, 0x404420},
+     0,
+     0,
+     0,
+     0},
+    {"robin",
+     "nightwing",
+     "SUIT_TECHSUIT",
+     "techno",
+     &g_unk00f11e04,
+     0,
+     0x120,
+     'r',
+     't',
+     -1,
+     {0x9199, 0x9199, 0x9199, 0x9199},
+     0x108018,
+     {0x9020, 0x9020, 0x9020, 0x9020},
+     0,
+     0,
+     0,
+     0},
+    {"robin",
+     "nightwing",
+     "SUIT_MAGNOSUIT",
+     "magno",
+     &g_unk00f11e08,
+     0,
+     0x40,
+     'r',
+     'm',
+     -1,
+     {0x2999, 0x2999, 0x2999, 0x2999},
+     0x82018,
+     {0x2820, 0x2820, 0x2820, 0x2820},
+     0,
+     0x200000,
+     0,
+     0},
+    {"robin",
+     "nightwing",
+     "SUIT_ATTROSUIT",
+     "attracto",
+     &g_unk00f11e0c,
+     0,
+     0x180,
+     'r',
+     'd',
+     -1,
+     {0x10399, 0x10399, 0x10399, 0x10399},
+     0x30018,
+     {0x10220, 0x10220, 0x10220, 0x10220},
+     0,
+     0,
+     0,
+     0},
+};
+
+extern i16 id_WEIRDO1;
+extern i16 id_WEIRDO2;
+i16 *g_unk00dfbbf8[3] = {&id_WEIRDO1, &id_WEIRDO2, 0};
+
+// What the game asks for by name besides characters.
+struct NAMEDID_s {
+    char *name;
+    i32 *id;
+};
+
+extern i32 g_unk0106060c;
+extern i32 g_unk01060610;
+extern i32 dat_00ad1fd0;
+extern i32 g_unk01060618;
+extern i32 g_unk0106061c;
+extern i32 g_unk01060620;
+extern i32 g_unk01060624;
+extern i32 g_unk01060628;
+
+NAMEDID_s g_unk00dfbc30[9] = {
+    {"flock_batman", &dat_00ad1fd0},  {"climb_batman", &g_unk01060610}, {"pushobstacle_batman", &g_unk0106060c},
+    {"penguin_bomb", &g_unk01060618}, {"ghost_harry", &g_unk01060620},  {"Bug_Swarm", &g_unk0106061c},
+    {"Parachute", &g_unk01060624},    {"Wander", &g_unk01060628},       {0, 0},
+};
 
 RIPPLE_SET *g_unk009c5b24 = 0;
 

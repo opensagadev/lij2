@@ -11,7 +11,7 @@ struct nupad_s;
 extern WORLDINFO_s *WORLD;
 extern f32 FRAMETIME;
 extern u32 g_unk00ec63c8;
-extern i16 g_unk00df9af4; // a character that always has light
+extern i16 id_FILCH;
 extern i32 g_unk00ec7008; // the context SpellCast
 extern i16 g_unk00ec7ee8; // animations
 extern i16 g_unk00ec7eec;
@@ -116,7 +116,7 @@ i32 FUN_008d92c0(GameObject_s *object) {
     if (LIGHT(object)->role == 15) {
         return 1;
     }
-    return LIGHT(object)->character == g_unk00df9af4;
+    return LIGHT(object)->character == id_FILCH;
 }
 
 // The same for the moment the button goes down.
@@ -127,7 +127,7 @@ i32 FUN_008d9310(GameObject_s *object) {
     if (!LIGHT(object)->lit && LIGHT(object)->role == 15) {
         return 1;
     }
-    if (!LIGHT(object)->lit && LIGHT(object)->character == g_unk00df9af4) {
+    if (!LIGHT(object)->lit && LIGHT(object)->character == id_FILCH) {
         return 1;
     }
     return 0;
@@ -207,7 +207,7 @@ void FUN_008d9880(WORLDINFO_s *world, GameObject_s *object_) {
     i32 always = 0;
     i32 shooting = 0;
     ItemLinkIndy *link = FUN_0079a320(object_, ITEM_LIGHT);
-    if (LIGHT(object)->character == g_unk00df9af4) {
+    if (LIGHT(object)->character == id_FILCH) {
         always = 1;
     }
     i32 busy;
