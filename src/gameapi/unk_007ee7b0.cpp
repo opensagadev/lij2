@@ -49,6 +49,20 @@ typedef struct mission_data_s MISSIONDATA;
 struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *);
 typedef MISSIONDATA *(*Mission_Active_fn)(struct mission_sys_s *);
 
+extern char *g_unk00df9f48[5];
+i32 NuStrICmp(const char *a, const char *b);
+
+// The number of a set of animations. It tests the first name each time, so it would run
+// past the end for a name that is not there.
+i32 FUN_007ee730(char *name) {
+    for (i32 i = 0; g_unk00df9f48[0] != NULL; i++) {
+        if (NuStrICmp(g_unk00df9f48[i], name) == 0) {
+            return i;
+        }
+    }
+    return 0;
+}
+
 extern "C" void InitSuperStory(i32 episode) {
     SuperStory = 1;
     SuperStoryEpisode = episode;

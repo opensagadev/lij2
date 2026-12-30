@@ -94,7 +94,7 @@ void Detonators_Reset() {
     }
 }
 
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 extern i32 g_unk00960b00;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 

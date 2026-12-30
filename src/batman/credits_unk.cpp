@@ -940,7 +940,7 @@ struct Unk426270Sc {
 };
 
 extern Unk426270Sc g_unk00938378[];
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 struct numtl_s;
 extern numtl_s *g_unk00a97cf0;
 
@@ -1011,6 +1011,46 @@ static inline void Unk_MarkSceneBuild(nugscn_s *scene) {
     if (scene != NULL && scene->display_list != NULL) {
         ((Unk4a9310DisplayList *)scene->display_list)->flags |= 0x10;
     }
+}
+
+// The characters that the player can make.
+char *g_unk00e07d38[18] = {"Indy_Customisable_01", "Indy_Customisable_02", "Indy_Customisable_03", "Indy_Customisable_04",
+                           "Indy_Customisable_05", "Indy_Customisable_06", "Indy_Customisable_07", "Indy_Customisable_08",
+                           "Indy_Customisable_09", "Indy_Customisable_10", "Indy_Customisable_11", "Indy_Customisable_12",
+                           "Indy_Customisable_13", "Indy_Customisable_14", "Indy_Customisable_15", "Indy_Customisable_16",
+                           "Indy_Customisable_17", "Indy_Customisable_18"};
+
+struct CustomiserEntry {
+    i16 character;
+    u8 used;
+    u8 pad3;
+};
+
+extern CustomiserEntry g_unk00f0ec90[];
+extern u8 g_unk00f0f58f;
+extern i32 g_unk00f0f598;
+extern u32 g_unk00f0f59c;
+extern u32 g_unk00f0f5a0;
+extern u32 g_unk00f0f5a4;
+i32 CharIDFromName(char *name);
+
+void FUN_00566f60(u32 *buffer) {
+    if (!g_unk00f0f58f) {
+        for (i32 i = 0; i < 18; i++) {
+            i32 character = CharIDFromName(g_unk00e07d38[i]);
+            if (character != -1) {
+                g_unk00f0ec90[g_unk00f0f598].character = character;
+                g_unk00f0ec90[g_unk00f0f598].used = 0;
+                g_unk00f0f598++;
+            }
+        }
+        g_unk00f0ec90[g_unk00f0f598].character = -1;
+        g_unk00f0f58f = 1;
+    }
+    g_unk00f0f5a0 = *buffer;
+    *buffer += 0x600000;
+    g_unk00f0f59c = g_unk00f0f5a0;
+    g_unk00f0f5a4 = *buffer;
 }
 
 void FUN_00567440(f32 a) {

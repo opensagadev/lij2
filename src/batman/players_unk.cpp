@@ -564,7 +564,7 @@ extern i32 g_unk00ab0854;
 extern f32 BuildUpScale;
 extern f32 DrawBuildUpTime;
 extern f32 builduptime;
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 extern f32 g_unk00936e3c;
 extern f32 g_unk00936e40;
 

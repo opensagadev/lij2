@@ -131,7 +131,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 struct GameObject_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);

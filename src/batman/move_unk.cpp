@@ -887,7 +887,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FUN_00426f80(Unk426f80Obj *obj);
 f32 FUN_004b87f0(GameObject_s *object);
 static i32 FUN_004b8420(JObj *object);
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 extern u32 g_unk00ec63c4;
 
 struct Unk4b8eb0Bits {
@@ -3586,7 +3586,7 @@ static void ForcePushed_MoveCode(MoveObj *object) {
         (object->flags_e20 & 0x200) != 0) {
         return;
     }
-    if (object->action_movement_state == 4 && Cheat_IsOn(&g_unk00dfb180[CHEAT_FORCEPULL])) {
+    if (object->action_movement_state == 4 && Cheat_IsOn(&g_unk00dfb180[CHEAT_MAGICPULL])) {
         if ((source->collision_identity_mask & object->collision_contact_mask) != 0) {
             angle = (i16)NuAtan2D(source->collision_position.x - object->collision_position.x,
                                   source->collision_position.z - object->collision_position.z);
@@ -4510,7 +4510,7 @@ static void FireBountyHunterRocket(MoveObj *object) {
         if (locator == -1 || object->model->points_of_interest[locator] == NULL) {
             return;
         }
-        if (object->player_index != -1 && ((object->flags_1fc & 0x1ff0) == 0 || Cheat_IsOn(&g_unk00dfb180[41]) == 0)) {
+        if (object->player_index != -1 && ((object->flags_1fc & 0x1ff0) == 0 || Cheat_IsOn(&g_unk00dfb180[CHEAT_SUPERZAPPER]) == 0)) {
             return;
         }
         if (object->hud_icon_timer == 2.0f) {
@@ -4677,7 +4677,7 @@ static void CommunicateCode(MoveObj *object, i32 pressed, i32 mode) {
         if (elapsed >= object->context_duration) {
             object->communicate_blend = 0.0f;
             object->character_context = -1;
-            if ((object->flags_1fc & 0x1ff0) != 0 && Cheat_IsOn(&g_unk00dfb180[12])) {
+            if ((object->flags_1fc & 0x1ff0) != 0 && Cheat_IsOn(&g_unk00dfb180[CHEAT_WALKIETALKIEDISABLE])) {
                 target = (MoveObj *)Obj;
                 for (i = 0; i < HIGHGAMEOBJECT; ++i, target = (MoveObj *)((u8 *)target + 0x22d0)) {
                     if (Unk_004bf280((GameObject_s *)target, (GameObject_s *)object) &&

@@ -30,6 +30,160 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+
+// The characters that code asks for by name. CharacterFixupTable gives each its number
+// once the list of characters is loaded; -1 is a character that the game does not have.
+// The Harry Potter ones are of the engine of LEGO Harry Potter, which this game shares.
+i16 id_WEIRDO1 = -1;
+i16 id_WEIRDO2 = -1;
+i16 id_HARRY = -1;
+i16 id_HARRYBLUESHIRT = -1;
+i16 id_HERMOINE = -1;
+i16 id_GRYFFINDORGIRL = -1;
+i16 id_RAVENCLAWBOY = -1;
+i16 id_HUFFLEPUFFGIRL = -1;
+i16 id_NEVILLE = -1;
+i16 id_RON = -1;
+i16 id_HAGRID = -1;
+i16 id_GRINGOTTSCARRIAGE = -1;
+i16 id_GRIPHOOK = -1;
+i16 id_GOBLINKART = -1;
+i16 id_KARTGOBLIN = -1;
+i16 id_INVISIBILITYCAPE_INGAME = -1;
+i16 id_TROLL = -1;
+i16 id_QUIRRELL = -1;
+i16 id_FILCH = -1;
+i16 id_FROG = -1;
+i16 id_RAT = -1;
+i16 id_CAT = -1;
+i16 id_SPIDER = -1;
+i16 id_SNAKE = -1;
+i16 id_MANDRAKE = -1;
+i16 id_FLUFFY = -1;
+i16 id_DEVILSNARE = -1;
+i16 id_DEVILSNARE_WALL = -1;
+i16 id_CORNISHPIXIE = -1;
+i16 id_MANNEQUIN = -1;
+i16 id_WHITEKNIGHT = -1;
+i16 id_BLACKKNIGHT = -1;
+i16 id_GINNYWEASLEY = -1;
+i16 id_SPIDERSMALL = -1;
+i16 id_DEMENTOR = -1;
+i16 id_BASSILISK = -1;
+i16 id_DUMMYCHAR = -1;
+i16 id_FANG = -1;
+i16 id_VOLDEMORTFIREBALL = -1;
+i16 id_HOVER_BROOM = -1;
+i16 id_MOBILEMUSHROOM = -1;
+i16 id_WHIP = -1;
+i16 id_INDIANAJONES = -1;
+i16 id_OXLEY = -1;
+i16 id_MONKEY = -1;
+i16 id_MONKEY_NOHAT = -1;
+i16 id_ALIEN = -1;
+i16 id_BICYCLE = -1;
+i16 id_HORSE = -1;
+i16 id_ELEPHANT = -1;
+i16 id_LLAMA = -1;
+i16 id_CAMEL = -1;
+i16 id_MOTORBIKE = -1;
+i16 id_RICKSHAW = -1;
+i16 id_ARGACAT = -1;
+i16 id_PIAGGIOPLAYER = -1;
+i16 id_RICKSHAWTOD = -1;
+i16 id_PARACHUTE = -1;
+i16 id_CRATE_PARACHUTE = -1;
+i16 id_TRIKE = -1;
+i16 id_TUKTUK = -1;
+i16 id_SMALLBALL = -1;
+i16 id_BIGBALL = -1;
+i16 id_HOPPINGCHAIR = -1;
+i16 id_TREECUTTER = -1;
+i16 id_SNOWMOBILE = -1;
+i16 id_BIPLANE = -1;
+i16 id_PARCELTONGUE = -1;
+i16 id_SORTINGHAT = -1;
+extern i16 id_SUPER_SHORT;
+
+typedef struct CHARFIXUP_s {
+    char *name;
+    i16 *id;
+} CHARFIXUP;
+
+CHARFIXUP CharacterFixupTable[71] = {
+    {"weirdo1", &id_WEIRDO1},
+    {"weirdo2", &id_WEIRDO2},
+    {"harry", &id_HARRY},
+    {"harryblueshirt", &id_HARRYBLUESHIRT},
+    {"hermoine", &id_HERMOINE},
+    {"ron", &id_RON},
+    {"hagrid", &id_HAGRID},
+    {"GringottsCarriage", &id_GRINGOTTSCARRIAGE},
+    {"GripHook", &id_GRIPHOOK},
+    {"goblinKart", &id_GOBLINKART},
+    {"kartGoblin", &id_KARTGOBLIN},
+    {"InvisibilityCape_ingame", &id_INVISIBILITYCAPE_INGAME},
+    {"troll", &id_TROLL},
+    {"quirrell", &id_QUIRRELL},
+    {"Frog", &id_FROG},
+    {"Rat", &id_RAT},
+    {"Cat", &id_CAT},
+    {"spider", &id_SPIDER},
+    {"snake", &id_SNAKE},
+    {"Mandrake", &id_MANDRAKE},
+    {"Fluffy", &id_FLUFFY},
+    {"Devilsnare", &id_DEVILSNARE},
+    {"Devilsnare_Wall", &id_DEVILSNARE_WALL},
+    {"Cornishpixie", &id_CORNISHPIXIE},
+    {"ParcelTongue", &id_PARCELTONGUE},
+    {"SortingHat", &id_SORTINGHAT},
+    {"Mannequin", &id_MANNEQUIN},
+    {"blackknight", &id_BLACKKNIGHT},
+    {"whiteknight", &id_WHITEKNIGHT},
+    {"filch", &id_FILCH},
+    {"GinnyWeasley", &id_GINNYWEASLEY},
+    {"GryffindorGirl", &id_GRYFFINDORGIRL},
+    {"HufflepuffGirl", &id_HUFFLEPUFFGIRL},
+    {"RavenClawBoy", &id_RAVENCLAWBOY},
+    {"Hover_Broom", &id_HOVER_BROOM},
+    {"Dementor", &id_DEMENTOR},
+    {"Neville", &id_NEVILLE},
+    {"mobilemushroom", &id_MOBILEMUSHROOM},
+    {"Bassilisk", &id_BASSILISK},
+    {"dummyChar", &id_DUMMYCHAR},
+    {"fang", &id_FANG},
+    {"VoldemortFireball", &id_VOLDEMORTFIREBALL},
+    {"whip", &id_WHIP},
+    {"indianajones", &id_INDIANAJONES},
+    {"oxley", &id_OXLEY},
+    {"monkey", &id_MONKEY},
+    {"Monkey_NoHat", &id_MONKEY_NOHAT},
+    {"alien", &id_ALIEN},
+    {"bicycle", &id_BICYCLE},
+    {"treecutter", &id_TREECUTTER},
+    {"snowmobile", &id_SNOWMOBILE},
+    {"horse", &id_HORSE},
+    {"elephant", &id_ELEPHANT},
+    {"llama", &id_LLAMA},
+    {"camel", &id_CAMEL},
+    {"motorbike", &id_MOTORBIKE},
+    {"rickshaw", &id_RICKSHAW},
+    {"argaCat", &id_ARGACAT},
+    {"piaggioPlayer", &id_PIAGGIOPLAYER},
+    {"Parachute", &id_PARACHUTE},
+    {"SpiderSmall", &id_SPIDERSMALL},
+    {"Crate_Parachute", &id_CRATE_PARACHUTE},
+    {"rickshawToD", &id_RICKSHAWTOD},
+    {"trike", &id_TRIKE},
+    {"tuktuk", &id_TUKTUK},
+    {"SmallBall", &id_SMALLBALL},
+    {"BigBall", &id_BIGBALL},
+    {"super_short", &id_SUPER_SHORT},
+    {"HoppingChair", &id_HOPPINGCHAIR},
+    {"BiPlane", &id_BIPLANE},
+    {0, 0},
+};
+
 f32 ComplexShadowBase = 25.0f;
 
 u8 g_unk00936b4c[4] = {2, 4, 6};
@@ -37,6 +191,9 @@ u8 g_unk00936b4c[4] = {2, 4, 6};
 u8 g_unk00936b50[4] = {1, 3, 5};
 
 u8 g_unk00936b54[4] = {8, 9, 10};
+
+// The sets of animations, chars\\<name>.apj. FUN_007ee730 finds one by its name.
+char *g_unk00df9f48[5] = {"lego", "harry", "indy2", "batmanarcade", 0};
 
 struct GameObject_s;
 typedef struct COLLECTION_s COLLECTION;
@@ -144,7 +301,7 @@ struct SGO_Action_s;
 extern SGO_Action_s *g_unk00942cb0;
 
 extern i32 VehicleArea;
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 extern f32 FRAMETIME;
 void FUN_00423780(char *obj, i32 a);
 

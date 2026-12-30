@@ -180,7 +180,7 @@ bool FUN_00793e90(GameObject_s *object) {
 
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-extern i16 g_unk00df9b6c;
+extern i16 id_HORSE;
 extern u8 g_unk01056e5c;
 extern i32 g_unk00ec6ee4;
 struct CHARCONTEXTINFO_s;
@@ -228,7 +228,7 @@ GameObject_s *FUN_007940b0(GameObject_s *object_, f32 reach, f32 *distance) {
             other == ridden || (other->flags4c & 0x100) != 0 || other->player != 0xff) {
             continue;
         }
-        if (!FUN_00542620((GameObject_s *)other) && *(i16 *)((u8 *)other + 0x1ec8) != g_unk00df9b6c) {
+        if (!FUN_00542620((GameObject_s *)other) && *(i16 *)((u8 *)other + 0x1ec8) != id_HORSE) {
             continue;
         }
         if ((MODEL_FLAGS(other)[0x204] & 0x40) == 0 || ((g_unk01056e5c & 1) != 0 && ((u8 *)other)[0x218b] != 0)) {

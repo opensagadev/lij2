@@ -45,7 +45,7 @@ struct Unk432380Obj {
     u8 pad6d[0x24d - 0x6d];
 };
 
-extern CHEAT_s g_unk00dfb180[71];
+extern CHEAT_s g_unk00dfb180[74];
 extern i16 g_unk00941770[4][8];
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
