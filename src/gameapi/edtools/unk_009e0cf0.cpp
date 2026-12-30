@@ -158,7 +158,6 @@ i32 EdInputStream::SerialiseString(char *text, i32 count) {
         SerialiseBuffer(buffer, 1, sizeof(buffer));
         NuStrNCpy(text, buffer, count);
         text[count - 1] = 0;
-        lij1_fn_0076b1f0(buffer, text);
         return count;
     }
     return SerialiseBuffer(text, 1, length);

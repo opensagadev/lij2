@@ -30,21 +30,25 @@ typedef struct LEDGETYPE_s {
 } LEDGETYPE;
 
 typedef struct LEDGE_s {
-    u8 pad00[0x8];
-    nuvec_s position; // 0x8
-    u8 pad14[0x36];
-    u16 angle; // 0x4a
-    u8 pad4c[0x3c];
-    nuvec_s min; // 0x88
-    nuvec_s max; // 0x94
-    u8 pada0[0x1a];
-    char code;      // 0xba
-    u8 active : 1;  // 0xbb
-    u8 visible : 1; // 0xbb
-    u8 type;        // 0xbc
-    u8 padbd[0x5];
-    u16 turn; // 0xc2
-    u8 padc4[0x4];
+    u8 pad00[0x8 - 0x0];
+    nuvec_s position;
+    u8 pad14[0x4a - 0x14];
+    u16 angle;
+    u8 pad4c[0x88 - 0x4c];
+    nuvec_s min;
+    // 0x88
+    nuvec_s max;
+    u8 pada0[0xb9 - 0xa0];
+    // 0xbb
+    u8 type;
+    char code;
+    // 0xba
+    u8 active : 1;
+    // 0xbb
+    u8 visible : 1;
+    u8 padbc[0xc2 - 0xbc];
+    u16 turn;
+    u8 padc4[0xc8 - 0xc4];
 } LEDGE;
 
 extern LEDGETYPE LedgeTypes[8];

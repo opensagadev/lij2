@@ -28,7 +28,7 @@ extern "C" i32 PCDeviceHardwareVertexProcessingPC;
 
 void NuPostFilter::blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
                            nushaderprogram_s *program) {
-    if (PCDeviceHardwareVertexProcessingPC >= 2) {
+    if (PCDeviceHardwareVertexProcessingPC >= 3) {
         FUN_006b3fd0(src, src_level, dst, dst_level, a, b, c, scale, program);
     } else {
         blurSM1(src, src_level, dst, dst_level, a, b, c, scale, blurSM1Program);

@@ -41,7 +41,7 @@ struct TEXTURE_ANIM_PROGRAM {
 };
 
 void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program);
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, const char *name) {
     TEXTURE_ANIM_PROGRAM *program;
@@ -49,8 +49,7 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, cons
         program = (TEXTURE_ANIM_PROGRAM *)buffer->addr;
         buffer->addr += sizeof(*program) + extra_bytes;
     } else {
-        program = (TEXTURE_ANIM_PROGRAM *)NuAllocUntracked(sizeof(*program) + extra_bytes,
-                                                           "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 402);
+        program = (TEXTURE_ANIM_PROGRAM *)NuAllocUntracked(sizeof(*program) + extra_bytes);
     }
     if (program != NULL) {
         NuTexAnimProgInit(program);

@@ -217,7 +217,7 @@ char *Rail_GetMiniAnim(List00892680 *list, i32 index, i32 side) {
 extern i32 g_unk00966644;
 
 struct Rail00632800Ent {
-    char pad[0xa7c];
+    char pad[0x197c];
     f32 f7c;
 };
 

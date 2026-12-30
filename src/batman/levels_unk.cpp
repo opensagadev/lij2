@@ -824,7 +824,7 @@ struct LEVEL_PROGRESS {
     LEVEL_PROGRESS_SCRIPT scripts[32]; // 0x20
 };
 
-#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
+#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x138))
 
 void FUN_0080ed00(WORLDINFO_sLij1_80ed00 *world, LEVELSCRIPTPROCESS_s *processor, LEVEL_PROGRESS *progress) {
     i32 index;
@@ -870,7 +870,7 @@ void LevelScriptReStoreProgress(WORLDINFO_sLij1_80ed00 *world, LEVELSCRIPTPROCES
 
 typedef struct WORLDINFO_sLij1_80ed00 WORLDINFOLij1_80ed00;
 i32 NuStrCpy(char *dst, const char *src);
-#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
+#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x138))
 i32 NuStrICmp(const char *a, const char *b);
 
 void LC_AL_music(NUFPAR *parser) {

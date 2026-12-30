@@ -44,5 +44,5 @@ void PowerUp_ImpactPart(PART_s *part) {
             return;
         }
     }
-    ((GameAudio_PlaySfxAndSetVolume_fn)GameAudio_PlaySfxAndSetVolume)("Gungan_BlueOrbBounce", &part->pos, vol);
+    GameAudio_PlaySfxAndSetVolume(0x79, &part->pos, vol);
 }

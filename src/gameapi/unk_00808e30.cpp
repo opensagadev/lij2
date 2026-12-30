@@ -15,11 +15,11 @@ typedef struct nuvec_s {
 typedef struct TORPEDOPACKET {
     // size 0x88
     u8 count;
-    u8 pad01[0x87];
-    u8 flags; // 0x88
-    u8 pad89[0x3a];
-    NUVEC pickup_positions[5]; // 0xc3
-    u8 padff[0x11];
+    u8 pad01[0x38 - 0x1];
+    NUVEC pickup_positions[5];
+    u8 pad74[0x88 - 0x74];
+    u8 flags;
+    u8 pad89[0x114 - 0x89];
 } TORPEDOPACKET;
 
 void FUN_008c0d70(__int64, int, int, int, struct nuvec_s *, struct nuvec_s *, float, int, float, float, int, int, int);
@@ -39,8 +39,7 @@ void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
         return;
     }
     for (index = 1; index <= count; ++index) {
-        ((FUN_008c0d70_fn)FUN_008c0d70)(0, 0, 1, 0, &packet->pickup_positions[packet->count - index], &v010, 5.0f, -1, 1.0f, 2000000.0f,
-                                        NULL, 1, 0);
+        FUN_008c0d70(0, 0, 1, 0, &packet->pickup_positions[packet->count - index], &v010, 5.0f, -1, 1.0f, 2000000.0f, 0, 1, 0);
     }
     packet->count = (u8)(packet->count - count);
 }

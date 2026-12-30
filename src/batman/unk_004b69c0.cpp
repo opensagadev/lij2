@@ -144,15 +144,17 @@ void ResetGameMessages(void);
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
+extern i32 g_unk00ecbd9c;
+
 void FUN_008b31d0(Unk4b7890Obj *obj, i32 mode, i32 b) {
-    if (netclient == 0 || b == 0) {
+    if (b == 0) {
         obj->mode = mode;
         SetBonusWinner(qrand() / 0x8000);
-        if (((Unk4b7890Player *)Player[BonusWinner]) == 0 || !(((Unk4b7890Player *)Player[BonusWinner])->b1fc & 0x80)) {
+        if (((Unk4b7890Player *)Player[BonusWinner]) == 0 || !(*(u32 *)((u8 *)Player[BonusWinner] + 0x4c) & 0x100)) {
             BonusWinner = BonusWinner == 0;
         }
         BonusWinFlag = 0;
-        NewMenuBatte(9, -1, -1);
+        NewMenuBatte(g_unk00ecbd9c, -1, -1);
         ResetGameMessages();
         if (mode == 3) {
             GameAudio_PlaySfx(0x3b, 0, 0, 0);

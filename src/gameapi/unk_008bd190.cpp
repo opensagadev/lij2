@@ -35,6 +35,7 @@ struct GIZMOPICKUPRUNTIMESYS_s {
 };
 
 typedef struct GIZMO_PICKUP_TYPE {
+    u8 pad_pad00[0x2];
     u8 pad00[0xe];
     u8 flags; // 0xe
     /* switched off for this area (GizmoPickups_SetOnOff) */

@@ -19,7 +19,7 @@ class CD3DCoreGrab {
 };
 
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp"
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 extern "C" void NuFree(void *ptr, const char *file, int line);
 
 typedef struct numoviegrabinfo_s {
@@ -42,7 +42,7 @@ i32 NuMovieGrabAttachFrameBuffer(NUMOVIEGRABINFO *info) {
     NUDISPLAYMODE mode = g_unk0103f1b4[g_unk0103f1b8];
     info->width = mode.width;
     info->height = mode.height;
-    info->buffer = NuAllocUntracked(info->bpp * mode.height * mode.width + 0x3c, ORIGINAL_FILE, 0x2e);
+    info->buffer = NuAllocUntracked(info->bpp * mode.height * mode.width + 0x3c);
     return info->buffer != 0;
 }
 

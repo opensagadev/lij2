@@ -34,6 +34,7 @@ i32 FUN_006b00e0(BugPitPoly4 *v, i32 n, BugPitLerpVec *p);
 struct Unk688960 {
     f32 f[12];
     int a;
+    u8 pad_b[0x4];
     int b;
     unsigned int bit0 : 1;
     unsigned int bits1 : 15;

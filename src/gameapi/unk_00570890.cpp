@@ -22,5 +22,5 @@ extern unsigned short *g_txt_PC_FAILEDTOSAVE;
 void FUN_00570890(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx((*(char **)&g_txt_PC_FAILEDTOSAVE), 0.0f, 0.2f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB,
-                    1.5f, 2, NULL, 0, MenuA);
+                    1.5f, 3, NULL, 0, MenuA);
 }

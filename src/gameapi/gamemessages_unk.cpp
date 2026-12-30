@@ -200,8 +200,10 @@ struct DetDrawWorld {
 };
 
 struct DetDrawSpecial {
-    u8 pad0[0xe];
+    u8 pad_pad0[0x4];
+    u8 pad0[0x8];
     u8 fe; // 0x0e
+    u8 pad_padf[0x6];
     u8 padf;
 };
 

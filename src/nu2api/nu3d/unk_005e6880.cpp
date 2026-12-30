@@ -38,6 +38,7 @@ typedef struct nuvec_s {
     f32 x;
     f32 y;
     f32 z;
+    u8 pad_c[0x4];
 } NUVEC;
 
 extern "C" void NuRndrAnglesBetweenPoints(NUVEC *direction, f32 *pitch, f32 *yaw) {

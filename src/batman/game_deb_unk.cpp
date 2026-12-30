@@ -489,8 +489,9 @@ extern EDANIM_PARAMLij1 g_unk010841b4[64];
 
 typedef struct debris_info_sLij1 {
     // size 0x428
+    u8 pad_name[0x3c];
     char name[16];
-    u8 pad10[0x2ea];
+    u8 pad10[0x2ae];
     u8 collision_flags; // 0x2fa
     u8 pad2fb[0x11];
     f32 torus_radius1;               // 0x30c

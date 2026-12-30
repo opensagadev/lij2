@@ -19,6 +19,7 @@ class EditorSettings { // size 0xc
     virtual ~EditorSettings();
     void AddMenuItems(struct eduimenu_s *menu);
     void Serialise(EdStream &stream);
+    u8 pad_cursor_radius[0x14];
     f32 cursor_radius; // 0x4
     i32 snap_terrain;  // 0x8
 };

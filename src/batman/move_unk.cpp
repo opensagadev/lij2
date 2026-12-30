@@ -3878,6 +3878,7 @@ struct MovePart {
     i32 spin_rate; // 0x134 (saga spin_rates[3])
     char pad138[0x13c - 0x138];
     u16 rotation_x; // 0x13c
+    u8 pad_rotation_y[0x14];
     u16 rotation_y; // 0x13e
     u16 rotation_z; // 0x140
     char pad142[0x148 - 0x142];

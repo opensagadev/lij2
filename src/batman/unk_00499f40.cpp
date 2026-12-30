@@ -1072,7 +1072,7 @@ APIOBJECT *GetNamedAPIObject(void *system_pointer, char *name) {
         object = (*(GAMEOBJECT **)&player) != ((struct gameobject_s **)&Player)[0] ? ((struct gameobject_s **)&Player)[0]
                                                                                    : ((struct gameobject_s **)&Player)[1];
     } else {
-        for (index = 0; index < 8; index++) {
+        for (index = 0; index < 32; index++) {
             if (((struct gameobject_s **)&Player)[index] == NULL) {
                 continue;
             }

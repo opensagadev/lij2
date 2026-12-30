@@ -9,6 +9,7 @@ struct nuvec_s;
 typedef struct nuvec_s {
     f32 x; // 0x0
     f32 y; // 0x4
+    u8 pad_z[0x14];
     f32 z; // 0x8
 } NUVEC;
 
@@ -17,52 +18,77 @@ extern i32 g_unk010937c8[8];
 typedef struct debris_key_s DEBRISKEY;
 
 struct debris_key_s {
-    u8 pad00[0x182];
-    i16 effect_index; // 0x182
-    u8 pad184[0xc];
-    NUVEC position; // 0x190
-    u8 pad19c[0x34];
-    i16 emitter_rotation_x; // 0x1d0
-    i16 emitter_rotation_y; // 0x1d2
-    u8 pad1d4[0x6];
-    u8 orientation_flags; // 0x1da
-    u8 pad1db[0xfd];
-    f32 switch_variable; // 0x2d8
-    u8 pad2dc[0x1d];
-    u8 runtime_created; // 0x2f9
-    u8 pad2fa[0x6];
-    i16 render_group; // 0x300
-    u8 pad302[0x3e];
+    u8 pad00[0x182 - 0x0];
+    i16 effect_index;
+    u8 pad184[0x190 - 0x184];
+    NUVEC position;
+    u8 pad19c[0x1d0 - 0x19c];
+    i16 emitter_rotation_x;
+    // 0x1d0
+    i16 emitter_rotation_y;
+    u8 pad1d4[0x1da - 0x1d4];
+    u8 orientation_flags;
+    u8 pad1db[0x2d8 - 0x1db];
+    f32 switch_variable;
+    u8 pad2dc[0x300 - 0x2dc];
+    i16 render_group;
+    u8 pad302[0x309 - 0x302];
+    u8 runtime_created;
+    u8 pad30a[0x340 - 0x30a];
 };
 
 typedef struct edpp_particle_s {
     // size 0x58
+    u8 pad_position[0x4];
     NUVEC position;
-    i32 effect_index; // 0xc
-    i32 instance_id;  // 0x10
-    i16 rotation_z;   // 0x14
-    i16 rotation_y;   // 0x16
-    u8 pad18[0x8];
-    i16 emitter_rotation_z; // 0x20
-    i16 emitter_rotation_y; // 0x22
-    i16 emitter_rotation_x; // 0x24
-    u8 pad26[0x2];
-    f32 start_offset;          // 0x28
-    char name[16];             // 0x2c
-    i32 switch_type;           // 0x3c
-    i32 switch_id;             // 0x40
-    f32 switch_variable;       // 0x44
-    i16 reflection_rotation_z; // 0x48
-    i16 reflection_rotation_y; // 0x4a
-    f32 reflection_offset;     // 0x4c
-    f32 reflection_bounce;     // 0x50
-    i16 render_group;          // 0x54
-    u8 pad56[0x3];
-    i8 page;               // 0x59
-    i8 detail_levels;      // 0x5a
-    i8 facing_mode;        // 0x5b
-    i16 facing_rotation_x; // 0x5c
-    i16 facing_rotation_y; // 0x5e
+    u8 pad0c[0x4];
+    // 0xc
+    i32 instance_id;
+    i32 effect_index;
+    // 0x10
+    i16 rotation_z;
+    // 0x14
+    i16 rotation_y;
+    i16 emitter_rotation_z;
+    // 0x20
+    i16 emitter_rotation_y;
+    // 0x22
+    i16 emitter_rotation_x;
+    u8 pad26[0x28 - 0x26];
+    f32 start_offset;
+    u8 pad2c[0x34 - 0x2c];
+    // 0x2c
+    i32 switch_type;
+    // 0x3c
+    u8 pad_switch_id[0xc];
+    i32 switch_id;
+    // 0x40
+    f32 switch_variable;
+    // 0x44
+    i16 reflection_rotation_z;
+    u8 pad42[0x44 - 0x42];
+    // 0x4a
+    f32 reflection_offset;
+    // 0x4c
+    f32 reflection_bounce;
+    // 0x48
+    i16 reflection_rotation_y;
+    u8 pad4e[0x51 - 0x4e];
+    i8 page;
+    u8 pad52[0x54 - 0x52];
+    // 0x50
+    i16 render_group;
+    u8 pad56[0x5a - 0x56];
+    // 0x59
+    i8 detail_levels;
+    // 0x5a
+    i8 facing_mode;
+    // 0x5b
+    i16 facing_rotation_x;
+    // 0x5c
+    i16 facing_rotation_y;
+    // 0x28
+    char name[16]; // 0x5e
 } EDPP_PARTICLE;
 
 void DebrisSetRoomID(i32, struct NUGSCN_s *);

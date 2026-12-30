@@ -27,7 +27,7 @@ struct NuPostFilterGen {
 struct NuProcessColourFilterGen : NuPostFilterGen {
     virtual void initResources();
 
-    u8 pad0c[0x18 - 0xc];
+    u8 pad0c[0x10];
     i32 i18; // 0x18
 };
 
@@ -41,7 +41,7 @@ void NuProcessColourFilter::initResources() {
     NuProcessColourFilterGen::initResources();
     if (PCDeviceHardwareVertexProcessingPC > 1) {
         program = FUN_006fd8d0(2, g_unk00ceaef8, lij1_var_00864740);
-        i18 = 0x1e;
+        i18 = 0x80;
     } else {
         program = FUN_006fd8d0(2, g_unk00ceb5f8, g_unk00ceb158);
         i18 = 0;

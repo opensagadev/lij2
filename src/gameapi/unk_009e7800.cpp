@@ -55,7 +55,7 @@ struct DsCtl {
 struct DsEff {
     char pad0[0x2f1];
     u8 group;
-    char pad2f2[0x3d0 - 0x2f2];
+    char pad2f2[0xe6];
     i16 keys[8];
 };
 

@@ -579,7 +579,8 @@ NUFILEDEVICE *NuFileFindDevice(int id, int unit) {
 }
 
 int NuFileRefreshDevices(NUFILEDEVICE **result) {
-    for (int index = 0; index < numdevices; ++index) {
+    int count = numdevices;
+    for (int index = 0; index < count; ++index) {
         if (devices[index].id == 1) {
             devices[index].id = -1;
         }
@@ -587,7 +588,7 @@ int NuFileRefreshDevices(NUFILEDEVICE **result) {
     if (result != NULL) {
         *result = devices;
     }
-    return numdevices;
+    return count;
 }
 
 __int64 NuDatFileSeek(int file, __int64 offset, int whence);
@@ -604,16 +605,16 @@ __int64 NuDatFileSeek(int file, __int64 offset, int whence) {
     open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
     switch (whence) {
         default:
-            offset_in_dat = offset + info->i8;
+            offset_in_dat = info->i8;
             break;
         case 1:
-            offset_in_dat = offset + info->i10;
+            offset_in_dat = info->i10;
             break;
         case 2:
-            offset_in_dat = info->i8 + info->i18 - offset;
+            offset_in_dat = info->i18 + info->i8;
             break;
     }
-    info->i10 = NuFileSeek(open_info->dat_file, offset_in_dat, 0);
+    info->i10 = NuFileSeek(open_info->dat_file, offset_in_dat + offset, 0);
     open_info->pos = info->i10;
     return info->i10;
 }

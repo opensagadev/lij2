@@ -15,8 +15,12 @@ typedef struct nuvec4_s {
     f32 w;
 } NUVEC4;
 
-void NuShaderManagerSetElementfv(i32 semantic, i32 element, const f32 *values);
-#define SHADER_UNIFORM_VERTEX_GROUP_STATES 79
+struct NuShaderManager {
+    void NuShaderManagerSetElementfv(i32 semantic, i32 element, const f32 *values);
+};
+
+extern NuShaderManager *g_unk00fd7c58;
+#define SHADER_UNIFORM_VERTEX_GROUP_STATES 78
 
 typedef struct PC_DL_VERTEX_GROUPS_PACKET {
     // size 0x18
@@ -31,11 +35,11 @@ void NuDisplayListVertexGroups(void *arg) {
     i32 groups = (i32)((u32)packet->count + 3u) / 4;
     i32 i;
     for (i = 0; i < groups && i < 32; ++i, ++values) {
-        NuShaderManagerSetElementfv(SHADER_UNIFORM_VERTEX_GROUP_STATES, i, &values->x);
+        g_unk00fd7c58->NuShaderManagerSetElementfv(SHADER_UNIFORM_VERTEX_GROUP_STATES, i, &values->x);
     }
 }
 
-#define SHADER_UNIFORM_OFFSET_TABLE 78
+#define SHADER_UNIFORM_OFFSET_TABLE 77
 
 typedef struct PC_DL_VERTEX_OFFSETS_PACKET {
     // size 0x14
@@ -49,6 +53,6 @@ void NuDisplayListVertexOffsets(void *arg) {
     i32 i;
     NUVEC4 *values = packet->values;
     for (i = 0; i < count && i < 8; ++i, ++values) {
-        NuShaderManagerSetElementfv(SHADER_UNIFORM_OFFSET_TABLE, i, &values->x);
+        g_unk00fd7c58->NuShaderManagerSetElementfv(SHADER_UNIFORM_OFFSET_TABLE, i, &values->x);
     }
 }

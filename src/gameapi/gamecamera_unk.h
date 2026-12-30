@@ -25,6 +25,7 @@ typedef struct GAMECAMERA_s {
     NUVEC position;
     // 0x11c
     NUVEC target;
+    u8 pad134[0x140 - 0x134];
     // 0x128
     NUVEC blend_start_position;
     // 0x134
@@ -39,8 +40,6 @@ typedef struct GAMECAMERA_s {
     u8 unknown_170[0xc];
     // 0x170
     NUVEC blend_end_target;
-    // 0x17c
-    NUVEC blend_destination_target;
     // 0x188
     NUVEC shake_offset;
     // 0x194
@@ -49,18 +48,14 @@ typedef struct GAMECAMERA_s {
     NUVEC shake_target;
     // 0x1ac
     i32 seek_override;
+    // 0x17c
+    NUVEC blend_destination_target;
     // 0x1b8
     f32 blend_time;
     // 0x1bc
     f32 blend_duration;
     // 0x1c0
     f32 blend_curve;
-    // 0x1c4
-    f32 judder_time;
-    // 0x1c8
-    f32 judder_duration;
-    // 0x1cc
-    f32 shake_amplitude;
     // 0x1d0
     f32 shake_intensity;
     // 0x1d4
@@ -81,14 +76,13 @@ typedef struct GAMECAMERA_s {
     f32 lateral;
     // 0x1f4
     i32 pitch;
-    u8 pad1fc[0x200 - 0x1fc];
+    // 0x1c4
+    f32 judder_time;
     // 0x1fc
 
     i32 roll;
-    // 0x200
-    u16 blend_start_pitch;
-    // 0x204
-    u16 desired_pitch;
+    // 0x1c8
+    f32 judder_duration;
 
     // 0x1f8
 
@@ -97,6 +91,16 @@ typedef struct GAMECAMERA_s {
         i32 input_yaw;
     };
 
+    // 0x1cc
+    f32 shake_amplitude;
+    // 0x200
+    u16 blend_start_pitch;
+    // 0x204
+    u16 desired_pitch;
+    // 0x206
+    u16 blend_start_yaw;
+    // 0x208
+    u16 desired_yaw;
     // 0x20a
     u16 blend_start_roll;
     // 0x20c
@@ -109,21 +113,14 @@ typedef struct GAMECAMERA_s {
     u8 reset_blend;
     // 0x212
     u8 blend_mode;
-    u8 pad214[0x215 - 0x214];
+    // 0x213
+    i8 mode;
     // 0x214
     i8 previous_mode;
     // 0x215
     i8 previous_camera_mode;
     // 0x216
     u8 unknown_217;
-    // 0x206
-    u16 blend_start_yaw;
-    // 0x208
-    u16 desired_yaw;
-    u8 pad21c[0x220 - 0x21c];
-    // 0x213
-    i8 mode;
-    u8 pad221[0x224 - 0x221];
     // 0x217
     f32 unknown_218[4];
     // 0x218, reset to 0, 0, 0, 1

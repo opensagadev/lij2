@@ -9,24 +9,27 @@
 class PC_SHADER_MATERIAL_FILTER {
   public:
     struct Desc {
-        u8 pad0[0x34];
-        i32 lightmap_tid0; // 0x034
-        i32 lightmap_tid1; // 0x038
-        u8 pad3c[8];
-        u8 blend_ops[3]; // 0x044
-        u8 pad47;
-        i32 specular_tid; // 0x048
+        u8 pad00[0x38 - 0x0];
+        i32 lightmap_tid0;
+        // 0x034
+        i32 lightmap_tid1;
+        u8 pad40[0x44 - 0x40];
+        u8 blend_ops[3];
+        u8 pad47[0x48 - 0x47];
+        i32 specular_tid;
         u8 pad4c[0xa9 - 0x4c];
-        u8 samplers[6]; // 0x0a9
+        u8 samplers[6];
         u8 padaf[0x13c - 0xaf];
-        u32 flags13c; // 0x13c
-        u8 pad140[0x74];
-        u8 flags1b4; // 0x1b4
-        u8 pad1b5[3];
-        u32 flags1b8; // 0x1b8
-        u32 flags1bc; // 0x1bc
+        u32 flags13c;
+        u8 pad140[0x1b4 - 0x140];
+        u8 flags1b4;
+        u8 pad1b5[0x1b8 - 0x1b5];
+        u32 flags1b8;
+        // 0x1b8
+        u32 flags1bc;
         u8 pad1c0[0x1e4 - 0x1c0];
-        i32 extra_texture;       // 0x1e4
+        i32 extra_texture;
+        // 0x1e4
         i32 environment_texture; // 0x1e8
     };
 
@@ -44,6 +47,10 @@ class PC_SHADER_MATERIAL_FILTER {
     u8 flag17; // 0x17
     u8 pad18[4];
     i32 parameter; // 0x1c
+
+    __forceinline u8 LayerByteBit(i32 bit) const {
+        return (u8)(filtered == 0 ? (((const u8 *)desc)[0x1b7] >> bit) & 1 : 0);
+    }
 
     __forceinline u8 LayerBit(i32 bit) const {
         return (u8)(filtered == 0 ? (desc->flags1b8 >> bit) & 1 : 0);
@@ -84,9 +91,9 @@ struct Unk0066b210View : PC_SHADER_MATERIAL_FILTER {
 };
 
 i32 Unk0066b210View::FUN_00638bd0() {
-    return LayerBit(4) && desc->lightmap_tid0 > parameter;
+    return LayerByteBit(4) && desc->lightmap_tid0 > parameter;
 }
 
 i32 Unk0066b210View::FUN_00638c00() {
-    return LayerBit(4) && desc->lightmap_tid0 <= parameter;
+    return LayerByteBit(4) && desc->lightmap_tid0 <= parameter;
 }

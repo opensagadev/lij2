@@ -9922,29 +9922,35 @@ struct Unk0045ef10Part {
 };
 
 struct ADDPART_s {
-    numtx_s *matrix; // 0x00
-    u32 pad4;
-    nuvec_s *velocity; // 0x08
-    u32 padc;
-    GameObject_s *recipient; // 0x10
-    f32 f14;                 // 0x14, start radius
-    f32 f18;                 // 0x18, end radius
-    f32 gravity;             // 0x1c
-    u32 pad20;
-    nuhspecial_s *special; // 0x24
-    i32 part_id;           // 0x28
-    u32 flags;             // 0x2c
-    u32 pad30;
-    void (*move)(Unk0045ef10Part *part, f32 time); // 0x34
-    void (*deflect)(Unk0045ef10Part *part);        // 0x38
-    u32 pad3c;
-    void (*collide)(PART_s *part);                // 0x40
-    void (*kill)(Unk0045ef10Part *part, i32 why); // 0x44
-    u32 pad48[(0x9c - 0x48) / 4];
-    f32 time_step; // 0x9c
-    u32 pada0[(0xd0 - 0xa0) / 4];
-    f32 model_scale; // 0xd0
-    u32 padd4;
+    numtx_s *matrix;
+    u8 pad04[0x8 - 0x4];
+    nuvec_s *velocity;
+    u8 pad0c[0x10 - 0xc];
+    GameObject_s *recipient;
+    // 0x10
+    f32 f14;
+    // 0x14, start radius
+    f32 f18;
+    // 0x18, end radius
+    f32 gravity;
+    u8 pad20[0x24 - 0x20];
+    nuhspecial_s *special;
+    // 0x24
+    i32 part_id;
+    // 0x28
+    u32 flags;
+    u8 pad30[0x34 - 0x30];
+    void (*move)(Unk0045ef10Part *part, f32 time);
+    // 0x34
+    void (*deflect)(Unk0045ef10Part *part);
+    u8 pad3c[0x40 - 0x3c];
+    void (*collide)(PART_s *part);
+    // 0x40
+    void (*kill)(Unk0045ef10Part *part, i32 why);
+    u8 pad48[0xb4 - 0x48];
+    f32 time_step;
+    u8 padb8[0xf0 - 0xb8];
+    f32 model_scale;
 };
 
 struct AddPartParams;
@@ -12706,7 +12712,7 @@ static i32 Action_SetLoopingSfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
     GameObject_s *obj = OWNER(packet);
     if (obj != 0) {
         if (name != 0) {
-            sfx = g_unk01096610->GetSfxId(name);
+            sfx = (u16)g_unk01096610->GetSfxId(name);
         }
         obj->looping_sfx = sfx;
     }
@@ -15022,7 +15028,7 @@ static i32 Action_RestockTorpedos(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPA
     if (obj && obj->torpedo && count) {
         if (obj->torpedo->count == 0) {
             obj->torpedo->field_84 = 0;
-            obj->torpedo->field_04 = 0;
+            ((i32 *)obj->torpedo)[0x21] = 0;
             obj->torpedo->field_03 = 0;
         }
         if (count > obj->torpedo->count) {
@@ -18391,7 +18397,7 @@ i32 Action_UseTriggerSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     GameObject_s *obj;
     AITRIGGERSET_s *set;
     if (packet == NULL || packet->owner == NULL || player == NULL) {
-        return 1;
+        return 0;
     }
     obj = OWNER(packet);
     if (flags != 0 && WORLD->ai_trigger_set_sys != NULL) {
@@ -18759,7 +18765,7 @@ i32 Action_ForceDropSuperCarryItems(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
                                     f32 time) {
     for (i32 i = 0; i < g_unk01056b88; i++) {
         if (Player[i] != 0 && (Player[i]->flags1fc & 0x100)) {
-            SuperCarry_Release(Player[i]);
+            SuperCarry_Carrying(Player[i]);
         }
     }
     return 1;

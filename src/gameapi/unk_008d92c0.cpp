@@ -143,6 +143,7 @@ struct LightParamsIndy {
     f32 unk08;
     f32 unk0c;
     f32 unk10;
+    u8 pad_14[0x4];
 };
 
 struct LightMakerIndy {

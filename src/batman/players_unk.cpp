@@ -1610,7 +1610,8 @@ struct InteractiveDisplay {
     void Unk005c3fd0(void *a, void *b);
     __declspec(noinline) void Unk0095b240(f32 x, f32 y, f32 z) const;
 
-    u8 pad4[0x14 - 4];
+    u8 pad4[0x10 - 4];
+    i32 i228;                   // 0x010
     char level_name[0x40];      // 0x010
     char transition_name[0x40]; // 0x050
     nuhspecial_s special90;     // 0x090
@@ -1628,19 +1629,20 @@ struct InteractiveDisplay {
     f32 m160[16];  // 0x160
     f32 f1a0;      // 0x1a0
     u8 pad1a4[0x1b0 - 0x1a4];
-    f32 v1b0[4];  // 0x1b0
-    f32 v1c0[4];  // 0x1c0
-    f32 v1d0[4];  // 0x1d0
-    f32 v1e0[4];  // 0x1e0
-    f32 v1f0[4];  // 0x1f0
-    IDVEC_s v200; // 0x200
+    f32 v1b0[4]; // 0x1b0
+    f32 v1c0[4]; // 0x1c0
+    f32 v1d0[4]; // 0x1d0
+    f32 v1e0[4]; // 0x1e0
+    f32 v1f0[4]; // 0x1f0
+    u8 pad200[0x30];
+    IDVEC_s v200; // 0x230
     IDVEC_s v210; // 0x210
     f32 f220;     // 0x220
-    i32 i224;     // 0x224
-    i32 i228;     // 0x228
-    f32 f22c;     // 0x22c
-    i32 i230;     // 0x230
-    u8 pad234[0x26c - 0x234];
+    f32 f22c;     // 0x254
+    i32 i230;     // 0x258
+    u8 pad25c[8];
+    i32 i224; // 0x264
+    u8 pad268[4];
     f32 f234;                  // 0x26c
     f32 f238;                  // 0x238, strobe phase
     char texture_name_a[0x40]; // 0x23c
@@ -1711,8 +1713,14 @@ u8 InteractiveDisplay::Unk009598d0() const {
 
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix);
 
+struct CameraIndy {
+    void FUN_00671ab0(nuvec_s *screen, nuvec_s *place, i32 unk, i32 unk2);
+};
+
+extern "C" u8 global_camera[];
+
 void InteractiveDisplay::Unk005c3fd0(void *a, void *b) {
-    NuCameraTransformScreenClip((nuvec_s *)a, (nuvec_s *)b, 1, 0);
+    ((CameraIndy *)global_camera)->FUN_00671ab0((nuvec_s *)a, (nuvec_s *)b, 0, 1);
 }
 
 void InteractiveDisplay::DumpLevel(WORLDINFO_s *world) {
@@ -1745,8 +1753,9 @@ unsigned int NuRandInt(void);
 
 struct IDProj {
     u32 pad0[0x9c / 4];
+    u8 pad_f9c[0x38];
     f32 f9c, fa0;
-    u32 pad1[3];
+    u32 pad1[1];
     f32 pos[3];
     u32 pad2;
     f32 c[3];
@@ -1839,7 +1848,7 @@ void IDProj::Unk0095b1f0(f32 *screen, f32 x, f32 y, f32 z) {
     in[2] = z;
     in[3] = 1.0f;
     Unk0095ad50(out, in);
-    NuCameraTransformScreenClip((nuvec_s *)screen, (nuvec_s *)out, 0, 0);
+    ((CameraIndy *)global_camera)->FUN_00671ab0((nuvec_s *)screen, (nuvec_s *)out, 0, 1);
 }
 
 void InteractiveDisplay::Unk0095b240(f32 x, f32 y, f32 z) const {
@@ -2354,7 +2363,7 @@ void InteractiveDisplay::Unk0095cbe0(i32 slot, f32 x, f32 y, f32 depth, f32 h, i
         if (m != 0) {
             Unk005c47e0(&pos, &size, Unk_00512cf0(0xff, 0xff, 0xff, (u8)(alpha2 * 255.0), (Unk00512cf0Mtl *)m, 0), (numtl_s *)m, depth, 0);
         }
-        i32 idx = *(i16 *)((char *)(CHARACTERDATA_s *)CDataList + slot * 0x48 + 0x16);
+        i32 idx = *(i16 *)((char *)(CHARACTERDATA_s *)CDataList + slot * 0x48 + 0x1e);
         if (idx != -1) {
             LEVEL_OBJECT_RUNTIME_s **pp = &WORLD->lev_objs;
             i32 off = idx * 16;
@@ -2434,7 +2443,7 @@ i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u
     m[13] = out[1];
     m[14] = out[2];
     m[15] = 1.0f;
-    f32 s = GetTextScaleMultiplier() * *(f32 *)((char *)this + 0xa0) * lh;
+    f32 s = GetTextScaleMultiplier() * *(f32 *)((char *)this + 0xd8) * lh;
     if (nodraw == 0) {
         DynamicMaterialManager::IsDynamicMaterial(0);
         MatrixText(InteractiveDisplayQFont3DZ, str, 0.0f, 0.0f, 0.0f, s, s, p5, (((p9 << 8 | p8) << 8) | p7) << 8 | p6, (numtx_s *)m, 0);

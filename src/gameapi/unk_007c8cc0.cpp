@@ -51,7 +51,7 @@ typedef struct PLAYERPACKET {
 } PLAYERPACKET;
 
 typedef struct gameobject_s {
-    u8 pad00[0x4c];
+    u8 pad00[0x4c - 0x0];
 
     union { // size 0x4
         u8 flags_1fc;
@@ -72,22 +72,26 @@ typedef struct gameobject_s {
             u32 player_controlled : 1;  // 0x01fc:7
             u32 ai_controlled : 1;      // 0x01fc:8
         };
-    }; // 0x01fc
+    };
 
-    CHARACTER_MODEL_LAYERS *character_model; // 0x50
-    struct characterdata_s *character_data;  // 0x54
-    u8 pad58[0x14];
+    // 0x01fc
+
+    CHARACTER_MODEL_LAYERS *character_model;
+    u8 pad54[0x6c - 0x54];
 
     union { // size 0x1
         u8 player_slot;
         i8 player_index; /* -1 when no player controls the object */
-    }; // 0x024c
+    };
 
-    u8 ground_flags; // 0x6d
-    u8 dead;         // 0x6e
-    u8 pad6f[0x610];
-    PLAYERPACKET player; // 0x67f
-    u8 pad1087[0xa0];
+    // 0x024c
+
+    u8 ground_flags;
+    // 0x6d
+    u8 dead;
+    u8 pad6f[0x67f - 0x6f];
+    PLAYERPACKET player;
+    u8 pad1087[0x1128 - 0x1087];
 
     union { // size 0x4
         u32 portal_flags;
@@ -109,9 +113,11 @@ typedef struct gameobject_s {
             u8 combat_flags3; // 0x1372
             u8 combat_flags4; // 0x1373
         };
-    }; // 0x1370
+    };
 
-    u8 pad112b[0x23d];
+    u8 pad112c[0x1fd0 - 0x112c];
+    // 0x50
+    struct characterdata_s *character_data;
 } GAMEOBJECT;
 
 extern "C" i32 CannotKill(GAMEOBJECT *);

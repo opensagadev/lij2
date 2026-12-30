@@ -143,7 +143,7 @@ void EdString::Set(const char *value) {
         if (data == NULL) {
             g_chain_owner->AllocString(data, size);
         }
-        NuStrNCpy(data + 1, value, 250);
+        NuStrNCpy(data + 1, value, 0);
     } else if (data != NULL) {
         g_chain_owner->Release((ChainNodeB *)data, *(u8 *)data, 0);
         data = NULL;

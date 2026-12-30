@@ -63,10 +63,10 @@ struct VirtualStackAllocatorLij1 { // size 0x10
 };
 
 void ShaderCompilerBufferAllocator::Resize(i32 size) {
-    char *memory = (char *)::operator new(size);
+    char *memory = new char[size];
     i32 copied = length < size ? length : size;
     memcpy(memory, data, copied);
-    ::operator delete(data);
+    ::operator delete[](data);
     data = memory;
     capacity = size;
     if (length > size) {

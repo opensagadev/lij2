@@ -258,15 +258,15 @@ void ResetPlayerMoves(GameObject_s *object_) {
     OF(f32, object, 0x2018) = OF(f32, character_data, 0x40);
     OF(f32, object, 0x1e34) = OF(f32, character_data, 0x34);
     OF(f32, object, 0x1e28) = OF(f32, character_data, 0x38);
-    OF(f32, object, 0x1528) = OF(f32, character_data, 0x38);
+    OF(f32, object, 0x1e2c) = OF(f32, character_data, 0x3c);
     ScaleGameObject((GameObject_s *)object);
-    OF(f32, object, 0x1534) = 0.0f;
+    OF(f32, object, 0x1e38) = 0.0f;
     SetFlicker((GameObject_s *)object, 0.0f);
-    ResetCoinPacket((COINPACKET_s *)OF(void *, object, 0xb88));
+    ResetCoinPacket((COINPACKET_s *)OF(void *, object, 0x9fc));
     OF(u32, object, 0x1fc) &= ~0x2000u;
-    OF(f32, object, 0x1d8) = 0.0f;
+    OF(f32, object, 0x44) = 0.0f;
     FUN_004b8c10((GameObject_s *)object, 1);
-    OF(u32, object, 0x1598) = 0;
+    OF(u32, object, 0x1eb0) = 0;
 }
 
 struct AISYS_s;

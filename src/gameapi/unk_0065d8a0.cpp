@@ -177,8 +177,9 @@ extern GameObject_s *Player[32];
 void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
 
 struct AntWorld {
-    char pad0[0x14c];
-    NUVEC level_min; // 0x14c
+    u8 pad00[0x190 - 0x0];
+    NUVEC level_min;
+    // 0x14c
     NUVEC level_max; // 0x158
 };
 

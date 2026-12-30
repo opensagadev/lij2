@@ -12,6 +12,10 @@ extern i32 NuLgtStateEnabled;
 extern i32 lij1_var_029ddea8;
 extern "C" void PCDeviceSetGammaRamp(const void *ramp);
 
+extern void *g_unk0103eb94;
+// IDirect3DDevice9::SetGammaRamp, slot 21 of its table
+typedef void(__stdcall *GammaRampFn)(void *device, u32 chain, u32 flags, const void *ramp);
+
 void PCSetGammaRamp(f32 gamma) {
     u16 ramp[3][256];
     for (i32 i = 0; i < 256; ++i) {
@@ -29,7 +33,7 @@ void PCSetGammaRamp(f32 gamma) {
         ramp[1][i] = entry;
         ramp[2][i] = entry;
     }
-    PCDeviceSetGammaRamp(ramp);
+    (*(GammaRampFn **)g_unk0103eb94)[0x54 / 4](g_unk0103eb94, 0, 1, ramp);
 }
 
 typedef struct numtx_s {

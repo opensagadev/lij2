@@ -45,21 +45,23 @@ typedef struct debris_key_s DEBRISKEY;
 typedef struct debris_particle_s *(*DEBRISGENERATOR)(struct debris_key_s *, struct debris_info_s *, f32);
 
 struct debris_key_s {
-    u8 pad00[0x180];
-    i16 allocated_chunk_count; // 0x180
-    i16 effect_index;          // 0x182
-    u8 finite;                 // 0x184
-    u8 pad185[0x7];
-    i16 previous_allocated_chunk_count; // 0x18c
-    u8 pad18e[0x32];
-    DEBRISGENERATOR generator; // 0x1c0
-    u8 pad1c4[0x1c];
-    f32 emission_time; // 0x1e0
-    u8 pad1e4[0x4];
-    DEBRIS_PROCESS_SPHERE process_spheres[8]; // 0x1e8
-    u8 pad2c8[0x5c];
-    f32 emission_epoch; // 0x324
-    u8 pad328[0x18];
+    u8 pad00[0x180 - 0x0];
+    i16 allocated_chunk_count;
+    // 0x180
+    i16 effect_index;
+    // 0x182
+    u8 finite;
+    u8 pad185[0x18c - 0x185];
+    i16 previous_allocated_chunk_count;
+    u8 pad18e[0x1c0 - 0x18e];
+    DEBRISGENERATOR generator;
+    u8 pad1c4[0x1e0 - 0x1c4];
+    f32 emission_time;
+    u8 pad1e4[0x1e8 - 0x1e4];
+    DEBRIS_PROCESS_SPHERE process_spheres[8];
+    u8 pad2c8[0x334 - 0x2c8];
+    f32 emission_epoch;
+    u8 pad338[0x340 - 0x338];
 };
 
 struct DsKey {

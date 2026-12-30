@@ -9,11 +9,12 @@
 struct GIZMOSYS_s;
 
 typedef struct GIZMO_s {
-    void *object; // 0x0
-    u8 pad04[0x8];
-    i16 user_index; // 0xc
-    u8 type_id;     // 0xe
-    u8 pad0f;
+    void *object;
+    // 0xc
+    u8 type_id;
+    u8 pad09[0xc - 0x9];
+    i16 user_index;
+    u8 pad0e[0x10 - 0xe];
 } GIZMO;
 
 typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
@@ -36,12 +37,12 @@ typedef struct GIZMOFNS_s {
 } GIZMOFNS;
 
 typedef struct GIZMOTYPE_s {
-    u8 pad00[0xc];
-    char name[0x20]; // 0xc
-    char prefix[8];  // 0x2c
-    u8 pad34[0x4];
-    GIZMOFNS fns; // 0x38
-    u8 pada8[0x24];
+    u8 pad00[0xc - 0x0];
+    char name[0x20];
+    // 0xc
+    char prefix[8];
+    u8 pad34[0x70 - 0x34];
+    GIZMOFNS fns;
 } GIZMOTYPE;
 
 typedef struct GIZMOTYPES_s {
@@ -51,12 +52,13 @@ typedef struct GIZMOTYPES_s {
 } GIZMOTYPES;
 
 typedef struct GIZMOSET_s {
-    struct GIZMOTYPE_s *type; // 0x0
-    i32 count;                // 0x4
-    i32 max_count;            // 0x8
-    u8 pad0c[0xc];
-    GIZMO *gizmos; // 0x18
-    u8 pad1c[0x4];
+    struct GIZMOTYPE_s *type;
+    // 0x0
+    i32 count;
+    // 0x4
+    i32 max_count;
+    GIZMO *gizmos;
+    u8 pad10[0x20 - 0x10];
 } GIZMOSET;
 
 typedef struct GIZMOSYS_s {
@@ -75,6 +77,9 @@ i32 FUN_007dd7d0(char *name) {
     if (name_length != 0) {
         EdFileRead(name, name_length);
         return 1;
+    }
+    if (name != NULL) {
+        name[0] = '\0';
     }
     return 0;
 }
@@ -104,7 +109,6 @@ char *GizmoGetName(GIZMO *gizmo) {
             return get_name(gizmo);
         }
     }
-    return NULL;
 }
 
 unsigned char NuToUpper(unsigned char c);

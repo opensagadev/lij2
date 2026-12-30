@@ -45,7 +45,7 @@ extern GRAPHICS_RENDER_TEXTURE PCGraphicsRenderTextures[32];
 
 void PCGraphicsInitRenderTexturePool(VARIPTR *buffer, VARIPTR end) {
     i32 index;
-    memset(PCGraphicsRenderTextures, 0, sizeof(PCGraphicsRenderTextures));
+    memset(PCGraphicsRenderTextures, 0, 2 * sizeof(PCGraphicsRenderTextures));
     for (index = 0; index != 64; ++index) {
         PCGraphicsRenderTextureActive[index] = 0;
         PCGraphicsResetRenderTexture(&PCGraphicsRenderTextures[index]);

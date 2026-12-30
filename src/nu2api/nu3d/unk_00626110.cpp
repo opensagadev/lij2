@@ -36,7 +36,7 @@ extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
 void FUN_00626110(Unk589f10 *movie) {
     movie->stream->Stop();
-    while (movie->stream->GetState() != 3) {
+    while (movie->stream->GetState() != 4) {
         Sleep(1);
     }
     movie->stream->Close();

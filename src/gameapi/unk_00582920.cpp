@@ -34,15 +34,15 @@ typedef struct PLAYERPACKET {
 } PLAYERPACKET;
 
 typedef struct gameobject_s {
-    u8 pad00[0x90];
-    u16 facing_angle; // 0x90
-    u8 pad92[0x1b4];
-    u16 movement_angle; // 0x246
-    u8 pad248[0x504];
-    PLAYERPACKET player; // 0x74c
-    u8 pad1154[0xe80];
-    u16 movement_facing_angle; // 0x1fd4
-    u8 pad1fd6[0x2];
+    u8 pad00[0x64 - 0x0];
+    u16 movement_angle;
+    u8 pad66[0x90 - 0x66];
+    u16 facing_angle;
+    u8 pad92[0x74c - 0x92];
+    PLAYERPACKET player;
+    u8 pad1154[0x1fd4 - 0x1154];
+    u16 movement_facing_angle;
+    u8 pad1fd6[0x1fd8 - 0x1fd6];
 } GAMEOBJECT;
 
 void FUN_008ca350(char *);

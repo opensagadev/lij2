@@ -461,6 +461,7 @@ struct BoltSlotFind {
     u8 pad94[0x14c - 0x94];
     u8 active;
     u8 type;
+    u8 pad_150[0x38];
 };
 
 extern i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
@@ -593,7 +594,7 @@ extern "C" void BoltTypeStoreConfigPrivate(BOLTTYPE *type, WORLDINFO *world) {
     if (type == NULL) {
         return;
     }
-    for (index = 0; index < 8; ++index) {
+    for (index = 0; index < 32; ++index) {
         if (NuStrLen(world->bolt_types[index].name) == 0) {
             memcpy(&world->bolt_types[index], type, sizeof(*type));
             return;
@@ -606,12 +607,14 @@ i32 BoltType_FindIDByName(char *name_, struct BTWorld_s *world_) {
     WORLDINFO *world = (WORLDINFO *)world_;
     i32 index;
     if (NuStrLen(name) != 0) {
-        for (index = 7; index >= 0; --index) {
-            if (NuStrICmp(name, world->bolt_types[index].name) == 0) {
-                return (*(BOLTSYS **)&g_unk00ecb160)->count + index;
+        if (world != NULL) {
+            for (index = 31; index >= 0; --index) {
+                if (NuStrICmp(name, world->bolt_types[index].name) == 0) {
+                    return (*(BOLTSYS **)&g_unk00ecb160)->count + index;
+                }
             }
         }
-        for (index = (*(BOLTSYS **)&g_unk00ecb160)->count + 7; index >= 0; --index) {
+        for (index = (*(BOLTSYS **)&g_unk00ecb160)->count + 31; index >= 0; --index) {
             if (NuStrICmp(name, (*(BOLTSYS **)&g_unk00ecb160)->types[index].name) == 0) {
                 return index;
             }

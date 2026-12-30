@@ -61,7 +61,8 @@ typedef struct gameobject_s {
     u8 pad18ec[0x2e0];
 } GAMEOBJECT;
 
-extern "C" struct gameobject_s *Player[8];
+extern struct GameObject_s *Player[32];
+#define PLAYER(index) (*(GAMEOBJECT **)&Player[index])
 extern i32 g_unk01056ac0;
 
 typedef struct FRAME_PAD {
@@ -219,25 +220,25 @@ void FUN_0078ed80(f32 strength, f32 duration, i32 frames, i32 player_index) {
             duration = rounded_duration;
         }
     }
-    for (index = 0; index < 8; index++) {
-        object = Player[index];
-        if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->player.pad->bound_pad != NULL) {
+    for (index = 0; index < 32; index++) {
+        object = PLAYER(index);
+        if (object != NULL && (*(u32 *)((u8 *)object + 0x4c) & 0x100) != 0 && object->player.pad->bound_pad != NULL) {
             NuSound3AddRumble(object->player.pad->bound_pad, duration, (i32)((f64)strength * 255.0), 0.0f, strength);
         }
     }
 }
 
 void DieRumble(GAMEOBJECT *object) {
-    if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+    if (object != NULL && (*(u32 *)((u8 *)object + 0x4c) & 0x100) != 0) {
         ((NewRumble_fn)NewRumble)(object->player.pad->bound_pad, 1.0f, 0);
-        ((NewBuzz_fn)NewBuzz)(object->player.pad->bound_pad, 0.3f, 0);
+        ((NewBuzz_fn)NewBuzz)(object->player.pad->bound_pad, 0.1f, 0);
     }
 }
 
 void FUN_0078ee80(struct GameObject_s *object_) {
     GAMEOBJECT *object = (GAMEOBJECT *)object_;
     FRAME_PAD *pad;
-    if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+    if (object != NULL && (*(u32 *)((u8 *)object + 0x4c) & 0x100) != 0) {
         ((NewRumble_fn)NewRumble)(object->player.pad->bound_pad, 0.5f, 0);
         pad = object->player.pad->bound_pad;
         if (pad != NULL) {
@@ -266,9 +267,9 @@ i32 ReadPad(i32 port) {
         mode = 2;
     } else {
         mode = 1;
-        if (port < g_unk01056ac0 && Player[port] != NULL) {
+        if (port < g_unk01056ac0 && PLAYER(port) != NULL) {
             mode = 2;
-            if ((Player[port]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            if ((PLAYER(port)->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
                 mode = 3;
             }
         }

@@ -163,10 +163,10 @@ class PC_SHADER_MATERIAL_FILTER {
 };
 
 i32 PC_SHADER_MATERIAL_FILTER::HasEnoughLayers(i32 layer) {
-    if (filtered && (desc->flags1b4 & 0xf) == 0) {
+    if (filtered && ((u8 *)pad4)[0x430] == 0) {
         return 0;
     }
-    if (HasLayer(layer) && (i32)((desc->flags13c >> 9) & 3) >= layer) {
+    if (HasLayer(layer) && (i32)((((u8 *)desc)[0x141] >> 1) & 3) >= layer) {
         return 1;
     }
     return 0;

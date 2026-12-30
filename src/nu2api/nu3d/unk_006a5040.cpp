@@ -83,7 +83,7 @@ struct Unk00707a60Item {
 
 void FUN_006a54e0(Unk00707960List *list) {
     for (int i = 0; i < *(int *)((char *)list + 0x14); i++) {
-        Unk00707a60Sub *s = &(*(Unk00707a60Item ***)((char *)list + 0xc))[i]->sub;
+        Unk00707a60Sub *s = &(*(Unk00707a60Item ***)((char *)list + 0x10))[i]->sub;
         s->f48 = FUN_00646e80(list, s->f48);
         s->f34 = FUN_00646e80(list, s->f34);
         s->f4c = FUN_00646e80(list, s->f4c);
@@ -122,7 +122,5 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time, i3
 void FUN_006a5070(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h, i32 i) {
     if ((*b & 0xffffff00) == 0x414e4900) {
         FUN_006917d0((Unk00704980Obj *)a, (Unk0072ee60Anim *)b, c, (Unk0072ee60Anim *)d, e, f, (void *)g, (void *)h, (void *)i, 0, 0);
-        return;
     }
-    lij1_fn_006d46c0();
 }

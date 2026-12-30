@@ -234,8 +234,11 @@ void FUN_00489420(BogGizmoIndy *gizmo, i32 on, u8 how) {
         } else if (how & 1) {
             FUN_004891e0(gizmo);
         }
-    } else if (how & 1) {
-        FUN_00487660(gizmo, how & 1);
+    } else {
+        i32 kind = how & 1;
+        if (kind) {
+            FUN_00487660(gizmo, kind);
+        }
     }
 }
 

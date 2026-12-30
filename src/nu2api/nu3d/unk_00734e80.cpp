@@ -344,11 +344,12 @@ struct NuMotionAccumFilterGen : NuPostFilterGenLij1 {
     i32 f10;                             // 0x10
     f32 blend;                           // 0x14
     f32 f18;                             // 0x18
-    i32 frames;                          // 0x1c
-    i32 mode;                            // 0x20
-    i32 current_frame;                   // 0x24
-    bool b28;                            // 0x28
-    bool b29;                            // 0x29
+    u8 pad_frames[0x4];
+    i32 frames;        // 0x1c
+    i32 mode;          // 0x20
+    i32 current_frame; // 0x24
+    bool b28;          // 0x28
+    bool b29;          // 0x29
     f32 FUN_006d8fd0(i32 *out);
     f32 *FUN_00669000();
 };

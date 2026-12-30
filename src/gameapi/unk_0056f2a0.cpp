@@ -74,6 +74,8 @@ i32 NuKeyboard_db(i32);
 i32 NuStrCpy(char *dst, const char *src);
 extern "C" u32 MenuButtonHistory[15];
 
+extern u32 *g_unk01056bb0;
+
 extern "C" void MenuUpdateButtonHistory(void) {
     const i32 menu_id = GetMenuID();
     if (Paused != 0 || menu_id != -1) {
@@ -93,7 +95,7 @@ extern "C" void MenuUpdateButtonHistory(void) {
         if (NuKeyboard_db(0x42) != 0) {
             command = 4;
         }
-        const u32 buttons = GamePadStorage[0].buttons_pressed;
+        const u32 buttons = g_unk01056bb0[2];
         if (buttons != 0) {
             for (i32 index = 14; index > 0; --index) {
                 MenuButtonHistory[index] = MenuButtonHistory[index - 1];

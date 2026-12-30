@@ -19,28 +19,35 @@ typedef struct debris_float_key_s {
 } DEBRIS_FLOAT_KEY;
 
 typedef struct debris_info_s {
-    u8 pad00[0x2c];
-    i8 generator_type; // 0x2c
-    u8 pad2d[0x1b];
-    f32 momentum_base;           // 0x48
-    f32 momentum_random_x;       // 0x4c
-    f32 rotor_speed_x;           // 0x50
-    f32 rotor_speed_y;           // 0x54
-    NUVEC emitter_random_extent; // 0x58
-    u8 pad64[0x3c];
-    f32 gravity; // 0xa0
-    u8 pada4[0x10];
-    f32 jib_x_amplitude; // 0xb4
-    u8 padb8[0xc];
-    f32 jib_y_amplitude; // 0xc4
-    u8 padc8[0x88];
-    f32 min_size;                    // 0x150
-    f32 max_size;                    // 0x154
-    DEBRIS_FLOAT_KEY width_keys[8];  // 0x158
-    DEBRIS_FLOAT_KEY height_keys[8]; // 0x198
-    u8 pad1d8[0x250];
-    f32 scale; // 0x428
-    u8 pad42c[0x4];
+    u8 pad00[0x2c - 0x0];
+    i8 generator_type;
+    u8 pad2d[0x48 - 0x2d];
+    f32 momentum_base;
+    // 0x48
+    f32 momentum_random_x;
+    // 0x4c
+    f32 rotor_speed_x;
+    // 0x50
+    f32 rotor_speed_y;
+    // 0x54
+    NUVEC emitter_random_extent;
+    u8 pad64[0xa0 - 0x64];
+    f32 gravity;
+    u8 pada4[0xbc - 0xa4];
+    f32 jib_x_amplitude;
+    u8 padc0[0xc4 - 0xc0];
+    f32 jib_y_amplitude;
+    u8 padc8[0x150 - 0xc8];
+    f32 min_size;
+    // 0x150
+    f32 max_size;
+    // 0x154
+    DEBRIS_FLOAT_KEY width_keys[8];
+    // 0x158
+    DEBRIS_FLOAT_KEY height_keys[8];
+    u8 pad1d8[0x428 - 0x1d8];
+    f32 scale;
+    u8 pad42c[0x430 - 0x42c];
 } DEBRIS_INFO;
 
 void FUN_00a10e60(struct DdEffect *);

@@ -559,7 +559,7 @@ i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center, f32 radi
     point_squared = delta.x * delta.x + delta.z * delta.z;
     projection_squared = projection * projection;
     distance = point_squared - projection_squared;
-    if (distance <= radius_squared) {
+    if (!(distance > radius_squared)) {
         return 1;
     }
     return 0;
@@ -1230,7 +1230,7 @@ void FUN_007c4ba0(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
     f32 blend;
 
     blend = rate * FRAMETIME;
-    if (blend > 1.0f) {
+    if ((f32)(blend - 1.0) >= 0.0f) {
         blend = 1.0f;
     }
     result->x = current->x + (target->x - current->x) * blend;

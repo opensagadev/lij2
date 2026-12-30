@@ -62,11 +62,9 @@ i32 FUN_00959560(GameObject_s *object) {
 }
 
 static __declspec(noinline) f32 FUN_009595b0(f32 a, f32 b) {
+    const f32 zero = 0.0f;
     f32 product = a * b;
-    if (product == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
+    return (f32)(product == zero ? zero : a / b);
 }
 
 // Fades the character while the cloak goes on or comes off.

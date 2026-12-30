@@ -1493,7 +1493,7 @@ struct LAPNode {
 };
 
 struct LAPSys {
-    char pad0[0x228];
+    char pad0[0x2b0];
     char scripts[1];
 };
 
@@ -1633,7 +1633,7 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
     i32 i;
     i32 done;
     char filepath[0x80];
-    char script_files[0x80][0xcb0];
+    char script_files[0x80][0x18];
     LAPNode *script;
 
     file_count = 0;

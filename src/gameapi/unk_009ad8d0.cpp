@@ -32,8 +32,8 @@ struct Fnt0069bd40 {
 };
 
 void FUN_006c3f10(struct Fnt006c3f10 *dst_, struct Fnt006c3f10 *src_) {
-    Fnt0069bd40 *dst = (Fnt0069bd40 *)dst_;
     Fnt0069bd40 *src = (Fnt0069bd40 *)src_;
+    Fnt0069bd40 *dst = (Fnt0069bd40 *)dst_;
     Fnt0069bd40 *game = dst;
     Fnt0069bd40 *btn = src;
     if (game == NULL) {

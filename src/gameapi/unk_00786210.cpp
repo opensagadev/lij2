@@ -16,7 +16,8 @@ struct WORLDINFO_s;
 
 typedef struct optionssave_s {
     u8 pad00[0x3];
-    u8 sound_volume; // 0x3
+    u8 pad3;
+    u8 sound_volume; // 0x4
     u8 music_volume; // 0x4
     u8 pad05[0x8];
 } OPTIONSSAVE;
@@ -38,8 +39,8 @@ f32 GameSetSoundVolume(OPTIONSSAVE *options);
 extern "C" i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO *);
 
 extern "C" void SetSoundFadeDist(WORLDINFO *world, OPTIONSSAVE *options) {
-    options->sound_volume = 8;
-    options->music_volume = 6;
+    options->sound_volume = 10;
+    options->music_volume = 10;
     if (SetSoundFadeDistCallBackFn == NULL || SetSoundFadeDistCallBackFn(world) == 0) {
         if (VehicleArea != 0) {
             nusound_fade_start = 10.0f;

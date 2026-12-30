@@ -1448,6 +1448,7 @@ struct CSSubEntry {
     f32 fade;
     f32 xs;
     f32 ys;
+    u8 pad_28[0x8];
 };
 
 struct CutFadeScene {

@@ -406,6 +406,8 @@ class EdStream { // size 0x24
         i32 flags; // 0x20
         EdFlagBits flag_bits;
     };
+
+    u8 pad_24[0x1c];
 };
 
 class EdOutputStream : public EdStream {
@@ -493,7 +495,8 @@ class EdFileOutputStream : public EdOutputStream {
     virtual void EndBlock();
 
     EdStack<i32, 8> block_positions; // 0x24
-    i32 file;                        // 0x48
+    u8 pad_file[0x60];
+    i32 file; // 0x48
 };
 
 class EdFileInputStream : public EdInputStream {
@@ -520,12 +523,12 @@ class EdFileInputStream : public EdInputStream {
     virtual void EndBlock();
     void Open(i32 handle);
 
-    EdStack<Block, 8> blocks; // 0x24
-    char block_names[256];    // 0x88
-    i32 name_length;          // 0x188
-    Block pending_block;      // 0x18c
-    i32 pending;              // 0x198
-    i32 file;                 // 0x19c
+    EdStack<Block, 32> blocks;
+    char block_names[256]; // 0x88
+    i32 name_length;       // 0x188
+    Block pending_block;   // 0x18c
+    i32 pending;           // 0x198
+    i32 file;              // 0x19c
 };
 
 __int64 NuFilePos(int file);

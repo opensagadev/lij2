@@ -35,11 +35,10 @@ struct NUDISPLAYSPECIAL {
 };
 
 struct nugscn_s {
-    u8 pad00[0x24];
-    int numspecial; // 0x24
-    u8 pad28[0x4];
-    nuspecial_s *specials; // 0x2c
-    u8 pad30[0xe8];
+    u8 pad00[0x28 - 0x0];
+    int numspecial;
+    nuspecial_s *specials;
+    u8 pad30[0x118 - 0x30];
     struct nudisplaylist_s *display_list; // 0x118
 };
 

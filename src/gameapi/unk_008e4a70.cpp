@@ -579,17 +579,17 @@ static __declspec(noinline) void FUN_008e5c00(GizmoLightBeam *gizmo) {
     gizmo->ground.y = height;
     if (height != 2000000.0) {
         gizmo->source = gizmo->ground;
-        f32 up = gizmo->source.y + 0.26;
+        f32 up = gizmo->source.y + (f64)0.26f;
         gizmo->source.y = up;
         if (!gizmo->unk10c13) {
-            gizmo->source.y = up + 0.16;
+            gizmo->source.y = up + (f64)0.16f;
         }
-        gizmo->ground.y = height + 0.005;
+        gizmo->ground.y = height + (f64)0.005f;
         FindAnglesZX(&g_unk01084150, &gizmo->ground_z, &gizmo->ground_x);
     }
     if (!gizmo->in_use) {
-        gizmo->direction.x = 0.0f;
         gizmo->direction.y = 0.0f;
+        gizmo->direction.x = 0.0f;
         gizmo->direction.z = -1.0f;
         NuVecRotateY(&gizmo->direction, &gizmo->direction, gizmo->yaw);
     }
@@ -626,7 +626,7 @@ i32 FUN_008e6820(void) {
     GizmoManagerIndy *manager = (GizmoManagerIndy *)FUN_007ddc00(GIZMOS(WORLD), obstacle_gizmotype_id);
     if (manager != NULL) {
         for (GizmoObstacleIndy *gizmo = (GizmoObstacleIndy *)manager->First(); gizmo != NULL; gizmo = (GizmoObstacleIndy *)gizmo->Next()) {
-            if (gizmo->active && gizmo->visible && (gizmo->flags170 & 9) == 0 && (gizmo->flags170 & 0x400) == 0 &&
+            if (gizmo->active && gizmo->visible && (gizmo->flags170 & 9) == 0 && (gizmo->flags170 & 0x400) != 0 &&
                 (gizmo->flags118 & 0x400000) != 0) {
                 return 1;
             }
@@ -642,7 +642,7 @@ static __declspec(noinline) GizmoObstacleIndy *FUN_008e6890(i32 id) {
         if (manager != NULL) {
             for (GizmoObstacleIndy *gizmo = (GizmoObstacleIndy *)manager->First(); gizmo != NULL;
                  gizmo = (GizmoObstacleIndy *)gizmo->Next()) {
-                if (gizmo->active && gizmo->visible && (gizmo->flags170 & 9) == 0 && (gizmo->flags170 & 0x400) == 0 && gizmo->set != NULL &&
+                if (gizmo->active && gizmo->visible && (gizmo->flags170 & 9) == 0 && (gizmo->flags170 & 0x400) != 0 && gizmo->set != NULL &&
                     (gizmo->flags118 & 0x400000) != 0) {
                     for (ObstacleLinkIndy *link = gizmo->set->first; link != NULL; link = link->next) {
                         if (link->hit->id == id) {
@@ -1164,7 +1164,7 @@ void FUN_008e8ff0(GameObject_s *object_) {
         numtx_s matrix;
         NuMtxSetRotationY(&matrix, LIGHT(object)->front + LIGHT(object)->turn + 0x4000);
         nuvec_s place = ((GizmoLightBeam *)object->context_object)->ground;
-        place.y += 0.16;
+        place.y += 0.1599999964237213;
         NuMtxTranslate(&matrix, &place);
         ((StaffItemIndy *)object->current->item)->model->FUN_007b0c60(&matrix);
     }
@@ -1572,7 +1572,7 @@ i32 GizmoLightBeam::FUN_008e9ac0(WORLDINFO_s *world, i32 version) {
 #define FLAGS (*(u16 *)((u8 *)this + 0x10c))
     if (version >= 13) {
         i32 bits = EdFileReadUnsignedShort();
-        FLAGS = ((bits & 0x1f00) << 1) | ((bits >> 5) & 0x100) | (FLAGS & 0xc000) | (u8)bits;
+        FLAGS = ((bits & 0x1f00) << 1) | ((bits >> 5) & 0x1f00) | (FLAGS & 0xc000) | (u8)bits;
     } else {
         unk10c13 = 0;
         if (version >= 12) {

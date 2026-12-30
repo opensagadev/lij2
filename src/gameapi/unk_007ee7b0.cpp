@@ -19,6 +19,8 @@ typedef struct TIMER_s {
 
 void ResetTimer(TIMER *timer, f32 reset_time);
 i32 FUN_007ee800(void);
+extern "C" i32 NextArea_FreePlay;
+
 extern "C" void InitSuperStory(i32 episode);
 struct mission_data_s;
 
@@ -28,8 +30,8 @@ typedef struct mission_sys_s {
 
 extern "C" u32 SuperStoryScore;
 extern "C" i32 g_unk01059b94;
-extern "C" i32 FreePlay;
-extern "C" i32 Arcade;
+extern i32 FreePlay;
+extern i32 Arcade;
 #define CHALLENGE_OFF 0
 extern i32 ChallengeMode;
 extern "C" i32 SuperStoryEpisode;
@@ -53,12 +55,13 @@ extern "C" void InitSuperStory(i32 episode) {
     ResetTimer(&SuperStoryTimer, 0.0f);
     SuperStoryScore = 0;
     g_unk01059b94 = 0;
+    NextArea_FreePlay = 0;
     FreePlay = 0;
     Cheats_TurnOff(0);
 }
 
 i32 FUN_007ee800(void) {
-    if (FreePlay != 0 || ChallengeMode != CHALLENGE_OFF || ((Mission_Active_fn)Mission_Active)(NULL) != NULL || Arcade != 0) {
+    if (FreePlay != 0 || ChallengeMode != CHALLENGE_OFF || ((Mission_Active_fn)Mission_Active)(NULL) != NULL || (u8)Arcade != 0) {
         return 0;
     }
     return 1;

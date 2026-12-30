@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 
-struct PARTTYPE_s {             // size 0x198
+struct PARTTYPE_s {             // size 0x1bc
     char name[16];              // 0x000
     char object_names[8][16];   // 0x010
     i16 effect_ids[8];          // 0x090
@@ -199,20 +199,20 @@ i32 CreateScaledPARTEffect(i32 effect_index, f32 requested_scale) {
 #include <xmmintrin.h>
 
 struct PARTTYPE_sLij1 {
-    // size 0x198
+    // size 0x1bc
     char name[16];
     u8 pad10[0x80];
     i16 effect_ids[8]; // 0x90
-    u8 pada0[0x2c];
-    f32 emission_rate; // 0xcc
-    u8 padd0[0x1c];
-    f32 emission_period;        // 0xec
-    f32 emission_period_random; // 0xf0
-    u8 padf4[0x78];
-    f32 last_used_time; // 0x16c
-    f32 scale;          // 0x170
-    u32 source_type;    // 0x174
-    u8 pad178[0x44];
+    u8 pada0[0x44];
+    f32 emission_rate; // 0xe4
+    u8 pade8[0x1c];
+    f32 emission_period;        // 0x104
+    f32 emission_period_random; // 0x108
+    u8 pad10c[0x7c];
+    f32 last_used_time; // 0x188
+    f32 scale;          // 0x18c
+    u32 source_type;    // 0x190
+    u8 pad194[0x28];
 };
 
 extern f32 partglobaltime;
@@ -275,20 +275,20 @@ typedef struct nuvec_sLij1_9ed9c0 {
 } NUVECLij1_9ed9c0;
 
 struct PARTTYPE_sLij1_9ed9c0 {
-    // size 0x198
+    // size 0x1bc
     char name[16];
     u8 pad10[0x80];
     i16 effect_ids[8]; // 0x90
-    u8 pada0[0x2c];
-    f32 emission_rate; // 0xcc
-    u8 padd0[0x1c];
-    f32 emission_period;        // 0xec
-    f32 emission_period_random; // 0xf0
-    u8 padf4[0x78];
-    f32 last_used_time; // 0x16c
-    f32 scale;          // 0x170
-    u32 source_type;    // 0x174
-    u8 pad178[0x44];
+    u8 pada0[0x44];
+    f32 emission_rate; // 0xe4
+    u8 pade8[0x1c];
+    f32 emission_period;        // 0x104
+    f32 emission_period_random; // 0x108
+    u8 pad10c[0x7c];
+    f32 last_used_time; // 0x188
+    f32 scale;          // 0x18c
+    u32 source_type;    // 0x190
+    u8 pad194[0x28];
 };
 
 extern u32 partseed;
@@ -303,16 +303,16 @@ i32 AddFiniteShotPART(i32 effect, struct nuvec_s *position_, i32 count) {
     if (effect == -1) {
         return effect;
     }
-    if (g_unk01067d60[effect].effect_ids[0] == -1) {
+    if (((PARTTYPE_sLij1_9ed9c0 *)&part_types)[effect].effect_ids[0] == -1) {
         return -1;
     }
     i32 index = AddPARTEffect(effect, position);
     if (index != -1) {
         part_slots[index].shots_remaining = count;
         part_slots[index].time_24 = partglobaltime;
-        part_slots[index].time_28 = partglobaltime + g_unk01067d60[effect].emission_period +
-                                    NuRandFloatSeeded(&partseed) * g_unk01067d60[effect].emission_period_random;
-        part_slots[index].time_20 = partglobaltime - 1.0f / g_unk01067d60[effect].emission_rate;
+        part_slots[index].time_28 = partglobaltime + ((PARTTYPE_sLij1_9ed9c0 *)&part_types)[effect].emission_period +
+                                    NuRandFloatSeeded(&partseed) * ((PARTTYPE_sLij1_9ed9c0 *)&part_types)[effect].emission_period_random;
+        part_slots[index].time_20 = partglobaltime - 1.0f / ((PARTTYPE_sLij1_9ed9c0 *)&part_types)[effect].emission_rate;
     }
     return index;
 }

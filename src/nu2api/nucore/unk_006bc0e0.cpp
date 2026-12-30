@@ -450,7 +450,7 @@ void PC_NATIVE_DEBUG_STATE::Initialize() {
     if (write_log) {
         char path[1024];
         sprintf(path, "Log.txt");
-        log_file = ((NuFileOpenDF_fn_6c1170)NuFileOpenDF)(path, 1);
+        log_file = NuFileOpenDF(path, 1, curr_dat, 0);
         if (log_file) {
             NuFileWriteString(log_file, "-- Log Started --\n\n");
         }
@@ -539,7 +539,7 @@ struct TEXTURE_ANIM_PROGRAM {
 };
 
 extern struct NuTexAnmProg *g_texAnmProgs;
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
     TEXTURE_ANIM_PROGRAM *program = NULL;
@@ -552,7 +552,7 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
             program = (TEXTURE_ANIM_PROGRAM *)buffer->addr;
             buffer->addr += size;
         } else {
-            program = (TEXTURE_ANIM_PROGRAM *)NuAllocUntracked(size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 460);
+            program = (TEXTURE_ANIM_PROGRAM *)NuAllocUntracked(size);
         }
         NuMemFileRead(file, program, size);
         NuFileClose(file);
@@ -591,7 +591,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end, int
 
 NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end, i32 fps) {
     NuTexAnmProg *program = 0;
-    int file = ((NuFileOpenDF_fn)NuFileOpenDF)(path, 0);
+    int file = NuFileOpenDF(path, 0, curr_dat, 0);
     if (file != 0) {
         program = NuTexAnimProgParseFile(file, buffer, end, fps);
         NuFileClose(file);

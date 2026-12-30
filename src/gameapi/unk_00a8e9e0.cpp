@@ -504,12 +504,13 @@ struct CutLocStates_s {
 };
 
 struct INSTNUGCUTSCENE_V {
-    u8 pad00[0x18];
-    char matrix[0x40];    // 0x18
-    CutLocScene_s *scene; // 0x58
-    u8 pad5c[0x2c];
-    u32 flags_88; // 0x88
-    u8 pad8c[0x1c];
+    u8 pad00[0x18 - 0x0];
+    char matrix[0x40];
+    // 0x18
+    CutLocScene_s *scene;
+    u8 pad5c[0x88 - 0x5c];
+    u32 flags_88;
+    u8 pad8c[0xb4 - 0x8c];
     CutLocStates_s *locator_instance; // 0xa8
 };
 

@@ -4,7 +4,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nucore\\numemblk_gen.cpp"
-extern "C" void *NuAllocUntracked(int size, const char *file, int line);
+extern "C" void *NuAllocUntracked(u32 size);
 
 typedef struct numemblklink_s {
     struct numemblklink_s *next;
@@ -23,8 +23,7 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
         element_size = sizeof(NUMEMBLKLINK);
     }
     u32 stride = (element_size + alignment_mask) & ~alignment_mask;
-    NUMEMBLK *pool =
-        (NUMEMBLK *)NuAllocUntracked(((sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask) + stride * count, ORIGINAL_FILE, 0x6c);
+    NUMEMBLK *pool = (NUMEMBLK *)NuAllocUntracked(((sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask) + stride * count);
     NUMEMBLKLINK *link = (NUMEMBLKLINK *)(((u32)pool + sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask);
     pool->stride = stride;
     pool->free_list = link;

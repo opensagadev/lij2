@@ -569,8 +569,8 @@ ShaderSourceNode::ShaderSourceNode(u32 input_flags, i32 input_type, i32 input_ar
     custom_semantic = input_custom_semantic;
     vertex_register = input_vertex_register;
     pixel_register = input_pixel_register;
-    unk24 = input_unk24;
     expansion_state = 0;
+    unk24 = input_unk24;
 }
 
 struct ShaderConditionNode {

@@ -34,7 +34,8 @@ static f32 FUN_00839e90(i32 angle) {
 typedef struct nuvec_s {
     f32 x; // 0x0
     f32 y; // 0x4
-    f32 z; // 0x8
+    f32 z;
+    u8 pad_c[0x4]; // 0x8
 } NUVEC;
 
 typedef struct numtx_s {
