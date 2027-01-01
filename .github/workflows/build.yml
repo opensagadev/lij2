@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   check:
-    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v81
+    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v82
 
   # The status that main requires. always(): were it skipped because a job before it failed, GitHub would count it as passed.
   build:
