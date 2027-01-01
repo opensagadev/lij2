@@ -28,6 +28,129 @@ extern "C" void NuMemFreeFn(void *p, const char *file, int line);
 
 extern int nu_current_thread_id;
 
+// from lij1 nu2api/nu3d/unk_0066d090.cpp
+struct Obj0066bc60;
+
+struct VirtualStackAllocator { // size 0x10
+    u8 owns_memory;            // 0x0
+    u8 *cursor;                // 0x4
+    u8 *end;                   // 0x8
+    u8 *base;                  // 0xc
+    VirtualStackAllocator();
+    VirtualStackAllocator(i32);
+    VirtualStackAllocator(void *, u32);
+    VirtualStackAllocator(VirtualStackAllocator &, u32);
+    ~VirtualStackAllocator();
+    void setExternalMemoryPool(void *, u32);
+    void TakeFrom(VirtualStackAllocator &parent, u32 size);
+    i32 GetUsed2() const;
+
+    void *Alloc(i32 size) {
+        u8 *memory = (u8 *)((u32)(cursor + 0xf) & 0xfffffff0);
+        cursor = memory + size;
+        return memory;
+    }
+};
+
+struct Obj0066bc60;
+void FUN_0066bc60(Obj0066bc60 *o) throw();
+
+struct NuShaderObject {
+    i32 state;
+    i32 refs;
+    u32 key;
+    u8 padc[0x5bc - 0xc];
+    NuShaderObject();
+    ~NuShaderObject();
+
+    void AddRef() {
+        refs++;
+    }
+
+    void ShaderUnInit() {
+        FUN_0066bc60((Obj0066bc60 *)this);
+    }
+
+    i32 GetMarker();
+    u32 *GetKeyAddress();
+};
+
+static i32 NuShaderObjectBaseGetMarker(const NuShaderObject *shader) {
+    return shader->state;
+}
+
+static u32 *NuShaderObjectBaseGetKeyAddress(NuShaderObject *shader) {
+    return &shader->key;
+}
+
+static i32 PCShaderObjectGetMarkerHLSLPc(const NuShaderObject *shader) {
+    return NuShaderObjectBaseGetMarker(shader);
+}
+
+static u32 *PCShaderObjectGetKeyAddressHLSLPc(NuShaderObject *shader) {
+    return NuShaderObjectBaseGetKeyAddress(shader);
+}
+
+static i32 NuShaderObjectGetMarker(const NuShaderObject *shader) {
+    return PCShaderObjectGetMarkerHLSLPc(shader);
+}
+
+static u32 *NuShaderObjectGetKeyAddress(NuShaderObject *shader) {
+    return PCShaderObjectGetKeyAddressHLSLPc(shader);
+}
+
+inline i32 NuShaderObject::GetMarker() {
+    return NuShaderObjectGetMarker(this);
+}
+
+inline u32 *NuShaderObject::GetKeyAddress() {
+    return NuShaderObjectGetKeyAddress(this);
+}
+
+inline void *operator new(size_t size, VirtualStackAllocator &a, i32 = 0) throw() {
+    return a.Alloc(size);
+}
+
+struct Unklb1x00692f20Mgr {
+    u8 pad00[0x4];
+    NuShaderObject slots[1000]; // 0x4
+    int cur;                    // 0x166664
+    Obj0066bc60 *Alloc(int *out_index);
+};
+
+inline Obj0066bc60 *Unklb1x00692f20Mgr::Alloc(int *out_index) {
+    i32 i;
+    for (i = cur + 1; i < 1000; ++i) {
+        if (slots[i].refs <= 0) {
+            cur = i;
+            slots[i].ShaderUnInit();
+            *out_index = i;
+            return (Obj0066bc60 *)&slots[i];
+        }
+    }
+    for (i = 0; i < cur; ++i) {
+        if (slots[i].refs <= 0) {
+            cur = i;
+            slots[i].ShaderUnInit();
+            *out_index = i;
+            return (Obj0066bc60 *)&slots[i];
+        }
+    }
+    return 0;
+}
+
+extern f32 g_unk00cfa2e0;
+extern f64 g_unk00cfa2e8;
+
+static inline f32 ClampF32(f32 x) {
+    return x < 0.0f ? 0.0f : (x > g_unk00cfa2e8 ? g_unk00cfa2e0 : x);
+}
+
+i32 ClampPositiveF32(f32 x) {
+    f32 r = ClampF32(x);
+    return *(i32 *)&r;
+}
+
 nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer, VARIPTR end, int alignment) {
     nulst_s *list = NULL;
     int i;

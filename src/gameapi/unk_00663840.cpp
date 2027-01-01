@@ -146,6 +146,141 @@ struct numtx_s;
 struct nuhspecial_s;
 struct GameObject_s;
 
+// from lij1 gameapi/unk_0063c4b0.cpp
+struct numtx_sLb1;
+
+typedef struct nuvec4_s { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+struct Unk663db0EntryLb1 {
+    void *key; // 0x0
+    u8 pad04[0x34];
+};
+
+extern struct Unk663db0Entry lbl_01061c28[];
+struct nuspecial_sLb1;
+
+struct nuhspecial_sLb1 {
+    u8 pad00[0x4];
+    nuspecial_sLb1 *special; // 0x4
+    u8 pad08[0x4];
+};
+
+typedef struct nuhspecial_sLb1 NUHSPECIALLb1;
+
+struct nuspecial_sLb1 {
+    u8 pad00[0x50];
+};
+
+struct nuhspecial_sLb1;
+
+struct Ent0063ca60 {
+    void *key; // 0x0
+    u8 pad04[0x4];
+    void *owner; // 0x8
+    u8 pad0c[0x8];
+    void *special; // 0x14
+    u8 pad18[0x14];
+    nuvec_s off; // 0x2c
+};
+
+struct Obj0063ca60 {
+    u8 pad00[0x14];
+    nuvec_s p5c; // 0x14
+    u8 pad20[0x7e4];
+    f32 f980; // 0x804
+    u8 pad808[0x2e];
+    void *f9a8; // 0x836
+    u8 pad83a[0x17];
+    u8 b9c3; // 0x851
+    u8 pad852;
+    char b9c5; // 0x853
+    u8 pad854[0x16e4];
+    nuvec_s p1560; // 0x1f38
+    u8 pad1f44[0xa8];
+    nuvec_s p80; // 0x1fec
+};
+
+struct Unk664920MtxLb1 {
+    u8 pad00[0x30];
+    f32 x, y, z; // 0x30
+};
+
+extern i32 lij1_var_00933d0c;
+struct numtx_s *NuSpecialGetDrawMtx(struct nuhspecial_s *);
+typedef numtx_sLb1 *(*NuSpecialGetDrawMtx_fn)(nuhspecial_sLb1 *sp);
+
+Ent0063ca60 *FUN_00938320(Obj0063ca60 *obj, void *key) {
+    i32 i = 0;
+    Ent0063ca60 *e = (Ent0063ca60 *)((Unk663db0EntryLb1 *)&lbl_01061c28);
+#define A ((Ent0063ca60 *)((Unk663db0EntryLb1 *)&lbl_01061c28))
+    for (; (i32)e < (i32)(A + 4); e++, i++) {
+        if (e->key != 0 && e->owner == 0 && key == e->key) {
+            Unk664920MtxLb1 *m;
+            obj->b9c5 = lij1_var_00933d0c;
+            obj->f9a8 = A[i].key;
+            obj->f980 = 0.0f;
+            obj->b9c3 = 2;
+            m = (Unk664920MtxLb1 *)((NuSpecialGetDrawMtx_fn)NuSpecialGetDrawMtx)((nuhspecial_sLb1 *)A[i].special);
+            obj->p1560.x = obj->p5c.x = obj->p80.x = A[i].off.x + m->x;
+            obj->p1560.y = obj->p5c.y = obj->p80.y = A[i].off.y + m->y;
+            obj->p1560.z = obj->p5c.z = obj->p80.z = A[i].off.z + m->z;
+            A[i].owner = obj;
+            return &A[i];
+        }
+    }
+    return 0;
+}
+
 int FUN_00938420(void *unused, Unk663e30Obj *o) {
     Unk664920Obj *obj = (Unk664920Obj *)o;
     f32 d;

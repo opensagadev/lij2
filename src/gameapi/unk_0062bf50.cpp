@@ -452,6 +452,52 @@ Unk0062c4c0Target *FUN_008b0e60(Unk0062c4c0Obj *o) {
     return 0;
 }
 
+// from lij1 gameapi/unk_00609630.cpp
+
+struct Unk0062c340EntryLb1 {
+    u8 pad00[0xc];
+};
+
+extern struct Unk0062c340Entry g_unk0062c340Table[];
+
+struct Unk00609780Target {
+    u8 pad00[0x148];
+    u32 flags; // 0x148
+};
+
+struct Unk00609780Obj {
+    u8 pad00[0x9d4];
+    Unk00609780Target *target; // 0x9d4
+    i32 fb68;                  // 0x9d8
+    f32 fb6c;                  // 0x9dc
+    f32 fb70;                  // 0x9e0
+    f32 fb74;                  // 0x9e4
+    u8 pad9e8[0x4];
+    f32 fb7c; // 0x9ec
+    u8 pad9f0[0x2];
+    u8 index; // 0x9f2
+    u8 pad9f3[0x179];
+};
+
+struct GizmoMagic *FUN_008b0ee0(struct GameObject_s *o_) {
+    Unk00609780Obj *o = (Unk00609780Obj *)o_;
+    Unk00609780Target *t = o->target;
+    if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 4) {
+        u32 f = t->flags;
+        if ((f & 1) == 0 || (f & 2) == 0) {
+            o->target = 0;
+            o->fb6c = 0.0f;
+            o->fb68 = 0;
+            o->fb70 = 0.0f;
+            o->fb7c = 0.0f;
+            o->fb74 = 0.2f;
+            return (struct GizmoMagic *)(0);
+        }
+        return (struct GizmoMagic *)(t);
+    }
+    return (struct GizmoMagic *)(0);
+}
+
 Unk0062c540Target *FUN_008b0f50(Unk0062c540Obj *o) {
     Unk0062c540Target *t = o->target;
     if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0x11) {

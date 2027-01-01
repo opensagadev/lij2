@@ -385,6 +385,58 @@ struct TERRSURFACE_sLb1;
 extern struct TERRSURFACE_s LayerTypes[];
 extern nuvec_s v000;
 
+// from lij1 gameapi/unk_00631730.cpp
+
+typedef struct nupad_s {
+    u8 pad00[0xa4];
+} NUPAD;
+
+struct Stats00631dc0 {
+    u8 pad00[0x58];
+    f32 f58; // 0x58
+};
+
+struct Info00631dc0 {
+    u8 pad00[0x24];
+    Stats00631dc0 *p24; // 0x24
+};
+
+struct Obj00631dc0 {
+    u8 pad00[0x1fc4];
+    Info00631dc0 *p54; // 0x1fc4
+    u8 pad1fc8[0x14];
+    f32 f6c; // 0x1fdc
+    u8 pad1fe0[0x18c];
+    u32 flags; // 0x216c
+    u8 pad2170[0xf14];
+    Pad0065c900 **pads; // 0x3084
+};
+
+void NewRumble(nupad_s *pad, f32 strength, i32 b);
+void FUN_0078ed40(int *, int, int);
+typedef void (*FUN_0078ed40_fn)(nupad_s *pad, i32 frames, i32 b);
+
+// from lij1 nu2api/numath/nuvec_unk.cpp
+f32 FUN_00920dd0(f32 a, f32 b, f32 c) {
+    if (a > 0.0f) {
+        a = b;
+    } else {
+        a = c;
+    }
+    return a;
+}
+
+void FUN_009212f0(Obj00631dc0 *o) {
+    if (o != 0 && (o->flags & 0x80) != 0) {
+        f32 v = (f32)(NuFabs(o->f6c) / o->p54->p24->f58 * 0.15f + 0.25);
+        if (v > 1.0f) {
+            v = 1.0f;
+        }
+        NewRumble((nupad_s *)(*o->pads), v, 0);
+        ((FUN_0078ed40_fn)FUN_0078ed40)((nupad_s *)(*o->pads), 1, 0);
+    }
+}
+
 i32 FUN_009213a0(struct JObj *object) {
     char *obj = (char *)object;
     nuvec_s v;

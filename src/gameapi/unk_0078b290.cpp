@@ -832,7 +832,7 @@ void Players_UpdateHitPoints(void) {
     } else {
         maxhp = g_unk00ec6364;
     }
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 32; i++) {
         if (Player[i] != 0) {
             if (maxhp > Player[i]->hitpoints) {
                 Player[i]->current_hp = Player[i]->current_hp * maxhp / Player[i]->hitpoints;

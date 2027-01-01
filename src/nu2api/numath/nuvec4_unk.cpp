@@ -103,6 +103,73 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
 
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
+// from lij1 nu2api/nu3d/numainfilter_gen_unk.cpp
+#include <xmmintrin.h>
+struct numtx_sLb1;
+
+typedef struct nuvec4_sLb1 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lb1;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lb1 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+extern "C" void NuMtxMulArrayVU0(NUMTXLb1 *, NUMTXLb1 *, NUMTXLb1 *, i32);
+
+static void Unk_006d5160(NUMTXLb1 *out, NUMTXLb1 *left, NUMTXLb1 *right, i32 count) {
+    NuMtxMulArrayVU0(out, left, right, count);
+}
+
+void FUN_00623860(NUMTXLb1 *out, NUMTXLb1 *left, NUMTXLb1 *right, i32 count) {
+    Unk_006d5160(out, left, right, count);
+    Unk_006d5160(out + 1, left + 1, right + 1, count);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
 void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
@@ -325,18 +392,6 @@ ShaderObjectKey::ShaderObjectKey(ShaderMtlDescFilter *filter, bool flag) {
 
 bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
     return key == other.key;
-}
-
-i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
-    if (align <= 0) {
-        align = size;
-        if (size >= 0x10) {
-            align = 0x10;
-        }
-    }
-    i32 result = (current + align - 1) & ~(align - 1);
-    current = result + size;
-    return result;
 }
 
 i32 VirtualStackAllocator::GetUsed2() const {

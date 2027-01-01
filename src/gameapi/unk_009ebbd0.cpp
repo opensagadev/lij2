@@ -194,6 +194,136 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u8
 
 void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 
+// from lij1 gameapi/saveload_unk.cpp
+
+struct GAMEMENU_sLb1 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0xca];
+};
+
+extern f32 MenuAlpha;
+extern i32 g_unk00ed45fc;
+extern f32 memcard_autosavepredelay;
+extern f32 memcard_autosavepostdelay;
+extern i32 memcard_autosavestarted;
+extern u8 MENUNORMALB;
+extern u8 MENUNORMALR;
+extern u8 MENUNORMALG;
+extern i32 g_unk0109b350;
+
+typedef struct menu_sLb1 {
+    u8 pad00[0xe];
+    i16 first_row; // 0xe
+    u8 pad10[0x2];
+    i16 last_row; // 0x12
+    i16 menu;     // 0x14
+    u8 pad16[0x76];
+    i32 draw_item;     // 0x8c
+    f32 item_scale;    // 0x90
+    f32 draw_x;        // 0x94
+    f32 draw_y;        // 0x98
+    f32 draw_z;        // 0x9c
+    f32 draw_offset;   // 0xa0
+    f32 centre_offset; // 0xa4
+    u8 pada8[0x4];
+    i32 paused; // 0xac
+    u8 padb0[0x30];
+} MENULb1;
+
+static f32 FUN_009645b0(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+extern f32 MENUDY;
+extern char MenuHeader[];
+void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha);
+extern struct GAMEMENU_s GameMenu[];
+extern i32 MenuValidated;
+extern void (*predrawfn)(MENULb1 *menu);
+typedef void (*MENUFNLb1)(struct menu_sLb1 *menu);
+
+typedef struct MENUFNINFOLb1 {
+    u8 pad00[0x4];
+    MENUFNLb1 draw_fn; // 0x4
+    u8 pad08[0xd];
+    i8 confirm_prompt; // 0x15
+    i8 cancel_prompt;  // 0x16
+    u8 pad17;
+} MENUFNINFOLb1;
+
+extern MENUFNINFOLb1 g_unk00ed4754[0x64];
+extern void (*headerdrawfn)(void);
+extern f32 g_menuPromptAlphaMin;
+extern i32 g_enableButtonPrompts;
+
+void DrawMenu(i32 paused) {
+    MENULb1 *menu;
+    f32 centre;
+    if (memcard_autosavestarted != 0 || memcard_autosavepostdelay > 0.0f || memcard_autosavepredelay > 0.0f) {
+        if (g_unk0109b350 != 0) {
+            ((void (*)(void))g_unk0109b350)();
+        }
+        return;
+    }
+    if (g_unk00ed45fc < 0) {
+        return;
+    }
+    menu = &((MENULb1 *)((GAMEMENU_sLb1 *)&GameMenu))[g_unk00ed45fc];
+    if (menu->menu == -1) {
+        return;
+    }
+    menu->item_scale = 1.0f;
+    menu->draw_offset = 0.0f;
+    menu->draw_item = menu->first_row;
+    MenuValidated = 1;
+    centre = (f32)((f64)(menu->last_row - menu->first_row) * MENUDY * 0.5);
+    menu->paused = paused;
+    MenuHeader[0] = 0;
+    menu->centre_offset = centre;
+    menu->draw_x = 0.0f;
+    menu->draw_y = -centre;
+    menu->draw_z = 1.0f;
+    if (predrawfn != 0) {
+        predrawfn(menu);
+    }
+    if (g_unk00ed4754[menu->menu].draw_fn != 0) {
+        g_unk00ed4754[menu->menu].draw_fn(menu);
+    }
+    if (headerdrawfn != 0) {
+        headerdrawfn();
+    }
+    if (MenuAlpha >= g_menuPromptAlphaMin && g_enableButtonPrompts != 0) {
+        DrawMenuButtonPrompts(
+            g_unk00ed4754[menu->menu].confirm_prompt, g_unk00ed4754[menu->menu].cancel_prompt, 1, MENUNORMALR, MENUNORMALG, MENUNORMALB,
+            (i32)(FUN_009645b0((i32)((MenuAlpha - g_menuPromptAlphaMin) / (1.0f - g_menuPromptAlphaMin) * 16384.0)) * 128.0) & 0xff);
+    }
+}
+
+extern char MenuHeader[64];
+
 // from saga gameapi/gamemenuall.cpp
 void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     i32 count;

@@ -2547,6 +2547,236 @@ i32 qrand(void);
 AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators_, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
                                    i32 outside_camera, f32 max_delta_y, f32 min_delta_y);
 
+// from lij1 legogame/gameaiscript_00448760.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+struct numtx_sLb1;
+f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
+
+typedef struct AILOCATORLb1 {
+    u8 pad00[0x10];
+    NUVEC position; // 0x10
+    u8 pad1c[0x28];
+} AILOCATORLb1;
+
+typedef struct nuvec4_s { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+struct NUGSCN_s;
+struct nuvec4_s;
+extern "C" i32 lij1_fn_NuCameraClipTestSphere(NUVEC *, f32, NUMTXLb1 *);
+
+typedef struct NUGSCN_s {
+    u8 pad00[0x20c];
+} NUGSCN;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" AILOCATORLb1 *LocalGetRandomLocator(AILOCATORLb1 **locators, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
+                                               i32 outside_camera, f32 max_delta_y, f32 min_delta_y);
+
+struct WORLDINFO_sLb1;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct WORLDINFO_sLb1 {
+    u8 pad00[0x184];
+    struct NUGSCN_s *current_gscn; // 0x184
+    u8 pad188[0x198];
+    u8 *rooms_visible_ptr; // 0x320
+    u8 pad324[0x500c];
+} WORLDINFOLb1;
+
+extern struct WORLDINFO_s *WORLD;
+i32 qrand(void);
+i16 NuPortalWhichRoom(struct NUGSCN_s *, NUVEC *);
+extern struct numtx_s numtx_identity;
+
+// from lij1 legogame/gizactions_0047ec70.cpp
+#include <new>
+struct AISYS;
+struct CutsceneHolder_unk;
+struct nuhspecial_s;
+typedef i32 AIFINDALTERNATIVESPECIALOBJECTLb1_4b46e0(AISYS *systemLb1_4b46e0, struct nuhspecial_s *special);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct WORLDINFO_sLb1_4b46e0;
+typedef struct cutsys_sLb1_4b46e0 CUTSYSLb1_4b46e0;
+
+struct cutsys_sLb1_4b46e0 {
+    u8 pad00[0x4];
+    i32 count; // 0x4
+    u8 pad08[0x4];
+};
+
+struct cutsys_sLb1_4b46e0;
+
+typedef struct WORLDINFO_sLb1_4b46e0 {
+    // size 0x5330
+    char name[0x80];
+    u8 pad80[0x2b8];
+    struct cutsys_sLb1_4b46e0 *cutscene_sys; // 0x338
+    u8 pad33c[0x4ff4];
+} WORLDINFOLb1_4b46e0;
+
+extern struct WORLDINFO_s *WORLD;
+#pragma pack(push, 1)
+#pragma pack(pop)
+i32 NuStrLen(const char *text);
+char *NuStrIStr(char *text, char *substring);
+
+struct GIZFLOW_s {
+    u8 pad00[0x10];
+};
+
+struct FLOWBOX_s;
+struct CUTINFO_s;
+struct CUTINFO_s *CutScene_Find(struct cutsys_s *, char *);
+typedef CUTINFO_s *(*CutScene_Find_fn_4b46e0)(CUTSYSLb1_4b46e0 *systemLb1_4b46e0, char *name);
+struct CutsceneHolder_unk;
+void FUN_0061b540(CutsceneHolder_unk *h);
+
+extern "C" void FUN_004b46e0(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, i32 count) {
+    char *name = 0;
+    for (i32 i = 0; i < count; i++) {
+        char *value = NuStrIStr(params[i], "name=");
+        if (value != 0) {
+            name = value + NuStrLen("name=");
+        }
+    }
+    if (name != 0) {
+        CUTINFO_s *cutscene =
+            ((CutScene_Find_fn_4b46e0)CutScene_Find)((CUTSYSLb1_4b46e0 *)(*(WORLDINFOLb1_4b46e0 **)&WORLD)->cutscene_sys, name);
+        if (cutscene != 0) {
+            FUN_0061b540((CutsceneHolder_unk *)cutscene);
+        }
+    }
+}
+
+AILOCATORLb1 *LocalGetRandomLocator(AILOCATORLb1 **locators, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
+                                    i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
+    i32 candidate_count;
+    i32 i;
+    i32 selected;
+    struct AILOCATORLb1 *result;
+    i32 candidates[64];
+    candidate_count = 0;
+    result = NULL;
+    if (count > 64) {
+        count = 64;
+    }
+    for (i = 0; i < count; ++i) {
+        u8 valid;
+        if (locators[i] == NULL) {
+            continue;
+        }
+        valid = 0;
+        if (outside_camera != 0) {
+            if (lij1_fn_NuCameraClipTestSphere(&locators[i]->position, 0.0f, &(*(NUMTXLb1 *)&numtx_identity)) == 0) {
+                valid = 1;
+            }
+        } else {
+            valid = 1;
+            if (clip_radius > 0.0f) {
+                if (lij1_fn_NuCameraClipTestSphere(&locators[i]->position, clip_radius, &(*(NUMTXLb1 *)&numtx_identity)) == 0) {
+                    const i16 room = NuPortalWhichRoom((*(WORLDINFOLb1 **)&WORLD)->current_gscn, &locators[i]->position);
+                    valid = 0;
+                    if (room >= 0 && (*(WORLDINFOLb1 **)&WORLD)->rooms_visible_ptr[room] == 0) {
+                        valid = 1;
+                    }
+                }
+            }
+        }
+        if (valid != 0) {
+            if (max_distance == 1000000000.0f) {
+                candidates[candidate_count++] = i;
+            } else {
+                NUVEC delta;
+                f32 distance = NuVecDistSqr(position, &locators[i]->position, &delta);
+                if (min_delta_y != 1000000000.0f && delta.y < min_delta_y) {
+                    continue;
+                }
+                if (max_delta_y != 1000000000.0f && max_delta_y < delta.y) {
+                    continue;
+                }
+                if (distance < max_distance * max_distance) {
+                    candidates[candidate_count++] = i;
+                }
+            }
+        }
+    }
+    if (candidate_count != 0) {
+        selected = candidates[qrand() / (65535 / candidate_count + 1)];
+        result = locators[selected];
+        locators[selected] = NULL;
+    }
+    return result;
+}
+
 static AILOCATOR *LocalGetNearestLocator(AILOCATOR **locators, i32 count, f32 clip_radius, nuvec_s *position, f32 max_distance,
                                          i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
     f32 nearest_distance;
@@ -2729,13 +2959,6 @@ static void *Condition_ObstaclePlayingInit(AISYS_s *sys, char *name, AISCRIPT_s 
 
 // from lij1 legogame/gizactions_0047ec70.cpp
 #include <new>
-#include <windows.h>
-#include <mmsystem.h>
-#include <shellapi.h>
-#include <shlobj.h>
-#include <objbase.h>
-#include <oleauto.h>
-#include <math.h>
 struct AISYS;
 struct nuhspecial_s;
 typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_s *special);
@@ -2784,18 +3007,6 @@ void FUN_0061b540(struct CutsceneHolder_unk *);
 typedef struct cutinfo_s *(*FUN_0061b540_fn)(struct cutinfo_s *cutscene, struct cutsys_s *system, char *name, i32 unused_4);
 i32 NuStrLen(const char *text);
 char *NuStrIStr(char *text, char *substring);
-
-extern "C" void FUN_004b46e0(GIZFLOW *unused0, FLOWBOX *unused1, char **params, i32 count) {
-    i32 i;
-    char *name = NULL;
-    for (i = 0; i < count; ++i) {
-        char *value = NuStrIStr(params[i], "name=");
-        if (value != NULL) {
-            name = value + NuStrLen("name=");
-        }
-    }
-    ((FUN_0061b540_fn)FUN_0061b540)(NULL, ((CutScene_Find_fn)CutScene_Find)()->cutscene_sys, name, 0);
-}
 
 static f32 Condition_ObstaclePlaying(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     GIZOBSTACLE_s *obstacle = (GIZOBSTACLE_s *)argument;
@@ -5282,6 +5493,75 @@ struct AILocatorSetIds_s {
     u8 pad11[0x14 - 0x11];
     u8 *ids; // 0x14
 };
+
+// from lij1 gameapi/ai/aisys/AIBugPit.cpp
+f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *dist);
+struct nuvec_s;
+struct AISYS_sLb1;
+struct AISCRIPTPROCESS_sLb1;
+
+struct Unk_AIPacketObjLb1 {
+    u8 pad00[0x14c];
+    nuvec_s pos5c; // 0x14c
+    u8 pad158[0x104];
+};
+
+struct AIPACKET_sLb1 {
+    u8 pad00[0xd0];
+    Unk_AIPacketObjLb1 *pd0; // 0xd0
+    u8 padd4[0x12c];
+};
+
+typedef struct AISCRIPTPROCESS_sLb1 {
+    u8 pad00[0xcc];
+} AISCRIPTPROCESSLb1;
+
+typedef Unk_AIPacketObjLb1 *AIGETNAMEDAPIOBJECTLb1(AISYS_sLb1 *sysLb1, char *name);
+
+struct AISYS_sLb1 {
+    u8 pad00[0x248];
+};
+
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+f32 FUN_004cea70(AISYS_sLb1 *sysLb1, AISCRIPTPROCESS_sLb1 *process, AIPACKET_sLb1 *packet, char *str, void *argument) {
+    if (packet != NULL && packet->pd0 != NULL && sysLb1 != NULL) {
+        // 0x1a94: player 1.
+        Unk_AIPacketObjLb1 *player = *(Unk_AIPacketObjLb1 **)((u8 *)sysLb1 + 0x1a94);
+        if (player != NULL) {
+            nuvec_s d;
+            return NuVecDist(&player->pos5c, &packet->pd0->pos5c, &d);
+        }
+    }
+    return FLT_MAX;
+}
+
+struct __declspec(align(16)) BugPitFrP {
+    f32 x, y, z, w;
+
+    void Set(f32 ix, f32 iy, f32 iz) {
+        x = ix;
+        y = iy;
+        z = iz;
+        w = 1.0f;
+    }
+
+    BugPitFrP &operator=(const BugPitFrP &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
+};
+
+static inline BugPitFrP operator*(const BugPitFrP &a, f32 s) {
+    BugPitFrP r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
 
 static f32 Condition_GotLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     AILocatorSetIds_s *set = (AILocatorSetIds_s *)argument;

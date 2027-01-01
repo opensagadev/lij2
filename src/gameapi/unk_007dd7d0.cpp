@@ -33,7 +33,7 @@ typedef struct GIZMOFNS_s {
     GIZMOACTIVATEFN activate_fn; // 0x28
     u8 pad2c[0x4];
     GIZMOSETVISIBILITYFN set_visibility_fn; // 0x30
-    u8 pad34[0x3c];
+    u8 pad34[0x28];
 } GIZMOFNS;
 
 typedef struct GIZMOTYPE_s {

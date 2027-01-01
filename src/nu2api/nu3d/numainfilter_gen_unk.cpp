@@ -16,6 +16,831 @@
 #include <string.h>
 extern i32 PCDeviceSamplerInvalidation[][2];
 
+// from lij1 nu2api/numath/nuvec4_unk.cpp
+#include <stddef.h>
+#include <xmmintrin.h>
+#include <stdarg.h>
+#include <stdlib.h>
+
+struct VirtualStackAllocator {
+    u8 pad00[0x4];
+    i32 current; // 0x4
+    i32 Alloc(i32 size, i32 align);
+    u8 pad08[0x8];
+};
+
+i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
+    if (align <= 0) {
+        align = size;
+        if (size >= 0x10) {
+            align = 0x10;
+        }
+    }
+    i32 result = (current + align - 1) & ~(align - 1);
+    current = result + size;
+    return result;
+}
+
+// from lij1 nu2api/nu3d/unk_0066abe0.cpp
+class PC_SHADER_MATERIAL_FILTER {
+  public:
+    struct VertexBits {
+        u32 unk0 : 8;
+        u32 has_diffuse : 1;
+        u32 tex_coord_sets : 2;
+        u32 unk11 : 5;
+        u32 skin_a : 1;
+        u32 skin_b : 1;
+        u32 raw : 1;
+        u32 group : 1;
+        u32 unk20 : 2;
+        u32 skin_alt : 1;
+        u32 unk23 : 1;
+        u32 water : 1;
+        u32 plant : 1;
+        u32 unk26 : 6;
+    };
+
+    struct Desc {
+        u8 pad0[0x3c];
+        i32 unk38;
+        u8 pad3c[0x8];
+        i32 unk48;
+        u8 pad4c[0xf0];
+
+        union {
+            u32 flags13c;
+            VertexBits vertex;
+        };
+
+        u8 pad140[0x74];
+        u8 flags1b4;
+        u8 pad1b5[3];
+        u32 flags1b8;
+        u32 flags1bc;
+        u8 pad1c0[0x24];
+        i32 extra_texture;
+        i32 environment_texture;
+    };
+
+    Desc *desc;
+    u32 pad4;
+    i32 count;
+    u32 padc;
+    u8 filtered;
+    u8 flag11;
+    u8 flag12;
+    u8 flag13;
+    u8 flag14;
+    u8 flag15;
+    u8 flag16;
+    u8 flag17;
+    u32 pad18;
+    i32 unk1c;
+
+    // Force-inlined copies of the layer tests GetVertexFlags expands.
+    bool LayerPresent(i32 layer) {
+        switch (layer) {
+            case 0:
+                return true;
+            case 1:
+                return (desc->flags1b8 & 0x40) && ((u8 *)desc)[0x44] != 0xff;
+            case 2:
+                return (desc->flags1b8 & 0x80) && ((u8 *)desc)[0x45] != 0xff;
+            case 3:
+                return (desc->flags1b8 & 0x100) && ((u8 *)desc)[0x46] != 0xff;
+            default:
+                return false;
+        }
+    }
+
+    bool LayerUsed(i32 layer) {
+        if (layer != 0 && count <= 1) {
+            return false;
+        }
+        if (filtered) {
+            return LayerPresent(layer) && layer == 0 && (desc->flags1b4 & 1);
+        }
+        return LayerPresent(layer);
+    }
+
+    bool EnoughLayers(i32 layer) {
+        if (filtered && (desc->flags1b4 & 0xf) == 0) {
+            return false;
+        }
+        return LayerUsed(layer) && (i32)((desc->flags13c >> 9) & 3) >= layer;
+    }
+
+    bool LayerVertexFlag8(i32 layer) {
+        if ((filtered && (desc->flags1b4 & 0xf) == 0) || layer != 0) {
+            return false;
+        }
+        return (desc->flags13c >> 8) & 1 ? true : false;
+    }
+
+    bool HasVertexRaw() {
+        return desc->vertex.raw;
+    }
+
+    bool HasVertexSkin() {
+        return (desc->vertex.skin_a || desc->vertex.skin_b) && !desc->vertex.skin_alt;
+    }
+
+    bool HasVertexSkinAlt() {
+        return (desc->vertex.skin_a || desc->vertex.skin_b) && desc->vertex.skin_alt;
+    }
+
+    bool HasVertexGroup() {
+        return desc->vertex.group;
+    }
+
+    bool HasWaterCoefAmplitude() {
+        return desc->vertex.water;
+    }
+
+    bool HasVertexPlant() {
+        return desc->vertex.plant;
+    }
+
+    u8 HasPrelightFx() {
+        return filtered || flag16 ? 0 : (u8)(desc->flags1b8 >> 31);
+    }
+
+    u32 GetVertexFlags();
+    bool HasLayerVertexFlag8(i32 layer);
+
+    struct LayerWord {
+        u32 flags;
+        u32 flags4;
+    };
+
+    LayerWord GetLayerWord();
+
+    bool UnfilteredHasLayer(i32 layer);
+    bool HasLayer(i32 layer);
+    i32 HasEnoughLayers(i32 layer);
+    i32 Unk_0066ae40();
+    i32 Unk_0066ae90();
+    i32 Unk_0066aea0();
+    i32 Unk_0066aeb0();
+    i32 Unk_0066aec0();
+    i32 Unk_0066b050();
+    i32 Unk_0066ae60();
+    i32 Unk_0066aed0();
+    i32 Unk_0066aef0();
+    i32 Unk_0066af10();
+    i32 Unk_0066af30();
+    i32 FUN_005d7a30();
+    i32 Unk_0066af80();
+    i32 FUN_005d79e0();
+    i32 Unk_0066afd0();
+    i32 Unk_0066aff0();
+    i32 Unk_0066b010();
+    bool HasExtraTexture();
+    bool HasEnvironmentTexture();
+};
+
+// from lij1 nu2api/shader_parser_util.cpp
+#include <vector>
+
+struct VirtualStackAllocatorLb1_5d74c0 { // size 0x10
+    u8 owns_memory;                      // 0x0
+    u8 *cursor;                          // 0x4
+    u8 *end;                             // 0x8
+    u8 *base;                            // 0xc
+    VirtualStackAllocatorLb1_5d74c0();
+    VirtualStackAllocatorLb1_5d74c0(i32);
+    VirtualStackAllocatorLb1_5d74c0(void *, u32);
+    VirtualStackAllocatorLb1_5d74c0(VirtualStackAllocatorLb1_5d74c0 &, u32);
+    ~VirtualStackAllocatorLb1_5d74c0();
+    void setExternalMemoryPool(void *, u32);
+    void TakeFrom(VirtualStackAllocatorLb1_5d74c0 &parent, u32 size);
+    i32 GetUsed2() const;
+
+    void *Alloc(u32 size) {
+        u8 *memory = cursor;
+        cursor += size;
+        return memory;
+    }
+
+    void Reset() {
+        cursor = base;
+    }
+};
+
+inline void *operator new(u32 size, VirtualStackAllocatorLb1_5d74c0 &allocator) {
+    return allocator.Alloc(size);
+}
+
+extern "C" u32 ShaderDeclarationFlags(u8, u8, u8);
+
+extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel) {
+    return (shared ? 0x4000u : 0u) | (vertex ? 0x2000u : 0u) | (pixel ? 0x1000u : 0u) | 0x20u;
+}
+
+// from lij1 nu2api/nu3d/unk_00671490.cpp
+struct Unk_00671770 {
+    u32 FUN_005d78b0();
+    char *p; // 0x0
+    u8 pad04[0xc];
+    u8 flag; // 0x10
+    u8 pad11[0x3];
+};
+
+u32 Unk_00671770::FUN_005d78b0() {
+    if (flag == 0 && (*(u8 *)(p + 0x1b5) & 4)) {
+        return *(f32 *)(p + 0x94) < 1.0f;
+    }
+    return 0;
+}
+
+i32 PC_SHADER_MATERIAL_FILTER::FUN_005d7a30() {
+    if (!filtered && (desc->flags1b8 & 2) && desc->unk38 > unk1c) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 PC_SHADER_MATERIAL_FILTER::FUN_005d79e0() {
+    if (!filtered && (desc->flags1b8 & 1) && desc->unk38 > unk1c) {
+        return 1;
+    }
+    return 0;
+}
+
+// from lij1 nu2api/nu3d/unk_00673d10.cpp
+#include <stdio.h>
+
+struct ShaderMtlVertexBits {
+    u32 unk0 : 8;        // 0x0
+    u32 has_diffuse : 1; // 0x0
+    u32 unk9 : 7;        // 0x0
+    u32 skin_a : 1;      // 0x0
+    u32 skin_b : 1;      // 0x0
+    u32 raw : 1;         // 0x0
+    u32 group : 1;       // 0x0
+    u32 unk20 : 2;       // 0x0
+    u32 skin_alt : 1;    // 0x0
+    u32 unk23 : 1;       // 0x0
+    u32 water : 1;       // 0x0
+    u32 plant : 1;       // 0x0
+    u32 unk26 : 2;       // 0x0
+    u32 fast_blend : 1;  // 0x0
+    u32 unk29 : 3;       // 0x0
+};
+
+struct ShaderMtlLayerBits {
+    u32 normal_map : 1;      // 0x0
+    u32 parallax_map : 1;    // 0x0
+    u32 fresnel : 1;         // 0x0
+    u32 phong : 1;           // 0x0
+    u32 aniso : 1;           // 0x0
+    u32 envmap_cube : 1;     // 0x0
+    u32 unk6 : 3;            // 0x0
+    u32 water : 1;           // 0x0
+    u32 refraction : 1;      // 0x0
+    u32 unk11 : 2;           // 0x0
+    u32 vertex_fetch : 1;    // 0x0
+    u32 vtf_normal : 1;      // 0x0
+    u32 shinemap : 1;        // 0x0
+    u32 unk16 : 1;           // 0x0
+    u32 gooch : 1;           // 0x0
+    u32 car_paint : 1;       // 0x0
+    u32 diffuse_env : 1;     // 0x0
+    u32 reflectivity2 : 1;   // 0x0
+    u32 dapple : 1;          // 0x0
+    u32 wind : 1;            // 0x0
+    u32 unk23 : 2;           // 0x0
+    u32 aniso_flip : 1;      // 0x0
+    u32 lightmapped : 1;     // 0x0
+    u32 unk27 : 1;           // 0x0
+    u32 fractal : 1;         // 0x0
+    u32 refracted_glass : 1; // 0x0
+    u32 lego : 1;            // 0x0
+    u32 prelight_fx : 1;     // 0x0
+};
+
+struct ShaderMtlSelectorBits {
+    u32 plant_wind : 1;           // 0x0
+    u32 wind_only : 1;            // 0x0
+    u32 lightmap_smooth : 1;      // 0x0
+    u32 diffuse_env_specular : 1; // 0x0
+    u32 diffuse_env_fresnel : 1;  // 0x0
+    u32 smooth_specular : 1;      // 0x0
+    u32 modulate_ambient : 1;     // 0x0
+    u32 fractal_bump : 1;         // 0x0
+    u32 dont_receive_shadow : 1;  // 0x0
+    u32 fresnel_edge_alpha : 1;   // 0x0
+    u32 fresnel_centre_alpha : 1; // 0x0
+    u32 swizzle_normal_maps : 1;  // 0x0
+    u32 fresnel_fin_alpha : 1;    // 0x0
+    u32 unk13 : 4;                // 0x0
+    u32 flip_parallax : 1;        // 0x0
+    u32 lightmap_uv_set : 2;      // 0x0
+    u32 unk20 : 12;               // 0x0
+};
+
+struct ShaderMtlFilterDesc {
+    u8 pad00[0x48];
+    i32 specular_tid; // 0x48
+    u8 pad4c[0x44];
+    f32 fresnel; // 0x90
+    u8 pad94[0x14];
+    u8 lightmap_uv; // 0xa8
+    u8 pada9[0x93];
+
+    union { // 0x13c
+        u32 vertex_flags;
+        ShaderMtlVertexBits vertex;
+    };
+
+    u8 pad140[0x74];
+    u8 shadow_layers : 4; // 0x1b4
+    u8 point_lights : 3;  // 0x1b4
+    u8 spot_lights : 1;   // 0x1b4
+    u8 pad1b5[0x3];
+
+    union { // 0x1b8
+        u32 layer_flags;
+        ShaderMtlLayerBits layer;
+    };
+
+    ShaderMtlSelectorBits selector; // 0x1bc
+    u8 pad1c0[0x2c];
+};
+
+struct ShaderMtlFilterMtl {
+    u8 pad00[0x40];
+    u32 attributes; // 0x40
+};
+
+struct ShaderMtlFilterView {
+    ShaderMtlFilterDesc *descriptor; // 0x0
+    ShaderMtlFilterMtl *material;    // 0x4
+    i32 profile;                     // 0x8
+    u8 flags;                        // 0xc
+    u8 padd[0x10 - 0xd];
+    u8 variant10;     // 0x10
+    u8 unk11;         // 0x11
+    u8 normal_path;   // 0x12
+    u8 motion_path;   // 0x13
+    u8 depth_path;    // 0x14
+    u8 deferred_path; // 0x15
+    u8 variant16;     // 0x16
+    u8 blended_path;  // 0x17
+    i8 target_count;  // 0x18
+    u8 pad19[3];
+    i32 parameter; // 0x1c
+    bool LacksVariantAndLayerFlag12() const;
+
+    u8 HasAniso() const {
+        return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.aniso;
+    }
+
+    u8 HasEnvmapCube() const {
+        return variant10 != 0 ? 0 : descriptor->layer.envmap_cube;
+    }
+
+    u8 HasShinemap() const {
+        return variant10 != 0 ? 0 : descriptor->layer.shinemap;
+    }
+
+    u8 HasWater() const {
+        return variant10 != 0 ? 0 : descriptor->layer.water;
+    }
+
+    u8 HasVertexFetch() const {
+        return variant10 != 0 ? 0 : descriptor->layer.vertex_fetch;
+    }
+
+    u8 HasVtfNormal() const {
+        return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.vtf_normal;
+    }
+
+    u8 HasGooch() const {
+        return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.gooch;
+    }
+
+    u8 HasCarPaint() const {
+        return variant10 != 0 ? 0 : descriptor->layer.car_paint;
+    }
+
+    u8 HasDiffuseEnv() const {
+        return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.diffuse_env;
+    }
+
+    // Always false on PC (0x69a1f0, 0x69a2c0).
+    bool HasNoExtraLayer() const {
+        return false;
+    }
+
+    bool HasNoExtraLighting() const {
+        return false;
+    }
+
+    u8 HasDapple() const {
+        return variant10 != 0 ? 0 : descriptor->layer.dapple;
+    }
+
+    u8 HasFractal() const {
+        return variant10 != 0 ? 0 : descriptor->layer.fractal;
+    }
+
+    u8 HasLego() const {
+        return variant10 != 0 ? 0 : descriptor->layer.lego;
+    }
+
+    u8 HasPrelightFx() const {
+        return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.prelight_fx;
+    }
+
+    u8 HasDiffuseEnvFresnel() const {
+        return variant10 != 0 ? 0 : descriptor->selector.diffuse_env_fresnel;
+    }
+
+    u8 HasSmoothSpecular() const {
+        return variant10 != 0 ? 0 : descriptor->selector.smooth_specular;
+    }
+
+    u8 ModulatesAmbient() const {
+        return variant10 != 0 ? 0 : descriptor->selector.modulate_ambient;
+    }
+
+    u8 HasFractalBump() const {
+        return variant10 != 0 ? 0 : descriptor->selector.fractal_bump;
+    }
+
+    u8 HasFresnelEdgeAlpha() const {
+        return variant10 != 0 ? 0 : descriptor->selector.fresnel_edge_alpha;
+    }
+
+    u8 HasFresnelCentreAlpha() const {
+        return variant10 != 0 ? 0 : descriptor->selector.fresnel_centre_alpha;
+    }
+
+    u8 HasFresnelFinAlpha() const {
+        return variant10 != 0 ? 0 : descriptor->selector.fresnel_fin_alpha;
+    }
+
+    u8 FlipsParallax() const {
+        return variant10 != 0 ? 0 : descriptor->selector.flip_parallax;
+    }
+
+    u32 GetPointLightCount() const {
+        return variant10 != 0 ? 0 : descriptor->point_lights;
+    }
+
+    u32 GetSpotLightCount() const {
+        return variant10 != 0 ? 0 : descriptor->spot_lights;
+    }
+
+    u8 HasFresnel() const {
+        if (variant10 == 0 && descriptor->layer.fresnel) {
+            return descriptor->fresnel < 1.0f;
+        }
+        return 0;
+    }
+
+    u8 HasRefractedGlass() const {
+        if (variant10 == 0 && descriptor->layer.refracted_glass && profile > 1) {
+            return 1;
+        }
+        return 0;
+    }
+
+    u8 HasRefractedGlassSm11() const {
+        if (variant10 == 0 && descriptor->layer.refracted_glass && profile == 1) {
+            return 1;
+        }
+        return 0;
+    }
+
+    u8 HasSmoothLightmap() const {
+        if (variant10 == 0 && descriptor->layer.lightmapped && (descriptor->selector.lightmap_smooth || (flags & 0x40)) &&
+            descriptor->lightmap_uv > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    u8 IsVariantOrLayerFlag12() const {
+        if (variant10 == 0 && variant16 == 0 && !(descriptor->layer_flags & 0x1000)) {
+            return 0;
+        }
+        return 1;
+    }
+
+    bool HasLayerVertexFlag8() const {
+        if (variant10 != 0 && descriptor->shadow_layers == 0) {
+            return false;
+        }
+        return descriptor->vertex.has_diffuse;
+    }
+
+    bool HasSpecular() const {
+        return variant10 == 0 ? descriptor->specular_tid > parameter : false;
+    }
+
+    u8 IsAlphaBlended() const {
+        return (material->attributes & 0xf) != 0;
+    }
+
+    u8 HasWind() const {
+        return descriptor->layer.wind;
+    }
+
+    u8 HasPlantWind() const {
+        return descriptor->selector.plant_wind;
+    }
+
+    u8 HasWindOnly() const {
+        return descriptor->selector.wind_only;
+    }
+
+    u8 ReceivesShadow() const {
+        return !descriptor->selector.dont_receive_shadow;
+    }
+
+    u8 SwizzlesNormalMaps() const {
+        return descriptor->selector.swizzle_normal_maps;
+    }
+
+    bool HasVertexRaw() const {
+        return descriptor->vertex.raw;
+    }
+
+    bool HasVertexGroup() const {
+        return descriptor->vertex.group;
+    }
+
+    bool HasWaterCoefAmplitude() const {
+        return descriptor->vertex.water;
+    }
+
+    bool HasVertexPlant() const {
+        return descriptor->vertex.plant;
+    }
+
+    u8 HasVertexFastBlend() const {
+        return descriptor->vertex.fast_blend;
+    }
+};
+
+bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
+    i32 flagged = variant10 != 0 || variant16 != 0 || (descriptor->layer_flags & 0x10) != 0;
+    return (u8)flagged == 0;
+}
+
+// from lij1 nu2api/shader_parser_util.cpp
+#include <vector>
+
+template <class T> class CSList {
+  public:
+    CSList() : first(NULL), last(NULL), count(0) {
+    }
+
+    T *First();
+    T *First() const;
+    T *Last();
+    void Clear();
+    void InsertBefore(T *entry, T *position);
+    void InsertAfter(T *entry, T *position);
+    void Remove(T *entry);
+    i32 Count();
+
+    T *first;
+    T *last;
+    i32 count;
+};
+
+template <class T> T *CSList<T>::First() {
+    return first;
+}
+
+template <class T> T *CSList<T>::First() const {
+    return first;
+}
+
+template <class T> T *CSList<T>::Last() {
+    return last;
+}
+
+template <class T> void CSList<T>::Clear() {
+    last = NULL;
+    first = NULL;
+    count = 0;
+}
+
+template <class T> void CSList<T>::InsertBefore(T *entry, T *position) {
+    if (position != NULL) {
+        entry->next = position;
+        entry->previous = position->previous;
+        if (position->previous != NULL) {
+            position->previous->next = entry;
+        } else {
+            first = entry;
+        }
+        position->previous = entry;
+        count++;
+    } else {
+        entry->next = first;
+        entry->previous = NULL;
+        if (first != NULL) {
+            first->previous = entry;
+        }
+        if (last == NULL) {
+            last = entry;
+        }
+        count++;
+        first = entry;
+    }
+}
+
+template <class T> void CSList<T>::InsertAfter(T *entry, T *position) {
+    if (position != NULL) {
+        entry->previous = position;
+        entry->next = position->next;
+        if (position->next != NULL) {
+            position->next->previous = entry;
+        } else {
+            last = entry;
+        }
+        position->next = entry;
+        count++;
+    } else {
+        entry->next = NULL;
+        entry->previous = last;
+        if (last != NULL) {
+            last->next = entry;
+        }
+        last = entry;
+        if (first == NULL) {
+            first = entry;
+        }
+        count++;
+    }
+}
+
+template <class T> void CSList<T>::Remove(T *entry) {
+    if (entry->next != NULL) {
+        entry->next->previous = entry->previous;
+    } else {
+        last = entry->previous;
+    }
+    if (entry->previous != NULL) {
+        entry->previous->next = entry->next;
+    } else {
+        first = entry->next;
+    }
+    entry->next = NULL;
+    entry->previous = NULL;
+    count--;
+}
+
+template <class T> i32 CSList<T>::Count() {
+    return count;
+}
+
+struct VirtualStackAllocatorLb1 { // size 0x10
+    u8 owns_memory;               // 0x0
+    u8 *cursor;                   // 0x4
+    u8 *end;                      // 0x8
+    u8 *base;                     // 0xc
+    VirtualStackAllocatorLb1();
+    VirtualStackAllocatorLb1(i32);
+    VirtualStackAllocatorLb1(void *, u32);
+    VirtualStackAllocatorLb1(VirtualStackAllocatorLb1 &, u32);
+    ~VirtualStackAllocatorLb1();
+    void setExternalMemoryPool(void *, u32);
+    void TakeFrom(VirtualStackAllocatorLb1 &parent, u32 size);
+    i32 GetUsed2() const;
+
+    void *Alloc(u32 size) {
+        u8 *memory = cursor;
+        cursor += size;
+        return memory;
+    }
+
+    void Reset() {
+        cursor = base;
+    }
+};
+
+inline void *operator new(u32 size, VirtualStackAllocatorLb1 &allocator) {
+    return allocator.Alloc(size);
+}
+
+struct ShaderLexicalSliceLb1;
+extern char ShaderLexicalClasses[256];
+extern "C" void ShaderLexicalClassesInit(void);
+#define SHADER_CHAR_OPERATOR 0x4 /* | & ( > < = ! - + and 0x80 */
+
+struct ShaderCompilerBufferAllocator { // size 0x10
+    char *data;                        // 0x0
+    i32 length;                        // 0x4
+    i32 capacity;                      // 0x8
+    u8 owns_memory;                    // 0xc
+    ShaderCompilerBufferAllocator(i32, bool);
+    ShaderCompilerBufferAllocator(VirtualStackAllocatorLb1 &, i32);
+    ~ShaderCompilerBufferAllocator();
+    char *CopyText();
+    void Resize(i32);
+    void AppendBytes(const char *, i32);
+    i32 Find(const char *text, i32 start);
+    bool MatchesAt(i32 start, const char *text);
+    void OverwriteText(i32 start, const char *text);
+    void WriteBytes(i32 offset, const void *source, i32 count);
+    void AppendText(const char *);
+    ShaderCompilerBufferAllocator &operator<<(const char *);
+    ShaderCompilerBufferAllocator &operator<<(i32);
+    void AppendInt(i32);
+    void AppendSlice(const ShaderLexicalSliceLb1 &slice);
+    ShaderCompilerBufferAllocator &operator<<(const ShaderLexicalSliceLb1 &slice);
+    void AppendChar(char value);
+    char *TerminatedText();
+
+    i32 GetLength() {
+        return length;
+    }
+
+    char *GetData() {
+        return data;
+    }
+
+    void Clear() {
+        length = 0;
+    }
+
+    void SetLength(i32 new_length) {
+        if (capacity < new_length) {
+            Resize(new_length);
+        }
+        length = new_length;
+    }
+};
+
+struct ShaderLexicalReader { // size 0x1
+
+    ShaderLexicalReader() {
+        ShaderLexicalClassesInit();
+    }
+
+    bool IsDigitChar(char c);
+    bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor, struct ShaderLexicalSliceLb1 *slice);
+    i32 IsWordChar(u8 c);
+    i32 IsTokenChar(u8 c);
+    i32 IsSpecialToken(const char *token);
+};
+
+inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
+    return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
+}
+
+struct ShaderLexicalSliceLb1 { // size 0x8
+    const char *begin;         // 0x0
+    i32 length;                // 0x4
+
+    ShaderLexicalSliceLb1(const char *text, i32 size) : begin(text), length(size) {
+    }
+
+    bool Equals(const char *text);
+    bool StartsWith(const char *text);
+    char *HeapCopy();
+    char *ArenaCopy(VirtualStackAllocatorLb1 *arena);
+    i32 AsInteger(i32 skipped_prefix);
+    const char *GetBegin();
+    const char *At(i32 offset);
+    bool NotEquals(const char *text);
+};
+
+struct ShaderLexicalTokenPredicate {
+    i32 IsSpecialToken(const char *);
+};
+
+i32 ShaderLexicalTokenPredicate::IsSpecialToken(const char *token) {
+    return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
+}
+
+// from lij1 nu2api/nu3d/unk_00671490.cpp
+struct Unk_00671550_def {
+    u8 pad00[0x20];
+    i32 expansion_state; // 0x20
+};
+
+struct Unk_00671550 {
+    u8 pad00[0x57c];
+    Unk_00671550_def *definitions[0x104]; // 0x57c
+    u8 pad98c[0x3f0];
+    i32 definition_count; // 0xd7c
+    void ResetDefinitionExpansion();
+};
+
+void Unk_00671550::ResetDefinitionExpansion() {
+    for (i32 i = 0; i < definition_count; ++i) {
+        definitions[i]->expansion_state = 0;
+    }
+}
+
 void Unk_005d84d0(void) {
     for (i32 i = 0; i != 16; i++) {
         ((u32(*)[2])PCDeviceSamplerInvalidation)[i][0] = 0xffffffff;
@@ -369,10 +1194,6 @@ void NuPostFilterGen::releaseAllResources() {
 }
 
 // from lb1 nu2api/nu3d/nu3dall_unk.cpp
-#include <xmmintrin.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <stddef.h>
 #include <stdarg.h>
 #include <float.h>
 struct IDirect3DPixelShader9;

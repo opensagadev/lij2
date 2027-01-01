@@ -131,6 +131,63 @@ struct INSTNUGCUTSCENE {
 
 #define NUGCUTSCENE_INST_PLAYING 2
 
+// from lij1 nu2api/numusic/sfx_unk.cpp
+
+typedef struct music_playback_sLb1 {
+    // size 0x24
+    i16 state;
+    u8 pad02[0x2];
+    i16 primary_stream; // 0x4
+    i16 current_track;  // 0x6
+    u8 pad08[0x2];
+    i16 queued_track; // 0xa
+    u8 pad0c[0xc];
+    f32 transition; // 0x18
+    u8 pad1c[0x8];
+} MUSICPLAYBACKLb1;
+
+extern struct music_playback_s Music;
+void FUN_006f2ef0(void);
+extern "C" i32 NOMUSIC;
+extern "C" i32 NOSOUND;
+extern SFX_FILE_INFO *SfxFileTable;
+extern f32 MusicVolume;
+void lij1_fn_NuSoundUnk0052bb70(int which, int vol);
+int FUN_006ada20(int which);
+void FUN_006ad990(int, int);
+typedef int (*FUN_006ad990_fn)(int which);
+
+void SwapMusic(i32 mode) {
+    i32 previous_track;
+    i32 track;
+    if (NOSOUND != 0 || NOMUSIC != 0) {
+        return;
+    }
+    previous_track = (*(MUSICPLAYBACKLb1 *)&Music).current_track;
+    (*(MUSICPLAYBACKLb1 *)&Music).primary_stream = (i16)(1 - (*(MUSICPLAYBACKLb1 *)&Music).primary_stream);
+    (*(MUSICPLAYBACKLb1 *)&Music).current_track = (*(MUSICPLAYBACKLb1 *)&Music).queued_track;
+    (*(MUSICPLAYBACKLb1 *)&Music).queued_track = (i16)previous_track;
+    track = (*(MUSICPLAYBACKLb1 *)&Music).current_track;
+    FUN_006ada20((*(MUSICPLAYBACKLb1 *)&Music).primary_stream);
+    if (mode == 1) {
+        lij1_fn_NuSoundUnk0052bb70((*(MUSICPLAYBACKLb1 *)&Music).primary_stream, (i32)((f32)SfxFileTable[track].index * MusicVolume));
+        ((FUN_006ad990_fn)FUN_006ad990)(1 - (*(MUSICPLAYBACKLb1 *)&Music).primary_stream);
+        lij1_fn_NuSoundUnk0052bb70(1 - (*(MUSICPLAYBACKLb1 *)&Music).primary_stream, 0);
+        (*(MUSICPLAYBACKLb1 *)&Music).transition = 1.0f;
+        (*(MUSICPLAYBACKLb1 *)&Music).state = MUSIC_PLAYBACK_PLAYING;
+    } else {
+        if ((*(MUSICPLAYBACKLb1 *)&Music).state == 5 || (*(MUSICPLAYBACKLb1 *)&Music).state == 6) {
+            (*(MUSICPLAYBACKLb1 *)&Music).transition = 1.0f - (*(MUSICPLAYBACKLb1 *)&Music).transition;
+        } else {
+            (*(MUSICPLAYBACKLb1 *)&Music).transition = 0.0f;
+        }
+        lij1_fn_NuSoundUnk0052bb70((*(MUSICPLAYBACKLb1 *)&Music).primary_stream,
+                                   (i32)((f32)SfxFileTable[track].index * (*(MUSICPLAYBACKLb1 *)&Music).transition));
+        (*(MUSICPLAYBACKLb1 *)&Music).state = mode == 3 ? 6 : 5;
+    }
+    FUN_006f2ef0();
+}
+
 void SoundUpdate(f32 frame_time) {
     if (Music.update_delay != 0 || frame_time == 0.0f) {
         return;

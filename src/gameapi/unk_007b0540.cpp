@@ -147,6 +147,48 @@ i32 SuperCarry_Carrying(GameObject_s *object) {
 
 GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object, GIZMOBLOWUPTYPE_s *type);
 
+// from lij1 gameapi/unk_00619a40.cpp
+
+struct GameObject_sLb1 {
+    u8 pad00[0x830];
+    struct TECHNO_s *techno; // 0x830
+    u8 pad834[0x1d];
+    u8 b9d9; // 0x851
+    u8 pad852;
+    char b9db; // 0x853
+    u8 pad854[0x1ba];
+
+    struct {
+        f32 m[16];
+    } locator_mtx[21]; // 0xb80
+
+    u8 padf4e[0x662];
+};
+
+struct GIZMOBLOWUPTYPE_s;
+
+struct GIZMOBLOWUP_sLb1 {
+    u8 pad00[0xa8];
+    struct GIZMOBLOWUPTYPE_s *type; // 0xa8
+    u8 padac[0x78];
+};
+
+struct GameObject_sLb1;
+struct GIZMOBLOWUP_sLb1;
+extern i32 g_unk00960500;
+
+struct GIZMOBLOWUP_s *SuperCarry_CarryingType(struct GameObject_s *object_, GIZMOBLOWUPTYPE_s *type) {
+    GameObject_sLb1 *object = (GameObject_sLb1 *)object_;
+    if (g_unk00960500 != -1 && object->b9db == g_unk00960500 && type != 0) {
+        // 0x9bc holds the carried blowup while super-carrying.
+        GIZMOBLOWUP_sLb1 *blowup = (GIZMOBLOWUP_sLb1 *)object->techno;
+        if (blowup != 0 && blowup->type == type && object->b9d9 != 4 && object->b9d9 != 1) {
+            return (struct GIZMOBLOWUP_s *)(blowup);
+        }
+    }
+    return (struct GIZMOBLOWUP_s *)(0);
+}
+
 i32 FUN_007b2370(Unk646ee0Obj *obj) {
     if (obj->b16 == 0) {
         i32 context = g_unk00960500;

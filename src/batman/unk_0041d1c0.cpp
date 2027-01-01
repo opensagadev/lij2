@@ -795,6 +795,114 @@ __declspec(noinline) void FUN_00463560(char *obj) {
     }
 }
 
+// from lij1 nu2api/nu3d/unk_006db8f0.cpp
+extern "C" void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+
+static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+}
+
+struct __declspec(align(16)) VuVec_6db8f0 {
+    union {
+        struct {
+            f32 x, y, z;
+        };
+
+        NUVEC xyz;
+    };
+
+    f32 w;
+
+    VuVec_6db8f0() {
+    }
+
+    VuVec_6db8f0(f32 x, f32 y, f32 z, f32 w);
+    f32 Dot(const VuVec_6db8f0 &o) const;
+    void Cross(const VuVec_6db8f0 &a, const VuVec_6db8f0 &b);
+
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
+        x = new_x;
+        y = new_y;
+        z = new_z;
+        w = new_w;
+    }
+
+    VuVec_6db8f0 &Set(const VuVec_6db8f0 &v) {
+        SetXYZW(v.x, v.y, v.z, v.w);
+        return *this;
+    }
+
+    VuVec_6db8f0 operator-(const VuVec_6db8f0 &o) const {
+        VuVec_6db8f0 difference;
+        OccluderVecSub(difference.xyz, xyz, o.xyz);
+        return difference;
+    }
+
+    VuVec_6db8f0 operator+(const VuVec_6db8f0 &o) const {
+        VuVec_6db8f0 result;
+        result.x = x + o.x;
+        result.y = y + o.y;
+        result.z = z + o.z;
+        return result;
+    }
+
+    VuVec_6db8f0 operator-() const {
+        VuVec_6db8f0 result;
+        result.x = -x;
+        result.y = -y;
+        result.z = -z;
+        result.w = 1.0f;
+        return result;
+    }
+};
+
+struct VuVec_6db8f0;
+struct nuvec_s;
+
+static inline void OccluderVertexSet(VuVec_6db8f0 *v, f32 x, f32 y, f32 z, f32 w) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    v->w = w;
+}
+
+void PostShadowDivide(VuVec_6db8f0 &v, f32 d) {
+    f32 inverse = 1.0f / d;
+    v.x *= inverse;
+    v.y *= inverse;
+    v.z *= inverse;
+}
+
+static inline VuVec_6db8f0 operator*(f32 scale, const VuVec_6db8f0 &v) {
+    VuVec_6db8f0 result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
+static inline void OccluderCross(NUVEC *dst, const VuVec_6db8f0 &a, const VuVec_6db8f0 &b) {
+    NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
+}
+
+static f32 OccluderDot(const VuVec_6db8f0 &a, const VuVec_6db8f0 &b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline VuVec_6db8f0::VuVec_6db8f0(f32 x, f32 y, f32 z, f32 w) {
+    OccluderVertexSet(this, x, y, z, w);
+}
+
+inline f32 VuVec_6db8f0::Dot(const VuVec_6db8f0 &o) const {
+    return OccluderDot(*this, o);
+}
+
+inline void VuVec_6db8f0::Cross(const VuVec_6db8f0 &a, const VuVec_6db8f0 &b) {
+    OccluderCross(&xyz, a, b);
+}
+
 void ConfigureComplexShadow(UnkShadowObj *object) {
     NUVEC direction;
     f32 distance;

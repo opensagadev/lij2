@@ -277,14 +277,6 @@ i32 Unk_006bee30_s::Get() {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-u8 PC_DEVICE_BACKEND::SupportsAnyMultisample() {
-    for (i32 index = 0; index != 5; index++) {
-        if (index != 0 && SupportsMultisample(index)) {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 struct Unk_006bee70_s {
     u8 unk_00[0x668];
@@ -771,6 +763,60 @@ void MenuUpdateLoadConfirm(MENU *menu) {
 
 extern f32 memcard_loadmessage_delay;
 extern f32 memcard_loadresult_delay;
+
+// from lij1 gameapi/menu_unk.cpp
+
+typedef struct menu_sLb1 {
+    u8 pad00[0xa];
+    i16 selected_row; // 0xa
+    u8 pad0c[0x6];
+    i16 last_row; // 0x12
+    i16 menu;     // 0x14
+    u8 pad16[0x4e];
+    i32 confirm_pressed; // 0x64
+    i32 cancel_pressed;  // 0x68
+    u8 pad6c[0x74];
+} MENULb1;
+
+extern i32 MenuSFX;
+struct menu_sLb1;
+extern int g_unk00ed460c;
+void BackupMenu(void);
+void BackupMenuNoFn(void);
+
+void FUN_00a99590(struct menu_s *menu_) {
+    MENULb1 *menu = (MENULb1 *)menu_;
+    if (menu->confirm_pressed != 0) {
+        if (menu->selected_row == 0) {
+            BackupMenuNoFn();
+            BackupMenu();
+            MenuSFX = g_unk00ed460c;
+        } else {
+            BackupMenu();
+            MenuSFX = g_unk00ed460c;
+        }
+    } else if (menu->cancel_pressed != 0) {
+        BackupMenu();
+        MenuSFX = g_unk00ed460c;
+    }
+}
+
+void FUN_00a99530(struct menu_s *menu_) {
+    MENULb1 *menu = (MENULb1 *)menu_;
+    if (menu->confirm_pressed != 0) {
+        if (menu->selected_row == 0) {
+            BackupMenuNoFn();
+            BackupMenu();
+            MenuSFX = g_unk00ed460c;
+        } else {
+            BackupMenu();
+            MenuSFX = g_unk00ed460c;
+        }
+    } else if (menu->cancel_pressed != 0) {
+        BackupMenu();
+        MenuSFX = g_unk00ed460c;
+    }
+}
 
 void Unk_00a995f0(MENU *menu) {
     if (menu->confirm_pressed != 0) {

@@ -502,3 +502,50 @@ void PauseGameMusic(void) {
     }
     (*(MUSICPLAYBACKLij1_9889d0 *)&Music).restore_requested = 0;
 }
+
+// from lij1 nu2api/numusic/sfx_unk.cpp
+
+typedef struct music_playback_sLb1 {
+    // size 0x24
+    i16 state;
+    i16 requested_track;       // 0x2
+    i16 primary_stream;        // 0x4
+    i16 current_track;         // 0x6
+    i16 transition_frames;     // 0x8
+    i16 queued_track;          // 0xa
+    i16 secondary_stream;      // 0xc
+    i16 resume_frames;         // 0xe
+    u8 pause_requested;        // 0x10
+    u8 restore_requested;      // 0x11
+    u8 stream_ready;           // 0x12
+    u8 stream_ready_secondary; // 0x13
+    f32 seek_offset;           // 0x14
+    f32 transition;            // 0x18
+    u16 update_delay;          // 0x1c
+    i16 resume_track;          // 0x1e
+    u8 pad20[0x4];
+} MUSICPLAYBACKLb1;
+
+typedef void (*FUN_006adb90_fn)(i32 index);
+
+void SoundStopMusic(void) {
+    if (NOSOUND == 0 && NOMUSIC == 0) {
+        ((FUN_006adb90_fn)FUN_006adb90)(0);
+        ((FUN_006adb90_fn)FUN_006adb90)(1);
+
+        (*(MUSICPLAYBACKLb1 *)&Music).transition = 0.0f;
+        (*(MUSICPLAYBACKLb1 *)&Music).state = MUSIC_PLAYBACK_STOPPED;
+        (*(MUSICPLAYBACKLb1 *)&Music).requested_track = -1;
+        (*(MUSICPLAYBACKLb1 *)&Music).current_track = -1;
+        (*(MUSICPLAYBACKLb1 *)&Music).queued_track = -1;
+        (*(MUSICPLAYBACKLb1 *)&Music).primary_stream = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).transition_frames = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).pause_requested = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).resume_frames = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).stream_ready = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).stream_ready_secondary = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).update_delay = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).restore_requested = 0;
+        (*(MUSICPLAYBACKLb1 *)&Music).resume_track = -1;
+    }
+}

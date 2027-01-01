@@ -753,6 +753,7 @@ struct Unk00631610Obj {
 };
 
 extern GameObject_s *g_unk01056a98[8];
+extern GameObject_s *Player[8];
 
 i32 FUN_00791a50(Unk00631610Obj *obj) {
     if (WORLD->area != NULL && (WORLD->area->flags & 0x40)) {
@@ -761,8 +762,8 @@ i32 FUN_00791a50(Unk00631610Obj *obj) {
     if (obj->b16 != 0) {
         return 0;
     }
-    for (i32 i = 0; i < 8; i++) {
-        if (((GameObject_s *)g_unk01056a98[i]) != 0 && (((GameObject_s *)g_unk01056a98[i])->flags1310 & 0x4)) {
+    for (i32 i = 0; i < 32; i++) {
+        if (((GameObject_s *)Player[i]) != 0 && (((GameObject_s *)Player[i])->flags1310 & 0x4)) {
             return 1;
         }
     }

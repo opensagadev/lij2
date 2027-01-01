@@ -235,8 +235,8 @@ extern GIZAIMESSAGE_s *g_unk0105c1ac;
 extern GameObject_s *g_unk01056a98[8];
 
 GameObject_s *Player_FindByID(i32 id) {
-    for (i32 i = 0; i < 8; i++) {
-        GameObject_s *object = g_unk01056a98[i];
+    for (i32 i = 0; i < 32; i++) {
+        GameObject_s *object = Player[i];
         if (object != 0 && (object->flags1fc & 1) && (object->flags1fc & 0x2000) && object->character_id == id) {
             return object;
         }

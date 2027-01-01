@@ -60,7 +60,7 @@ typedef struct AREAX {
     i16 boss_id; // 0xd4
     u8 padd6[0x2a];
     u32 coin_total; // 0x100
-    u8 pad104[0x1e80];
+    u8 pad104[0x680];
     char dir[0x40]; // 0x1f84
     u8 pad1fc4[0x24];
     i16 name_id;          // 0x1fe8

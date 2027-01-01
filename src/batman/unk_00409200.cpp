@@ -66,6 +66,34 @@ static AITriggerSetView00413230 *FUN_004132b0(AITriggerSetSys00413230 *system, i
 
 void FUN_00413230(char *p);
 
+// from lij1 legogame/unk_00408cc0.cpp
+
+struct AITriggerSetView00408cc0 {
+    // size 0x254
+    i32 owner;
+    u8 pad04[0x924];
+    u16 flags; // 0x928
+    u8 pad92a[0x2];
+};
+
+struct AITriggerSetSys00408cc0 {
+    // size 0x4b04
+    AITriggerSetView00408cc0 sets[32];
+    u8 pad4a80[0x84];
+};
+
+AITriggerSetView00408cc0 *FUN_004132b0(AITriggerSetSys00408cc0 *system, i32 index, i32 owner) {
+    if (system != 0 && (u32)index <= 31) {
+        AITriggerSetView00408cc0 *set = &system->sets[index];
+        if (!(set->flags & 1)) {
+            set->flags |= 1;
+            set->owner = owner;
+        }
+        return set;
+    }
+    return 0;
+}
+
 void *FUN_00413920(void *a, void *b) {
     void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x12604);
     FUN_00413230((char *)p);

@@ -344,6 +344,21 @@ void FUN_008be5e0(char *o) {
     *(f32 *)(o + 0x38) = a.z + (*(f32 *)(t + 0x1ff8) - a.z) * s;
 }
 
+// from lij1 legogame/powerup_unk.cpp
+
+typedef struct nuvec_sLb1 { // size 0xc
+    f32 x;                  // 0x0
+    f32 y;                  // 0x4
+    f32 z;                  // 0x8
+} NUVECLb1;
+
+struct nuvec_sLb1;
+void FUN_008eb1e0(char *object, nuvec_sLb1 *position, u16 rotation, i32 flags);
+
+void Pup_CollectPowerUp(void *world, char *pickup, i32 type, char *object, i32 flags) {
+    FUN_008eb1e0(object, (nuvec_sLb1 *)(pickup + 8), *(u16 *)(pickup + 0xa2), flags);
+}
+
 void FUN_008bf330(void *world, PupPickupView *pickup, int type, void *object, int flags) {
     FUN_008f9a90((WORLDINFO_s *)world, (nuvec_s *)&pickup->position, type, pickup->model_variant, (GameObject_s *)object, flags);
 }

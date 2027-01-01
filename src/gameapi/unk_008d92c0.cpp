@@ -153,6 +153,18 @@ struct LightMakerIndy {
 extern LightMakerIndy g_unk00ed6630;
 extern u8 g_unk00ed7be8[];
 
+// from lij1 gameapi/unk_005df180.cpp
+
+f32 FUN_008d9470(f32 f) {
+    if (f > 0.0f) {
+        return 1.0f;
+    }
+    if (f < 0.0f) {
+        return -1.0f;
+    }
+    return 0.0f;
+}
+
 // Makes the light of an item when it is lit.
 void FUN_008d9750(WORLDINFO_s *world, GameObject_s *object) {
     LightStateIndy *light = &LIGHT(object)->light;

@@ -563,6 +563,67 @@ int NuFileOpenDF(char *, int, struct NUDATHDR *, int);
 typedef NUFILE (*NuFileOpenDF_fn_6c1170)(const char *, i32);
 extern "C" void NuFileWriteString(NUFILE file, const char *text);
 
+// from lij1 nu2api/nu3d/unk_005893e0.cpp
+
+struct Unk5934Mtl {
+    u8 pad00[0x74];
+};
+
+struct Unk5936Slot {
+    virtual bool Init(void *start, i32 size, i32 flag);
+    virtual void Close();
+    virtual void *Alloc(i32 size, i32 align);
+    virtual void Free(void *p);
+    u8 used;
+};
+
+struct Unk5936Stream {
+    virtual bool Open(const char *name, i32 language, Unk5936Slot *buf, void *mtl, i32 flags);
+    virtual bool ReOpen(const char *name);
+    virtual void Close();
+    virtual void Start();
+    virtual void Stop();
+    virtual void SetVolume(f32 volume);
+    virtual i32 GetState();
+    virtual i32 Update(void *mtl, f32 sx, f32 sy, f32 alpha);
+    u8 open;
+};
+
+struct Unk589f10 {
+    Unk5934Mtl *mtl; // 0x0
+    u8 pad04[0x4];
+    Unk5936Slot *buf;      // 0x8
+    Unk5936Stream *stream; // 0xc
+};
+
+extern "C" i32 FUN_006bc160(char *name);
+char *NuStrIStr(char *text, char *substring);
+extern "C" i32 lij1_fn_NuStrCpy(char *dst, const char *src);
+extern "C" i32 NuFileExtConvert(char *dest, char *path, i32 size);
+i32 NuLanguageGet(void);
+
+void FUN_006bf610(Unk589f10 *movie, char *name) {
+    char path[0x200];
+    if (NuStrIStr(name, ".bik") != 0 && FUN_006bc160(name)) {
+        lij1_fn_NuStrCpy(path, name);
+    } else {
+        NuFileExtConvert(path, name, 0x200);
+    }
+    if (!movie->stream->ReOpen(path)) {
+        movie->stream->Stop();
+        while (movie->stream->GetState() != 3) {
+            Sleep(1);
+        }
+        movie->stream->Close();
+        i32 lang = NuLanguageGet();
+        if (lang == 3) {
+            lang = 2;
+        }
+        movie->stream->Open(path, lang, movie->buf, movie->mtl, 0x19);
+        movie->stream->Start();
+    }
+}
+
 void PC_NATIVE_DEBUG_STATE::Initialize() {
     initialised = 1;
     left = top = 100.0f;
@@ -599,6 +660,179 @@ struct Hdr0070d480 {
 };
 
 void *FUN_0066d480(u16 tag, Hdr0070d480 **pp);
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+#include <stdexcept>
+#include <xutility>
+#include <vector>
+
+struct Unk006fbCat {};
+
+static inline Unk006fbCat Unk006fbPtrCat() {
+    Unk006fbCat cat;
+    return cat;
+}
+
+struct Unk006d30f0Tag {
+    char c;
+};
+
+unsigned int *CopyPairs2(unsigned int *, unsigned int *, unsigned int *);
+typedef u32 *(*CopyPairs2_fn)(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat, Unk006d30f0Tag t);
+
+struct Unk006d3120Obj {
+    u32 *Run(u32 *a, u32 *b, u32 *c);
+};
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+struct VecTidy006d30c0 {
+    u8 pad00[0x4];
+    void *first; // 0x4
+    void *last;  // 0x8
+    void *end;   // 0xc
+    void Tidy();
+};
+
+void VecTidy006d30c0::Tidy() {
+    if (first) {
+        operator delete(first);
+    }
+    first = 0;
+    last = 0;
+    end = 0;
+}
+
+// from lij1 nu2api/nu3d/unk_00675630.cpp
+#include <memory>
+#include <string>
+#include <xmemory>
+struct ShaderLexicalSlice;
+
+struct VirtualStackAllocatorLb1 { // size 0x10
+    u8 owns_memory;               // 0x0
+    u8 *cursor;                   // 0x4
+    u8 *end;                      // 0x8
+    u8 *base;                     // 0xc
+    VirtualStackAllocatorLb1();
+    VirtualStackAllocatorLb1(i32);
+    VirtualStackAllocatorLb1(void *, u32);
+    VirtualStackAllocatorLb1(VirtualStackAllocatorLb1 &, u32);
+    ~VirtualStackAllocatorLb1();
+    void setExternalMemoryPool(void *, u32);
+    void TakeFrom(VirtualStackAllocatorLb1 &parent, u32 size);
+    i32 GetUsed2() const;
+
+    void *Alloc(i32 size) {
+        u8 *memory = (u8 *)((u32)(cursor + 0xf) & 0xfffffff0);
+        cursor = memory + size;
+        return memory;
+    }
+};
+
+struct ShaderCompilerBufferAllocatorLb1 { // size 0x10
+    char *data;                           // 0x0
+    i32 length;                           // 0x4
+    i32 capacity;                         // 0x8
+    u8 owns_memory;                       // 0xc
+    ShaderCompilerBufferAllocatorLb1(i32 size, bool owns);
+    ShaderCompilerBufferAllocatorLb1(VirtualStackAllocatorLb1 &memory, i32 size);
+    ~ShaderCompilerBufferAllocatorLb1();
+    char *CopyTerminated();
+    void Resize(i32 size);
+    void AppendBytes(const char *source, i32 count);
+    i32 Find(const char *text, i32 start);
+    bool MatchesAt(i32 start, const char *text);
+    void OverwriteText(i32 start, const char *text);
+    void WriteBytes(i32 offset, const void *source, i32 count);
+    void AppendText(const char *);
+    void Append(const char *str);
+    ShaderCompilerBufferAllocatorLb1 &AppendStr(const char *str);
+    ShaderCompilerBufferAllocatorLb1 &operator<<(const char *);
+    ShaderCompilerBufferAllocatorLb1 &operator<<(i32);
+    void AppendInt(i32);
+    void AppendSlice(const ShaderLexicalSlice &slice);
+    ShaderCompilerBufferAllocatorLb1 &operator<<(const ShaderLexicalSlice &slice);
+    void AppendChar(char value);
+    char *TerminatedText();
+    void SetLength(i32 new_length);
+
+    i32 GetLength() {
+        return length;
+    }
+
+    char *GetData() {
+        return data;
+    }
+
+    void Clear() {
+        length = 0;
+    }
+};
+
+struct ShaderParserInclude;
+struct VirtualStackAllocatorLb1;
+
+struct ShaderParserInclude {
+    char *name;                            // 0x0
+    ShaderCompilerBufferAllocatorLb1 text; // 0x4
+
+    ShaderParserInclude(char *owned_name, i32 size) : name(owned_name), text(size, true) {
+    }
+
+    ~ShaderParserInclude();
+    ShaderParserInclude *Destroy(u32 flags);
+};
+
+struct ShaderLexicalSlice {
+    const char *begin; // 0x0
+    i32 length;        // 0x4
+
+    ShaderLexicalSlice(const char *b, i32 n) : begin(b), length(n) {
+    }
+
+    bool Equals(const char *text);
+    bool StartsWith(const char *text);
+    i32 AsInteger(i32 skipped_prefix);
+    char *HeapCopy();
+    char *ArenaCopy(VirtualStackAllocatorLb1 *arena);
+};
+
+struct ShaderParserIncludeVector {
+    ShaderParserInclude **Ufill(ShaderParserInclude **first, u32 count, ShaderParserInclude *const *value);
+    ShaderParserInclude **Ucopy(ShaderParserInclude *const *first, ShaderParserInclude *const *last, ShaderParserInclude **dest);
+};
+
+ShaderParserInclude **ShaderParserIncludeVector::Ufill(ShaderParserInclude **first, u32 count, ShaderParserInclude *const *value) {
+    u32 n = count;
+    ShaderParserInclude **ptr = first;
+    for (; n > 0; --n, ++ptr) {
+        *ptr = *value;
+    }
+    return first + count;
+}
+
+template unsigned int std::vector<ShaderParserInclude *>::capacity() const;
+template unsigned int std::vector<ShaderParserInclude *>::size() const;
+
+u32 *Unk006d3120Obj::Run(u32 *a, u32 *b, u32 *c) {
+    Unk006d30f0Tag t;
+    t.c = 0;
+    return ((CopyPairs2_fn)CopyPairs2)(a, b, c, this, Unk006fbPtrCat(), t);
+}
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+unsigned int *CopyPairs(unsigned int *, unsigned int *, unsigned int *);
+typedef u32 *(*CopyPairs_fn)(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat, Unk006d30f0Tag t);
+
+struct Unk006d30f0Obj {
+    u32 *Run(u32 *a, u32 *b, u32 *c);
+};
+
+u32 *Unk006d30f0Obj::Run(u32 *a, u32 *b, u32 *c) {
+    Unk006d30f0Tag t;
+    t.c = 0;
+    return ((CopyPairs_fn)CopyPairs)(a, b, c, this, Unk006fbPtrCat(), t);
+}
 
 void *FUN_006c5c10(i32 a, i32 b, i32 c, i32 *out) {
     u32 *cursor = (u32 *)b;

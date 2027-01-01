@@ -206,6 +206,50 @@ typedef struct nunativetex_s {
 
 nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
+// from lij1 nu2api/nucore/unk_006ac490.cpp
+
+struct NuPad {
+    u8 pad00[0x10];
+    int i10; // 0x10
+    int i14; // 0x14
+    u8 pad18[0x4];
+    int i1c; // 0x1c
+    u8 pad20[0x64];
+};
+
+extern NuPad g_nuPads[16];
+
+struct NuPadUnkaedab0 {
+    u8 pad00[0x4];
+    int value; // 0x4
+    u8 pad08[0x4];
+};
+
+extern NuPadUnkaedab0 g_unk00f2c938[3];
+extern int lij1_var_9707b8;
+extern int lij1_var_b03840;
+
+void NuPadResetState(int keep) {
+    lij1_var_b03840 = 0;
+    lij1_var_9707b8 = -1;
+    g_unk00f2c938[0].value = -1;
+    g_unk00f2c938[1].value = -1;
+    if (!keep) {
+        g_nuPads[0].i14 = 0;
+        g_nuPads[0].i1c = 0;
+        g_nuPads[0].i10 = 0;
+        g_nuPads[1].i14 = 0;
+        g_nuPads[1].i1c = 0;
+        g_nuPads[1].i10 = 0;
+        g_nuPads[2].i14 = 0;
+        g_nuPads[2].i1c = 0;
+        g_nuPads[2].i10 = 0;
+        g_nuPads[3].i14 = 0;
+        g_nuPads[3].i1c = 0;
+        g_nuPads[3].i10 = 0;
+    }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {

@@ -49,6 +49,22 @@ i32 NuProcessSystemEvents(void) {
     return 1;
 }
 
+// from lij1 nu2api/platform_files.cpp
+extern i32 g_unk0094d3b0;
+extern char PcUserFolder[260];
+
+extern "C" char *PcGetUserFolder(const char *unused_company, const char *unused_product) {
+    i32 folder = CSIDL_APPDATA;
+    if (g_unk0094d3b0) {
+        folder = CSIDL_PERSONAL;
+    }
+    HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, PcUserFolder);
+    if (FAILED(result)) {
+        return NULL;
+    }
+    return PcUserFolder;
+}
+
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
     g_unk0094d3a8 = (char *)a;
     g_unk0094d3ac = (char *)b;

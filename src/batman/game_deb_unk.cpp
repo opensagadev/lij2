@@ -485,7 +485,7 @@ typedef struct edanim_param_sLij1 {
     u8 padfc[0x1fc];
 } EDANIM_PARAMLij1;
 
-extern EDANIM_PARAMLij1 g_unk010841b4[64];
+extern struct edanim_param_s g_unk010841b4[64];
 
 typedef struct debris_info_sLij1 {
     // size 0x428
@@ -507,14 +507,15 @@ typedef struct debris_info_sLij1 debinftypeLij1;
 void edanimParticlePlace(i32 particle_index, NUVEC *position);
 
 void edanimParticleCreate(NUVEC *position) {
-    i32 index = g_unk010841b4[edanim_nearest_param_id].effect_count;
+    i32 index = ((EDANIM_PARAMLij1 *)g_unk010841b4)[edanim_nearest_param_id].effect_count;
     if (index != 8 && edanim_particle_type != -1) {
         edanimParticlePlace(index, position);
-        g_unk010841b4[edanim_nearest_param_id].effect_ids[index] = edanim_particle_type;
-        strcpy(g_unk010841b4[edanim_nearest_param_id].effect_names[index], (*(debinftypeLij1 ***)&debtab)[edanim_particle_type]->name);
-        g_unk010841b4[edanim_nearest_param_id].effect_intervals[index] = 60;
-        g_unk010841b4[edanim_nearest_param_id].effect_flags[index] = 0;
-        ++g_unk010841b4[edanim_nearest_param_id].effect_count;
+        ((EDANIM_PARAMLij1 *)g_unk010841b4)[edanim_nearest_param_id].effect_ids[index] = edanim_particle_type;
+        strcpy(((EDANIM_PARAMLij1 *)g_unk010841b4)[edanim_nearest_param_id].effect_names[index],
+               (*(debinftypeLij1 ***)&debtab)[edanim_particle_type]->name);
+        ((EDANIM_PARAMLij1 *)g_unk010841b4)[edanim_nearest_param_id].effect_intervals[index] = 60;
+        ((EDANIM_PARAMLij1 *)g_unk010841b4)[edanim_nearest_param_id].effect_flags[index] = 0;
+        ++((EDANIM_PARAMLij1 *)g_unk010841b4)[edanim_nearest_param_id].effect_count;
     }
 }
 

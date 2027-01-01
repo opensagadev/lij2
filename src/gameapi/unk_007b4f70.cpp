@@ -586,10 +586,11 @@ struct TechnoViewExtra {
 };
 
 struct TechnoViewWorld {
-    u8 pad00[0x1fd0];
-    TechnoViewOwner *owner; // 0x1fd0
-    u8 pad1fd4[0x10ec];
-    TechnoViewExtra *extra; // 0x30c0
+    u8 pad00[0x174c - 0x0];
+    TechnoViewExtra *extra;
+    u8 pad1750[0x1fd0 - 0x1750];
+    TechnoViewOwner *owner;
+    u8 pad1fd4[0x30c4 - 0x1fd4]; // 0x30c0
 };
 
 void FUN_007b51a0(char *t, char *o);
@@ -822,7 +823,7 @@ i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_, struct GameObject
     if (LEGOCONTEXT_TECHNO == -1) {
         return 0;
     }
-    for (i32 index = 0; index < 8; ++index) {
+    for (i32 index = 0; index < 32; ++index) {
         if (((GameObject_sLb1_7b5d40 **)&Player)[index] != 0 &&
             ((GameObject_sLb1_7b5d40 **)&Player)[index]->character_context == LEGOCONTEXT_TECHNO &&
             ((GameObject_sLb1_7b5d40 **)&Player)[index]->techno != 0) {

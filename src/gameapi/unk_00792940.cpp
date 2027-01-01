@@ -398,6 +398,207 @@ extern i32 g_unk00ec6f30;
 extern i32 g_unk00ec6f34;
 extern GameObject_s *Player[8];
 
+// from lij1 gameapi/unk_0060d480.cpp
+struct nuvec_s;
+
+struct GameObject_sLb1 {
+    u8 pad00[0x1fc];
+
+    union {
+        u32 flags1fc; // 0x1fc
+
+        struct {
+            u32 : 1;
+            u32 dont_push : 1; // 0x1fc bit 1
+        };
+
+        struct {
+            u32 : 8;
+            u32 ai_override_control : 1; // 0x1fc bit 8
+        };
+
+        u8 b1fc; // 0x1fc low byte; bit 7 = active player (PlayerIdToGameObj)
+    };
+
+    u8 pad200[0x280];
+
+    union {
+        u32 flags480; // 0x480
+
+        struct {
+            u32 flags480_lo : 26;
+            u32 move_range_type : 2; // 0x480 bits 26-27
+            u32 flags480_hi : 4;
+        };
+
+        struct {
+            u32 : 18;
+            u32 zero_acceleration : 1; // 0x480 bit 18
+        };
+
+        struct {
+            u32 : 5;
+            u32 b480_5 : 1; // 0x480 bits 5, 6, 9: ResetPlayerAI clears them
+            u32 b480_6 : 1;
+            u32 : 2;
+            u32 b480_9 : 1;
+            u32 : 1;
+            u32 b480_11 : 1; // Action_SetSide clears it on a side change
+        };
+    };
+
+    u8 pad484[0x548];
+
+    union {
+        u32 flags9e4; // 0x9cc
+
+        struct {
+            u32 : 7;
+            u32 facing_reversed : 1; // 0x9cc bit 7, ObjOpponentStillThere
+        };
+    };
+
+    u8 pad9d0[0x9a0];
+
+    union {
+        u32 flags140c; // 0x1370
+
+        struct {
+            u32 : 6;
+            u32 keep_weapon_out : 1; // 0x1370 bit 6
+            u32 : 4;
+            u32 can_attack : 1; // 0x1370 bit 11
+            u32 : 7;
+            u32 predictive_aim : 1; // 0x1370 bit 19, EngageBlowup "predictive"
+            u32 : 2;
+            u32 respawnable : 1;        // 0x1370 bit 22
+            u32 respawn_at_origin : 1;  // 0x1370 bit 23
+            u32 portal_enabled : 1;     // 0x1370 bit 24, PortalGameObject
+            u32 portal_update_room : 1; // 0x1370 bit 25, PortalGameObject
+            u32 : 1;
+            u32 catch_up_forbidden : 1; // 0x1370 bit 27
+            u32 cannot_drop_in : 1;     // 0x1370 bit 28
+        };
+    };
+
+    union {
+        u32 flags1410; // 0x1374
+
+        struct {
+            u32 : 6;
+            u32 dont_move : 1;        // 0x1374 bit 6
+            u32 dont_set_stopped : 1; // 0x1374 bit 7
+            u32 : 5;
+            u32 doomed_take_damage : 1;     // 0x1374 bit 13
+            u32 still_do_take_hit_anim : 1; // 0x1374 bit 14
+            u32 : 8;
+            u32 b1410_25 : 1;     // 0x1374 bit 23, ResetPlayerAI clears it
+            u32 invulnerable : 1; // 0x1374 bit 24
+            u32 : 1;
+            u32 not_with_party : 1; // 0x1374 bit 26
+        };
+    };
+
+    union {
+        u32 flags1414; // 0x1378
+
+        struct {
+            u32 : 2;
+            u32 can_be_carried : 1; // 0x1378 bit 2
+            u32 : 3;
+            u32 no_time_based_update : 1; // 0x1378 bit 6
+            u32 : 1;
+            u32 awkward_shape_override : 1; // 0x1378 bit 8
+            u32 : 2;
+            u32 ignore_slide_terrain : 1; // 0x1378 bit 11
+            u32 : 1;
+            u32 spline_follow_terrain : 1; // 0x1378 bit 13
+            u32 use_one_at_once : 1;       // 0x1378 bit 14
+            u32 : 8;
+            u32 item_ignore_los : 1;           // 0x1378 bit 23
+            u32 ignore_last_safe_path_pos : 1; // 0x1378 bit 24
+            u32 no_idle_speed : 1;             // 0x1378 bit 25
+        };
+    };
+
+    union {
+        u32 flags1418; // 0x137c
+
+        struct {
+            u32 : 1;
+            u32 process_when_deactivated : 1; // 0x137c bit 1
+            u32 : 3;
+            u32 dont_target_others_opponent : 1; // 0x137c bit 5
+            u32 ignore_phobia : 1;               // 0x137c bit 6
+            u32 can_be_targetted_by_cable : 1;   // 0x137c bit 7
+            u32 deflect_bolts : 1;               // 0x137c bit 8
+            u32 : 2;
+            u32 can_be_mind_controlled : 1; // 0x137c bit 11
+            u32 : 3;
+            u32 woozy : 1; // 0x137c bit 15
+            u32 : 4;
+            u32 whip_disabled : 1; // 0x137c bit 20
+        };
+    };
+
+    u8 pad1380[0x230];
+};
+
+extern i32 lij1_var_00ad1090;
+extern f32 g_unk01056e58;
+extern i32 g_unk00ec6ee4;
+
+i32 Tag_FindGameObject_TOGGLE(char *obj) {
+    i32 n = HIGHGAMEOBJECT - 1;
+    i32 idx = *(u8 *)(obj + 0x6f);
+    if (*(i8 *)(obj + 0x871) != -1) {
+        u16 r = *(i8 *)(obj + 0x871);
+        *(i8 *)(obj + 0x871) = -1;
+        return (i16)r;
+    }
+    if (n > 0) {
+        do {
+            idx++;
+            if (idx == HIGHGAMEOBJECT) {
+                idx = 0;
+            }
+            n--;
+            char *o = ((char *)(*(GameObject_sLb1 **)&Obj)) + idx * 0x22d0;
+            if (o == 0 || o == obj) {
+                continue;
+            }
+            u32 flags = *(u32 *)(o + 0x4c);
+            if (!(flags & 1) || !(flags & 0x2000)) {
+                continue;
+            }
+            if (*(u8 *)(o + 0x6e) != 0 || *(u8 *)(o + 0x6c) == 0xff || (flags & 0x80)) {
+                continue;
+            }
+            if ((lij1_var_00ad1090 & 1) && *(u8 *)(o + 0x218b) == 0) {
+                continue;
+            }
+            if ((*(u8 *)(o + 0x9d5) & 2) || (*(u8 *)(o + 0x1cfc) & 0x4)) {
+                continue;
+            }
+            if (((Unk637a70Info *)CInfo)[*(i8 *)(o + 0x9c5)].f8 & 0x8800ULL) {
+                continue;
+            }
+            if (g_unk01056e58 > 0.0f) {
+                f64 range = g_unk01056e58;
+                if (NuVecDistSqr((NUVEC *)(o + 0x14), (NUVEC *)(obj + 0x14), 0) > range * range) {
+                    continue;
+                }
+            }
+            if (g_unk00ec6ee4 == -1 || *(i8 *)(o + 0x9c5) != g_unk00ec6ee4) {
+                return *(i8 *)(o + 0x6c);
+            }
+        } while (n > 0);
+    }
+    return -1;
+}
+
+struct GameObject_sLb1;
+
 char *Tag_FindGameObject_TRANSFER(char *me) {
     f32 dist2;
     if (g_unk00ec6f30 != -1 && *(i16 *)(me + 0x854) == g_unk00ec6f30) {

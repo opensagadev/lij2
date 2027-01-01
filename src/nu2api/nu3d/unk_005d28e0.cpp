@@ -41,8 +41,21 @@ typedef struct nuvec4_s {
     f32 w; // 0xc
 } NUVEC4;
 
-void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
-    _mm_store_ps(out, _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(b), _mm_load_ps(a)), _mm_set1_ps(fraction)), _mm_load_ps(a)));
+// from lij1 nu2api/numath_includes.cpp
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+struct NuVec4Sse {
+    __m128 v;
+};
+
+void AnimQuatLerp(float *out_, float const *left_, float const *right_, f32 factor) {
+    NuVec4Sse *out = (NuVec4Sse *)out_;
+    const __m128 *left = (const __m128 *)left_;
+    const __m128 *right = (const __m128 *)right_;
+    out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left);
 }
 
 void VuVecNormaliseSse(f32 *out, f32 *src_) {
