@@ -127,6 +127,167 @@ i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elaps
 
 extern "C" FRAME_PAD **Game_NuPad;
 
+// from lij1 legogame/menu.cpp
+#include <d3d9types.h>
+typedef struct nuvec_s NUVEC;
+struct eduiitem_s;
+struct eduimenu_s;
+struct WORLDINFO_s;
+struct level_data_s;
+int GameAudio_GetSfxId(int);
+typedef void (*GameAudio_GetSfxId_fn)(i32, NUVEC *, i32, i32);
+extern "C" i32 lij1_fn_GameAudio_GetSfxId(i32);
+extern "C" struct level_data_s *CanSaveAndExit(struct WORLDINFO_s *world);
+struct menu_sLb1_56fe10;
+struct mission_data_s;
+
+typedef struct mission_sys_s {
+    u8 pad00[0x30];
+} MISSIONSYS;
+
+extern i32 ChallengeMode;
+extern i32 pause_i_pad;
+
+typedef struct menu_sLb1_56fe10 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0x1e];
+    i32 selected_item; // 0x34
+    u8 pad38[0x2c];
+    i32 confirm_pressed; // 0x64
+    u8 pad68[0x78];
+} MENULb1_56fe10;
+
+struct menu_s *NewMenuBatte(int, int, int);
+typedef MENULb1_56fe10 *(*NewMenuBatte_fn)(i32 menu_id, i32 remember, i32 argument);
+extern i32 MenuSFX;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct GAMEPAD {
+    u8 pad00[0x60];
+} GAMEPAD;
+
+extern "C" GAMEPAD GamePadStorage[64];
+
+typedef struct level_data_s {
+    u8 pad00[0x148];
+} LEVELDATA;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct GAMEPAD;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct WORLDINFO_s {
+    u8 pad00[0x5330];
+} WORLDINFO;
+
+extern struct CCBuilderAbilities *g_unk0105b664;
+struct mission_sys_s;
+
+struct mission_data_s {
+    u8 pad00[0x18];
+};
+
+typedef struct mission_data_s MISSIONDATA;
+struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *);
+typedef MISSIONDATA *(*Mission_Active_fn)(struct mission_sys_s *);
+extern "C" i32 GAMEDEMO;
+
+struct Unk_GameObject112c {
+    u8 pad0[0x5c - 0x0];
+};
+
+struct GameObject_s {
+    u8 pad00[0x1730];
+    Unk_GameObject112c *p112c; // 0x1730
+    u8 pad1734[0x25c];
+
+    union {
+        u32 flags1410;
+
+        struct {
+            u32 : 6;
+            u32 dont_move : 1;
+            u32 dont_set_stopped : 1;
+            u32 : 5;
+            u32 doomed_take_damage : 1;
+            u32 still_do_take_hit_anim : 1;
+            u32 : 8;
+            u32 b1410_25 : 1;
+            u32 invulnerable : 1;
+            u32 : 1;
+            u32 not_with_party : 1;
+        };
+    }; // 0x1374
+
+    u8 pad1994[0x238];
+};
+
+extern GameObject_s *Player[8];
+i32 Players_BothActive(void);
+extern "C" i32 g_unk00f106a8;
+extern i32 SuperStory;
+extern "C" void FUN_008c8740(i32 player, i32 resume, i32 quiet, i32 unused);
+
+extern "C" void FUN_0056fe10(MENULb1_56fe10 *menu) {
+    if (!menu->confirm_pressed) {
+        return;
+    }
+    i32 both = Players_BothActive();
+    if (g_unk00f106a8) {
+        both = 0;
+    }
+    MenuSFX = lij1_fn_GameAudio_GetSfxId(0x45);
+    i32 item = menu->selected_item;
+    if (item == 0) {
+        ResumeGame(1);
+        return;
+    }
+    i32 next = 2;
+    if (item == 1) {
+        ((NewMenuBatte_fn)NewMenuBatte)(4, -1, -1);
+        return;
+    }
+    if (!GAMEDEMO) {
+        next = 3;
+        if (item == 2) {
+            if (SuperStory || ChallengeMode || ((Mission_Active_fn)Mission_Active)(0)) {
+                ((GameAudio_GetSfxId_fn)GameAudio_GetSfxId)(0x47, 0, 0, 0);
+            } else {
+                ((NewMenuBatte_fn)NewMenuBatte)(5, -1, -1);
+            }
+            return;
+        }
+    }
+    if (both) {
+        i32 drop_item = next++;
+        if (item == drop_item) {
+            i32 player = -1;
+            for (i32 i = 0; i < 8; ++i) {
+                if (((GameObject_s *)Player[i]) &&
+                    ((GameObject_s *)Player[i])->p112c == (Unk_GameObject112c *)&GamePadStorage[pause_i_pad]) {
+                    player = i;
+                }
+                if ((GameObject_s *)Player[i]) {
+                    ((GameObject_s *)Player[i])->flags1410 &= ~0x800000u;
+                }
+            }
+            if (player != -1) {
+                FUN_008c8740(player, 1, 0, 0);
+            }
+            return;
+        }
+    }
+    if (item == next) {
+        ((NewMenuBatte_fn)NewMenuBatte)(6, CanSaveAndExit((WORLDINFO_s *)(*(WORLDINFO **)&g_unk0105b664)) != 0 ? 2 : 1, -1);
+    }
+}
+
 void MenuDrawPauseRestart(MENU *menu) {
     if (MenuStopDraw == 0) {
         SmartTextEx(TTab[lij1_var_009c5224], PauseMenus_X, (f32)(menu->draw_y - MENUDY * 1.5), 1.0f, MenuTextScale, MenuTextScale,

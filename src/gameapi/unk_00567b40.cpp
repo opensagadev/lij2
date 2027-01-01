@@ -78,6 +78,199 @@ extern Unk4a64e0Entry FreePlayModelList[];
 extern i32 g_unk00f0f56c;
 extern i16 g_unk010569f0[];
 
+// from lij1 legogame/credits_unk.cpp
+#include <stdio.h>
+#include <stdlib.h>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+typedef i32 NUANG;
+struct numtx_sLb1;
+
+typedef struct nuvec_s { // size 0xc
+    f32 x;               // 0x0
+    f32 y;               // 0x4
+    f32 z;               // 0x8
+} NUVEC;
+
+typedef struct nuvec4_s { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+void NuMtxPreScale(struct numtx_s *, struct nuvec_s *);
+typedef void (*NuMtxPreScale_fn)(NUMTXLb1 *matrix, NUVEC *scale);
+void NuMtxPreRotateZ(struct numtx_s *, int);
+typedef void (*NuMtxPreRotateZ_fn)(NUMTXLb1 *, NUANG);
+struct nugscn_s;
+
+struct nugscn_s {
+    u8 pad00[0x114];
+};
+
+i32 NuStrCpy(char *dst, const char *src);
+void NuStrCat(char *str, const char *ext);
+typedef i32 NUANG;
+typedef struct numtx_sLb1 NUMTXLb1;
+struct nuvec_s;
+extern i32 g_unk010585c8;
+extern i32 Text_Language;
+
+struct WORLDINFO_s {
+    u8 pad00[0x18c];
+    nugscn_s *scn148; // 0x18c
+    u8 pad190[0x51a0];
+};
+
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+extern f32 LevTime[16];
+extern i32 lij1_var_00ad33f0;
+extern f32 lij1_var_00ad3758;
+extern nuhspecial_s LevHSpecial[];
+i32 NuSpecialExistsFn(nuhspecial_s *special);
+i32 NuStrCpy(char *dst, const char *src);
+void NuStrCat(char *str, const char *ext);
+char *Text_GetLanguagePath(i32 language);
+
+static void DemoLevelPath(char *dst) {
+    i32 flag = 0;
+    if (g_unk010585c8 == flag) {
+        flag = 1;
+    }
+    NuStrCpy(dst, "demo_");
+    if (flag) {
+        if (Text_Language == 5) {
+            NuStrCat(dst, "usfrench");
+        } else if (Text_Language == 6) {
+            NuStrCat(dst, "usspanish");
+        } else {
+            NuStrCat(dst, "us");
+        }
+    } else {
+        NuStrCat(dst, Text_GetLanguagePath(Text_Language));
+    }
+}
+
+extern __declspec(align(16)) numtx_sLb1 g_unk00f0f458;
+void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha);
+extern i32 Credits_SpecialCount;
+extern i32 CreditsFlag;
+extern f32 g_unk01060f50;
+extern f32 g_unk00e07cc0;
+int NuSpecialDrawAtAlpha(struct nuhspecial_s *, struct numtx_s *, float, int);
+typedef i32 (*NuSpecialDrawAtAlpha_fn_567f50)(nuhspecial_s *handle, numtx_sLb1 *matrix, f32 alpha);
+
+void Credits_Draw_Game(WORLDINFO_s *world) {
+    if (Credits_SpecialCount > 0 && LevTime[0] > 0.0f && CreditsFlag == 0) {
+        f32 time = g_unk01060f50;
+        f32 duration;
+        f32 alpha;
+        Credits_GetInfo(&duration, NULL, &alpha);
+        alpha = g_unk00e07cc0 * LevTime[0] * alpha;
+        duration -= 1.0f;
+        f32 interval = (f32)(((f64)duration - 1.0) / Credits_SpecialCount);
+        f32 picture_duration = interval + 1.0f;
+        for (i32 i = 0; i < Credits_SpecialCount; ++i) {
+            f64 hold_duration = (f64)picture_duration - 1.0;
+            f32 start = interval * i + 1.0;
+            f32 hold_end = start + hold_duration;
+            f32 end = start + picture_duration;
+            if (time > start) {
+                f32 fade;
+                f32 fade_in_end = start + 1.0f;
+                if (time < fade_in_end) {
+                    fade = time - start;
+                } else if (time < hold_end) {
+                    fade = 1.0f;
+                } else if (time < end) {
+                    fade = 1.0f - (time - hold_end);
+                } else {
+                    fade = 0.0f;
+                }
+                fade *= alpha;
+                if (fade > 0.0f && NuSpecialExistsFn(&LevHSpecial[20 + i]) != 0) {
+                    f32 progress = (f32)(((f64)time - start) / ((f64)end - start));
+                    NUMTXLb1 matrix = g_unk00f0f458;
+                    NUVEC scale;
+                    scale.x = scale.y = scale.z = progress * 0.2f + 1.1f;
+                    ((NuMtxPreScale_fn)NuMtxPreScale)(&matrix, &scale);
+                    ((NuMtxPreRotateZ_fn)NuMtxPreRotateZ)(&matrix, (i32)(546.0 - progress * 1092.0));
+                    matrix.m31 = progress * 0.15f - 0.075f;
+                    ((NuSpecialDrawAtAlpha_fn_567f50)NuSpecialDrawAtAlpha)(&LevHSpecial[20 + i], &matrix, fade);
+                }
+            }
+        }
+    }
+}
+
+extern "C" i32 GAMEDEMO;
+
+void Level_StatusUpdate2(WORLDINFO_s *world) {
+    char name[64];
+    memset(&LevHSpecial[0], 0, sizeof(LevHSpecial[0]));
+    if (world->scn148 != 0) {
+        DemoLevelPath(name);
+        NuSpecialFind(world->scn148, LevHSpecial, name, 1);
+    }
+    if (GAMEDEMO != 0) {
+        LevTime[0] = lij1_var_00ad3758 = 0.0f;
+        lij1_var_00ad33f0 = 0;
+    }
+}
+
 i32 Unk_AddCreditEntry(i32 id, u8 flag) {
     i32 count;
     i32 i;

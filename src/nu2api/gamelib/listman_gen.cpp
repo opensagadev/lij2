@@ -146,6 +146,105 @@ static inline f32 ClampF32(f32 x) {
     return x < 0.0f ? 0.0f : (x > g_unk00cfa2e8 ? g_unk00cfa2e0 : x);
 }
 
+// from lij1 nu2api/nu3d/nuanim_gen.cpp
+#include <xmmintrin.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+#include <stdio.h>
+#include <string.h>
+struct numtx_s;
+
+typedef struct nuvec_s { // size 0xc
+    f32 x;               // 0x0
+    f32 y;               // 0x4
+    f32 z;               // 0x8
+} NUVEC;
+
+typedef struct nuvec4_s { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4;
+
+typedef struct numtx_s { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTX;
+
+typedef struct numtx_s NUMTX;
+
+void FUN_005d50c0(NUMTX *matrix) {
+    matrix->m02 = -matrix->m02;
+    matrix->m12 = -matrix->m12;
+    matrix->m20 = -matrix->m20;
+    matrix->m21 = -matrix->m21;
+    matrix->m23 = -matrix->m23;
+    matrix->m32 = -matrix->m32;
+}
+
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+// from lij1 legogame/unk_00530950.cpp
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+i32 FUN_005d5dd0(void *f, __int64 offset, i32 whence) {
+    if (f == 0) {
+        return -1;
+    }
+    return fseek((FILE *)f, (LONG)offset, whence);
+}
+
 i32 ClampPositiveF32(f32 x) {
     f32 r = ClampF32(x);
     return *(i32 *)&r;

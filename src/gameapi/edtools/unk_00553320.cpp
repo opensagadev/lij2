@@ -215,6 +215,7 @@ struct SplineKnotList {
 class SplineObject : public Placeable, public EdPlaceableLink { // size 0x60
   public:
     SplineObject();
+    void FUN_00553320(struct VuMtx *out) const;
     virtual ~SplineObject();
     virtual Placeable *Clone(i32) const;
     virtual void GetInitialTransform(struct VuMtx *out) const;
@@ -233,7 +234,7 @@ class SplineObject : public Placeable, public EdPlaceableLink { // size 0x60
     u32 unknown_50[4];      // 0x50
 };
 
-void SplineObject::GetInitialTransform(VuMtx *out) const {
+void SplineObject::FUN_00553320(VuMtx *out) const {
     __declspec(align(16)) f32 m[16];
     m[0] = 1.0f;
     m[1] = 0.0f;

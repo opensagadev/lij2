@@ -116,6 +116,59 @@ i32 NuFParGetLine(NUFPAR *parser);
 
 void NuFParDestroy(NUFPAR *parser);
 
+// from lij1 legogame/menu.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <d3d9types.h>
+#include <stdio.h>
+typedef struct nuvec_sLb1 NUVECLb1;
+struct WORLDINFO_sLb1;
+struct menu_s;
+void CompleteLevel(struct WORLDINFO_s *);
+typedef void (*CompleteLevel_fn)(struct WORLDINFO_sLb1 *world);
+extern i32 BonusWinFlag;
+void GameAudio_PlaySfx(int, struct nuvec_s *, int, int);
+typedef void (*GameAudio_PlaySfx_fn)(char *, NUVECLb1 *);
+
+typedef struct menu_s {
+    // size 0xe0
+    f32 menu_time;
+    u8 pad04[0x10];
+    i16 menu; // 0x14
+    u8 pad16[0xca];
+} MENU;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void FUN_007eec20(MENU *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct WORLDINFO_sLb1 {
+    u8 pad00[0x5330];
+} WORLDINFO;
+
+extern struct WORLDINFO_s *WORLD;
+
+extern "C" void FUN_007eec20(MENU *menu) {
+    if (menu->menu_time >= 5.0f) {
+        ((CompleteLevel_fn)CompleteLevel)((*(WORLDINFO **)&WORLD));
+    } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
+        ((GameAudio_PlaySfx_fn)GameAudio_PlaySfx)("Victory", NULL);
+        BonusWinFlag = 1;
+    }
+}
+
 void LoadVersionName(char *file) {
     NUFPAR *parser = NuFParCreate(file);
     if (parser != NULL) {

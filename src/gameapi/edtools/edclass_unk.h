@@ -18,7 +18,6 @@ struct EdClassInterface {
     virtual ~EdClassInterface() {
     }
 
-    virtual void ClearScene() = 0;
     virtual i32 GetObjectCount() = 0;
     // MSVC lays overloads out in reverse: the filtered one takes the first slot.
     virtual void *GetNextObject(void *current) = 0;

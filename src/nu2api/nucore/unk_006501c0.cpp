@@ -170,6 +170,81 @@ extern struct NuFileDevice_s *g_unk00e6bfb4;
 void NuFileUpCase(struct NUFILEDEVICE *, char *);
 typedef void (*NuFileUpCase_fn)(NUFILEDEVICELb1_6503f0 *device, char *filepath);
 
+// from lij1 nu2api/nucore/nupad_gen.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+extern "C" i32 NuStrCpyLb1_650330(char *dst, const char *src);
+void NuStrCat(char *str, const char *ext);
+
+inline void NuStrCat(char *dst, const char *src) {
+    while (*dst) {
+        dst++;
+    }
+    if (src) {
+        do {
+            *dst = *src;
+            dst++;
+        } while (*src++);
+    }
+}
+
+inline int NuStrCpyLb1_650330(char *dst, const char *src) {
+    char *start = dst;
+    if (src) {
+        while (*src) {
+            *dst++ = *src++;
+        }
+    }
+    *dst = 0;
+    return dst - start;
+}
+
+struct NUFILEDEVICELb1_650330 {
+    u8 pad00[0x10];
+    char separator; // 0x10
+    u8 pad11[0x23];
+    char nameLb1_650330[16]; // 0x34
+    u8 pad44[0xe8];
+    char sys_dir[0x80]; // 0x12c
+    u8 pad1ac[0x88];
+};
+
+extern struct NuFileDevice_s *g_unk00e6bfb4;
+extern char *iop_image_name;
+void NuFileUpCase(struct NUFILEDEVICE *, char *);
+typedef void (*NuFileUpCase_fn_650330)(NUFILEDEVICELb1_650330 *device, char *filepath);
+
+void NuFileSetCurrentSysDirectory(char *path) {
+    char *source;
+    char *dest;
+    char *separator = "\\";
+    if (*path != '\0') {
+        NuStrCpyLb1_650330((*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4)->sys_dir, path);
+        NuStrCat((*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4)->sys_dir, separator);
+    } else {
+        NuStrCpyLb1_650330((*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4)->sys_dir, "sys");
+        source = iop_image_name + 5;
+        dest = (*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4)->sys_dir + strlen((*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4)->sys_dir);
+        while (*source != '.') {
+            *dest = *source;
+            ++dest;
+            ++source;
+        }
+        *dest++ = '\\';
+        *dest = '\0';
+    }
+    ((NuFileUpCase_fn_650330)NuFileUpCase)((*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4),
+                                           (*(NUFILEDEVICELb1_650330 **)&g_unk00e6bfb4)->sys_dir);
+}
+
+typedef int nurdpgetvarfnLb1_650330(char *nameLb1_650330, float *fvalueLb1_650330, int *ivalue);
+
 void NuFileGetCurrentDllPath(char *dest) {
     NuStrCpyLb1_6503f0(dest, (*(NUFILEDEVICELb1_6503f0 **)&g_unk00e6bfb4)->root);
     NuStrCatLb1_6503f0(dest, (*(NUFILEDEVICELb1_6503f0 **)&g_unk00e6bfb4)->dll_dir);

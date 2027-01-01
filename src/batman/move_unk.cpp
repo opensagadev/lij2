@@ -2325,6 +2325,17 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 static f32 NuVecDotInline(f32 *a, f32 *b);
 i16 DefinedLocators_FindIX(char *name);
 
+// from lij1 gameapi/edtools/unk_0076b500.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+#include <string.h>
+
 void StartBallooning(struct GameObject_s *object_, i32 movement_state) {
     GameObject_sLb1 *object = (GameObject_sLb1 *)object_;
     object->character_context = 0x5d;

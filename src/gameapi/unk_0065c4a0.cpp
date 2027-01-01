@@ -418,7 +418,7 @@ typedef void (*FUN_0078ed40_fn)(nupad_s *pad, i32 frames, i32 b);
 
 // from lij1 nu2api/numath/nuvec_unk.cpp
 f32 FUN_00920dd0(f32 a, f32 b, f32 c) {
-    if (a > 0.0f) {
+    if (a >= 0.0f) {
         a = b;
     } else {
         a = c;

@@ -816,8 +816,8 @@ struct debris_key_sLb1 {
     i16 previous_allocated_chunk_count; // 0x18c
     i16 previous_particle_count;        // 0x18e
     u8 pad190[0x24];
-    NUVEC momentum;         // 0x1a8
     NUVEC emitter_momentum; // 0x1b4
+    NUVEC momentum;         // 0x1c0
     u8 pad1c0[0x12a];
     u8 visible; // 0x2f6
     u8 pad2f7[0x49];

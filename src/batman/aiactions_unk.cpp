@@ -2479,6 +2479,159 @@ void Player_ResetContexts(GameObject_s *object);
 static f32 NuFabs(f32 f);
 static f32 NuFdiv(f32 a, f32 b);
 
+// from lij1 gameapi/unk_00581890.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+#include <stdio.h>
+#include <float.h>
+void FUN_004a0220(f32 *dst, f32 *src);
+
+// from lij1 editor/edlevelall.cpp
+struct numtx_sLb1_4a00f0;
+
+typedef struct nuvec4_sLb1_4a00f0 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lb1_4a00f0;
+
+typedef struct VuVec VuVec;
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+
+struct __declspec(align(16)) VuVec : NUVEC4Lb1_4a00f0 { // size 0x10
+
+    VuVec() {
+    }
+
+    VuVec(f32 x, f32 y, f32 z, f32 w) {
+        VuVecSet(this, x, y, z, w);
+    }
+
+    VuVec(const VuVec *v);
+
+    VuVec(const NUVEC4Lb1_4a00f0 &v);
+
+    VuVec &SetPoint(const NUVEC &v);
+    VuVec &SetPoint(const NUVEC *v);
+    VuVec &Set(const VuVec &v);
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
+    void NormaliseXYZ();
+    f32 LengthSq() const;
+    void Cross(const VuVec &a, const VuVec &b);
+    f32 Dot(const VuVec &other) const;
+    void Transform(VuVec *out, const struct numtx_sLb1_4a00f0 *matrix) const;
+    VuVec &operator=(const VuVec &other);
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &Component(i32 index);
+    VuVec DividedBy(f32 value) const;
+    f32 DotPc(const VuVec &other) const;
+    VuVec &operator*=(f32 scale);
+    VuVec &operator/=(f32 scale);
+    VuVec &operator+=(const VuVec &other);
+    VuVec &operator-=(const VuVec &other);
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator-() const;
+    VuVec operator*(f32 scale) const;
+    VuVec operator*(i32 scale) const;
+};
+
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+typedef struct numtx_sLb1_4a00f0 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lb1_4a00f0 rows[4];
+    }; // 0x00
+} NUMTXLb1_4a00f0;
+
+void FUN_004a00f0(VuVec &product, const VuVec &a, f32 scale) {
+    product.x = a.x * scale;
+    product.y = a.y * scale;
+    product.z = a.z * scale;
+}
+
+static inline f32 VuVecDot(const VuVec &a, const VuVec &b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+f32 FUN_004a0190(const VuVec &v) {
+    return VuVecDot(v, v);
+}
+
+void FUN_004a0220(f32 *dst, f32 *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+    dst[8] = src[8];
+    dst[9] = src[9];
+    dst[10] = src[10];
+    dst[11] = src[11];
+    dst[12] = src[12];
+    dst[13] = src[13];
+    dst[14] = src[14];
+    dst[15] = src[15];
+}
+
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name) {
     APIOBJECT_s *api;
     if (GetNamedAPIObjectFn && (api = GetNamedAPIObjectFn(sys, name))) {

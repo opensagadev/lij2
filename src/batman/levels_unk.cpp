@@ -76,6 +76,366 @@ extern i32 LEVOBJREF_FIRSTOBJ;
 extern i32 LEVOBJREF_LASTOBJ;
 extern i32 LEVOBJREF_FIRSTREFOBJ;
 
+// from lij1 nu2api/PCInput.cpp
+#include <WbemIdl.h>
+#include <stdio.h>
+#include <wchar.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <d3d9types.h>
+struct KNOWNJOYPADMAPPINGS;
+struct PC_DI_CAPS;
+struct PC_DI_DATA_FORMAT;
+struct PC_DI_PROPERTY_HEADER;
+typedef struct nufile_device_s NUFILE_DEVICE;
+
+struct nufile_device_s {
+    u8 pad00[0x34];
+    char name[0x10]; // 0x34
+    u8 pad44[0x1f0];
+};
+
+typedef struct NuKeyboardDevice NuKeyboardDevice;
+typedef struct PC_DI_FACTORY PC_DI_FACTORY;
+
+typedef struct NuKeyboardOwner { // size 0x44
+    f32 rescan_interval;         // 0x00
+    i32 rescan_count;            // 0x04
+    f32 rescan_timer;            // 0x08
+    i32 device_count;            // 0x0c
+    u8 device_present[0x10];     // 0x10
+    NuKeyboardDevice *mouse;     // 0x20
+    NuKeyboardDevice *device;    // 0x24
+    i32 poll_status;             // 0x28
+    i32 key_count;               // 0x2c
+    PC_DI_FACTORY *factory;      // 0x30
+    i32 mouse_axes;              // 0x34
+    i32 mouse_buttons;           // 0x38
+    i32 mouse_cooperative;       // 0x3c
+    u8 mouse_enabled;            // 0x40
+    u8 unknown_41[3];            // 0x41
+    NuKeyboardOwner();
+    ~NuKeyboardOwner();
+    void SetMouseEnabled(u8 enabled);
+    const struct PC_DI_MOUSE_STATE *PollMouse();
+    i32 SetMouseCooperative(i32 value);
+    void RescanDevices();
+    void Setup(HWND window, HINSTANCE instance);
+    void fun_006d5940();
+    void ScheduleRescan(f32 interval, i32 repetitions);
+    void Shutdown();
+    i32 GetMouseCaps(i32 *axes, i32 *buttons);
+    i32 HasMouse();
+    i32 HasDevice();
+    u8 *PollKeyboard();
+
+    PC_DI_FACTORY *GetFactory() {
+        return factory;
+    }
+} NuKeyboardOwner;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+extern "C" NUFILE_DEVICE devices[16];
+extern "C" NuKeyboardOwner nu_keyboard_owner;
+
+struct PC_DI_INSTANCE {
+    // size 0x244
+    DWORD size;
+    GUID instance; // 0x4
+    u8 pad14[0x230];
+};
+
+struct NuKeyboardDevice {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                     // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                   // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                  // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetCapabilities(PC_DI_CAPS *) = 0;                            // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE EnumObjects(void *, void *, DWORD) = 0;                       // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetProperty(REFGUID, PC_DI_PROPERTY_HEADER *) = 0;            // 0x14
+    virtual HRESULT STDMETHODCALLTYPE SetProperty(REFGUID, const PC_DI_PROPERTY_HEADER *) = 0;      // 0x18
+    virtual HRESULT STDMETHODCALLTYPE Acquire() = 0;                                                // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE Unacquire() = 0;                                              // 0x20
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceState(DWORD, void *) = 0;                            // 0x24
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceData(DWORD, void *, DWORD *, DWORD) = 0;             // 0x28
+    virtual HRESULT STDMETHODCALLTYPE SetDataFormat(const PC_DI_DATA_FORMAT *) = 0;                 // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE SetEventNotification(HANDLE) = 0;                             // 0x30
+    virtual HRESULT STDMETHODCALLTYPE SetCooperativeLevel(HWND, DWORD) = 0;                         // 0x34
+    virtual HRESULT STDMETHODCALLTYPE GetObjectInfo(void *, DWORD, DWORD) = 0;                      // 0x38
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceInfo(PC_DI_INSTANCE *) = 0;                          // 0x3c
+    virtual HRESULT STDMETHODCALLTYPE RunControlPanel(HWND, DWORD) = 0;                             // 0x40
+    virtual HRESULT STDMETHODCALLTYPE Initialize(HINSTANCE, DWORD, REFGUID) = 0;                    // 0x44
+    virtual HRESULT STDMETHODCALLTYPE CreateEffect(REFGUID, const void *, void **, IUnknown *) = 0; // 0x48
+    virtual HRESULT STDMETHODCALLTYPE EnumEffects(void *, void *, DWORD) = 0;                       // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE GetEffectInfo(void *, REFGUID) = 0;                           // 0x50
+    virtual HRESULT STDMETHODCALLTYPE GetForceFeedbackState(DWORD *) = 0;                           // 0x54
+    virtual HRESULT STDMETHODCALLTYPE SendForceFeedbackCommand(DWORD) = 0;                          // 0x58
+    virtual HRESULT STDMETHODCALLTYPE EnumCreatedEffectObjects(void *, void *, DWORD) = 0;          // 0x5c
+    virtual HRESULT STDMETHODCALLTYPE Escape(void *) = 0;                                           // 0x60
+    virtual HRESULT STDMETHODCALLTYPE Poll() = 0;                                                   // 0x64
+};
+
+struct PC_DI_FACTORY {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE CreateDevice(REFGUID, NuKeyboardDevice **, IUnknown *) = 0;                               // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE EnumDevices(DWORD, BOOL(__stdcall *)(const PC_DI_INSTANCE *, void *), void *, DWORD) = 0; // 0x10
+};
+
+struct PC_INPUT_SAMPLE {
+    u8 pad00[0x8];
+    u32 buttons; // 0x8
+};
+
+struct PC_INPUT_RAW_SAMPLE {
+    // size 0xc4
+    i16 axes[32];
+    u8 buttons[132]; // 0x40
+};
+
+struct PC_DI_MOUSE_STATE {
+    // size 0x14
+    i32 axes[3];
+    u8 buttons[8]; // 0xc
+};
+
+struct PC_INPUT_MOUSE_RUNTIME {
+    u8 pad00[0x6];
+    i16 previous[3]; // 0x6
+    u8 pad0c[0x2c];
+    u8 buttons[16]; // 0x38
+    u8 pad48[0x20];
+};
+
+#pragma pack(push, 2)
+
+struct PC_INPUT_CONFIG {
+    // size 0x9c
+    char name[64];
+    u8 pad40[0x1c];
+    i16 alternate_deadzone; // 0x5c
+    i16 key;                // 0x5e
+    u8 pad60[0x4];
+
+    union { // size 0x18
+
+        struct {                    // size 0x18
+            u8 axes[4][3];          // 0x64
+            u8 axis_bindings[4][3]; // 0x70
+        };
+
+        u8 all_axes[8][3];
+    }; // 0x64
+
+    u8 buttons[16][2]; // 0x7c
+};
+
+#pragma pack(pop)
+
+struct PC_INPUT_COMMAND {
+    // size 0x6
+    i8 active;
+    i8 axis;   // 0x1
+    i8 button; // 0x2
+    u8 pad03;
+    u16 value; // 0x4
+};
+
+struct PC_INPUT_BINDING {
+    // size 0x4
+    u8 kind;
+    u8 pad01;
+    i16 value; // 0x2
+};
+
+struct PC_INPUT_DEVICE {
+    // size 0x17c
+    i32 kind;
+    NuKeyboardDevice *device; // 0x4
+    u8 pad08[0x15];
+    u8 alternate_deadzone; // 0x1d
+    u8 pad1e[0xf];
+    char name[64]; // 0x2d
+    u8 pad6d[0x103];
+    PC_INPUT_SAMPLE sample; // 0x170
+};
+
+struct PC_XINPUT_CAPABILITIES {
+    u8 pad00[0x14];
+};
+
+struct PC_INPUT_RUNTIME {          // size 0x67a0
+    PC_INPUT_CONFIG primary[64];   // 0x0000
+    PC_INPUT_CONFIG secondary[64]; // 0x2700
+
+    i32 pending_binding; // 0x4e00
+    u32 read_mask;       // 0x4e04
+    u8 keyboard_polled;  // 0x4e08
+    u8 mouse_polled;     // 0x4e09
+    u8 suppress_key_1;   // 0x4e0a
+
+    char blocked_keys[33]; // 0x4e0b
+
+    PC_INPUT_DEVICE devices[14]; // 0x4e2c
+
+    PC_INPUT_MOUSE_RUNTIME mouse; // 0x62f4
+
+    PC_INPUT_BINDING auxiliary_bindings[4][32]; // 0x635c
+    i32 auxiliary_ports[4];                     // 0x655c
+
+    i32 axis_threshold;   // 0x656c
+    i32 motion_threshold; // 0x6570
+    f32 ramp_seconds;     // 0x6574
+
+    i32 preferred_key; // 0x6578
+
+    i32 captured_port;              // 0x657c
+    i32 unknown_6580;               // 0x6580
+    u8 unknown_6584[0x82];          // 0x6584
+    u8 first_mouse;                 // 0x6606
+    u8 unknown_6607;                // 0x6607
+    PC_INPUT_RAW_SAMPLE raw_sample; // 0x6608
+    i8 keyboard_ui_override;        // 0x66cc
+    u8 mouse_ui_override;           // 0x66cd
+    u8 unknown_66ce[2];             // 0x66ce
+
+    i32 shutdown_state;            // 0x66d0
+    i32 replay_frame;              // 0x66d4
+    i32 replay_length;             // 0x66d8
+    PC_INPUT_COMMAND commands[32]; // 0x66dc
+    u8 *keyboard_state;            // 0x679c
+    PC_INPUT_RUNTIME();
+    ~PC_INPUT_RUNTIME();
+    i32 ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback, i32 alternate_labels,
+                   char *delimiters);
+    i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
+
+    i32 PollKeyboard() {
+        if (!keyboard_polled) {
+            keyboard_polled = 1;
+            keyboard_state = nu_keyboard_owner.PollKeyboard();
+        }
+        return 1;
+    }
+
+    void InitConfiguration();
+    void ReadConfiguration(PC_INPUT_CONFIG *, const char *);
+    PC_INPUT_CONFIG *FindConfig(u8 mask, i32 port, i32 key);
+    void InstallConfig(PC_INPUT_CONFIG *, i32 port, i32 key, i32 auxiliary, i32 auxiliary_port);
+    void BindPreferredConfig(i32 mask, i32 port);
+    i32 ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_count);
+    i32 SelectConfiguration(i32 port, i32 key, i32 auxiliary_index);
+    u8 InstallDropInConfiguration(i32 port, i32 player_index);
+    void InitKeyboardProfiles();
+    void AutoConfigurePads(i32 count);
+    void ServicePendingCapture();
+    void AdvanceCaptureRecords();
+
+    void EndFrame() {
+        read_mask = 0;
+        keyboard_polled = 0;
+        mouse_polled = 0;
+    }
+
+    i32 ReadSample(i32 port, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u32 *, u8 *, i32 *);
+    i32 SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample);
+    i32 UpdateMouse();
+    void CaptureBinding(i32 port);
+    i32 TranslateBindings(i32 port, PC_INPUT_SAMPLE *, i32 valid, PC_INPUT_RAW_SAMPLE *, PC_INPUT_MOUSE_RUNTIME *, u8 **keys);
+    void ApplyMouseAxis(PC_INPUT_SAMPLE *sample);
+    u32 CombineUiButtons(i32 port, u32 buttons);
+    void NormalizeAxisPair(i16 *x, i16 *y);
+    void InitXInputCaps(const PC_XINPUT_CAPABILITIES *, PC_INPUT_DEVICE *);
+    void CopyBindings(i32, i32, i32);
+    i32 HashAuxiliaryBindings();
+    i32 BindingAvailable(i32, i32, i32, i32);
+    void ClearOtherBankConflicts(i32, i32);
+    void AssignBinding(i32, i32, i32, i32, i32, i32, i32, u32);
+    void ExportConfig(i32, PC_INPUT_CONFIG *, i32, i32, i32);
+    void PromoteConfig(PC_INPUT_CONFIG *, i32, PC_INPUT_CONFIG *);
+    void SanitizeConfigName(const char *, char *);
+    void FormatConfigText(char *, PC_INPUT_CONFIG *);
+    void WriteConfigText(const char *, PC_INPUT_CONFIG *);
+    void WriteConfiguration(PC_INPUT_CONFIG *, i32, const char *);
+    void SaveConfiguration();
+    i32 FindPrimaryConfig(PC_INPUT_CONFIG *config);
+    void PromotePrimaryConfig(PC_INPUT_CONFIG *config);
+    void fun_006d3980(i32);
+    void fun_006d3b10(i32);
+    u32 fun_006d4a80(i32 port, u32 buttons);
+    i32 FindButtonCommand(i32 button);
+    i32 FindAxisCommand(i32 axis, i32 active);
+    void SetKeyboardUiOverride(i32 value);
+    i32 GetKeyboardUiOverride();
+    void ClearMouseAccumulation();
+    i32 GetCommand(i32 action, i32 *active, i32 *axis, i32 *button, i32 *value);
+    i32 FindCommand(i32 active, i32 code);
+    void SetBlockedKeys(const char *keys);
+    i32 HasBinding(i32 port, i32 kind, i32 value);
+    i32 KeyboardPortFor(i32 port, i32 index);
+    void ExportPortConfig(i32 port, PC_INPUT_CONFIG *config);
+    PC_INPUT_CONFIG *FindPortConfig(u8 mask, i32 port);
+    void InstallConfigFor(u8 mask, i32 port, i32 key, i32 auxiliary, i32 auxiliary_port, i32 fallback);
+    i32 SelectConfigurationKey(i32 key, i32 port);
+    i32 HasConfig(i32 port, u8 mask);
+    u32 MergeKeyMouseButton(i32, u32 buttons, i32 key, i32 mouse_button, i32 axis, i32 direction, u32 bit);
+    void SetSuppressKey(u8 value);
+    void SetActionKeysActive(i32 port, u8 value);
+    void SetCapturedPort(i32 port);
+    i32 GetCapturedPort();
+    void SetThresholds(f32 threshold, i32 motion, f32 ramp);
+    void SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode);
+    void ClearResetPairs();
+    void GetDeviceCounts(i32 port, i32 *buttons, i32 *axes, i32 *povs);
+    i32 FindConfigRecord(PC_INPUT_CONFIG *records, i32 count, PC_INPUT_CONFIG *config);
+    i32 ConfigChecksumStep(i32 previous, i32 value);
+    PC_INPUT_CONFIG *FindConfigByName(u8 mask, const char *name);
+    void SetPreferredKey(i32 key);
+    i32 fun_006d4790(i32);
+    i32 IsActionBound(i32 port, i32 action, i32 auxiliary, i32 bank);
+    void BuildKeyboardLayoutNames(u32 layout_id);
+    void ResetInputRecords();
+    void SetCustomBindingsActive(i32 value);
+    i32 GetInputRecordCount();
+    i32 GetReplayFrame();
+    i32 GetReplayLength();
+    void InsertInputRecord(i32 index, i32 unknown_00, i32 field_01, i32 unknown_02, u16 unknown_04);
+    void AddInputRecord(i32 unknown_00, i32 field_01, i32 unknown_02, u16 unknown_04);
+    void InitializeDefaultRecords();
+};
+
+struct PC_INPUT_RUNTIME;
+
+class InputRemapClass {
+  public:
+    u8 pad_0x0[0x1];
+    i32 MakeCtrlStringEx(int pad, int ctrl, char *out, int a4, int a5, int a6, int a7, char *brackets);
+    void FUN_0051b750();
+    i32 FUN_0051c2b0(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown, i32 *flags);
+    void DebugGenMappingText(char *out, KNOWNJOYPADMAPPINGS *m);
+    void DebugSaveMappingAsText(char *dir, KNOWNJOYPADMAPPINGS *m);
+};
+
+extern struct LEVELDATA_s *levelconfig_ldata;
+
+extern "C" void FUN_0080d530(i32 value) {
+    if (value < 1) {
+        value = 1;
+    } else if (value > 10) {
+        value = 10;
+    }
+    ((PC_INPUT_RUNTIME *)(*(InputRemapClass **)&levelconfig_ldata))->devices[10].alternate_deadzone = value;
+}
+
+class InputRemapClass;
+
 void LevelSplines_InitForGame(LEVELSPLINE *splines) {
     LevSplList = splines;
     LEVELSPLINECOUNT = 0;
@@ -316,6 +676,134 @@ extern f32 LevTime[16];
 extern f32 FRAMETIME;
 extern WORLDINFO_s *WORLD;
 typedef void (*LoadLevelFn0060f2c0)(LEVELDATA *, i32, i32, i32);
+
+// from lij1 legoapi/levels.cpp
+#include <d3d9types.h>
+struct cutsys_s;
+struct WORLDINFO_sLb1_80e750;
+struct gizmosys_sLb1_80e750;
+struct area_data_s;
+struct level_data_sLb1_80e750;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct mission_data_s;
+
+typedef struct mission_sys_s {
+    u8 pad00[0x1e];
+
+    union { // size 0x1
+        u8 flags;
+
+        struct {                  // size 0x1
+            u8 pickups : 1;       // 0x1e:0
+            u8 unknown_flags : 7; // 0x1e:1
+        };
+    }; // 0x1e
+
+    u8 pad1f[0x11];
+} MISSIONSYS;
+
+extern "C" i32 SuperStoryEpisode;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct area_data_s {
+    u8 pad00[0x7c];
+    u32 flags; // 0x7c
+    u8 pad80[0x2c];
+} AREA_DATA;
+
+typedef struct level_data_sLb1_80e750 {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0x70];
+    i8 area_level_index; // 0xd8
+    u8 padd9[0x6f];
+} LEVELDATALb1_80e750;
+
+extern struct LEVELDATA_s *NewLData;
+
+typedef struct WORLDINFO_sLb1_80e750 {
+    u8 pad00[0x130];
+    struct level_data_sLb1_80e750 *current_level; // 0x130
+    struct area_data_s *area;                     // 0x134
+    u8 pad138[0x200];
+    struct cutsys_s *cutscene_sys; // 0x338
+    u8 pad33c[0x18];
+    struct gizmosys_sLb1_80e750 *gizmo_sys; // 0x354
+    u8 pad358[0x4fd8];
+} WORLDINFOLb1_80e750;
+
+extern struct WORLDINFO_s *WORLD;
+extern "C" i32 hub_from_superstory;
+struct mission_sys_s;
+
+struct mission_data_s {
+    u8 pad00[0x18];
+};
+
+typedef struct mission_data_s MISSIONDATA;
+struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *);
+typedef MISSIONDATA *(*Mission_Active_fn)(struct mission_sys_s *);
+
+typedef struct gizmosys_sLb1_80e750 {
+    u8 pad00[0x8];
+    u16 flags; // 0x8
+    u8 pad0a[0x2];
+} GIZMOSYSLb1_80e750;
+
+extern "C" void (*g_unk010597dc)(void);
+extern "C" i32 lij1_var_g_unk00aae264;
+
+struct StreamState00ab39d0Lb1_80e750 {
+    i32 abort; // 0x0
+    u8 pad04[0xc];
+};
+
+extern "C" StreamState00ab39d0Lb1_80e750 g_unk01059df0;
+extern "C" void Door_Reset();
+extern "C++" i32 g_unk00f106ac;
+extern "C" i32 g_unk00ec852c;
+extern "C" i32 g_unk0105b5e4;
+extern i32 SuperStory;
+
+struct Unk60f100MissionLb1_80e750 {
+    u8 pad00[0x12];
+    i8 v; // 0x12
+};
+
+extern "C" i32 g_unk00ecbf98;
+
+void FUN_0060f100(struct LEVELDATA_s *cur_, i32 b, i32 c, i32 d) {
+    LEVELDATALb1_80e750 *cur = (LEVELDATALb1_80e750 *)cur_;
+    if (g_unk010597dc != NULL) {
+        g_unk010597dc();
+    }
+    if (lij1_var_g_unk00aae264 == 0) {
+        g_unk01059df0.abort = 1;
+        lij1_var_g_unk00aae264 = 1;
+    }
+    Door_Reset();
+    (*(LEVELDATALb1_80e750 **)&NewLData) = cur;
+    g_unk00f106ac = 1;
+    g_unk00ec852c = b;
+    g_unk0105b5e4 = c;
+    if ((*(WORLDINFOLb1_80e750 **)&WORLD)->area == NULL || !((*(WORLDINFOLb1_80e750 **)&WORLD)->area->flags & 0x40)) {
+        if (SuperStory != 0) {
+            hub_from_superstory = SuperStoryEpisode;
+        } else {
+            Unk60f100MissionLb1_80e750 *m = (Unk60f100MissionLb1_80e750 *)((Mission_Active_fn)Mission_Active)(NULL);
+            if (m != NULL && (*(LEVELDATALb1_80e750 **)&NewLData) != NULL &&
+                (*(u32 *)((u8 *)(*(LEVELDATALb1_80e750 **)&NewLData) + 0x64) & 0x1000000)) {
+                g_unk00ecbf98 = m->v;
+            }
+        }
+    }
+}
 
 static i32 FUN_0080e9c0(i32 id, f32 t, i32 idx) {
     switch (((u8 *)g_unk0105b528)[idx]) {

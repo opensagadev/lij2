@@ -852,8 +852,8 @@ struct EdRefConstruct : EdRef {
     }
 };
 
-struct EdRefFog : EdRefConstruct {
-    EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control);
+struct EdRefUnk009f8940 : EdRefConstruct {
+    EdRefUnk009f8940(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control);
     virtual void *GetMemberObject(void *object);
     virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
     virtual void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
@@ -863,7 +863,8 @@ struct ChainNodeB {
     ChainNodeB *next;
 };
 
-EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control)
+EdRefUnk009f8940::EdRefUnk009f8940(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
+                                   EdControl *control)
     : EdRefConstruct(type_name, member_name, offset, member_size, member_attributes, control, 0) {
 }
 

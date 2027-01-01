@@ -202,6 +202,68 @@ extern u16 *apitxt_NO;
 extern u16 *apitxt_YES;
 extern char *apitxt_DOYOUWANTTOABORT;
 
+// from lij1 gameapi/saveload_unk.cpp
+#include <stdlib.h>
+#include <math.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <d3d9types.h>
+i32 NuStrCpy(char *dst, const char *src);
+extern i32 MenuA;
+extern f32 MenuTextScale;
+extern u8 MENUNORMALB;
+extern u8 MENUNORMALR;
+extern u8 MENUNORMALG;
+
+typedef struct menu_sLb1_a8f040 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0x76];
+    i32 draw_item; // 0x8c
+    u8 pad90[0x8];
+    f32 draw_y; // 0x98
+    u8 pad9c[0x44];
+} MENULb1_a8f040;
+
+extern f32 MENUDY;
+extern char MenuHeader[];
+void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
+void _DrawMenuEntryEx(struct menu_s *, char *, unsigned char);
+typedef void (*_DrawMenuEntryEx_fn_a8f040)(MENULb1_a8f040 *menu, char *text, u8 alpha);
+
+void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
+                     i32 max_lines, void *box, i32 suppress, i32 alpha);
+
+extern u8 MENUHEADERB;
+extern i32 header_b;
+extern u8 MENUHEADERG;
+extern i32 header_g;
+extern u8 MENUHEADERR;
+extern i32 header_r;
+extern char MenuHeader[64];
+extern u16 *g_txt_GEN_SAVEGAME;
+extern f32 MENUBOTY;
+extern u16 *apitxt_NO;
+extern u16 *apitxt_YES;
+extern char *g_unk00ed4720;
+
+void MenuDrawSaveCancel(struct menu_s *menu_) {
+    MENULb1_a8f040 *menu = (MENULb1_a8f040 *)menu_;
+    NuStrCpy(MenuHeader, (*(char **)&g_txt_GEN_SAVEGAME));
+    header_r = MENUHEADERR;
+    header_g = MENUHEADERG;
+    header_b = MENUHEADERB;
+    MenuSmartTextEx(g_unk00ed4720, 0.0f, 0.15f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB,
+                    1.5f, 2, NULL, 0, MenuA);
+    menu->draw_y = MENUBOTY - MENUDY;
+    ((_DrawMenuEntryEx_fn_a8f040)_DrawMenuEntryEx)(menu, (*(char **)&apitxt_YES), (u8)MenuA);
+    ((_DrawMenuEntryEx_fn_a8f040)_DrawMenuEntryEx)(menu, (*(char **)&apitxt_NO), (u8)MenuA);
+}
+
 void FUN_00a8f130(struct menu_s *menu_) {
     MENULb1 *menu = (MENULb1 *)menu_;
     NuStrCpy(MenuHeader, (*(char **)&g_txt_GEN_SAVEGAME));

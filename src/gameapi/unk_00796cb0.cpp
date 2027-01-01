@@ -328,9 +328,9 @@ extern GameObject_s *Player[8];
 
 void ReleaseAllTakeOvers(void) {
     i32 index;
-    for (index = 0; index < 8; ++index) {
-        if (g_unk01056a98[index] != NULL) {
-            ReleaseTakeOver(g_unk01056a98[index], 0, 0);
+    for (index = 0; index < 32; ++index) {
+        if (Player[index] != NULL) {
+            ReleaseTakeOver(Player[index], 0, 0);
         }
     }
 }

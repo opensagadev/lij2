@@ -630,6 +630,81 @@ typedef struct LEVELDATA_sLb1 LEVELDATALb1;
 struct nuhspecial_sLb1;
 struct WORLDINFO_sLb1;
 
+// from lij1 legogame/hub_unk.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <d3d9types.h>
+struct nuvec_s;
+
+typedef struct AREASAVE_sLb1_521ad0 {
+    u8 pad00[0x10];
+} AREASAVE_sLb1_521ad0;
+
+struct GAMESAVE_s;
+extern "C" GAMESAVE_s Game;
+void BackupMenu(void);
+
+typedef struct menu_sLb1_521ad0 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0x1e];
+    i32 selected_item; // 0x34
+    u8 pad38[0xc];
+    u32 buttons_pressed; // 0x44
+    u8 pad48[0x1c];
+    i32 confirm_pressed; // 0x64
+    u8 pad68[0x78];
+} MENULb1_521ad0;
+
+void GameAudio_PlaySfx(int, struct nuvec_s *, int, int);
+typedef void (*GameAudio_PlaySfx_fn)(char *name, struct nuvec_s *position);
+extern u8 MissionPacket[];
+
+extern unsigned int *g_unk01056bb0;
+extern i32 g_unk00f0cb4c;
+extern f32 g_unk00f0cbb8;
+void MakeMenuPacket();
+void Hint_CancelCurrent(void);
+extern i32 g_unk00f0cbbc;
+extern i32 lij1_var_009c26cc;
+extern f32 CoinTotalScale;
+extern i32 lij1_var_009c2708;
+
+void FUN_00521ad0(MENULb1_521ad0 *menu) {
+    if (g_unk00f0cbb8 <= 0.0f) {
+        for (i32 i = 0; i < 2; i++) {
+            if (((u8 *)MissionPacket)[i] == 0) {
+                continue;
+            }
+            if ((GamePad[i].buttons_pressed & (*(u32 *)&g_unk01056bb0)) != 0) {
+                MakeMenuPacket();
+                Hint_CancelCurrent();
+                BackupMenu();
+                g_unk00f0cbbc = 0;
+            }
+            if (menu->confirm_pressed != 0) {
+                if (menu->selected_item == 0) {
+                    *(i32 *)(((u8 *)&Game) + 0x7d38) -= lij1_var_009c26cc;
+                    ((u8 *)(*(AREASAVE_sLb1_521ad0 **)&HubMiniKitArea))[g_unk00f0cb4c * 16 + 8] = 1;
+                    *(u16 *)(((u8 *)&Game) + 0x7d48) += 1;
+                    CoinTotalScale = 1.5f;
+                    lij1_var_009c2708 += 1;
+                    ((GameAudio_PlaySfx_fn)GameAudio_PlaySfx)("Shop_BuyCheat", 0);
+                    g_unk00f0cbbc = 0;
+                    BackupMenu();
+                } else {
+                    g_unk00f0cbbc = 0;
+                    BackupMenu();
+                }
+            }
+        }
+    }
+}
+
 void InitializeDummyChars(WORLDINFO_sLb1 *wi) {
     g_unk00f0c2bc[0].obj = ((GetNamedGameObject_fn)GetNamedGameObject)(wi->aisys, "dummychar_1");
     ((NuSpecialFind_fn)NuSpecialFind)(wi->current_gscn, &g_unk00f0c2bc[0].sp, "batCar_door", 0);

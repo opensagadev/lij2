@@ -1570,6 +1570,87 @@ static f32 NuSinApproxLij1(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
+// from lij1 nu2api/numath_includes.cpp
+#include <d3d9types.h>
+typedef i32 NUANGLb1_61c450;
+struct numtx_sLb1_61c450;
+
+typedef struct nuvec4_sLb1_61c450 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lb1_61c450;
+
+typedef struct numtx_sLb1_61c450 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lb1_61c450 rows[4];
+    }; // 0x00
+} NUMTXLb1_61c450;
+
+extern "C" void FUN_0061c310(NUVEC *, NUVEC *, NUANGLb1_61c450 *, NUANGLb1_61c450 *, NUANGLb1_61c450 *);
+void NuMtxGetEulerXYZ(struct numtx_s *, int *, int *, int *);
+struct nuvec4_sLb1_61c450;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+void NuMtxGetEulerXYZ(struct numtx_s *matrix_, int *x_, int *y_, int *z_) {
+    NUMTXLb1_61c450 *matrix = (NUMTXLb1_61c450 *)matrix_;
+    NUANGLb1_61c450 *x = (NUANGLb1_61c450 *)x_;
+    NUANGLb1_61c450 *y = (NUANGLb1_61c450 *)y_;
+    NUANGLb1_61c450 *z = (NUANGLb1_61c450 *)z_;
+    NUVEC x_vector;
+    NUVEC z_vector;
+    x_vector.x = matrix->m00;
+    x_vector.y = matrix->m01;
+    x_vector.z = matrix->m02;
+    z_vector.x = matrix->m20;
+    z_vector.y = matrix->m21;
+    z_vector.z = matrix->m22;
+    FUN_0061c310(&x_vector, &z_vector, x, y, z);
+}
+
 void FUN_0061c4b0(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
     f32 sine = NuSinApproxLij1(angle);
     f32 cosine = NuSinApproxLij1(angle + 0x4000);
