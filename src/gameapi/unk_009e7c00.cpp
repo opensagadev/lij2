@@ -17,12 +17,12 @@ typedef struct edanim_param_s {
     i32 instance_id;
     u8 pad04[0x4];
     i32 sound_count; // 0x8
-    u8 pad0c[0x174];
+    u8 pad0c[0x194];
     char sound_names[8][16]; // 0x180
     i32 sound_ids[8];        // 0x200
     i32 sound_flags[8];      // 0x220
     f32 sound_values[8];     // 0x240
-    u8 pad260[0x98];
+    u8 pad280[0x78];
 } EDANIM_PARAM;
 
 extern EDANIM_PARAM g_unk010841b4[64];

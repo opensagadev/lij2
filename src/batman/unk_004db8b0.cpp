@@ -20,6 +20,26 @@ void *SetLevelHack(i32 size) {
     return OldLevelHackData;
 }
 
+// from lij1 legogame/unk_005fa270.cpp
+
+struct NetCharView {
+    u8 pad00[0x848];
+    i16 v9ba; // 0x848
+    u8 pad84a[0x9];
+    char v9c5; // 0x853
+    u8 pad854[0x172];
+};
+
+extern i32 g_unk00ec6edc;
+
+i32 FUN_00597250(struct GameObject_s *p_, i32 v) {
+    NetCharView *p = (NetCharView *)p_;
+    if (g_unk00ec6edc != -1 && p && p->v9c5 == g_unk00ec6edc && p->v9ba == v) {
+        return 1;
+    }
+    return 0;
+}
+
 // from saga-pc legoapi/netplay.cpp
 extern "C" i32 NetPlay_Pack8x4(i8 a, u8 b, u8 c, u8 d) {
     return (((((a << 8) | b) << 8) | c) << 8) | d;

@@ -1144,3 +1144,51 @@ extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5];
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5];
 
 extern nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59];
+
+// from lij1 legogame/unk_005f1e30.cpp
+
+typedef struct LEVELDATA_sLb1_80e8e0 {
+    u8 pad00[0x40];
+    char name[0x20]; // 0x40
+    u8 pad60[0x4b0];
+} LEVELDATALb1_80e8e0;
+
+typedef struct menu_s {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0xca];
+} MENU;
+
+struct Unk005f1f90Menu {
+    u8 pad00[0xa];
+    i16 s0a; // 0xa
+    u8 pad0c[0x2];
+    i16 s0e; // 0xe
+    u8 pad10[0x2];
+    i16 s12; // 0x12
+    u8 pad14[0x7c];
+    f32 f90; // 0x90
+    u8 pad94[0x4];
+    f32 f98; // 0x98
+    u8 pad9c[0x8];
+    f32 fa4; // 0xa4
+};
+
+extern f32 g_unk00ecbdc8;
+extern f32 MENUDY;
+extern "C" f32 dme_sy;
+extern "C" void GameDrawMenuEntry(struct menu_s *menu_, char *text);
+
+void FUN_0080e8e0(Unk005f1f90Menu *menu) {
+    char buf[0x100];
+    menu->f90 = g_unk00ecbdc8;
+    menu->fa4 = (f32)(menu->s12 - menu->s0e) * MENUDY * menu->f90 * 0.5;
+    menu->f98 = (f32)(-menu->s0a) * MENUDY * menu->f90;
+    for (i32 i = 0; i < LEVELCOUNT; i++) {
+        if (*(i8 *)((u8 *)&(*(LEVELDATALb1_80e8e0 **)&LDataList)[i] + 0x107) == -1) {
+            dme_sy = menu->f90;
+            NuStrCpy(buf, (*(LEVELDATALb1_80e8e0 **)&LDataList)[i].name);
+            GameDrawMenuEntry((struct menu_s *)menu, buf);
+        }
+    }
+}

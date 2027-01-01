@@ -1415,6 +1415,114 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
 f32 NuVecXZDist(NUVEC *, NUVEC *, NUVEC *);
 static f32 UtilitiesFabs(f32 value);
 
+// from lij1 legoapi/utilities.cpp
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" NUANG FUN_007c4700(f32 dx, f32 dy);
+f32 NuSinApproxLb1(i32 angle);
+
+static f32 NuCosApproxLb1(i32 angle) {
+    return NuSinApproxLb1(angle + 0x4000);
+}
+
+f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
+    f32 dx = end->x - start->x;
+    f32 dz = end->z - start->z;
+    u16 angle = -FUN_007c4700(dx, dz);
+    f32 sine = NuSinApproxLb1(angle);
+    f32 cosine = NuCosApproxLb1(angle);
+    f32 along = (point->z - start->z) * cosine - (point->x - start->x) * sine;
+    if (along <= 0.0f) {
+        return 0.0f;
+    }
+    f32 length = dz * cosine - dx * sine;
+    if (along >= length) {
+        return 1.0f;
+    }
+    return along / length;
+}
+
+static f32 NuSinApproxLb1(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// from lij1 legoapi/utilities.cpp
+extern "C" void NuVecRotateY(NUVEC *out, NUVEC *input, NUANG angle);
+void NuVecSub(NUVEC *dst, NUVEC *a, NUVEC *b);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first, float *second);
+extern "C" f32 FUN_0061d530(f32 value);
+extern "C" NUANG NuAtan2DLb1(f32 dx, f32 dy);
+static f32 UtilitiesFabs(f32 value);
+
+i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first, float *second) {
+    i32 angle;
+    NUVEC ac;
+    NUVEC bc;
+    NUVEC ca;
+    NUVEC da;
+    NUVEC direction;
+    NuVecSub(&direction, b, a);
+    angle = NuAtan2DLb1(direction.x, direction.z);
+    NuVecSub(&ca, c, a);
+    NuVecRotateY(&ca, &ca, -angle);
+    NuVecSub(&da, d, a);
+    NuVecRotateY(&da, &da, -angle);
+    if (FUN_0061d530(ca.x) != FUN_0061d530(da.x)) {
+        NuVecSub(&direction, d, c);
+        angle = NuAtan2DLb1(direction.x, direction.z);
+        NuVecSub(&ac, a, c);
+        NuVecRotateY(&ac, &ac, -angle);
+        NuVecSub(&bc, b, c);
+        NuVecRotateY(&bc, &bc, -angle);
+        if (FUN_0061d530(ac.x) != FUN_0061d530(bc.x)) {
+            if (first != NULL) {
+                *first = UtilitiesFabs(ac.x) / (UtilitiesFabs(ac.x) + UtilitiesFabs(bc.x));
+            }
+            if (second != NULL) {
+                *second = UtilitiesFabs(ca.x) / (UtilitiesFabs(ca.x) + UtilitiesFabs(da.x));
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
 f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start, NUVEC *end, f32 length) {
     if (point->z < 0.0f) {
         *fraction = 0.0f;

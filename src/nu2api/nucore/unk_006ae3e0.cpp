@@ -1,10 +1,24 @@
-// from lb1 nu2api/nucore/implode_unk.cpp
+#include "../../nu2api/nucore/common.h"
 
-int ImplodeGetI(void *buf, int size);
+// from lij1 nu2api/nucore/unk_006b54e0.cpp
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+extern "C" unsigned int getmasktbl[5];
 
-extern "C" int gExplodeInitialised;
+static int ImplodeGetI(void *buf, int size) {
+    unsigned char *char_ptr;
+    unsigned int buf_reversed;
+
+    char_ptr = (unsigned char *)buf;
+    buf_reversed = *char_ptr | *(char_ptr + 1) << 0x8 | *(char_ptr + 2) << 0x10 | *(char_ptr + 3) << 0x18;
+
+    return buf_reversed & getmasktbl[size];
+}
+
+extern int gExplodeInitialised;
 int ExplodeBufferSize(char *buf);
-
 int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size, int orig_size);
 
 extern "C" int ExplodeBuffer(char *in_buf, char *out_buf) {

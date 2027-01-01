@@ -116,6 +116,25 @@ unsigned int ImplodeGetBits(int count) {
 
 extern unsigned int implode_origsize;
 
+// from lij1 nu2api/nucore/implode_unk.cpp
+extern unsigned char *implode_inbuffer;
+extern int g_unk00fd50a0;
+extern unsigned int implode_origsize;
+
+int ImplodeFReadMem(void *buf, int size) {
+    int n = size;
+    if (n >= g_unk00fd50a0) {
+        n = g_unk00fd50a0;
+    }
+    memcpy(buf, implode_inbuffer, n);
+    implode_inbuffer += n;
+    implode_origsize += n;
+    g_unk00fd50a0 -= n;
+    return n;
+}
+
+extern int n;
+
 void ImplodeInitGetBits(void) {
     implode_bitbuf = 0;
     subbitbuf = 0;

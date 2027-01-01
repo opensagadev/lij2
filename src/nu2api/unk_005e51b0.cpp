@@ -59,6 +59,26 @@ void FUN_005e51b0(Unk71f0e0 *p) {
     }
 }
 
+// from lij1 nu2api/nuvp_unk.cpp
+
+struct NUWINDLb1 {
+    i32 texture_ids[8]; // 0x0
+    u8 pad20[0x28];
+    i32 current; // 0x48
+    u8 pad4c[0x2c];
+};
+
+extern NUWINDLb1 *g_unk01049870;
+
+extern "C" void NuWindSetCurrent(NUWINDLb1 *wind, u32 index) {
+    if (wind == NULL || index >= 8) {
+        g_unk01049870 = NULL;
+    } else if (wind->texture_ids[index] >= 0) {
+        wind->current = index;
+        g_unk01049870 = wind;
+    }
+}
+
 void FUN_005e5270(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value >= 1.0f) {

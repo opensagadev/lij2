@@ -799,3 +799,42 @@ void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
 struct debris_part_header_s {
     u8 pad00[0x18];
 };
+
+// from lij1 nu2api/numusic/sfx_unk.cpp
+struct debris_particle_chunk_s;
+typedef struct debris_key_sLb1 DEBRISKEYLb1;
+
+struct debris_key_sLb1 {
+    u8 pad00[0x100];
+    struct debris_particle_chunk_s *particle_chunks[32]; // 0x100
+    i16 allocated_chunk_count;                           // 0x180
+    i16 effect_index;                                    // 0x182
+    u8 pad184[0x2];
+    i16 particle_count;                 // 0x186
+    i16 controlled_chunk_count;         // 0x188
+    i16 particle_cursor;                // 0x18a
+    i16 previous_allocated_chunk_count; // 0x18c
+    i16 previous_particle_count;        // 0x18e
+    u8 pad190[0x24];
+    NUVEC momentum;         // 0x1a8
+    NUVEC emitter_momentum; // 0x1b4
+    u8 pad1c0[0x12a];
+    u8 visible; // 0x2f6
+    u8 pad2f7[0x49];
+};
+
+void DebrisEmitterMomentum(i32 handle, f32 x, f32 y, f32 z) {
+    if (handle != -1) {
+        (*(struct debris_key_sLb1 **)&debkeydata)[handle].emitter_momentum.x = x;
+        (*(struct debris_key_sLb1 **)&debkeydata)[handle].emitter_momentum.y = y;
+        (*(struct debris_key_sLb1 **)&debkeydata)[handle].emitter_momentum.z = z;
+    }
+}
+
+void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z) {
+    if (handle != -1) {
+        (*(struct debris_key_sLb1 **)&debkeydata)[handle].momentum.x = x;
+        (*(struct debris_key_sLb1 **)&debkeydata)[handle].momentum.y = y;
+        (*(struct debris_key_sLb1 **)&debkeydata)[handle].momentum.z = z;
+    }
+}

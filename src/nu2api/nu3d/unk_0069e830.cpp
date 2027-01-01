@@ -110,6 +110,72 @@ struct ShaderVecErase {
     ShaderVecIter erase(ShaderVecIter first, ShaderVecIter last);
 };
 
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+#include <stdexcept>
+#include <xutility>
+#include <stdarg.h>
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+struct IterBase006fb4a0 {
+    const void *cont;
+
+    IterBase006fb4a0() : cont(0) {
+    }
+};
+
+struct Iter006d2d90 : IterBase006fb4a0 {
+    u32 ptr;
+
+    Iter006d2d90(u32 p, u32 first, u32 last, const void *c) {
+        if (!(first <= p && p <= last)) {
+            _invalid_parameter_noinfo();
+        }
+        cont = c;
+        ptr = p;
+    }
+};
+
+struct Vec006fb500 {
+    u8 pad00[0x4];
+    u32 first; // 0x4
+    u32 last;  // 0x8
+    Iter006d2d90 Begin();
+    Iter006d2d90 End();
+};
+
+Iter006d2d90 Vec006fb500::Begin() {
+    return Iter006d2d90(first, first, last, this);
+}
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+Iter006d2d90 Vec006fb500::End() {
+    return Iter006d2d90(last, first, last, this);
+}
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+struct Vec006fb4a0 {
+    u8 pad00[0x4];
+    u32 first; // 0x4
+    u32 last;  // 0x8
+    Iter006d2d90 Begin();
+    Iter006d2d90 End();
+};
+
+Iter006d2d90 Vec006fb4a0::Begin() {
+    return Iter006d2d90(first, first, last, this);
+}
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+Iter006d2d90 Vec006fb4a0::End() {
+    return Iter006d2d90(last, first, last, this);
+}
+
 ShaderVecIter ShaderVecErase::erase(ShaderVecIter first, ShaderVecIter last) {
     if (first.container == 0 || first.container != last.container) {
         _invalid_parameter_noinfo();

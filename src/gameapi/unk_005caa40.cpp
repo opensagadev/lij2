@@ -129,6 +129,117 @@ i32 FUN_008d2930(Unk5cc900Obj *obj) {
     return FUN_005cae80(WORLD) != NULL;
 }
 
+// from lij1 legoapi/unk_00610bb0.cpp
+#include <new>
+struct GIZMOBLOWUP;
+struct GIZMOPICKUP;
+struct GIZSPECIAL_s;
+struct GIZSPINNER_s;
+struct GIZTURRET_s;
+struct LEDGE_s;
+struct NUPORTAL;
+struct SHARD_s;
+struct SIGNAL_s;
+struct TUBE;
+struct gizforce_s;
+struct pushblock_s;
+struct techno_s;
+struct zipup_s;
+
+typedef struct level_script_process_s {
+    u8 pad00[0xdc];
+} LEVEL_SCRIPT_PROCESS;
+
+struct gizobstacle_s;
+#define GIZBUILDIT_BUILD_BUILT 2
+
+typedef struct gizobstacle_s {
+    u8 pad00[0xcc];
+} GIZOBSTACLE;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct GIZBUILDITLb1;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct gizmo_s;
+
+typedef struct gizmo_s {
+    // size 0x8
+
+    union { // size 0x4
+        void *object;
+        struct attracto_s *attracto;
+        struct security_door_record_s *security_door;
+        struct techno_s *techno;
+        struct HATMACHINE *hat_machine;
+        struct SIGNAL_s *signal;
+        struct SHARD_s *shard;
+        struct GIZBOMBGEN_s *bomb_generator;
+        struct LEDGE_s *ledge;
+        struct zipup_s *zipup;
+        struct TIGHTROPE_s *tightrope;
+        struct GIZMO_LEVER *lever;
+        struct panel_movement_s *panel;
+        struct gizforce_s *force;
+        struct gizobstacle_s *obstacle;
+        struct GIZBUILDITLb1 *buildit;
+        struct level_script_process_s *script_process;
+        struct GIZMOBLOWUP *blowup;
+        struct GIZTURRET_s *turret;
+        struct GIZSPINNER_s *spinner;
+        struct GIZSPECIAL_s *special;
+        struct gizrandom_s *random;
+        struct GIZMOPICKUP *pickup;
+        struct giztimer_s *timer;
+        struct gizaimessage_s *message;
+        struct carry_plug_s *plug;
+        struct GRAPPLE_MOTION *grapple;
+        struct TUBE *tube;
+        struct pushblock_s *push_block;
+        struct NUPORTAL *portal;
+        struct TELEPORT_CONFIG *teleport;
+        struct minicut_s *minicut;
+    }; // 0x0
+
+    u8 pad04[0x4];
+} GIZMOLb1;
+
+typedef struct GIZBUILDITLb1 {
+    u8 pad00[0x4e];
+
+    union { // size 0x2
+        u16 availability_flags;
+
+        struct {                     // size 0x2
+            u16 active : 1;          // 0x7a:0
+            u16 visible : 1;         // 0x7a:1
+            u16 flag_04 : 1;         // 0x7a:2
+            u16 unknown_bits_3 : 4;  // 0x7a:3
+            u16 flag_80 : 1;         // 0x7a:7
+            u16 unknown_bit_8 : 1;   // 0x7a:8
+            u16 reward_released : 1; // 0x7a:9
+        } availability;
+    }; // 0x7a
+
+    u8 pad50[0xb0];
+    u8 build_state; // 0x100
+    u8 pad101[0x3];
+} GIZBUILDITLb1;
+
+extern "C" i32 GizmoBuildit_GetOutput(GIZMOLb1 *gizmo, i32 output_index, i32 force_read) {
+    GIZBUILDITLb1 *buildit = gizmo->buildit;
+    if (((buildit->availability.visible && buildit->availability.active) || force_read != 0) &&
+        buildit->build_state == GIZBUILDIT_BUILD_BUILT) {
+        return 1;
+    }
+    return 0;
+}
+
 void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GameObject_s *player) {
     buildit->step_duration = 0.3f;
     if (player != NULL) {

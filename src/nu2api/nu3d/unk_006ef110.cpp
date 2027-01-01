@@ -1385,6 +1385,314 @@ void FUN_006fade0(i32 a, i32 b) {
     }
 }
 
+// from lij1 nu2api/nu3d/unk_00704160.cpp
+#include <math.h>
+struct NUMTL_PS;
+union variptr_u;
+struct numtx_sLb1;
+
+typedef struct nuvec4_sLb1 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lb1;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lb1 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+struct numtl_sLb1;
+typedef struct numtx_sLb1 NUMTXLb1;
+extern i32 numtl_renderplane;
+
+typedef struct numtlattrib_sLb1 {
+    union {
+        struct {
+            u32 alpha_mode : 4; // bit 0
+            u32 filter_mode : 2;
+            u32 mip_mode : 2;
+            u32 u_address : 2;
+            u32 v_address : 2;
+            u32 cull_mode : 2;
+            u32 z_mode : 2; // bit 14
+            u32 lighting : 2;
+            u32 vertex_colour : 1;
+            u32 attrib19 : 13;
+        };
+
+        u32 word;
+    };
+
+    u8 pad04[0x4];
+} NUMTLATTRIBLb1;
+
+typedef struct numtl_sLb1 {
+    // size 0x2c4
+
+    union {
+        u16 flags;
+
+        struct {
+            i16 in_use : 1;
+            i16 flag_02 : 1;
+            i16 flag_04 : 1;
+            i16 flag_08 : 1;
+            i16 sort_layer : 8; // major display sort key
+        };
+    }; // 0x000
+
+    u8 pad02[0x3e];
+    NUMTLATTRIBLb1 attribs; // 0x40
+    u8 pad48[0x28];
+    f32 opacity; // 0x70
+    u8 pad74[0x24c];
+    u16 version; // 0x2c0
+    u8 pad2c2[0x2];
+} NUMTLLb1;
+
+extern "C" void lij1_fn_NuMtlUpdatePS(NUMTLLb1 *material);
+extern "C" void NuThreadCriticalSectionBegin(i32 cs);
+extern "C" void NuThreadCriticalSectionEnd(i32 cs);
+extern i32 lij1_var_029f424c;
+extern i32 lij1_var_029f4104;
+struct QFntLoadMtlLb1;
+extern QFntLoadMtlLb1 **lij1_var_029f4108;
+extern u8 *lij1_var_029ef2e8;
+extern i32 lij1_var_029f2320;
+
+static void AnimationDiagnosticNoOp(...) {
+}
+
+static void FUN_006d46e0(...) {
+}
+
+struct QFntLoadMtlLb1 {
+    u8 pad00[0x498];
+    u32 word; // 0x498
+    u8 pad49c[0x10];
+    f32 r, g, b; // 0x4ac
+    u8 pad4b8[0x10];
+    f32 opacity; // 0x4c8
+    i16 tex;     // 0x4cc
+    u8 pad4ce[0x24a];
+    u16 count; // 0x718
+    u8 pad71a[0x2];
+};
+
+struct NUMTL_PS;
+void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
+
+static QFntLoadMtlLb1 *FUN_006932f0(i32 is_3d, i32 count, u32 plane) {
+    QFntLoadMtlLb1 *m = NULL;
+    QFntLoadMtlLb1 *prev = NULL;
+    i32 i;
+    if (count > 0) {
+        i32 planebits = (plane & 0xff) << 4;
+        i32 n = count;
+        do {
+            u8 *p = NULL;
+            u8 *q = lij1_var_029ef2e8;
+            for (i = 0; i < lij1_var_029f2320; i++) {
+                if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
+                    p = lij1_var_029ef2e8 + i * 0x2c4;
+                    break;
+                }
+                q += 0x2c4;
+            }
+            if (p == NULL) {
+                AnimationDiagnosticNoOp();
+            }
+            m = (QFntLoadMtlLb1 *)p;
+            memset(p, 0, 0x2c4);
+            *(f32 *)(p + 0x54) = 1.0f;
+            *(f32 *)(p + 0x58) = 1.0f;
+            *(f32 *)(p + 0x5c) = 1.0f;
+            *(f32 *)(p + 0x70) = 1.0f;
+            *(u32 *)(p + 0x44) |= 0x10;
+            *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
+            *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
+            if (is_3d != 0) {
+                NuThreadCriticalSectionBegin(lij1_var_029f424c);
+                if (lij1_var_029f4104 == 0x80) {
+                    AnimationDiagnosticNoOp();
+                } else {
+                    lij1_var_029f4108[lij1_var_029f4104] = m;
+                    lij1_var_029f4104++;
+                    NuThreadCriticalSectionEnd(lij1_var_029f424c);
+                }
+            } else {
+                *(u32 *)(p + 0x44) |= 0x800000;
+            }
+            ((QFntMtlFlags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
+            *(QFntLoadMtlLb1 **)(p + 0x30) = prev;
+            prev = m;
+        } while (--n != 0);
+    }
+    NuMtlCreatePS((NUMTL_PS *)m, is_3d);
+    return m;
+}
+
+static inline NUMTLLb1 *NuMtlCreate(i32 count) {
+    return (NUMTLLb1 *)FUN_006932f0(0, count, numtl_renderplane);
+}
+
+static inline void NuMtlUpdate(NUMTLLb1 *mtl) {
+    lij1_fn_NuMtlUpdatePS(mtl);
+    mtl->version++;
+}
+
+struct QFntRenderData {
+    u32 colour; // 0x0
+    u8 pad04[0x4c];
+    f32 x_scale; // 0x50
+    f32 y_scale; // 0x54
+};
+
+struct QFntLoadView {
+    u8 pad00[0x2c];
+    f32 *x_scale;    // 0x2c
+    f32 *y_scale;    // 0x30
+    u32 glyphs;      // 0x34
+    u32 unicode_map; // 0x38
+    u8 pad3c[0x4];
+    QFntLoadMtlLb1 *mtl;           // 0x40
+    u32 *color_abgr;               // 0x44
+    QFntRenderData *platform_data; // 0x48
+};
+
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
+struct QFntLoadResult *FUN_006faa70(char *name, u32 *cursor, u32 limit);
+i32 FUN_006c81e0(char *path, u32 *cursor, u32 limit);
+void NuTexDestroy(int);
+
+struct vufnt_s *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane, union variptr_u *buffer_, union variptr_u *end_) {
+    VARIPTR *buffer = (VARIPTR *)buffer_;
+    VARIPTR *end = (VARIPTR *)end_;
+    VARIPTR saved;
+    i32 texture_id;
+    char filename[1024];
+    QFntRenderData *platform;
+    QFntLoadView *reader;
+    i32 size;
+    QFntLoadView *font = (QFntLoadView *)FUN_006faa70(name, (u32 *)buffer, end->addr);
+    u32 address;
+    char unused;
+    if (font != NULL) {
+        return (struct vufnt_s *)(font);
+    }
+    saved = *buffer;
+    buffer->addr = (buffer->addr + 15) & ~15U;
+    sprintf(filename, "%s.qfn", name);
+    address = buffer->addr;
+    size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - address);
+    if (size != 0) {
+        u32 unicode_map;
+        u32 relocated;
+        font = (QFntLoadView *)buffer->void_ptr;
+        reader = font;
+        reader->glyphs = reader->glyphs + (u32)font;
+        relocated = reader->unicode_map + (u32)font;
+        unicode_map = relocated;
+        reader->unicode_map = unicode_map;
+        buffer->addr = (buffer->addr + size + 15) & ~15U;
+        platform = (QFntRenderData *)buffer->void_ptr;
+        reader->platform_data = platform;
+        buffer->addr += sizeof(*platform);
+        platform = reader->platform_data;
+        reader->x_scale = &platform->x_scale;
+        reader->y_scale = &platform->y_scale;
+        reader->color_abgr = &platform->colour;
+        if (texture_path == NULL) {
+            sprintf(filename, "%s", name);
+        } else {
+            sprintf(filename, "%s", texture_path);
+        }
+        texture_id = FUN_006c81e0(filename, (u32 *)buffer, end->addr);
+        if (texture_id != 0) {
+            font->mtl = (QFntLoadMtlLb1 *)NuMtlCreate(1);
+            if (font->mtl != NULL) {
+                u32 attribs;
+                QFntLoadMtlLb1 *material;
+                font->mtl->r = 1.0f;
+                font->mtl->g = 1.0f;
+                font->mtl->b = 1.0f;
+                material = font->mtl;
+                material->word = (font->mtl->word & ~0x1000U) | 0x2000U;
+                attribs = font->mtl->word;
+                font->mtl->word = attribs | 0xc000U;
+                font->mtl->opacity = 1.0f;
+                font->mtl->word = (font->mtl->word & ~14U) | 1U;
+                font->mtl->word |= 0x40000U;
+                font->mtl->tex = (i16)texture_id;
+                NuMtlUpdate((NUMTLLb1 *)font->mtl);
+                return (struct vufnt_s *)(font);
+            }
+            NuTexDestroy(texture_id);
+        }
+    }
+    FUN_006d46e0(name);
+    *buffer = saved;
+    return (struct vufnt_s *)(NULL);
+}
+
+struct nuvec_s;
+struct PrimMtl;
+
+struct PrimMtl {
+    u8 pad00[0x74];
+    i16 texture_id; // 0x74
+    u8 pad76[0x24a];
+    u16 version; // 0x2c0
+    u8 pad2c2[0x2];
+};
+
+static inline void NuMtlUpdate(PrimMtl *material) {
+    lij1_fn_NuMtlUpdatePS((numtl_sLb1 *)material);
+    ++material->version;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 void OcclusionManager::Init(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
     if (capacity != 0) {
@@ -1410,7 +1718,6 @@ void NuQFntPrintV(VUFNT *font, const char *fmt, va_list args) {
 }
 
 // from lb1 nu2api/nu3d/nu3dall_unk.cpp
-#include <math.h>
 #include <float.h>
 struct numtx_s;
 
