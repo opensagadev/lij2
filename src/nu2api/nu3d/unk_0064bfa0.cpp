@@ -45,6 +45,7 @@ extern GRAPHICS_RENDER_TEXTURE PCGraphicsRenderTextures[32];
 
 void PCGraphicsInitRenderTexturePool(VARIPTR *buffer, VARIPTR end) {
     i32 index;
+    // NOLINTNEXTLINE(clang-diagnostic-fortify-source)
     memset(PCGraphicsRenderTextures, 0, 2 * sizeof(PCGraphicsRenderTextures));
     for (index = 0; index != 64; ++index) {
         PCGraphicsRenderTextureActive[index] = 0;

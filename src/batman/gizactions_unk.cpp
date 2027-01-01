@@ -1401,7 +1401,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
     GameAnimSet_EvaluateState(force->anim_set);
 }
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unk0093e24c;
 
@@ -1704,7 +1704,7 @@ void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 
 
 struct GizForceBoltType {
     u8 pad0[0x58];
-    unsigned __int64 flags; // 0x58
+    u64 flags; // 0x58
     u8 pad60[4];
     f32 near_dist2; // 0x64
     f32 mid_dist2;  // 0x68

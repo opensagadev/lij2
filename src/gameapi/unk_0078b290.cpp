@@ -15,14 +15,14 @@ typedef struct nuvec_s {
 
 typedef struct CHEAT_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 struct nuvec_s;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 extern CHEAT_s g_unk00dfb180[71];
@@ -676,7 +676,7 @@ i32 PlayerToggle_UpdateHint(HINT_s *hint) {
 
 extern i32 g_unk00ecb454;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 i32 Player_HasFastBuild(GameObject_s *player) {
     if (Cheats_CheckFlags(0x8000) != 0) {

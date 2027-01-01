@@ -7,9 +7,9 @@
 #include <string.h>
 extern int bytes_to_copy;
 extern unsigned int implode_bitbuf;
-extern unsigned short offset_table[0x100];
+extern u16 offset_table[0x100];
 extern unsigned char literal_len[0x1fe];
-extern unsigned short literal_table[0x1000];
+extern u16 literal_table[0x1000];
 extern int n;
 extern unsigned int blocksize;
 extern unsigned char *len;
@@ -18,11 +18,11 @@ void ImplodeFillBuf(int count);
 unsigned int ImplodeGetBits(int count);
 
 extern "C" unsigned char offset_len[0x13];
-extern unsigned short implode_left[0x3fb];
-extern unsigned short implode_right[0x3fb];
+extern u16 implode_left[0x3fb];
+extern u16 implode_right[0x3fb];
 void ImplodeHufDecodeStart(void);
 
-void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table);
+void ImplodeMakeTable(int size, unsigned char *len, int unknown, u16 *table);
 
 #define SELECT(dst, table, shift, count, initial_mask, len)                                                                                \
     {                                                                                                                                      \

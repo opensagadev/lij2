@@ -92,11 +92,11 @@ struct GameObject_s {
     u8 pad2018[0x4];
     f32 collision_radius; // 0x201c
     u8 pad2020[0x120];
-    unsigned __int64 collide_with; // 0x2140
+    u64 collide_with; // 0x2140
     u8 pad2148[0x4];
     f32 radius; // 0x214c
     u8 pad2150[0x8];
-    unsigned __int64 collide_mask; // 0x2158
+    u64 collide_mask; // 0x2158
     u8 pad2160[0x270];
 
     union {

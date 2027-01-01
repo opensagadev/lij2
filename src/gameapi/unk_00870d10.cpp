@@ -62,7 +62,7 @@ struct WORLDINFO_s {
 int qrand(void);
 typedef WORLDINFO_s *(*qrand_fn)(void);
 
-void AddVariableShotDebrisEffectTimed1(int, struct nuvec_s *, int, float, short, short, struct numtx_s *);
+void AddVariableShotDebrisEffectTimed1(int, struct nuvec_s *, int, float, i16, i16, struct numtx_s *);
 typedef void (*AddVariableShotDebrisEffectTimed1_fn)(char *world, nuvec_s *pos);
 
 void NuMtxSetRotationY(numtx_s *m, i32 a);

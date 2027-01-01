@@ -523,7 +523,7 @@ extern i16 lb1_var_009618d0;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 typedef struct nuvec_s NUVEC;

@@ -32,7 +32,7 @@ struct Unk589f10 {
     Unk5936Stream *stream; // 0xc
 };
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(u32 ms);
 
 void FUN_00626110(Unk589f10 *movie) {
     movie->stream->Stop();

@@ -85,7 +85,7 @@ extern i32 Menu_LastFlow;
 extern "C" i32 lastslot;
 extern "C" i32 slideright;
 extern "C" i32 slideleft;
-extern unsigned short *g_txt_GEN_SAVEGAME;
+extern u16 *g_txt_GEN_SAVEGAME;
 
 void MenuEnterSave(MENU *menu) {
     MenuSaveOccurred = 0;

@@ -5674,6 +5674,7 @@ void FUN_006adc10(i32 index);
 
 void NuThreadSignalRecieve(i32 thread);
 
+// NOLINTNEXTLINE(google-runtime-int)
 unsigned long __stdcall FUN_0097f5c0(void *param) {
     while (1) {
         i32 count = g_ad4380;
@@ -7535,7 +7536,7 @@ void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak, char *filename
 
 struct LAPNode {
     char pad0[0xc];
-    short f0c;
+    i16 f0c;
     char pad0e[0x32];
     u32 flags;
 };
@@ -7813,7 +7814,9 @@ i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, 
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
+// NOLINTNEXTLINE(google-runtime-int)
 i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param, i32 priority);
+// NOLINTNEXTLINE(google-runtime-int)
 unsigned long __stdcall FUN_0097f5c0(void *param);
 
 extern "C" void EdFileSetMedia(i32 media);
@@ -8423,7 +8426,7 @@ __declspec(align(16)) struct BugPitDrawMtx {
 struct BugPitDrawPos {
     float x, y, z;
     char pad[0xc];
-    short rot;
+    i16 rot;
     void DrawAt(void *sp, struct BugPitDrawOwner *owner);
 };
 
@@ -8479,8 +8482,8 @@ struct BugPitProcNode {
     float best;
     float tx;
     float tz;
-    short yaw;
-    short flag;
+    i16 yaw;
+    i16 flag;
     BugPitProcNode *next;
     float *FUN_006bd010(void *owner);
     void FUN_006bca40(void *owner);
@@ -8792,7 +8795,7 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
         best = d2;
     }
     u16 ang = NuAtan2D(d.x, d.z);
-    short diff = (u16)(ang - yaw);
+    i16 diff = (u16)(ang - yaw);
     float k;
     if (diff > 0x1555) {
         k = 65536.0f;
@@ -8803,7 +8806,7 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
     } else {
         k = 16384.0f;
     }
-    yaw += (short)(k * f);
+    yaw += (i16)(k * f);
     BugPitDrawMtx mtx;
     NuMtxSetRotationY((numtx_s *)&mtx, yaw + 0x8000);
     AIVec v;

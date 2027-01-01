@@ -10,9 +10,9 @@ extern i32 lb1_var_009d58f4;
 extern "C" void PCDeviceSetGammaRamp(const struct D3DGAMMARAMP *ramp);
 
 struct GammaRampView {
-    unsigned short red[256];   // 0x0
-    unsigned short green[256]; // 0x200
-    unsigned short blue[256];  // 0x400
+    u16 red[256];   // 0x0
+    u16 green[256]; // 0x200
+    u16 blue[256];  // 0x400
 };
 
 void FUN_0065ad10(f32 gamma) {
@@ -26,7 +26,7 @@ void FUN_0065ad10(f32 gamma) {
             v = 0xffff;
         }
         v &= (v <= 0) - 1;
-        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)v;
+        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (u16)v;
     }
     NuThreadCriticalSectionBegin(lb1_var_009d58f4);
     PCDeviceSetGammaRamp((const D3DGAMMARAMP *)&ramp);

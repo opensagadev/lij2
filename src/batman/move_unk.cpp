@@ -1053,7 +1053,7 @@ struct VehiclePadObstacle {
 
 struct VehicleContextInfo {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08
+    u64 flags; // 0x08
 };
 
 struct VehicleSplines {
@@ -2594,6 +2594,7 @@ i32 Unk4c1900::run() {
     }
     f32 m = p->f1e0 > p->f1dc ? p->f1e0 : p->f1dc;
     FUN_005f7d90(p, (nuvec_s *)p->f80, m, 10, 0.0f);
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 struct Unk4c1a90Obj {
@@ -4425,7 +4426,7 @@ struct GameObject_sLb1_578890 {
 
 typedef struct CHEAT_sLb1_578890 {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_sLb1_578890;
 
 enum CheatIndexLb1_578890 {
@@ -6746,7 +6747,7 @@ struct nuvec_sLb1_57a330;
 
 typedef struct CHARCONTEXTINFO_sLb1_57a330 {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFOLb1_57a330;
 
 typedef struct nuvec_sLb1_57a330 NUVECLb1_57a330;
@@ -7112,7 +7113,7 @@ struct Unk4cd9a0Obj {
 };
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, short b, short c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 int ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 
 struct NURAND_s;
@@ -7834,7 +7835,7 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 i32 FUN_0063a2f0(struct Unk0063a2f0Obj *obj);
 i32 StepBackFromTarget(struct Unk0063a360Obj *object);
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 i32 FUN_005f9ce0(struct Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5);
 i32 FUN_005f23e0(char *obj);
 void FUN_005d7a10(nuvec_s *points, f32 duration, u32 colour, Unk5d7ee0Node **handle, i32 mode, void *owner);

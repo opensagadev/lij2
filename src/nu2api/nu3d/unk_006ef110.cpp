@@ -1210,7 +1210,7 @@ typedef struct font_stream_anchor_s {
 
 typedef struct vufntrndr_s VUFNTRNDRLij1_6f7370;
 
-f32 NuQFntPrintJustifiedW(struct vufnt_s *font_, unsigned short *text_, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
+f32 NuQFntPrintJustifiedW(struct vufnt_s *font_, u16 *text_, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
                           unsigned int colour_, struct numtx_s *matrix_) {
     VUFNTRNDRLij1_6f7370 *font = (VUFNTRNDRLij1_6f7370 *)font_;
     u16 *text = (u16 *)text_;

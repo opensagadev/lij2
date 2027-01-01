@@ -361,11 +361,11 @@ extern int old_line_pos;
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
 int NuFParGetWordW(NUFPAR *parser) {
-    unsigned short *line = (unsigned short *)parser->line_buf;
-    unsigned short *word = (unsigned short *)parser->word_buf;
+    u16 *line = (u16 *)parser->line_buf;
+    u16 *word = (u16 *)parser->word_buf;
     int len = 0;
     int in_quoted_text = 0;
-    unsigned short c;
+    u16 c;
 
     old_line_pos = parser->line_pos;
     while (line[CLAMP_WIDE_LINE(parser->line_pos)] != 0) {
@@ -567,7 +567,7 @@ extern NUFILEDEVICE devices[16];
 extern numemfile_s memfiles[20];
 extern "C" unsigned char buffer[0x2000];
 
-void NuUnicodeToAscii(char *dst, const unsigned short *src);
+void NuUnicodeToAscii(char *dst, const u16 *src);
 
 __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 

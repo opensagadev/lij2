@@ -249,6 +249,7 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door, HIDOORLEVEL_s **leve
         return;
     }
     MakeMenuPacket();
+    // NOLINTNEXTLINE(clang-diagnostic-array-bounds)
     hub_new_level = ((HIADATA_s *)ADataList)[area].levels[0x105d594];
     *level = NULL;
     HubAreaTime = 0.0f;

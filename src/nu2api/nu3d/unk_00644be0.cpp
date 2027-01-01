@@ -38,7 +38,7 @@ namespace {
         if ((header->magic & 0xffffff00) == 0x414e4900) {
             return header->node_count;
         }
-        return *(short *)((unsigned char *)animation + 4);
+        return *(i16 *)((unsigned char *)animation + 4);
     }
 } // namespace
 

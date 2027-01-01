@@ -11,7 +11,7 @@ struct nuvec_s;
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
 __forceinline f32 FUN_008eec60(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB, f32 *frac, f32 *frac2, f32 *total) {
-    short *path = (short *)surf;
+    i16 *path = (i16 *)surf;
     if (path == 0) {
         return 1000000000.0f;
     }

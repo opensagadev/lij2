@@ -9,9 +9,9 @@ struct nuhspecial_s;
 typedef struct ani3_animheader_s {
     unsigned int magic; // 0x0
     u8 pad04[0x6];
-    unsigned short frame_count; // 0xa
+    u16 frame_count; // 0xa
     u8 pad0c[0x2];
-    unsigned short first_frame; // 0xe
+    u16 first_frame; // 0xe
 } ANI3_ANIMHEADER;
 
 struct nugscn_s;

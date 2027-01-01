@@ -238,9 +238,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -256,8 +256,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc

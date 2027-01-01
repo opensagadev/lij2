@@ -71,7 +71,7 @@ extern NuPadCurvePoint g_nuPadCurve[1];
 extern int g_nuPadUnk099f2dc;
 extern int g_nuPadUnk099f308;
 NUAPI nuapi;
-extern short g_nuPadUnk0b03924; // CurrentStringBank
+extern i16 g_nuPadUnk0b03924; // CurrentStringBank
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuPadOpenPS(NUPAD *pad);
@@ -100,6 +100,7 @@ VirtualStackAllocator::~VirtualStackAllocator() {
     }
 }
 
+// NOLINTNEXTLINE(google-runtime-int)
 void VirtualStackAllocator::setExternalMemoryPool(void *pool, unsigned long size) {
     if (owns_memory && base) {
         delete[] base;
@@ -330,7 +331,7 @@ int NuStrNCmp(const char *a, const char *b, int n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
+int NuStrCpyW(u16 *dst, const u16 *src) {
     int count = 0;
     if (src == NULL) {
         *dst = 0;
@@ -343,7 +344,7 @@ int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
     return count;
 }
 
-int NuStrLenW(const unsigned short *s) {
+int NuStrLenW(const u16 *s) {
     int n = 0;
     while (*s) {
         s++;
@@ -381,8 +382,8 @@ unsigned char NuToUpper(unsigned char c) {
 // from lij1 nu2api/nucore/unk_006ae2e0.cpp
 #include <xmmintrin.h>
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
-    unsigned short c[3];
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src) {
+    u16 c[3];
 
     c[0] = *src++;
     if (c[0] < 0x80) {
@@ -407,7 +408,7 @@ struct NuPadUnk006dd5b0 {
     int b;
 };
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 typedef struct nustring_s {
     char *id;
@@ -437,10 +438,10 @@ char *NuStrRChr(char *s, char c) {
     return 0;
 }
 
-int NuAsciiToUnicode(unsigned short *dst, const char *src);
-int NuStrLenW(const unsigned short *s);
+int NuAsciiToUnicode(u16 *dst, const char *src);
+int NuStrLenW(const u16 *s);
 
-int NuAsciiToUnicode(unsigned short *dst, const char *src) {
+int NuAsciiToUnicode(u16 *dst, const char *src) {
     int n = 0;
     *dst = 0;
     if (src) {
@@ -454,7 +455,7 @@ int NuAsciiToUnicode(unsigned short *dst, const char *src) {
 
 // Inline twin of NuAsciiToUnicode: the original inlines the conversion in
 // NuStringTableSaveCharacterList but calls it out of line elsewhere.
-static __forceinline int NuAsciiToUnicodeInl(unsigned short *dst, const char *src) {
+static __forceinline int NuAsciiToUnicodeInl(u16 *dst, const char *src) {
     int n = 0;
     *dst = 0;
     if (src) {
@@ -482,7 +483,7 @@ char *NuStrStr(char *haystack, const char *needle) {
     return 0;
 }
 
-unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
+unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, u16 c) {
     if (c < 0x80) {
         *dst++ = (unsigned char)c;
     } else if (c < 0x800) {
@@ -709,10 +710,10 @@ int NuStrFindPosU(u8 *text, int character_index) {
     return index;
 }
 
-void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
+void NuPadWStrCpyLower(u16 *dst, const u16 *src) {
     while (*src) {
-        unsigned short c = *src;
-        if ((unsigned short)(c - 'A') <= 'Z' - 'A' || (unsigned short)(c - 0xc0) <= 0x1f) {
+        u16 c = *src;
+        if ((u16)(c - 'A') <= 'Z' - 'A' || (u16)(c - 0xc0) <= 0x1f) {
             c += 0x20;
         }
         *dst++ = c;
@@ -803,7 +804,7 @@ int NuIsAlNum(char c) {
     }
 }
 
-void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
+void NuUnicodeToUTF8(unsigned char *dst, const u16 *src) {
     if (!src) {
         return;
     }
@@ -827,7 +828,7 @@ void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
     *dst = 0;
 }
 
-void NuUTF8ToUnicode(unsigned short *dst, unsigned char *src) {
+void NuUTF8ToUnicode(u16 *dst, unsigned char *src) {
     if (src == NULL) {
         return;
     }
@@ -861,7 +862,7 @@ void NuUTF8ToUnicode(unsigned short *dst, unsigned char *src) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-void NuUnicodeToAscii(char *dst, const unsigned short *src) {
+void NuUnicodeToAscii(char *dst, const u16 *src) {
     i32 index = 0;
 
     if (src == NULL || dst == NULL) {
@@ -988,7 +989,7 @@ struct nufile_info_s {
     char day;    // 0x13
     char month;  // 0x14
     char pad15;
-    short year; // 0x16
+    i16 year; // 0x16
 };
 
 extern int NuFile_SwapEndianOnWrite;
@@ -1016,9 +1017,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -1034,8 +1035,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
@@ -1187,7 +1188,7 @@ static __forceinline __int64 NuDatFileSeekStart(int file, __int64 offset) {
 // Resume}, NuIsRenderingPossible, NuTimeBarSetRender, NuRndrSwapScreenEx,
 // NuTimeBarSlotSetEx, NuPostEffectTiming, NuMovieGrabFrame, NuScreenDump,
 // NuRndrFrameLights::Reset).
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(u32 ms);
 i32 NuRndrBeginScene(i32);
 const char *GetPCStartupMessage(void);
 void PrintStartupString(int colour, char *fmt, ...);
@@ -1322,7 +1323,7 @@ void NuPadProcessReadData(NUGENERICPAD *pad);
 
 extern "C" void PcInput_DisableAllKeyboards(void);
 void PcInput_EnableKeyboards(const i16 *data, i32 size);
-extern short PlayerLastPort[4];
+extern i16 PlayerLastPort[4];
 
 void NuPadInitPS(NuPad *pad);
 extern int g_nuPadUnk0b038f8;
@@ -1354,7 +1355,7 @@ void NuLanguageInitPS(void);
 // NuToLowerW, NuStrCatW, NuStrNCatW, NuStrCpyW, NuStrNCpyW, NuStrChrW,
 // NuStrRChrW, NuStrLenW, NuStrStrW, NuStrCmpW) -------------------------------
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 NUWCHAR NuToUpperW(NUWCHAR c) {
     if (c >= 0x61 && c <= 0x7a) {
@@ -1974,11 +1975,11 @@ void NuStrSubstituteString(char *dst, char *src, char *search, char *replacement
 
 // --- bad word filter (saga nustring_c.cpp) ----------------------------------
 
-static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
-extern unsigned short *bad_fluff;
+static u16 bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
+extern u16 *bad_fluff;
 static NUWCHAR **BadWords;
 
-static int NuStringCharEquiv(unsigned short a, unsigned short b) {
+static int NuStringCharEquiv(u16 a, u16 b) {
     int i = 0;
     if (a == b) {
         return 1;
@@ -1996,7 +1997,7 @@ static int NuStringCharEquiv(unsigned short a, unsigned short b) {
     return 0;
 }
 
-static int NuStringIsFluff(unsigned short character) {
+static int NuStringIsFluff(u16 character) {
     int i = 0;
     while (bad_fluff[i] != 0) {
         if (bad_fluff[i] == character) {
@@ -2007,9 +2008,9 @@ static int NuStringIsFluff(unsigned short character) {
     return 0;
 }
 
-static unsigned short *NuStringBadSubString(const unsigned short *text, const unsigned short *word, int *length, int whole_word) {
-    const unsigned short *cursor;
-    const unsigned short *match;
+static u16 *NuStringBadSubString(const u16 *text, const u16 *word, int *length, int whole_word) {
+    const u16 *cursor;
+    const u16 *match;
     int boundary = 1;
     while (*text != 0) {
         cursor = text;
@@ -2034,7 +2035,7 @@ static unsigned short *NuStringBadSubString(const unsigned short *text, const un
             if (*match == 0) {
                 if (!whole_word || cursor[1] == 0 || NuStringIsFluff(cursor[1])) {
                     *length = cursor - text;
-                    return (unsigned short *)text;
+                    return (u16 *)text;
                 }
             }
         }
@@ -2978,7 +2979,7 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *la
 
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end);
 
-void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src);
+void NuPadWStrCpyLower(u16 *dst, const u16 *src);
 static int NumBadWords;
 
 extern char *rdp_multichar_tokens;
@@ -3028,27 +3029,27 @@ extern NuFileDevice_s *g_unk00e6bfb4;
 extern char *rdp_multichar_tokens;
 extern int nuapi_padrec_buffersize;
 extern int nuapi_min_delay;
-extern unsigned short *g_txt_GAMENAME;
-extern unsigned short *g_txt_GAMETITLE;
-extern unsigned short *g_txt_GAMESUBTITLE;
+extern u16 *g_txt_GAMENAME;
+extern u16 *g_txt_GAMETITLE;
+extern u16 *g_txt_GAMESUBTITLE;
 extern float ramp_rate;
 extern NuPadCurvePoint g_nuPadCurve[1];
 extern int g_nuPadUnk099f2d8;
 extern int g_nuPadUnk099f2dc;
-extern short PlayerLastPort[4];
+extern i16 PlayerLastPort[4];
 extern "C" unsigned int getmasktbl[5];
 extern "C" int gExplodeInitialised;
 extern int g_nuPadUnk099f308;
 extern NUWCHAR *NuBlankString;
-extern unsigned short *bad_fluff;
+extern u16 *bad_fluff;
 extern NUFILEDEVICE enum_devices[16];
 extern f32 elapsedShaderTimeAPI;
-extern "C" unsigned short len_cnt[17];
+extern "C" u16 len_cnt[17];
 extern NUFILEDEVICE devices[16];
 extern NuPad g_nuPads[16];
 extern unsigned int implode_compsize;
-extern unsigned short implode_left[0x3fb];
-extern unsigned short implode_right[0x3fb];
+extern u16 implode_left[0x3fb];
+extern u16 implode_right[0x3fb];
 extern numemfile_s memfiles[20];
 extern int g_nuStartupStringY;
 extern NUFPAR _fpars[4];
@@ -3074,7 +3075,7 @@ extern int g_nuPadUnk0b038f4;
 extern int g_nuPadUnk0b038f8;
 extern int g_nuStrUnk0b038fc;
 extern NUSTRINGBANK StringBank[3];
-extern short g_nuPadUnk0b03924;
+extern i16 g_nuPadUnk0b03924;
 extern i32 g_unk00b03938;
 extern int g_nuPadUnk0b03940;
 
@@ -3085,27 +3086,27 @@ extern NuFileDevice_s *g_unk00e6bfb4;
 char *rdp_multichar_tokens = rdp_default_multichar_tokens;
 int nuapi_padrec_buffersize = 5242880;
 int nuapi_min_delay = 20;
-unsigned short *g_txt_GAMENAME = (unsigned short *)"Game";
-unsigned short *g_txt_GAMETITLE = (unsigned short *)"Game";
-unsigned short *g_txt_GAMESUBTITLE = (u16 *)"";
+u16 *g_txt_GAMENAME = (u16 *)"Game";
+u16 *g_txt_GAMETITLE = (u16 *)"Game";
+u16 *g_txt_GAMESUBTITLE = (u16 *)"";
 float ramp_rate = 0.1f;
 NuPadCurvePoint g_nuPadCurve[1] = {0};
 int g_nuPadUnk099f2d8 = -1;
 int g_nuPadUnk099f2dc = 2;
-short PlayerLastPort[4] = {-1, -1, -1, -1};
+i16 PlayerLastPort[4] = {-1, -1, -1, -1};
 extern "C" unsigned int getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
 extern "C" int gExplodeInitialised = 1;
 int g_nuPadUnk099f308 = 1;
 NUWCHAR *NuBlankString = (NUWCHAR *)L" ";
-unsigned short *bad_fluff = (unsigned short *)L"!$%^&*()_+-={}[]@~#?<>,. ";
+u16 *bad_fluff = (u16 *)L"!$%^&*()_+-={}[]@~#?<>,. ";
 NUFILEDEVICE enum_devices[16] = {0};
 f32 elapsedShaderTimeAPI = 0.0f;
-extern "C" unsigned short len_cnt[17] = {0};
+extern "C" u16 len_cnt[17] = {0};
 NUFILEDEVICE devices[16] = {0};
 NuPad g_nuPads[16] = {0};
 unsigned int implode_compsize = 0;
-unsigned short implode_left[0x3fb] = {0};
-unsigned short implode_right[0x3fb] = {0};
+u16 implode_left[0x3fb] = {0};
+u16 implode_right[0x3fb] = {0};
 numemfile_s memfiles[20] = {0};
 int g_nuStartupStringY = 0;
 NUFPAR _fpars[4] = {0};
@@ -3131,7 +3132,7 @@ int g_nuPadUnk0b038f4 = 0;
 int g_nuPadUnk0b038f8 = 0;
 int g_nuStrUnk0b038fc = 0;
 NUSTRINGBANK StringBank[3] = {0};
-short g_nuPadUnk0b03924 = 0; // CurrentStringBank
+i16 g_nuPadUnk0b03924 = 0; // CurrentStringBank
 i32 g_unk00b03938 = 0;
 int g_nuPadUnk0b03940 = 0;
 

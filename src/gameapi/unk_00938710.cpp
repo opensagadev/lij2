@@ -348,7 +348,7 @@ struct GameObject_s;
 
 struct Unk663e30Id {
     u8 pad00[0x1f86];
-    unsigned short val; // 0x1f86
+    u16 val; // 0x1f86
 };
 
 struct Unk663e30Node {

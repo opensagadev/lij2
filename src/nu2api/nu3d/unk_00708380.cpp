@@ -35,7 +35,7 @@ typedef struct NUHGOBJ_EVAL {
     u8 pad00[0x1c4];
 } NUHGOBJ_EVAL;
 
-int NuHGobjRndrMtxDwa(struct NUHGOBJ_EVAL *, struct numtx_s *, int, short *, struct numtx_s *, struct DWA_WEIGHT_BLOCK **, int, int, int);
+int NuHGobjRndrMtxDwa(struct NUHGOBJ_EVAL *, struct numtx_s *, int, i16 *, struct numtx_s *, struct DWA_WEIGHT_BLOCK **, int, int, int);
 typedef i32 (*NuHGobjRndrMtxDwa_fn)(NUHGOBJ_EVAL *, struct numtx_s *, i32, i16 *, struct numtx_s *, DWA_WEIGHT_BLOCK **, i32);
 
 void NuHGobjEval(NUHGOBJ_EVAL *, i32, void *, numtx_s *);

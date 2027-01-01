@@ -366,7 +366,7 @@ int AllMiniKitsDone(char *p, u32 mask);
 i32 AddToCollection(i32 id);
 void FUN_00647f80(i32 idx);
 void FUN_005fcbd0(i32 v);
-void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
+void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier);
 void AddToCompletionPoints(u32 points);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 struct StatusWorld64;

@@ -31,7 +31,7 @@ typedef struct sfx_file_info_s { // size 0x1c
 } SFX_FILE_INFO;
 
 typedef float f32;
-typedef short i16;
+typedef short i16; // NOLINT(google-runtime-int)
 
 extern f32 globaltime;
 extern f32 panelglobaltime;

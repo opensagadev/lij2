@@ -48,8 +48,8 @@ void FUN_007f3b90(NUFPAR *parser, void *ctx) {
 }
 
 struct SockSlotView {
-    unsigned short flags;
-    unsigned short bits;
+    u16 flags;
+    u16 bits;
     char pad4[0x184 - 4];
     u8 pad_end[0x24];
 };

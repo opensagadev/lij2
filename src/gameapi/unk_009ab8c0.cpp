@@ -49,7 +49,7 @@ typedef struct vufnt_s VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font) {
     u16 *dst2 = destination;
@@ -407,7 +407,7 @@ typedef struct vufnt_s VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 // from saga-pc gameapi/gamemenuall.cpp
 extern "C" void MatrixTextStringEncode(void *font, unsigned char *source, u16 *destination) {

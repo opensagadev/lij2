@@ -1012,6 +1012,7 @@ i32 SockParseName(NUFPAR *parser, void *) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10) {
         return NuStrCpy((char *)sockpar_sock + 0xec, parser->word_buf);
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
@@ -1841,8 +1842,11 @@ f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 u
 
 void Unk_009b9dc0(Unk681ca0Sock **socks, u32 index) {
     g_unk00ad39bc[0] = 0;
+    // NOLINTNEXTLINE(clang-diagnostic-array-bounds)
     g_unk00ad39bc[1] = 0;
+    // NOLINTNEXTLINE(clang-diagnostic-array-bounds)
     g_unk00ad39bc[2] = 0;
+    // NOLINTNEXTLINE(clang-diagnostic-array-bounds)
     g_unk00ad39bc[3] = 0;
     for (i32 i = 0; i < 0x80; i += 4) {
         if (!((*socks)[i].flags & 0x100)) {

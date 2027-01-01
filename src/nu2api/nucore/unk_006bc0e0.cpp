@@ -68,9 +68,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -86,8 +86,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
@@ -98,18 +98,18 @@ int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 // Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
 typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
 
-unsigned short NuGetWChar(NUFPAR *parser);
+u16 NuGetWChar(NUFPAR *parser);
 
 int NuFParGetLineW(NUFPAR *parser) {
-    unsigned short c;
+    u16 c;
     int len;
-    unsigned short *line;
+    u16 *line;
     int at_end_of_line;
     int is_done;
     int in_quoted_text;
 
     in_quoted_text = 0;
-    line = (unsigned short *)parser->line_buf;
+    line = (u16 *)parser->line_buf;
     len = 0;
     parser->line_pos = 0;
     parser->line_num++;
@@ -327,10 +327,10 @@ typedef void nufpcomctxfn(NUFPAR *parser, void *ctx);
 
 char NuGetChar(NUFPAR *parser);
 
-unsigned short NuGetWChar(NUFPAR *parser) {
+u16 NuGetWChar(NUFPAR *parser) {
     unsigned char lo;
     unsigned char hi;
-    unsigned short c;
+    u16 c;
 
     lo = NuGetChar(parser);
     hi = NuGetChar(parser);

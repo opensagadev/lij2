@@ -481,7 +481,7 @@ struct BoltHitBolt {
     u8 pad94[0x18];
     nuvec_s direction; // 0xac
     u8 padb8[0x38];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
     u8 padf8[0xb];
     u8 type_id; // 0x103
     u8 pad104[0x1c];
@@ -516,7 +516,7 @@ struct GizTurretBoltSys {
 
 struct GizForceBoltSys;
 extern struct BoltSysIndy *g_unk00ecb160;
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
 f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
 

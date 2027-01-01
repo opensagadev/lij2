@@ -82,8 +82,8 @@ MovieGrabThreads g_movieGrabThreads;
 extern "C" __declspec(dllimport) i32 __stdcall CreateThread(i32 security, i32 stack, void *start, void *param, i32 flags, i32 id);
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
-extern "C" __declspec(dllimport) unsigned long __stdcall WaitForMultipleObjectsEx(unsigned long, void *const *, int, unsigned long, int);
-extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, unsigned long *);
+extern "C" __declspec(dllimport) u32 __stdcall WaitForMultipleObjectsEx(u32, void *const *, int, u32, int);
+extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, u32 *);
 extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
 
 i32 FUN_006e8f40(i32 n, i32 *handles);
@@ -92,8 +92,8 @@ i32 FUN_006e8f40(i32 n, i32 *handles);
 #include <xmmintrin.h>
 void PCGraphicsError(...);
 i32 FUN_006e8f40(i32 n, i32 *handles);
-extern "C" __declspec(dllimport) unsigned long __stdcall WaitForMultipleObjectsEx(unsigned long, void *const *, int, unsigned long, int);
-extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, unsigned long *);
+extern "C" __declspec(dllimport) u32 __stdcall WaitForMultipleObjectsEx(u32, void *const *, int, u32, int);
+extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, u32 *);
 extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
 
 i32 FUN_006e8f40(i32 n, i32 *handles) {
@@ -104,7 +104,7 @@ i32 FUN_006e8f40(i32 n, i32 *handles) {
         }
         for (i32 i = 0; i < n; i++) {
             i32 code;
-            if (GetExitCodeThread((void *)handles[i], (unsigned long *)&code) == 0x103 || !CloseHandle((void *)handles[i])) {
+            if (GetExitCodeThread((void *)handles[i], (u32 *)&code) == 0x103 || !CloseHandle((void *)handles[i])) {
                 PCGraphicsError();
                 return 0;
             }

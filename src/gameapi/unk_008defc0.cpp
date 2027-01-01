@@ -277,7 +277,7 @@ struct GameObject_s {
 
 int qrand(void);
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64);
+u64 Cheats_CheckFlags(u64);
 typedef i32 (*Cheats_CheckFlags_fn)(CHEAT_s *cheat);
 
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);

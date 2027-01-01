@@ -97,10 +97,10 @@ typedef f32 (*NuQFntHeight_fn)(VUFNT *font);
 f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 extern "C" void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 
-void NuQFntPrintW(struct vufnt_s *, unsigned short *);
+void NuQFntPrintW(struct vufnt_s *, u16 *);
 typedef void (*NuQFntPrintW_fn)(VUFNT *font, u16 *text);
 
-void Text3DStringEncode(char *, unsigned short *);
+void Text3DStringEncode(char *, u16 *);
 typedef void (*Text3DStringEncode_fn)(void *text, u16 *out);
 
 extern struct vufnt_s *QFont3DZ;

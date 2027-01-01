@@ -27,10 +27,10 @@ struct PC_TEXTURE_RESOURCE {
     virtual void v14();
     virtual void v15();
     virtual void v16();
-    virtual long __stdcall GetLevelDesc(u32 level, PC_TEXTURE_LEVEL_DESC *desc);
-    virtual long __stdcall GetSurfaceLevel(u32 level, void **surface);
-    virtual long __stdcall LockRect(u32 level, void *locked_rect, const void *rect, u32 flags);
-    virtual long __stdcall UnlockRect(u32 level);
+    virtual i32 __stdcall GetLevelDesc(u32 level, PC_TEXTURE_LEVEL_DESC *desc);
+    virtual i32 __stdcall GetSurfaceLevel(u32 level, void **surface);
+    virtual i32 __stdcall LockRect(u32 level, void *locked_rect, const void *rect, u32 flags);
+    virtual i32 __stdcall UnlockRect(u32 level);
 };
 
 extern "C" void PCTextureLock(PC_TEXTURE_RESOURCE *texture, u32 level, const void *rect, u32 flags, void *locked_rect) {

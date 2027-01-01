@@ -50,7 +50,7 @@ typedef struct bolt_s {
     f32 acceleration_y;
     u8 pad130[0x138 - 0x130];
     // 0x0ec
-    unsigned __int64 flags;
+    u64 flags;
     // 0x0fe
     i16 hit_platform;
     // 0x0f8

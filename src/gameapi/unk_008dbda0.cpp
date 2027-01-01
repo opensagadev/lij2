@@ -12,7 +12,7 @@ struct nupad_s;
 
 typedef struct CHEAT_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 enum CheatIndex {
@@ -629,7 +629,7 @@ struct APIDEBRISSYS_s {
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 extern CHEAT_s lb1_var_00936f10[71];

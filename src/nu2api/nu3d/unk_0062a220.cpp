@@ -53,7 +53,7 @@ template ShaderParserInclude **
 stdext::_Unchecked_uninitialized_move<ShaderParserInclude **, ShaderParserInclude **, std::allocator<ShaderParserInclude *>>(
     ShaderParserInclude **, ShaderParserInclude **, ShaderParserInclude **, std::allocator<ShaderParserInclude *> &);
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 template void std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Eos(size_type);
 

@@ -650,7 +650,7 @@ struct Unk440fd0Obj {
     u8 pad258;
     u8 object_id; // 0x259
     u8 pad25a[0x268 - 0x25a];
-    unsigned __int64 collision_exclusion_bits; // 0x268
+    u64 collision_exclusion_bits; // 0x268
     u8 pad270[0x9a8 - 0x270];
     Unk440fd0Obj *force_target; // 0x9a8
     u8 pad9ac[0x9bc - 0x9ac];
@@ -1370,7 +1370,7 @@ extern i32 g_unk00960b08;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 struct Unk_GameObject1144 {
     u8 pad0[0x14];
@@ -1385,7 +1385,7 @@ i32 Player_HasFastBuild(GameObject_s *player);
 
 typedef struct BOLT_s {
     u8 pad0[0xf0];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
 } BOLT_s;
 
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
@@ -1517,7 +1517,7 @@ Unk005c3d60Vec4 &Unk005c3d60Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }
 
-static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 static void NuPrim2DAddUVInline(f32 u, f32 v);
 static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
 

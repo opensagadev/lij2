@@ -100,7 +100,7 @@ struct Pk6352d0Obj {
     f32 powerup_time; // 0x1278
 };
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a, float scale_a, nuvec_s *position_b, float radius_b, float scale_b);
 

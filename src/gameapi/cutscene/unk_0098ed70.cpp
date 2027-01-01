@@ -289,7 +289,7 @@ typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t, void *u
 // Sequence header: items pointer, then a 16-bit count.
 struct GCutsceneSeq {
     void *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct GCutsceneData {

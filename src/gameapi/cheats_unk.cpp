@@ -26,7 +26,7 @@ typedef struct CHEATSYSTEM_s {
     i32 cheats_count;     // 0x04
     i32 i08;              // 0x08
     u32 pad0c;
-    unsigned __int64 flags; // 0x10
+    u64 flags; // 0x10
 } CHEATSYSTEM_s;
 
 extern CHEATSYSTEM_s *CheatSystem;
@@ -42,11 +42,11 @@ i32 Cheat_FindByName(char *name) {
 
 void Cheats_SetFlags(void);
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags) {
+u64 Cheats_CheckFlags(u64 flags) {
     return CheatSystem->flags & flags;
 }
 
-unsigned __int64 Cheat_CheckFlags(i32 index, unsigned __int64 flags) {
+u64 Cheat_CheckFlags(i32 index, u64 flags) {
     if (index < 0 || index >= CheatSystem->cheats_count) {
         return 0;
     }
@@ -153,7 +153,7 @@ i32 CheatUnlocked(i32 cheat) {
     return 0;
 }
 
-static __forceinline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
+static __forceinline i32 CheatHasFlag(i32 i, u64 mask) {
     return i >= 0 && i < CheatSystem->cheats_count && (CheatSystem->cheats[i].cheat->flags & mask) != 0;
 }
 

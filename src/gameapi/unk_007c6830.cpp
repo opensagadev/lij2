@@ -240,7 +240,7 @@ void NuMtxSetScale(struct numtx_s *, struct nuvec_s *);
 typedef void (*NuMtxSetScale_fn)(NUMTXLb1 *m, NUVECLb1 *s);
 void NuMtxTranslate(struct numtx_s *, struct nuvec_s *);
 typedef void (*NuMtxTranslate_fn)(NUMTXLb1 *m, NUVECLb1 *v);
-void RotateGameMatrix(struct numtx_s *, int, unsigned short, unsigned short, unsigned short);
+void RotateGameMatrix(struct numtx_s *, int, u16, u16, u16);
 typedef void (*RotateGameMatrix_fn)(numtx_sLb1 *matrix, i32 order, u16 x, u16 y, u16 z);
 int NuSpecialDrawAt(struct nuhspecial_s *, struct numtx_s *, int);
 typedef int (*NuSpecialDrawAt_fn_7c6970)(nuhspecial_sLb1 *sp, numtx_sLb1 *mtx);

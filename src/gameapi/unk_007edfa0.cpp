@@ -101,12 +101,12 @@ static i32 FUN_007edab0(GameObject_s *o);
 
 i32 FUN_007e9200(GameObject_s *object, TeleportNodeView *node, i32 tightrope, i32 (*callback)(GameObject_s *));
 
-struct Ai445Entry *FUN_0092c9a0(struct Unk5e2220Table *, struct Ai445Obj *, int, unsigned char, short,
+struct Ai445Entry *FUN_0092c9a0(struct Unk5e2220Table *, struct Ai445Obj *, int, unsigned char, i16,
                                 int(__cdecl *)(struct Unk5e2220Entry *, struct Unk5e22c0 *, int, unsigned char, unsigned char));
 typedef struct Ai445Entry *(*FUN_0092c9a0_fn)(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
                                               i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
 
-int FUN_0092ca50(struct Ai445Obj *, short);
+int FUN_0092ca50(struct Ai445Obj *, i16);
 typedef i32 (*FUN_0092ca50_fn)(struct Ai445Obj *p_, u8 v);
 
 i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);

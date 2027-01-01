@@ -575,7 +575,7 @@ struct Unk63e9b0Owner {
 };
 
 i32 qrand(void);
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 extern "C" void FUN_0083c9b0(Unk63e9b0Owner *object) {
     GameObject_s *owner = object->owner;

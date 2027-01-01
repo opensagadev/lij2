@@ -1487,7 +1487,7 @@ void xConditions(struct nufpar_s *parser);
 
 struct LAPNode {
     char pad0[0xc];
-    short f0c;
+    i16 f0c;
     char pad0e[0x32];
     u32 flags;
 };

@@ -241,8 +241,8 @@ struct Unk65efe0Vtx {
 };
 
 struct Unk65efe0Entry {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };
@@ -286,8 +286,8 @@ void FUN_008eea40(Unk65efe0Obj *obj) {
 extern i32 g_unk009cac60;
 
 struct Unk65f0d0Hdr {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };
@@ -334,7 +334,7 @@ struct nuvec_s;
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
 __forceinline f32 FUN_008eec60(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB, f32 *frac, f32 *frac2, f32 *total) {
-    short *path = (short *)surf;
+    i16 *path = (i16 *)surf;
     if (path == 0) {
         return 1000000000.0f;
     }

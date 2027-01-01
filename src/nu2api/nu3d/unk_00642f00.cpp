@@ -272,7 +272,7 @@ struct QfVufnt {
 
 #include "../numath/nuinline_fn_unk.h"
 // The original calls this header static at every site in this TU.
-static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 
 // Stand-in for 0x005e0b00 (lives in nuspecial_unk.cpp): gives the copy below
 // its x87 usage.

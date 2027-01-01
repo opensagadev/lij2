@@ -34,7 +34,7 @@ struct CHEATENTRY_s;
 typedef struct CHEATSYSTEM_s {
     CHEATENTRY_s *cheats; // 0x0
     u8 pad04[0xc];
-    unsigned __int64 flags; // 0x10
+    u64 flags; // 0x10
 } CHEATSYSTEM_s;
 
 typedef struct nuvec_s {
@@ -286,7 +286,7 @@ struct StatusPacket64 {
     u8 padc0[0x7c];
 };
 
-void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
+void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier);
 
 void FUN_00478900(Unk478900Obj *obj) {
     i32 i = 0;

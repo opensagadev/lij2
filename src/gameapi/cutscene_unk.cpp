@@ -1406,11 +1406,11 @@ f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
 void StoreLocatorCoordinates(CutDrawModel *model, NUMTX *world, NUMTX *joints, NUVEC *positions, NUMTX *matrices);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void SetZeroLights(void);
 void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
-void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, short *indices, int joints, int weights, int render_flags);
+void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, i16 *indices, int joints, int weights, int render_flags);
 void SetUnk029f400c(u8 a, u8 b);
 i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count, i16 *render_indices, NUMTX *joints,
                       struct DWA_WEIGHT_BLOCK **weights_, i32 flags);

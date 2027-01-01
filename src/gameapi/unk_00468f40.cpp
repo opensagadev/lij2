@@ -461,7 +461,7 @@ typedef struct nuvec_s NUVEC;
 typedef struct CHEAT_s {
     char *name; // 0x0
     u8 pad04[0x4];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 enum CheatIndex {
@@ -595,7 +595,7 @@ extern i32 g_unk00ec6ec4;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 typedef struct GAMECAMERA_s {

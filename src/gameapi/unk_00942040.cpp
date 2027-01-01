@@ -276,7 +276,7 @@ struct GameObject_s {
 };
 
 struct GameObject_s;
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 extern i32 g_unk00ec6f00;
 extern i32 g_unk00ec671c;
 extern i32 g_unk00ec6720;

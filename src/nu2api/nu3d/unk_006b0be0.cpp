@@ -111,7 +111,7 @@ struct StdString {
     }
 };
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 template void std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Eos(size_type);

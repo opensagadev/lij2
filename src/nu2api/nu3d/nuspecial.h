@@ -17,15 +17,15 @@ struct nuinstanim_s {
     float ltime;           // 0x4c
     unsigned char flags50; // 0x50, bit 0: playing
     unsigned char pad1[0x54 - 0x51];
-    float saved_tfactor;    // 0x54
-    float prev_eval_time;   // 0x58 (EvalAnim2)
-    unsigned short anim_ix; // 0x5c, index into nugscn_s::instance_animation_data
+    float saved_tfactor;  // 0x54
+    float prev_eval_time; // 0x58 (EvalAnim2)
+    u16 anim_ix;          // 0x5c, index into nugscn_s::instance_animation_data
 };
 
 // Legacy scene instance, 0x50 bytes (saga NuLegacyInstanceLayout).
 struct nuinstance_s {
-    numtx_s mtx;        // 0x00
-    short object_index; // 0x40
+    numtx_s mtx;      // 0x00
+    i16 object_index; // 0x40
     unsigned char pad0[2];
 
     union {
@@ -84,10 +84,10 @@ struct nuclipobject_s {
 // 0xc bytes per entry in nugscn_s::splines. length is signed (movsx), pts is
 // read as NUVEC[] (PointAlongSpline, SplineLength).
 struct nugspline_s {
-    short length;  // 0x00
-    short pt_size; // 0x02, signed: MoveSplinePosition movsx
-    char *name;    // 0x04
-    nuvec_s *pts;  // 0x08
+    i16 length;   // 0x00
+    i16 pt_size;  // 0x02, signed: MoveSplinePosition movsx
+    char *name;   // 0x04
+    nuvec_s *pts; // 0x08
 };
 
 // Display-list special, 0xd0 bytes (saga NUDISPLAYSPECIAL).

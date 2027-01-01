@@ -20,6 +20,7 @@ struct VirtualStackAllocator {
 
     VirtualStackAllocator();
     ~VirtualStackAllocator() throw();
+    // NOLINTNEXTLINE(google-runtime-int)
     void setExternalMemoryPool(void *pool, unsigned long size) throw();
     i32 GetUsed2() const;
     i32 Alloc(i32 size, i32 align);

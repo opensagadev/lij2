@@ -145,12 +145,12 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
 struct APIOBJECTSYS_s {
-    u32 object_size;                    // 0x00
-    APIOBJECT_s *objects;               // 0x04
-    unsigned __int64 line_of_sight[64]; // 0x08
-    i32 los_cursor_source;              // 0x208
-    i32 los_cursor_target;              // 0x20c
-    u32 los_flags;                      // 0x210
+    u32 object_size;       // 0x00
+    APIOBJECT_s *objects;  // 0x04
+    u64 line_of_sight[64]; // 0x08
+    i32 los_cursor_source; // 0x208
+    i32 los_cursor_target; // 0x20c
+    u32 los_flags;         // 0x210
     u32 pad214;
 };
 
@@ -567,7 +567,7 @@ void NuSpecialConstAlpha(int enabled, float alpha);
 i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count, i16 *render_indices, NUMTX *joints,
                       struct DWA_WEIGHT_BLOCK **weights_, i32 flags, i32 unk, i32 unk2);
 
-void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, short *indices, int joints, int weights, int render_flags) {
+void FUN_007aa0d0(struct CutDrawHier *hierarchy_, int world, int render_count, i16 *indices, int joints, int weights, int render_flags) {
     char *hierarchy = (char *)hierarchy_;
     i32 i;
     i32 six;

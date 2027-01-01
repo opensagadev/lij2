@@ -497,8 +497,8 @@ struct GameObject_sLb1 {
     f32 radius;                    // 0x1dc, PartyMemberInWay: sphere radius - 0.125
     f32 height;                    // 0x1e0, GameObjectDimensions
     u8 pad1e4[0x1e8 - 0x1e4];
-    unsigned __int64 collide_mask; // 0x1e8, CollidingWithObject: what I am
-    unsigned __int64 collide_with; // 0x1f0, CollidingWithObject: what I touch
+    u64 collide_mask; // 0x1e8, CollidingWithObject: what I am
+    u64 collide_with; // 0x1f0, CollidingWithObject: what I touch
 
     union {
         u32 flags1f8; // 0x1f8
@@ -581,10 +581,10 @@ struct GameObject_sLb1 {
     i16 collision_priority;          // 0x25e
     i16 resolved_collision_priority; // 0x260
     u8 pad262[0x268 - 0x262];
-    unsigned __int64 collision_exclusion_bits; // 0x268
+    u64 collision_exclusion_bits; // 0x268
 
     union {
-        unsigned __int64 mask270; // 0x270, bit per object (RemoveGameObject)
+        u64 mask270; // 0x270, bit per object (RemoveGameObject)
 
         struct {
             i32 awareness;      // 0x270
@@ -592,7 +592,7 @@ struct GameObject_sLb1 {
         };
     };
 
-    unsigned __int64 area_mask; // 0x278, bit per AI trigger area
+    u64 area_mask; // 0x278, bit per AI trigger area
     u8 pad280[0x290 - 0x280];
 
     union {
@@ -646,7 +646,7 @@ struct GameObject_sLb1 {
             i16 s3b6;                              // 0x3b6, ResetPlayerAI: -1
             i16 s3b8;                              // 0x3b8, ResetPlayerAI: -1
             u8 pad3ba[0x3c0 - 0x3ba];
-            unsigned __int64 route_mask; // 0x3c0
+            u64 route_mask; // 0x3c0
         };
     };
 
@@ -883,12 +883,12 @@ struct GameObject_sLb1 {
     void *item_aim_target;                // 0xb24
     u8 item_aim_type;                     // 0xb28
     u8 padb29[0xb2c - 0xb29];
-    nuvec_sLb1 hand_position;            // 0xb2c
-    unsigned __int64 carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags
+    nuvec_sLb1 hand_position; // 0xb2c
+    u64 carried_item_flags;   // 0xb38, PlayerItems_GetAllCarriedItemFlags
     u8 pad12b[0xb48 - 0xb40];
 
     union {
-        unsigned __int64 ub48; // 0xb48, Condition_GotGun
+        u64 ub48; // 0xb48, Condition_GotGun
 
         struct {
             u32 ub48_lo; // 0xb48
@@ -1106,7 +1106,7 @@ struct GameObject_sLb1 {
     nuvec_sLb1 *context_target_position; // 0x13c4
 
     union {
-        unsigned __int64 mask13c8; // 0x13c8, bit per object (RemoveGameObject)
+        u64 mask13c8; // 0x13c8, bit per object (RemoveGameObject)
 
         struct {
             u32 mask13c8_lo; // 0x13c8
@@ -1115,7 +1115,7 @@ struct GameObject_sLb1 {
     };
 
     union {
-        unsigned __int64 mask13d0; // 0x13d0, bit per object (RemoveGameObject)
+        u64 mask13d0; // 0x13d0, bit per object (RemoveGameObject)
 
         struct {
             u32 mask13d0_lo; // 0x13d0
@@ -1514,9 +1514,9 @@ struct MGO_Obj_s {
     nuvec_sLb1 upper_position; // 0x190
     nuvec_sLb1 lower_position; // 0x19c
     u8 pad1a8[0x1e8 - 0x1a8];
-    unsigned __int64 collide_mask; // 0x1e8
-    unsigned __int64 contact_mask; // 0x1f0
-    u32 flags1f8;                  // 0x1f8
+    u64 collide_mask; // 0x1e8
+    u64 contact_mask; // 0x1f0
+    u32 flags1f8;     // 0x1f8
 
     union {
         u32 flags1fc; // 0x1fc
@@ -1538,7 +1538,7 @@ struct MGO_Obj_s {
     u8 pad258;
     u8 index; // 0x259
     u8 pad25a[0x270 - 0x25a];
-    unsigned __int64 mask270; // 0x270
+    u64 mask270; // 0x270
     u8 pad278[0x290 - 0x278];
     u8 process290[0x338 - 0x290];
     void *locator; // 0x338
@@ -1595,10 +1595,10 @@ struct MGO_Obj_s {
     MGO_Obj_s *reciprocal_target;      // 0x13bc
     void (*tag_callback)(MGO_Obj_s *); // 0x13c0
     u8 pad13c4[0x13c8 - 0x13c4];
-    unsigned __int64 mask13c8; // 0x13c8
-    unsigned __int64 mask13d0; // 0x13d0
-    u32 u13d8;                 // 0x13d8
-    f32 f13dc;                 // 0x13dc
+    u64 mask13c8; // 0x13c8
+    u64 mask13d0; // 0x13d0
+    u32 u13d8;    // 0x13d8
+    f32 f13dc;    // 0x13dc
     u8 pad13e0[0x140c - 0x13e0];
 
     union {

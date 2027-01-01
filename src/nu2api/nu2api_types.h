@@ -35,7 +35,7 @@ class CNuConsole {
     void SendDebugText(char *fmt, ...);
     void ExitNow(char *fmt, ...);
     void SendWarning(char *fmt, ...);
-    void SendD3DWarning(long hr, char *fmt, ...);
+    void SendD3DWarning(i32 hr, char *fmt, ...);
     void ResetFontUnk0062bdc0();
     void Unk0062be70();
     void Initialize();

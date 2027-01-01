@@ -186,7 +186,7 @@ struct GameObject_s {
             i16 s3b6;                           // 0x3b6, ResetPlayerAI: -1
             i16 s3b8;                           // 0x3b8, ResetPlayerAI: -1
             u8 pad3ba[0x3c0 - 0x3ba];
-            unsigned __int64 route_mask; // 0x3c0
+            u64 route_mask; // 0x3c0
         };
     };
 
@@ -451,7 +451,7 @@ typedef struct numtx_s NUMTX;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 float NuVecXZDistSqr(NUVEC *a, NUVEC *b, NUVEC *d);
@@ -500,7 +500,7 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range, GameObject_s *exclud
     return nearest;
 }
 
-short NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
+i16 NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
 typedef i16 (*NuPortalWhichRoom_fn)(nugscn_s *scene, nuvec_s *pos);
 
 void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room, i16 room, nugscn_s *scene) {

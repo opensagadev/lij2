@@ -221,7 +221,7 @@ struct GameObject_s {
             i16 s3b6;                           // 0x3b6, ResetPlayerAI: -1
             i16 s3b8;                           // 0x3b8, ResetPlayerAI: -1
             u8 pad3ba[0x3c0 - 0x3ba];
-            unsigned __int64 route_mask; // 0x3c0
+            u64 route_mask; // 0x3c0
         };
     };
 
@@ -604,7 +604,7 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 
 typedef struct CHEAT_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 enum CheatIndex {
@@ -692,8 +692,8 @@ struct APIDEBRISSYS_s {
 extern i32 g_unk00962144;
 
 typedef struct CHARCONTEXTINFO_s {
-    u8 pad0[8];             // 0x0
-    unsigned __int64 flags; // 0x8
+    u8 pad0[8]; // 0x0
+    u64 flags;  // 0x8
 } CHARCONTEXTINFO;
 
 typedef struct numtx_s NUMTX;
@@ -919,7 +919,7 @@ void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);
 f32 FUN_007aef20(i32, i32, f32, f32, i32);
 extern i32 Cheat_IsOn(CHEAT_s *cheat);
 
-struct ItemLinkIndy *FUN_007a3500(struct GameObject_s *, unsigned __int64, unsigned __int64, int, int);
+struct ItemLinkIndy *FUN_007a3500(struct GameObject_s *, u64, u64, int, int);
 typedef int (*FUN_007a3500_fn)(GameObject_s *p, nuvec_s *pos, i32 a, f32 r, nuvec_s *lo, nuvec_s *hi, bolt_s *b, i32 c, unsigned char *d);
 
 i32 lb1_fn_CannotKill(struct Obj005dfb50 *obj);

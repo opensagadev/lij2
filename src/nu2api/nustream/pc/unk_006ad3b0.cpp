@@ -204,8 +204,10 @@ extern u8 theStreamProcessManagerRunning;
 
 extern "C" __declspec(dllimport) u32 __stdcall CreateSemaphoreA(void *attributes, i32 initial, i32 maximum, void *name);
 
+// NOLINTNEXTLINE(google-runtime-int)
 i32 NuThreadCreate(unsigned long(__stdcall *)(void *), void *param, i32 priority);
 
+// NOLINTNEXTLINE(google-runtime-int)
 unsigned long __stdcall NuStreamProcessClientFn(void *arg);
 
 i32 NuStreamProcessManager::Initialize(u32 count) {

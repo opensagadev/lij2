@@ -138,7 +138,7 @@ extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 #include <xmmintrin.h>
 #include <stdio.h>
 extern volatile i32 g_unk0109a8bc;
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(u32 ms);
 
 void DebGetLockInline() {
     while (g_unk0109a8bc != 0) {

@@ -116,7 +116,7 @@ struct TakeOver00637e50 {
     u8 pad2b;
 };
 
-struct BogObjectIndy *FUN_0049eae0(int, struct nuvec_s *, unsigned short, char *, int, int, int, int, int, int, int, int, int);
+struct BogObjectIndy *FUN_0049eae0(int, struct nuvec_s *, u16, char *, int, int, int, int, int, int, int, int, int);
 typedef GameObject_s *(*FUN_0049eae0_fn)(i32 model, NUVEC *position, i32 angle, char *script_name, struct AIPATHINFO_s *path_info_,
                                          DynGroup *group, i32 set_on_surface, struct nugspline_s *spline, NUVEC *spline_offset,
                                          i32 spline_mode, i32 creature_set, struct PLAYERITEMTYPE_s *item);

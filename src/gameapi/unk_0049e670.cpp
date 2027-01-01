@@ -158,7 +158,7 @@ struct GameObject_s {
             i16 s3b6;                           // 0x3b6, ResetPlayerAI: -1
             i16 s3b8;                           // 0x3b8, ResetPlayerAI: -1
             u8 pad3ba[0x3c0 - 0x3ba];
-            unsigned __int64 route_mask; // 0x3c0
+            u64 route_mask; // 0x3c0
         };
     };
 
@@ -227,7 +227,7 @@ struct GameObject_s {
     u8 pad21c9[0x17];
 
     union {
-        unsigned __int64 mask270; // 0x270, bit per object (RemoveGameObject)
+        u64 mask270; // 0x270, bit per object (RemoveGameObject)
 
         struct {
             i32 awareness;      // 0x270
@@ -389,7 +389,7 @@ struct GameObject_s {
     u8 pad3318[0x20];
 
     union {
-        unsigned __int64 mask13c8; // 0x13c8, bit per object (RemoveGameObject)
+        u64 mask13c8; // 0x13c8, bit per object (RemoveGameObject)
 
         struct {
             u32 mask13c8_lo; // 0x13c8

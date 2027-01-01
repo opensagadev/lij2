@@ -491,7 +491,7 @@ void LC_BL_mipmapmode(NUFPAR *parser) {
 }
 
 void LC_BL_fix_strobing_anims(NUFPAR *parser) {
-    *(unsigned __int64 *)&levelconfig_ldata->flags |= 0x100;
+    *(u64 *)&levelconfig_ldata->flags |= 0x100;
 }
 
 void LC_BL_max_ter_groups(NUFPAR *parser) {

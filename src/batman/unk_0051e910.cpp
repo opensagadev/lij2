@@ -6496,16 +6496,16 @@ extern "C" void PcInputSetActionOrder(const i8 *order) {
 struct CjrGuid;
 
 struct CjrHeader {
-    unsigned long size;
-    unsigned long header_size;
-    unsigned long object;
-    unsigned long how;
+    ULONG size;
+    ULONG header_size;
+    ULONG object;
+    ULONG how;
 };
 
 struct CjrRange {
     CjrHeader header;
-    long minimum;
-    long maximum;
+    LONG minimum;
+    LONG maximum;
 };
 
 struct CjrDevice {
@@ -6515,52 +6515,52 @@ struct CjrDevice {
     virtual void v3();
     virtual void v4();
     virtual void v5();
-    virtual long __stdcall SetProperty(const CjrGuid &guid, CjrHeader *header);
+    virtual LONG __stdcall SetProperty(const CjrGuid &guid, CjrHeader *header);
 };
 
 struct IWbemClassObject {
-    virtual long __stdcall v0(const GUID &, void **);
-    virtual unsigned long __stdcall v1();
-    virtual unsigned long __stdcall Release();
-    virtual long __stdcall v3();
-    virtual long __stdcall Get(const WCHAR *name, long flags, VARIANT *value, long *type, long *flavor);
+    virtual LONG __stdcall v0(const GUID &, void **);
+    virtual ULONG __stdcall v1();
+    virtual ULONG __stdcall Release();
+    virtual LONG __stdcall v3();
+    virtual LONG __stdcall Get(const WCHAR *name, LONG flags, VARIANT *value, LONG *type, LONG *flavor);
 };
 
 struct IEnumWbemClassObject {
-    virtual long __stdcall v0(const GUID &, void **);
-    virtual unsigned long __stdcall v1();
-    virtual unsigned long __stdcall Release();
-    virtual long __stdcall v3();
-    virtual long __stdcall Next(long timeout, unsigned long count, IWbemClassObject **objects, unsigned long *returned);
+    virtual LONG __stdcall v0(const GUID &, void **);
+    virtual ULONG __stdcall v1();
+    virtual ULONG __stdcall Release();
+    virtual LONG __stdcall v3();
+    virtual LONG __stdcall Next(LONG timeout, ULONG count, IWbemClassObject **objects, ULONG *returned);
 };
 
 struct IWbemServices {
-    virtual long __stdcall v0(const GUID &, void **);
-    virtual unsigned long __stdcall v1();
-    virtual unsigned long __stdcall Release();
-    virtual long __stdcall v3();
-    virtual long __stdcall v4();
-    virtual long __stdcall v5();
-    virtual long __stdcall v6();
-    virtual long __stdcall v7();
-    virtual long __stdcall v8();
-    virtual long __stdcall v9();
-    virtual long __stdcall v10();
-    virtual long __stdcall v11();
-    virtual long __stdcall v12();
-    virtual long __stdcall v13();
-    virtual long __stdcall v14();
-    virtual long __stdcall v15();
-    virtual long __stdcall v16();
-    virtual long __stdcall v17();
-    virtual long __stdcall CreateInstanceEnum(BSTR cls, long flags, void *ctx, IEnumWbemClassObject **out);
+    virtual LONG __stdcall v0(const GUID &, void **);
+    virtual ULONG __stdcall v1();
+    virtual ULONG __stdcall Release();
+    virtual LONG __stdcall v3();
+    virtual LONG __stdcall v4();
+    virtual LONG __stdcall v5();
+    virtual LONG __stdcall v6();
+    virtual LONG __stdcall v7();
+    virtual LONG __stdcall v8();
+    virtual LONG __stdcall v9();
+    virtual LONG __stdcall v10();
+    virtual LONG __stdcall v11();
+    virtual LONG __stdcall v12();
+    virtual LONG __stdcall v13();
+    virtual LONG __stdcall v14();
+    virtual LONG __stdcall v15();
+    virtual LONG __stdcall v16();
+    virtual LONG __stdcall v17();
+    virtual LONG __stdcall CreateInstanceEnum(BSTR cls, LONG flags, void *ctx, IEnumWbemClassObject **out);
 };
 
 struct IWbemLocator {
-    virtual long __stdcall v0(const GUID &, void **);
-    virtual unsigned long __stdcall v1();
-    virtual unsigned long __stdcall Release();
-    virtual long __stdcall ConnectServer(BSTR ns, BSTR user, BSTR pass, BSTR locale, long flags, BSTR authority, void *ctx,
+    virtual LONG __stdcall v0(const GUID &, void **);
+    virtual ULONG __stdcall v1();
+    virtual ULONG __stdcall Release();
+    virtual LONG __stdcall ConnectServer(BSTR ns, BSTR user, BSTR pass, BSTR locale, LONG flags, BSTR authority, void *ctx,
                                          IWbemServices **out);
 };
 
@@ -9118,7 +9118,7 @@ extern CD3DCoreGrab g_d3dCoreGrab;
 void PCSettingsManager::FUN_00524140() {
     char buf[0x100];
     HKEY key;
-    unsigned long size;
+    ULONG size;
     i32 value;
 
     struct Res {
