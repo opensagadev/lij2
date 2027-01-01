@@ -1825,6 +1825,15 @@ CHARACTERDATA *FUN_00847f10(char *name) {
     return NULL;
 }
 
+// from lij1 gameapi/cheats_unk.cpp
+extern u32 *g_unk0105c254;
+
+void FUN_008486c0(i32 cheat) {
+    if (g_unk0105c254 != 0) {
+        g_unk0105c254[cheat / 32] |= 1 << (cheat & 31);
+    }
+}
+
 void CS_sfx(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         CS_CutInfo->music_handle = music_man.GetTrackHandle(0x10, parser->word_buf);

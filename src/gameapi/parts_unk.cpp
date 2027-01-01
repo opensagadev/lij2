@@ -187,56 +187,7 @@ NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count, f32 valu
 void edgraCalculatePage(i8 page, i32 arg);
 
 // from saga-pc gameapi/gameliball.cpp
-void edgraStartPage(i8 page) {
-    i32 i;
-    void *saved_terrain;
-    nuhspecial_s special;
-    if (!edgra_page_used[page] || !edgra_page_scene[page] || edgra_page_on[page]) {
-        return;
-    }
-    saved_terrain = (*(void **)&CurTerr);
-    (*(void **)&CurTerr) = edgra_page_terrain[page];
-    if (!edgra_page_calculate_done[page]) {
-        if (edgra_page_vectors_valid[page] == 0) {
-            edgraCalculatePage(page, 1);
-            edgra_page_vectors_valid[page] = 1;
-        } else {
-            edgraCalculatePage(page, 0);
-        }
-        edgra_page_calculate_done[page] = 1;
-    }
-    for (i = 0; i < EdgraMaxClumps; ++i) {
-        if (((EdgraClumpView *)GrassClumps)[i].element_count && ((EdgraClumpView *)GrassClumps)[i].page == (u8)page) {
-            i32 count = ((EdgraClumpView *)GrassClumps)[i].element_count;
-            if (edgra_units_used + count > 0x3000) {
-                count = 0x3000 - edgra_units_used;
-            }
-            if (count > 0) {
-                special.scene = (nugscn_s *)edgra_page_scene[page];
-                if (special.scene->display_list == NULL) {
-                    special.special = &special.scene->specials[((EdgraClumpView *)GrassClumps)[i].special_index];
-                    special.display_special = NULL;
-                } else {
-                    special.special = NULL;
-                    special.display_special = &special.scene->display_list->specials[((EdgraClumpView *)GrassClumps)[i].special_index];
-                }
-                if (((EdgraClumpView *)GrassClumps)[i].kind == 2 || ((EdgraClumpView *)GrassClumps)[i].kind == 3) {
-                    NuFadeObjCreateMtx((FadeSource *)&special, (numtx_s *)((FadeMtx *)((EdgraClumpView *)GrassClumps)[i].matrices),
-                                       (i16)count, ((EdgraClumpView *)GrassClumps)[i].near_distance,
-                                       ((EdgraClumpView *)GrassClumps)[i].far_distance, ((EdgraClumpView *)GrassClumps)[i].flags);
-                } else {
-                    NuWindCreateMtx((NuWSrc *)&special, (NuWMtx *)((EdgraClumpView *)GrassClumps)[i].matrices, (i16)count,
-                                    ((EdgraClumpView *)GrassClumps)[i].wind, ((EdgraClumpView *)GrassClumps)[i].bend_height,
-                                    ((EdgraClumpView *)GrassClumps)[i].flags, ((EdgraClumpView *)GrassClumps)[i].near_distance,
-                                    ((EdgraClumpView *)GrassClumps)[i].far_distance);
-                }
-                edgra_units_used += count;
-            }
-        }
-    }
-    edgra_page_on[page] = 1;
-    (*(void **)&CurTerr) = saved_terrain;
-}
+void edgraStartPage(i8 page);
 
 struct Fse2Eff {
     char pad0[0x38];
@@ -280,6 +231,226 @@ void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z);
 #define KEY(h) (((Fse2Key *)debkeydata)[h])
 
 #define EFF(e) (((Fse2Eff **)(DebEffectView **)debtab)[e])
+
+// from lij1 gameapi/unk_005871d0.cpp
+#include <new>
+
+struct Unk005890d0Obj {
+    virtual void Slot0();
+    virtual bool Slot1();
+    void FUN_00a21010(i32 a);
+    void FUN_00a209d0(i32 b, i32 c);
+    void Fn(i32 a, i32 b, i32 c);
+};
+
+void Unk005890d0Obj::Fn(i32 a, i32 b, i32 c) {
+    if (Slot1()) {
+        FUN_00a21010(a);
+        FUN_00a209d0(b, c);
+    }
+}
+
+// from lij1 gameapi/edtools/unk_0076b500.cpp
+struct numtx_sLb1;
+
+typedef struct nuvec4_sLb1 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lb1;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lb1 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+struct VuMtx;
+struct VuVec;
+
+struct EdString { // size 0x4
+    char *data;   // 0x0
+
+    EdString() : data(NULL) {
+    }
+
+    void Set(const char *value);
+    ~EdString();
+    i32 RoundedCapacity(i32 size);
+    char *GetText();
+};
+
+extern u8 Placeable_CurrentLedFile;
+
+class Placeable { // size 0x18
+  public:
+    i16 scene_id;    // 0x04
+    u8 led_file;     // 0x06
+    i32 attributes;  // 0x08
+    EdString name;   // 0x0c
+    EdString params; // 0x10
+    u32 reserved_14; // 0x14
+
+    Placeable() : scene_id(0), led_file(Placeable_CurrentLedFile), attributes(0), reserved_14(0) {
+    }
+
+    virtual ~Placeable();
+
+    virtual Placeable *Clone(i32) const;
+    virtual void Reset();
+    virtual const char *GetName() const;
+    virtual void SetName(const char *value);
+    virtual f32 GetRadius() const;
+    virtual void GetInitialTransform(struct VuMtx *out) const;
+    virtual void SetInitialTransform(const struct VuMtx *matrix);
+    virtual void GetCurrentTransform(struct VuMtx *out) const;
+    virtual void SetCurrentTransform(const struct VuMtx *matrix);
+    virtual void GetInitialPosition(struct VuVec *out) const;
+    virtual void SetInitialPosition(const struct VuVec *position);
+    virtual void GetCurrentPosition(struct VuVec *out) const;
+    virtual void SetCurrentPosition(const struct VuVec *position);
+    virtual void Render(const struct VuMtx *matrix) const;
+
+    i32 GetSceneId();
+    i32 GetAttributes();
+    void SetAttributes(i32 value);
+    char *GetParams();
+    void SetParams(const char *value);
+};
+
+struct VuVec { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &Component(i32 index);
+    VuVec DividedBy(f32 value) const;
+
+    VuVec &operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        return *this;
+    }
+
+    VuVec &operator/=(i32 scale);
+    f32 Dot(const VuVec &other) const;
+};
+
+static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
+    destination.x = source.x;
+    destination.y = source.y;
+    destination.z = source.z;
+    destination.w = source.w;
+}
+
+static inline VuVec operator+(const VuVec &a, const VuVec &b) {
+    VuVec sum;
+    sum.x = a.x + b.x;
+    sum.y = a.y + b.y;
+    sum.z = a.z + b.z;
+    return sum;
+}
+
+static inline VuVec operator-(const VuVec &a, const VuVec &b) {
+    VuVec difference;
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+    return difference;
+}
+
+static inline VuVec operator*(const VuVec &a, f32 scale) {
+    VuVec product;
+    product.x = a.x * scale;
+    product.y = a.y * scale;
+    product.z = a.z * scale;
+    return product;
+}
+
+// from lij1 legoapi/snake.cpp
+struct gameobject_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct gameobject_s {
+    u8 pad00[0xc];
+    struct snake_body_s *snake_body; // 0xc
+    u8 pad10[0x15a0];
+} GAMEOBJECT;
+
+typedef struct snake_body_s {
+    u8 pad00[0x110];
+} SNAKE_BODY;
+
+extern "C" void DestroySnakeBody(GAMEOBJECT *);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+void DestroySnakeBody(GAMEOBJECT *object) {
+    if (object != NULL && object->snake_body != NULL) {
+        memset(object->snake_body, 0, sizeof(*object->snake_body));
+        object->snake_body = NULL;
+    }
+}
 
 // from saga legoapi/render/fx/parts.cpp
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, NUVEC *position, i32 count) {

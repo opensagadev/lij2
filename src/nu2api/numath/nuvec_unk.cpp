@@ -1577,6 +1577,83 @@ void FUN_0061c4b0(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
     *rz = x * sine + z * cosine;
 }
 
+// from lij1 nu2api/numath_includes.cpp
+typedef i32 NUANGLb1;
+struct numtx_sLb1;
+
+typedef struct nuvec4_sLb1 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Lb1;
+
+typedef struct numtx_sLb1 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Lb1 rows[4];
+    }; // 0x00
+} NUMTXLb1;
+
+extern "C" void NuMtxVecToEulerXYZ(NUVEC *, NUVEC *, NUANGLb1 *, NUANGLb1 *, NUANGLb1 *);
+extern "C" void FUN_0061c630(NUMTXLb1 *, NUANGLb1 *, NUANGLb1 *, NUANGLb1 *);
+struct nuvec4_sLb1;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANGLb1 *x, NUANGLb1 *y, NUANGLb1 *z);
+
+void FUN_0061c630(NUMTXLb1 *matrix, NUANGLb1 *x, NUANGLb1 *y, NUANGLb1 *z) {
+    NUVEC x_vector;
+    NUVEC z_vector;
+    x_vector.x = matrix->m00;
+    x_vector.y = matrix->m01;
+    x_vector.z = matrix->m02;
+    z_vector.x = matrix->m20;
+    z_vector.y = matrix->m21;
+    z_vector.z = matrix->m22;
+    NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
+}
+
 f32 NuMtxDet3(numtx_s *m) {
     return m->m00 * (m->m11 * m->m22 - m->m12 * m->m21) - m->m01 * (m->m10 * m->m22 - m->m12 * m->m20) +
            m->m02 * (m->m10 * m->m21 - m->m11 * m->m20);

@@ -37,12 +37,12 @@ typedef struct CHARCONFIG_RUNTIME_s {
     CCLAYER *layers;
     u8 pad08[0x18 - 0x8];
     // 0x24
-    f32 wheel_back_x;
-    // 0x28
-    f32 wheel_back_z;
     f32 wheel_front_x;
-    // 0x20
+    // 0x28
     f32 wheel_front_z;
+    f32 wheel_back_x;
+    // 0x20
+    f32 wheel_back_z;
     // 0x2c
     i8 awkward_locator[4];
     // 0x30
@@ -1319,7 +1319,8 @@ extern CCBuilderAbilities *g_unk0105b664;
 void *FUN_008eb670(char *name);
 u8 FUN_0087b1e0(char *name); // a detonator type by its name
 i32 FUN_007ba030(char *name, u8 unk);
-i16 FUN_0079d830(i32 unk, char *name); // a player item type by its name
+struct WORLDINFO_s;
+i32 FUN_0079d830(struct WORLDINFO_s *world, char *name); // a player item type by its name
 void *FUN_008c42b0(char *name);
 u8 FUN_008c6c30(char *name); // a phobia area by its name
 void FUN_005f6220(char *group);
@@ -2194,7 +2195,11 @@ void CC_clear_default_items(NUFPAR *parser);
 
 void CC_default_item(NUFPAR *parser) {
     if ((CCS.flags & 0x10) == 0) {
-        CC_clear_default_items(parser);
+        CCS.flags |= 0x10;
+        for (i32 j = 0; j < 5; j++) {
+            CC_INDY->default_items[j].item = -1;
+            CC_INDY->default_items[j].always_got = 0;
+        }
     }
     if (NuFParGetWord(parser) != 0) {
         i32 i;
@@ -2875,6 +2880,10 @@ void CC_wall_shuffle_face_wall(NUFPAR *parser) {
     ((CCBits *)&CCS.runtime->flags)->b2 = NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buf, "off") != 0;
 }
 
+static inline f32 PositiveFloat(f32 f) {
+    return f >= 0.0f ? f : -f;
+}
+
 void CC_awkward_shape(NUFPAR *parser) {
     i32 i;
     for (i = 0; i < 4; i++) {
@@ -2903,7 +2912,7 @@ void CC_awkward_shape(NUFPAR *parser) {
         } else if (NuStrICmp(parser->word_buf, "terrain_xz_loc") == 0) {
             CCS.runtime->awkward_type[i] = 4;
         } else if (NuStrICmp(parser->word_buf, "radius") == 0) {
-            CCS.runtime->awkward_radius[i] = NuFabsU(NuFParGetFloat(parser));
+            CCS.runtime->awkward_radius[i] = PositiveFloat(NuFParGetFloat(parser));
         }
     }
 }
@@ -2918,11 +2927,11 @@ void CC_wheel_base(NUFPAR *parser) {
             return;
         }
         if (NuStrICmp(parser->word_buf, "front_x") == 0) {
-            CCS.runtime->wheel_front_x = NuFabsU(NuFParGetFloat(parser));
+            CCS.runtime->wheel_front_x = PositiveFloat(NuFParGetFloat(parser));
         } else if (NuStrICmp(parser->word_buf, "front_z") == 0) {
             CCS.runtime->wheel_front_z = NuFParGetFloat(parser);
         } else if (NuStrICmp(parser->word_buf, "back_x") == 0) {
-            CCS.runtime->wheel_back_x = NuFabsU(NuFParGetFloat(parser));
+            CCS.runtime->wheel_back_x = PositiveFloat(NuFParGetFloat(parser));
         } else if (NuStrICmp(parser->word_buf, "back_z") == 0) {
             CCS.runtime->wheel_back_z = NuFParGetFloat(parser);
         } else if (NuStrICmp(parser->word_buf, "pivot") == 0) {

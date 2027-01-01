@@ -23,6 +23,27 @@ struct NuPadCurvePoint {
 extern NuPadCurvePoint g_nuPadCurve[1];
 extern NUAPI nuapi;
 
+// from lij1 nu2api/nucore/nutime_unk.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+
+void NuTimeSub(NUTIME *t, NUTIME *a, NUTIME *b) {
+    if (a->low >= b->low) {
+        t->low = a->low - b->low;
+        t->high = a->high - b->high;
+    } else {
+        t->low = a->low - b->low;
+        t->high = a->high - b->high - 1;
+    }
+}
+
 float NuPadApplyCurve(float x) {
     if (!(x < 1.0f)) {
         x = 1.0f;
@@ -35,15 +56,6 @@ float NuPadApplyCurve(float x) {
 }
 
 // from lij1 legoapi/characters.cpp
-#include <stddef.h>
-#include <windows.h>
-#include <mmsystem.h>
-#include <shellapi.h>
-#include <shlobj.h>
-#include <objbase.h>
-#include <oleauto.h>
-#include <math.h>
-#include <xmmintrin.h>
 
 static i32 IdInList(i32 id, i16 *list, i32 count) {
     for (i32 i = 0; i < count; i++) {

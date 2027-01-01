@@ -159,6 +159,144 @@ extern NUVEC NuRndrDebRangeInv;
 extern NUVEC NuRndrDebRange;
 extern NUVEC NuRndrDebBase;
 
+// from lij1 nu2api/nu3d/nutexanm_gen.cpp
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+struct NUANIM_TIME2;
+
+typedef struct NUANIM_LEGACY_CURVELb1 {
+    u8 pad00[0x10];
+} NUANIM_LEGACY_CURVELb1;
+
+struct DwaTime {
+    i32 a, b, c, d, e, f;
+};
+
+union DwaCell {
+    f32 constant;
+    void *encoded;
+};
+
+struct DwaAnim {
+    u8 pad00[0x6];
+    i16 curve_count; // 0x6
+    u8 pad08[0x4];
+    DwaCell *curves;    // 0xc
+    signed char *types; // 0x10
+};
+
+struct DwaAnimHeader {
+    u32 magic;      // 0x0
+    u16 node_count; // 0x4
+    u8 pad06[0x2];
+};
+
+struct DwaWeightBlock {
+    u8 pad00[0x8];
+    f32 values[128]; // 0x8
+};
+
+void NuAnimData2CalcTime(struct NUANIMDATA2 *, float, struct NUANIM_TIME2 *);
+typedef void (*NuAnimData2CalcTime_fn)(DwaAnim *anim, f32 frame, DwaTime *t);
+float NuAnimCurve2CalcValEx(union DWA_CURVE_CELL *, struct NUANIM_TIME2 *, unsigned int);
+typedef f32 (*NuAnimCurve2CalcValEx_fn)(void *cell, DwaTime *t, i32 type);
+extern void *lij1_fn_NuRndrCreateBlendShapeDeformerWeightsArray(i32 count);
+extern void **lij1_fn_NuRndrCreateBlendShapeDWAPointers(i32 count);
+f32 (*Unk_CurveEvalUser_006eac00(void))(NUANIM_LEGACY_CURVELb1 *, NUANIM_TIME2 *);
+
+namespace {
+    int NuAnimNumNodes(void *animation) {
+        DwaAnimHeader *header = (DwaAnimHeader *)animation;
+        if ((header->magic & 0xffffff00) == 0x414e4900) {
+            return header->node_count;
+        }
+        return *(i16 *)((unsigned char *)animation + 4);
+    }
+} // namespace
+
+void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a, f32 frame_a, DwaAnim *animation_b, f32 frame_b, f32 blend) {
+    DwaTime time_a;
+    DwaTime time_b;
+    DwaWeightBlock **result = NULL;
+    DwaCell *cells_a = NULL;
+    DwaCell *cells_b = NULL;
+    signed char *types_a = NULL;
+    signed char *types_b = NULL;
+    i32 render;
+    if ((animation_a != NULL || animation_b != NULL) && count != 0) {
+        if (animation_a != NULL) {
+            ((NuAnimData2CalcTime_fn)NuAnimData2CalcTime)(animation_a, frame_a, &time_a);
+        }
+        if (animation_b != NULL) {
+            ((NuAnimData2CalcTime_fn)NuAnimData2CalcTime)(animation_b, frame_b, &time_b);
+        }
+        if (indices == NULL) {
+            count = 1;
+        }
+        result = (DwaWeightBlock **)lij1_fn_NuRndrCreateBlendShapeDWAPointers(count);
+        memset(result, 0, ((u32)count * 4 + 15u) >> 4);
+        if (result != NULL) {
+            for (render = 0; render < count; ++render) {
+                i32 node;
+                i32 count_a;
+                i32 count_b;
+                i32 curves;
+                i32 curve;
+                DwaWeightBlock *weights;
+                if (indices != NULL) {
+                    node = indices[render];
+                    if (node < 0) {
+                        continue;
+                    }
+                } else {
+                    node = 0;
+                }
+                if (animation_a != NULL && node < NuAnimNumNodes(animation_a)) {
+                    count_a = animation_a->curve_count;
+                    cells_a = &animation_a->curves[count_a * node];
+                    types_a = &animation_a->types[count_a * node];
+                } else {
+                    count_a = 0;
+                }
+                if (animation_b != NULL && node < NuAnimNumNodes(animation_b)) {
+                    count_b = animation_b->curve_count;
+                    cells_b = &animation_b->curves[count_b * node];
+                    types_b = &animation_b->types[count_b * node];
+                } else {
+                    count_b = 0;
+                }
+                curves = count_a > count_b ? count_a : count_b;
+                weights = (DwaWeightBlock *)lij1_fn_NuRndrCreateBlendShapeDeformerWeightsArray(curves);
+                result[render] = weights;
+                if (weights == NULL) {
+                    continue;
+                }
+                for (curve = 0; curve < curves; ++curve) {
+                    f32 value_a;
+                    f32 value_b;
+                    if (curve < count_a) {
+                        value_a = types_a[curve] == 0
+                                      ? cells_a[curve].constant
+                                      : ((NuAnimCurve2CalcValEx_fn)NuAnimCurve2CalcValEx)(&cells_a[curve], &time_a, types_a[curve]);
+                    } else {
+                        value_a = 0.0f;
+                    }
+                    if (curve < count_b) {
+                        value_b = types_b[curve] == 0
+                                      ? cells_b[curve].constant
+                                      : ((NuAnimCurve2CalcValEx_fn)NuAnimCurve2CalcValEx)(&cells_b[curve], &time_b, types_b[curve]);
+                    } else {
+                        value_b = 0.0f;
+                    }
+                    weights->values[curve] = value_b * blend + value_a * (1.0f - blend);
+                }
+            }
+        }
+    }
+    return (void **)result;
+}
+
 void NuRndrSetDebrisRange(NUVEC *base, NUVEC *range) {
     NuRndrDebBase = *base;
     NuRndrDebRange = *range;
@@ -223,8 +361,6 @@ void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {
 }
 
 // from lb1 nu2api/nu3d/nu3dall_unk.cpp
-#include <math.h>
-#include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <float.h>
@@ -239,6 +375,31 @@ typedef struct NUTIMEBARLb1 {
     i32 *current; // 0x3c
     i32 *values;  // 0x40
 } NUTIMEBARLb1;
+
+// from lij1 nu2api/nuportal_unk.cpp
+
+typedef struct NUTIMEBARLb1_5e34b0 {
+    // partial layout
+    i32 *buffers[4];
+    u8 pad10[0x2c];
+    i32 *current; // 0x3c
+    i32 *values;  // 0x40
+} NUTIMEBARLb1_5e34b0;
+
+struct TbViewLb1_5e34b0 {
+    u8 pad00[0x8];
+    i32 *a[8]; // 0x8
+    u8 pad28[0x4];
+};
+
+void NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
+    NUTIMEBARLb1_5e34b0 *b;
+    if (g_nuTimeBarEnabled != 0) {
+        b = (NUTIMEBARLb1_5e34b0 *)g_timeBarTable[bar + 1];
+        b->buffers[3 - b->current[slot]][slot] = a;
+        b->values[slot] = value;
+    }
+}
 
 i32 FUN_005e35d0(i32 bar, i32 slot) {
     NUTIMEBARLb1 *b;
@@ -808,7 +969,6 @@ static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
 
 // from lij1 nu2api/nu3d/unk_0070acb0.cpp
 #include <stdarg.h>
-#include <stdio.h>
 struct nuvec_s;
 
 i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,

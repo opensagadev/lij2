@@ -52,18 +52,6 @@ extern "C" {
     }
 
     //@KEEP
-    void NuListRemove(NULISTHDR *list, NULISTLNK *node) {
-        if (node->next != NULL) {
-            node->next->prev = node->prev;
-        } else {
-            list->tail = node->prev;
-        }
-        if (node->prev != NULL) {
-            node->prev->next = node->next;
-        } else {
-            list->head = node->next;
-        }
-    }
 }
 
 NULISTLNK *NuListGetHead(NULISTHDR *list) {

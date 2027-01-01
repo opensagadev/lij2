@@ -17,8 +17,8 @@ extern struct SfxTableIndy *g_unk00ec5980;
 
 struct GAMEAUDIO {
     u8 pad00[0x8];
-    i16 sfx_ids[201]; // 0x8
-    u8 pad19a[0xaa];
+    i16 sfx_ids[285]; // 0x8
+    u8 pad242[0x2];
 };
 
 extern GAMEAUDIO GameAudio_Default;
@@ -27,7 +27,7 @@ void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
 void GameAudio_Reset() {
     (*(GAMEAUDIO **)&g_unk00ec5980) = &GameAudio_Default;
     memset(&GameAudio_Default, 0, sizeof(GameAudio_Default));
-    for (i32 i = 0; i < 201; ++i) {
+    for (i32 i = 0; i < 285; ++i) {
         GameAudio_Default.sfx_ids[i] = -1;
     }
 }

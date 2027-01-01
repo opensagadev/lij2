@@ -9642,22 +9642,6 @@ extern "C" void FUN_0065f130(i32 bank, i32 bank_count) {
     ((PC_INPUT_RUNTIME_BANKVIEW *)g_inputRemap)->ClearOtherBankConflicts(bank, bank_count);
 }
 
-extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
-    if (port < 10) {
-        return port;
-    }
-    if (port >= 14) {
-        return port;
-    }
-    if (slot != *(i32 *)((u8 *)g_inputRemap + 0x6608)) {
-        port++;
-    }
-    if (slot >= 0) {
-        port += slot * 2;
-    }
-    return port;
-}
-
 void PcInput_EnableKeyboards(const i16 *keys, i32 count);
 
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c) {
