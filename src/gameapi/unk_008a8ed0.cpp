@@ -18,7 +18,7 @@ typedef struct nufpar_s {
 struct BoltTypeKw_s {
     char name[16]; // 0x0
     u8 pad10[0x68];
-    unsigned __int64 flags; // 0x78
+    u64 flags; // 0x78
     u8 pad80[0x50];
 };
 
@@ -27,7 +27,7 @@ typedef struct nufpar_s NUFPAR;
 struct BoltFlagName_s {
     char *name; // 0x0
     u8 pad04[0x4];
-    unsigned __int64 flag; // 0x8
+    u64 flag; // 0x8
 };
 
 void FUN_008a8ed0(NUFPAR *parser);

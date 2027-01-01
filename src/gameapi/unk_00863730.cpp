@@ -56,7 +56,7 @@ extern "C" float NuVecNorm(NUVEC *out, NUVEC *v);
 void NuMtxSetRotationX(NUMTX *m, i32 a);
 
 void AddVariableShotDebrisEffectTimed5(int, struct nuvec_s *, struct nuvec_s *, struct nuvec_s *, int, float, struct numtx_s *,
-                                       struct numtx_s *, unsigned short, signed char);
+                                       struct numtx_s *, u16, signed char);
 typedef void (*AddVariableShotDebrisEffectTimed5_fn)(NUMTX *m, i32 a);
 
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
@@ -86,7 +86,7 @@ typedef struct bolt_s {
     f32 reflection_height; // 0x128
     f32 acceleration_y;    // 0x12c
     u8 pad130[0x8];
-    unsigned __int64 flags; // 0x138
+    u64 flags;              // 0x138
     u32 hit_flags;          // 0x140
     u16 surface_x_rotation; // 0x144
     u16 surface_z_rotation; // 0x146
@@ -134,7 +134,7 @@ struct BoltTypeKw_s {
     u8 pad3b[0x5];
     void (*fn[5])(struct bolt_s *); // 0x40
     u8 pad54[0x4];
-    unsigned __int64 flags; // 0x58
+    u64 flags; // 0x58
     u8 pad60[0x2];
     i16 sfx_hit; // 0x62
     u8 pad64[0x10];
@@ -157,7 +157,7 @@ extern "C" i32 IgnoreWallSplines;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 struct Unk_GameObject50 {
@@ -879,7 +879,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 
 struct BoltCInfo_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 };
 
 struct CHARCONTEXTINFO_s;
@@ -918,8 +918,8 @@ i32 FUN_00863730(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum, f32 
     GameObject_s *o = (GameObject_s *)Obj;
     GameObject_s *p;
     i32 i = 0;
-    unsigned __int64 flag80;
-    unsigned __int64 flag8000000;
+    u64 flag80;
+    u64 flag8000000;
 
     if (0 < HIGHGAMEOBJECT) {
         do {
@@ -1140,7 +1140,7 @@ void Bolts_Update(BTWorld_s *world) {
                 if (owner != NULL && owner->p1158 != NULL && object == owner->p1158) {
                     continue;
                 }
-                unsigned __int64 flags = bolt->flags;
+                u64 flags = bolt->flags;
                 if ((flags & 0x80) != 0 && (u8)object->b24c == 0xff && (object->p1158 == NULL || (u8)object->p1158->b24c == 0xff)) {
                     continue;
                 }

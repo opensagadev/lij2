@@ -56,12 +56,12 @@ extern u8 MENUHEADERR;
 extern char MenuHeader[];
 extern char MenuHeader[64];
 
-extern unsigned short *g_txt_GEN_SAVEGAME;
-extern unsigned short *apitxt_LOADGAME;
-extern unsigned short *g_txt_GEN_CANCEL;
+extern u16 *g_txt_GEN_SAVEGAME;
+extern u16 *apitxt_LOADGAME;
+extern u16 *g_txt_GEN_CANCEL;
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 
-extern unsigned short *apitxt_RETRY;
+extern u16 *apitxt_RETRY;
 extern f32 MENUBOTY;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -70,7 +70,7 @@ extern "C" void DrawMenuEntry(MENU *menu, char *text) {
     _DrawMenuEntryEx(menu, text, MenuA);
 }
 
-extern unsigned short *g_txt_GEN_OK;
+extern u16 *g_txt_GEN_OK;
 
 void DrawMenuEntryCancel(MENU *menu) {
     menu->draw_y = MENUBOTY;
@@ -90,9 +90,9 @@ void MenuDrawWarningCancel(MENU *menu) {
     _DrawMenuEntryEx(menu, (char *)g_txt_GEN_CANCEL, (u8)MenuA);
 }
 
-extern unsigned short *apitxt_NO;
-extern unsigned short *apitxt_YES;
-extern unsigned short *apitxt_CONFIRMDELETE;
+extern u16 *apitxt_NO;
+extern u16 *apitxt_YES;
+extern u16 *apitxt_CONFIRMDELETE;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawDeleteConfirm(MENU *menu) {
@@ -103,9 +103,9 @@ void MenuDrawDeleteConfirm(MENU *menu) {
     _DrawMenuEntryEx(menu, (char *)apitxt_NO, (u8)MenuA);
 }
 
-extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
-extern unsigned short *g_txt_GEN_CONFIRMSAVE;
-extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
+extern u16 *g_txt_GEN_OVERWRITEWARNING;
+extern u16 *g_txt_GEN_CONFIRMSAVE;
+extern u16 *g_txt_GEN_CONFIRMOVERWRITE;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawSaveConfirm(MENU *menu) {
@@ -143,7 +143,7 @@ void MenuDrawAutoSaveCancel(MENU *menu) {
 
 void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 
-extern unsigned short *apitxt_CONFIRMLOAD;
+extern u16 *apitxt_CONFIRMLOAD;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawLoadConfirm(MENU *menu) {
@@ -158,7 +158,7 @@ void MenuDrawLoadConfirm(MENU *menu) {
     _DrawMenuEntryEx(menu, (char *)apitxt_NO, (u8)MenuA);
 }
 
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
+extern u16 *g_txt_GEN_DOYOUWANTTOABORTLOAD;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawLoadCancel(MENU *menu) {
@@ -173,7 +173,7 @@ void MenuDrawLoadCancel(MENU *menu) {
     _DrawMenuEntryEx(menu, (char *)apitxt_NO, (u8)MenuA);
 }
 
-extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
+extern u16 *apitxt_DOYOUWANTTOABORTFORMAT;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawFormatCancel(MENU *menu) {
@@ -184,20 +184,20 @@ void MenuDrawFormatCancel(MENU *menu) {
     _DrawMenuEntryEx(menu, (char *)apitxt_NO, (u8)MenuA);
 }
 
-extern unsigned short *apitxt_YES;
-extern unsigned short *apitxt_NO;
-extern unsigned short *g_txt_GEN_OK;
-extern unsigned short *g_txt_GEN_CANCEL;
-extern unsigned short *apitxt_RETRY;
-extern unsigned short *g_txt_GEN_SAVEGAME;
-extern unsigned short *apitxt_LOADGAME;
-extern unsigned short *apitxt_CONFIRMLOAD;
-extern unsigned short *g_txt_GEN_CONFIRMSAVE;
-extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
-extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
-extern unsigned short *apitxt_CONFIRMDELETE;
-extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
+extern u16 *apitxt_YES;
+extern u16 *apitxt_NO;
+extern u16 *g_txt_GEN_OK;
+extern u16 *g_txt_GEN_CANCEL;
+extern u16 *apitxt_RETRY;
+extern u16 *g_txt_GEN_SAVEGAME;
+extern u16 *apitxt_LOADGAME;
+extern u16 *apitxt_CONFIRMLOAD;
+extern u16 *g_txt_GEN_CONFIRMSAVE;
+extern u16 *g_txt_GEN_CONFIRMOVERWRITE;
+extern u16 *g_txt_GEN_DOYOUWANTTOABORTLOAD;
+extern u16 *apitxt_DOYOUWANTTOABORTFORMAT;
+extern u16 *apitxt_CONFIRMDELETE;
+extern u16 *g_txt_GEN_OVERWRITEWARNING;
 
 extern i32 menu_flash;
 

@@ -419,7 +419,7 @@ i32 lb1_fn_NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
 extern "C" i32 FindPlatInst(i32 instance);
 
-short NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
+i16 NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
 typedef i16 (*NuPortalWhichRoom_fn)(nugscn_s *scene, nuvec_s *pos);
 
 int FUN_00913010(struct GameAnimSetIndy *, struct nuvec_s *, int, int, int, int);

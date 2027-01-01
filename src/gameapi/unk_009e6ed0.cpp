@@ -166,7 +166,7 @@ extern struct debris_chunk_control_s *debris_chunk_control_stack[];
 extern i32 g_unk00ed444c;
 extern i32 g_unk00ed4450;
 extern DEBRIS_RENDER_CHUNKLij1 *g_unk01094030;
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(u32 ms);
 void RemoveAnyChunkControls(struct debris_particle_chunk_s *);
 typedef void (*RemoveAnyChunkControls_fn)(debris_particle_chunk_sLij1 *chunk);
 extern struct debris_key_s *debris_keystack;

@@ -109,6 +109,7 @@ char *GizmoGetName(GIZMO *gizmo) {
             return get_name(gizmo);
         }
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 unsigned char NuToUpper(unsigned char c);

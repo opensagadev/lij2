@@ -14,7 +14,7 @@ typedef struct nufpar_s {
     u8 pad979[0xb];
 } NUFPAR;
 
-void NuUnicodeToAscii(char *dst, const unsigned short *src);
+void NuUnicodeToAscii(char *dst, const u16 *src);
 int NuAToI(const char *str);
 typedef u16 NUWCHAR16;
 i32 NuFParGetWord(NUFPAR *parser);

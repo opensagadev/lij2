@@ -48,8 +48,8 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 struct FUN_00632110_sys {
     char *forces;
-    short count;
-    short pad6;
+    i16 count;
+    i16 pad6;
     i32 unk8;
 };
 

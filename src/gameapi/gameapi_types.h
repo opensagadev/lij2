@@ -244,7 +244,7 @@ typedef struct partdebrissys_s { // size 0xc
 struct GIZMOPICKUPSYS_s;
 struct vufnt_s;
 typedef float f32;
-typedef short i16;
+typedef short i16; // NOLINT(google-runtime-int)
 typedef unsigned int u32;
 
 extern EDANIM_PARAM AnimParams[64];
@@ -333,5 +333,5 @@ extern void *edgra_page_scene[8];
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08, 0x10: the context owns the animation
+    u64 flags; // 0x08, 0x10: the context owns the animation
 } CHARCONTEXTINFO;

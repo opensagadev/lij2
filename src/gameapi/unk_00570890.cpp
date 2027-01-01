@@ -17,7 +17,7 @@ void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
 void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
                      i32 max_lines, void *box, i32 suppress, i32 alpha);
 
-extern unsigned short *g_txt_PC_FAILEDTOSAVE;
+extern u16 *g_txt_PC_FAILEDTOSAVE;
 
 void FUN_00570890(void) {
     f32 scale = MenuTextScale;

@@ -39,9 +39,9 @@ int FUN_007a8530(Sel005d5150 *s) {
             }
         }
     } else if (k == 2) {
-        unsigned short *q = (unsigned short *)s->p;
+        u16 *q = (u16 *)s->p;
         if (q != 0 && *q != 0xffff) {
-            if (CollectIDUnlocked((short)*q) == 0) {
+            if (CollectIDUnlocked((i16)*q) == 0) {
                 return 0;
             }
         }

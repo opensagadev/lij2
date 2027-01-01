@@ -128,7 +128,7 @@ typedef struct COINPACKET_s {
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08, 0x10: the context owns the animation
+    u64 flags; // 0x08, 0x10: the context owns the animation
 } CHARCONTEXTINFO;
 
 typedef struct SOCKROT_s {
@@ -657,8 +657,8 @@ struct GameObject_s {
     f32 radius;                 // 0x1dc, PartyMemberInWay: sphere radius - 0.125
     f32 height;                 // 0x1e0, GameObjectDimensions
     u8 pad1e4[0x1e8 - 0x1e4];
-    unsigned __int64 collide_mask; // 0x1e8, CollidingWithObject: what I am
-    unsigned __int64 collide_with; // 0x1f0, CollidingWithObject: what I touch
+    u64 collide_mask; // 0x1e8, CollidingWithObject: what I am
+    u64 collide_with; // 0x1f0, CollidingWithObject: what I touch
 
     union {
         u32 flags1f8; // 0x1f8
@@ -741,10 +741,10 @@ struct GameObject_s {
     i16 collision_priority;          // 0x25e
     i16 resolved_collision_priority; // 0x260
     u8 pad262[0x268 - 0x262];
-    unsigned __int64 collision_exclusion_bits; // 0x268
+    u64 collision_exclusion_bits; // 0x268
 
     union {
-        unsigned __int64 mask270; // 0x270, bit per object (RemoveGameObject)
+        u64 mask270; // 0x270, bit per object (RemoveGameObject)
 
         struct {
             i32 awareness;      // 0x270
@@ -752,7 +752,7 @@ struct GameObject_s {
         };
     };
 
-    unsigned __int64 area_mask; // 0x278, bit per AI trigger area
+    u64 area_mask; // 0x278, bit per AI trigger area
     u8 pad280[0x290 - 0x280];
 
     union {
@@ -806,7 +806,7 @@ struct GameObject_s {
             i16 s3b6;                           // 0x3b6, ResetPlayerAI: -1
             i16 s3b8;                           // 0x3b8, ResetPlayerAI: -1
             u8 pad3ba[0x3c0 - 0x3ba];
-            unsigned __int64 route_mask; // 0x3c0
+            u64 route_mask; // 0x3c0
         };
     };
 
@@ -1043,12 +1043,12 @@ struct GameObject_s {
     void *item_aim_target;                // 0xb24
     u8 item_aim_type;                     // 0xb28
     u8 padb29[0xb2c - 0xb29];
-    nuvec_s hand_position;               // 0xb2c
-    unsigned __int64 carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags
+    nuvec_s hand_position;  // 0xb2c
+    u64 carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags
     u8 pad12b[0xb48 - 0xb40];
 
     union {
-        unsigned __int64 ub48; // 0xb48, Condition_GotGun
+        u64 ub48; // 0xb48, Condition_GotGun
 
         struct {
             u32 ub48_lo; // 0xb48
@@ -1266,7 +1266,7 @@ struct GameObject_s {
     nuvec_s *context_target_position; // 0x13c4
 
     union {
-        unsigned __int64 mask13c8; // 0x13c8, bit per object (RemoveGameObject)
+        u64 mask13c8; // 0x13c8, bit per object (RemoveGameObject)
 
         struct {
             u32 mask13c8_lo; // 0x13c8
@@ -1275,7 +1275,7 @@ struct GameObject_s {
     };
 
     union {
-        unsigned __int64 mask13d0; // 0x13d0, bit per object (RemoveGameObject)
+        u64 mask13d0; // 0x13d0, bit per object (RemoveGameObject)
 
         struct {
             u32 mask13d0_lo; // 0x13d0

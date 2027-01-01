@@ -639,7 +639,7 @@ extern i32 (*g_unk01056bc0)(void *);
 struct GameObject_s;
 static f32 NuFabs(f32 f);
 
-__declspec(noinline) void FUN_0078ed80(float strength, float duration, i32 frames, i32);
+void FUN_0078ed80(float strength, float duration, i32 frames, i32);
 
 static f32 FUN_0078f870(i32 angle);
 static f32 NuCosApprox(i32 angle);

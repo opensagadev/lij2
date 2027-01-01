@@ -22,7 +22,7 @@ struct APIOBJECT {
     u8 index;
     u8 pad70[0x74 - 0x70];
     APIOBJECT *collision_link;
-    unsigned __int64 collision_exclusion_mask;
+    u64 collision_exclusion_mask;
     u8 pad80[0x1ff0 - 0x80];
     NUVEC collision_position;
     u8 pad1ffc[0x212c - 0x1ffc];
@@ -30,16 +30,16 @@ struct APIOBJECT {
     // 0x212c
     f32 bounds_half_height;
     u8 pad2134[0x2138 - 0x2134];
-    unsigned __int64 collision_identity_mask;
+    u64 collision_identity_mask;
     // 0x2138
-    unsigned __int64 collision_contact_mask;
+    u64 collision_contact_mask;
     u8 pad2148[0x21c0 - 0x2148]; // 0x21b8
 };
 
 struct APIOBJECTSYS_s {
-    u32 object_size;                    // 0x0
-    APIOBJECT *objects;                 // 0x4
-    unsigned __int64 line_of_sight[64]; // 0x8
+    u32 object_size;       // 0x0
+    APIOBJECT *objects;    // 0x4
+    u64 line_of_sight[64]; // 0x8
     u8 pad208[0x10];
 };
 
@@ -62,7 +62,7 @@ extern "C" APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
 
 void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT *source, APIOBJECT *target) {
     if (source != 0) {
-        system->line_of_sight[source->index] &= ~((unsigned __int64)1 << target->index);
+        system->line_of_sight[source->index] &= ~((u64)1 << target->index);
     } else {
         system->line_of_sight[target->index] = 0;
     }
@@ -95,10 +95,10 @@ void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
             if ((*first)->collision_link == *second || (*second)->collision_link == *first) {
                 goto no_collision;
             }
-            if (((unsigned __int64)1 << (*second)->index) & (*first)->collision_exclusion_mask) {
+            if (((u64)1 << (*second)->index) & (*first)->collision_exclusion_mask) {
                 goto no_collision;
             }
-            if (((unsigned __int64)1 << (*first)->index) & (*second)->collision_exclusion_mask) {
+            if (((u64)1 << (*first)->index) & (*second)->collision_exclusion_mask) {
                 goto no_collision;
             }
             if (first_min->x > second_max->x || first_max->x < second_min->x || first_min->z > second_max->z ||

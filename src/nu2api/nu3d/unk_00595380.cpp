@@ -44,14 +44,14 @@ void Free_Bink_shaders(void) {
 }
 
 struct Unk595Buffer {
-    virtual long __stdcall QueryInterface(const void *iid, void **object);
+    virtual i32 __stdcall QueryInterface(const void *iid, void **object);
     virtual u32 __stdcall AddRef();
     virtual u32 __stdcall Release();
     virtual void *__stdcall GetBufferPointer();
 };
 
-extern "C" long __stdcall D3DXCompileShader(const char *source, u32 length, const void *defines, void *include, const char *function_name,
-                                            const char *profile, u32 flags, Unk595Buffer **shader, Unk595Buffer **errors, void **constants);
+extern "C" i32 __stdcall D3DXCompileShader(const char *source, u32 length, const void *defines, void *include, const char *function_name,
+                                           const char *profile, u32 flags, Unk595Buffer **shader, Unk595Buffer **errors, void **constants);
 
 static const char g_binkPixelShader[] = " sampler tex0   : register( s0 );       "
                                         "sampler tex1   : register( s1 );       "

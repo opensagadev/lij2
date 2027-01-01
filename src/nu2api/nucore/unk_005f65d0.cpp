@@ -13,10 +13,10 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-extern unsigned short bad_equiv[][2];
-extern unsigned short *bad_fluff;
+extern u16 bad_equiv[][2];
+extern u16 *bad_fluff;
 
-static int NuStringCharEquiv(unsigned short a, unsigned short b) {
+static int NuStringCharEquiv(u16 a, u16 b) {
     int i = 0;
     if (a == b) {
         return 1;
@@ -34,7 +34,7 @@ static int NuStringCharEquiv(unsigned short a, unsigned short b) {
     return 0;
 }
 
-static int NuStringIsFluff(unsigned short character) {
+static int NuStringIsFluff(u16 character) {
     int i = 0;
     while (bad_fluff[i] != 0) {
         if (bad_fluff[i] == character) {
@@ -45,9 +45,9 @@ static int NuStringIsFluff(unsigned short character) {
     return 0;
 }
 
-static unsigned short *NuStringBadSubString(const unsigned short *text, const unsigned short *word, int *length, int whole_word) {
-    const unsigned short *cursor;
-    const unsigned short *match;
+static u16 *NuStringBadSubString(const u16 *text, const u16 *word, int *length, int whole_word) {
+    const u16 *cursor;
+    const u16 *match;
     int boundary = 1;
     while (*text != 0) {
         cursor = text;
@@ -72,7 +72,7 @@ static unsigned short *NuStringBadSubString(const unsigned short *text, const un
             if (*match == 0) {
                 if (!whole_word || cursor[1] == 0 || NuStringIsFluff(cursor[1])) {
                     *length = cursor - text;
-                    return (unsigned short *)text;
+                    return (u16 *)text;
                 }
             }
         }
@@ -86,5 +86,5 @@ static unsigned short *NuStringBadSubString(const unsigned short *text, const un
     return NULL;
 }
 
-extern unsigned short *bad_fluff;
-extern unsigned short *bad_fluff;
+extern u16 *bad_fluff;
+extern u16 *bad_fluff;

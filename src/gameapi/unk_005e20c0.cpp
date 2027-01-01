@@ -63,8 +63,8 @@ Unk5e20e0Buf *FUN_0092c860(void *cursor, void *end, i32 n) {
 }
 
 struct Unk5e2130Buf {
-    unsigned short pad0;
-    short count;
+    u16 pad0;
+    i16 count;
     void *data;
 };
 

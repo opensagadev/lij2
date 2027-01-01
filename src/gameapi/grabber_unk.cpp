@@ -612,7 +612,7 @@ float GameShadow(struct GameObject_s *, struct nuvec_s *, float, int);
 typedef f32 (*GameShadow_fn)(GameObject_s *object, nuvec_sLb1_877dc0 *position, f32 probe_height, i32 terrain_mask);
 extern "C" i32 ShadowInfo(void);
 extern "C" void NewTerrPlatformsOff(void);
-void FindAnglesZX(struct nuvec_s *, unsigned short *, unsigned short *);
+void FindAnglesZX(struct nuvec_s *, u16 *, u16 *);
 typedef void (*FindAnglesZX_fn)(nuvec_sLb1_877dc0 *normal, u16 *x_rotation, u16 *z_rotation);
 
 i32 Grabber_Terrain(GrabberTerrainViewLb1_877dc0 *g, nuvec_sLb1_877dc0 *pos, i32 off) {

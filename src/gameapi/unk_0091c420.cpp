@@ -50,7 +50,7 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 struct GAMEMESSAGE_s;

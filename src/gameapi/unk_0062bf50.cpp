@@ -29,7 +29,7 @@ typedef struct MISSIONSYS_s {
     // 0x1e (bit 0 = pickups, saga-pc missions.h)
     unsigned char party_count;
     // 0x1f
-    short party[1]; // 0x20 characters required
+    i16 party[1]; // 0x20 characters required
 } MISSIONSYS;
 
 struct Unk0062c340Entry {

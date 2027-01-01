@@ -976,7 +976,7 @@ struct ViewA_005a7d20 {
 void FUN_007b5ea0(ViewA_005a7d20 *a, GameObject_sLb1_7b5ea0 *b) {
     a->f8b |= 0x10;
     ((FUN_0078ed40_fn)FUN_0078ed40)(b->p112c->pad, 2, 0);
-    ((PlaySfxById_fn)PlaySfxById)(*(short *)(a->p78 + 0xa0), (nuvec_sLb1_7b5ea0 *)((char *)b + 0x1ff0));
+    ((PlaySfxById_fn)PlaySfxById)(*(i16 *)(a->p78 + 0xa0), (nuvec_sLb1_7b5ea0 *)((char *)b + 0x1ff0));
     if (b->flags1fc & 0x1ff0) {
         Hint_SetComplete(g_unk00ec66f4);
     }

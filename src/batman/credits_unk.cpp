@@ -1504,7 +1504,7 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 extern i32 g_unk00acb844;
 extern i32 PlayerID[2];
-extern unsigned short *g_txt_GEN_PCPRESSSTART;
+extern u16 *g_txt_GEN_PCPRESSSTART;
 extern f32 g_unk0105b81c;
 extern f32 g_unk0105b820;
 extern f32 g_unk0105b824;

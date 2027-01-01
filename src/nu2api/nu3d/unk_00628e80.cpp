@@ -122,15 +122,15 @@ struct ShaderUniformRecord {
 };
 
 struct ID3DXConstantTable {
-    virtual long __stdcall v0();
-    virtual long __stdcall v1();
-    virtual long __stdcall v2();
-    virtual long __stdcall v3();
-    virtual long __stdcall v4();
-    virtual long __stdcall v5();
-    virtual long __stdcall GetConstantDesc(const char *handle, D3DX_CONSTANT_DESCRIPTION *desc, u32 *count);
-    virtual long __stdcall v7();
-    virtual long __stdcall v8();
+    virtual i32 __stdcall v0();
+    virtual i32 __stdcall v1();
+    virtual i32 __stdcall v2();
+    virtual i32 __stdcall v3();
+    virtual i32 __stdcall v4();
+    virtual i32 __stdcall v5();
+    virtual i32 __stdcall GetConstantDesc(const char *handle, D3DX_CONSTANT_DESCRIPTION *desc, u32 *count);
+    virtual i32 __stdcall v7();
+    virtual i32 __stdcall v8();
     virtual const char *__stdcall GetConstantByName(const char *parent, const char *name);
 };
 

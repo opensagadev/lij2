@@ -5,5 +5,5 @@
 typedef struct CHEAT_s {
     char *name;
     i16 *text_id; // the menu name
-    unsigned __int64 flags;
+    u64 flags;
 } CHEAT_s;

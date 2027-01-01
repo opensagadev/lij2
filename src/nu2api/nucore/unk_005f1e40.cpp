@@ -6,14 +6,14 @@
 #include <stdlib.h>
 #include <string.h>
 extern int heapsize;
-extern unsigned short *sortptr;
-extern short heap[0x1fe + 1];
+extern u16 *sortptr;
+extern i16 heap[0x1fe + 1];
 extern int n;
 extern unsigned char *len;
-extern unsigned short *freq;
-extern unsigned short implode_left[0x3fb];
-extern unsigned short implode_right[0x3fb];
-extern "C" unsigned short len_cnt[17];
+extern u16 *freq;
+extern u16 implode_left[0x3fb];
+extern u16 implode_right[0x3fb];
+extern "C" u16 len_cnt[17];
 
 static void count_len(int i) {
     static int depth = 0;

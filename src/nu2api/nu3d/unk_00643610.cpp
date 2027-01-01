@@ -95,8 +95,8 @@ struct NuTexAnmProg {
     unsigned int onMask;  // 0x128
     unsigned int offMask; // 0x12c
     u8 pad130[0x88];
-    unsigned short mask; // 0x1b8
-    short ops[1];        // 0x1ba
+    u16 mask;   // 0x1b8
+    i16 ops[1]; // 0x1ba
 };
 
 static i32 EvalVars(i32 condition, i32 texture, i32 value) {

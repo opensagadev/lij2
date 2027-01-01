@@ -38,18 +38,18 @@ void pftaRet(NuParse *p);
 struct NuTexAnmProg {
     int f0;
     int f4;
-    char name[0x20];       // 0x08
-    int onSignal[0x20];    // 0x28
-    int offSignal[0x20];   // 0xa8
-    unsigned int onMask;   // 0x128
-    unsigned int offMask;  // 0x12c
-    short labelName[0x20]; // 0x130
-    short labelOp[0x20];
+    char name[0x20];      // 0x08
+    int onSignal[0x20];   // 0x28
+    int offSignal[0x20];  // 0xa8
+    unsigned int onMask;  // 0x128
+    unsigned int offMask; // 0x12c
+    i16 labelName[0x20];  // 0x130
+    i16 labelOp[0x20];
     int numLabels;
-    short numOps;
-    short pad1;
-    unsigned short mask; // 0x1b8
-    short ops[1];
+    i16 numOps;
+    i16 pad1;
+    u16 mask; // 0x1b8
+    i16 ops[1];
 };
 
 extern NuTexAnmProg *g_texAnmProg;
@@ -265,7 +265,7 @@ namespace {
         if ((header->magic & 0xffffff00) == 0x414e4900) {
             return header->node_count;
         }
-        return *(short *)((unsigned char *)animation + 4);
+        return *(i16 *)((unsigned char *)animation + 4);
     }
 } // namespace
 

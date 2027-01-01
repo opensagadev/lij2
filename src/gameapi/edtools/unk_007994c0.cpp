@@ -1224,6 +1224,7 @@ class EdFileInputStream : public EdInputStream {
 };
 
 i32 EdFileInputStream::Eat(i32 size, i32 count) {
+    // NOLINTNEXTLINE(bugprone-misplaced-widening-cast)
     return (i32)NuFileSeek(file, (i64)(size * count), 1);
 }
 

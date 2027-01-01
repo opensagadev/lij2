@@ -10,7 +10,7 @@ struct Unk5d83f0A {
     Unk5d83f0A *next;
     Unk5d83f0A *prev;
     char pad8[4];
-    short idx;
+    i16 idx;
     char padE[6];
     int f14;
     char pad18[8];

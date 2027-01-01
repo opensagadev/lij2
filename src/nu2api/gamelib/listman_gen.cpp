@@ -11,15 +11,15 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct nulst_s;
 
 struct nulst_s {
-    nulstnode_s *free;                 // 0x0
-    nulstnode_s *free_tail;            // 0x4
-    nulstnode_s *head;                 // 0x8
-    nulstnode_s *tail;                 // 0xc
-    unsigned short element_count;      // 0x10
-    unsigned short element_size;       // 0x12
-    unsigned short element_size_total; // 0x14
-    short used_count;                  // 0x16
-    int safe_thread;                   // 0x18
+    nulstnode_s *free;      // 0x0
+    nulstnode_s *free_tail; // 0x4
+    nulstnode_s *head;      // 0x8
+    nulstnode_s *tail;      // 0xc
+    u16 element_count;      // 0x10
+    u16 element_size;       // 0x12
+    u16 element_size_total; // 0x14
+    i16 used_count;         // 0x16
+    int safe_thread;        // 0x18
     unsigned char pad1c[4];
 };
 
@@ -247,7 +247,7 @@ void NuLstFree(nulstnode_s *node) {
 }
 
 nulstnode_s *NuLstGetByIdx(nulst_s *list, int index) {
-    nulstnode_s *node = (nulstnode_s *)((unsigned char *)(list + 1) + (short)list->element_size_total * index);
+    nulstnode_s *node = (nulstnode_s *)((unsigned char *)(list + 1) + (i16)list->element_size_total * index);
     return node->used ? node + 1 : NULL;
 }
 

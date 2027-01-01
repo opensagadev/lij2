@@ -257,9 +257,9 @@ struct Unk_AIPacketObj {
     // 0x1e4
     f32 bounds_half_height;
     u8 pad1ec[0x1f0 - 0x1ec];
-    unsigned __int64 collision_identity_mask;
+    u64 collision_identity_mask;
     // 0x1f0
-    unsigned __int64 collision_contact_mask;
+    u64 collision_contact_mask;
     u8 pad200[0x204 - 0x200];
 
     // 0x200, Condition_Side
@@ -289,7 +289,7 @@ struct Unk_AIPacketObj {
     i8 locator_name_index;
     u8 pad255[0x270 - 0x255];
     // 0x26c
-    unsigned __int64 collision_exclusion_mask;
+    u64 collision_exclusion_mask;
     u8 pad278[0x2108 - 0x278];
     nuvec_s last_safe_position;
     u8 pad2114[0x2120 - 0x2114];

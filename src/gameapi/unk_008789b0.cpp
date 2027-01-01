@@ -1029,7 +1029,7 @@ typedef int (*NuSpecialDrawAt_fn)(nuhspecial_s *sp, numtx_s *mtx);
 
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
-void FUN_006725a0(float *, float, unsigned short, unsigned short, unsigned short, unsigned short, int);
+void FUN_006725a0(float *, float, u16, u16, u16, u16, int);
 typedef void (*FUN_006725a0_fn)(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 
 extern i32 MakeLayerList;

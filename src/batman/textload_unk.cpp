@@ -10,8 +10,8 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetWordW(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-int NuStrLenW(const unsigned short *s);
-unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c);
+int NuStrLenW(const u16 *s);
+unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, u16 c);
 
 static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
     if (NuStrICmp(parser->word_buf, "360") == 0) {
@@ -45,9 +45,9 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, c
             while (NuFParGetLineW(parser) != 0) {
                 index = NuFParGetInt(parser);
                 if (index > 0 && index < count) {
-                    unsigned short *word;
+                    u16 *word;
                     NuFParGetWordW(parser);
-                    word = (unsigned short *)parser->word_buf;
+                    word = (u16 *)parser->word_buf;
                     length = NuStrLenW(word);
                     if (length > 0) {
                         table[index] = (char *)out;
@@ -90,7 +90,7 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, c
                                 if (*word < 0x80) {
                                     *out++ = *word;
                                 } else {
-                                    unsigned short c = *word;
+                                    u16 c = *word;
                                     out = NuUTF8CharFromUnicode(out, c);
                                 }
                                 ++word;

@@ -46,14 +46,14 @@ struct BoltTypeKw_s {
     i32 rand_angle;                 // 0x3c
     void (*fn[5])(struct bolt_s *); // 0x40, callbacks (BoltSys_FixUpBoltTypes)
     u8 pad54[0x58 - 0x54];
-    unsigned __int64 flags; // 0x58
-    i16 sfx_shoot;          // 0x60
-    i16 sfx_hit;            // 0x62
-    f32 target_dist_near;   // 0x64, squared
-    f32 target_dist_mid;    // 0x68, squared
-    u16 target_deg_near;    // 0x6c
-    u16 target_deg_mid;     // 0x6e
-    u16 target_deg_far;     // 0x70
+    u64 flags;            // 0x58
+    i16 sfx_shoot;        // 0x60
+    i16 sfx_hit;          // 0x62
+    f32 target_dist_near; // 0x64, squared
+    f32 target_dist_mid;  // 0x68, squared
+    u16 target_deg_near;  // 0x6c
+    u16 target_deg_mid;   // 0x6e
+    u16 target_deg_far;   // 0x70
     u8 pad72[0x74 - 0x72];
     nuhspecial_s obj;          // 0x74
     nuhspecial_s glow_obj;     // 0x80
@@ -196,7 +196,7 @@ void BT_typed(NUFPAR *parser);
 struct BoltFlagName_s {
     char *name;
     u32 pad4;
-    unsigned __int64 flag;
+    u64 flag;
 };
 
 struct BTWorld_s {
@@ -635,8 +635,8 @@ typedef struct bolt_sLb1 {
     u8 pad11c[0x4];
     f32 ray_radius; // 0x120
     u8 pad124[0x14];
-    unsigned __int64 flags; // 0x138
-    u32 hit_flags;          // 0x140
+    u64 flags;     // 0x138
+    u32 hit_flags; // 0x140
     u8 pad144[0x8];
     u8 active;  // 0x14c
     u8 type_id; // 0x14d
@@ -663,7 +663,7 @@ struct BoltTypeKw_sLb1 {
     u8 pad3c[0x4];
     void (*fn[5])(struct bolt_sLb1 *); // 0x40
     u8 pad54[0x4];
-    unsigned __int64 flags; // 0x58
+    u64 flags; // 0x58
     u8 pad60[0x68];
 };
 
@@ -820,7 +820,7 @@ struct Unk5e95a0 {
     u8 pad4[0x88 - 4];
     nuvec_s partpos;
     u8 pad94[0xf0 - 0x94];
-    unsigned __int64 flags;
+    u64 flags;
 };
 
 void FUN_005e95a0(Unk5e95a0 *obj, nuvec_s *positions, i32 mode);
@@ -1506,7 +1506,7 @@ extern i32 Paused;
 
 struct BoltCInfo_s {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08
+    u64 flags; // 0x08
 };
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
@@ -1525,7 +1525,7 @@ struct nupad_s;
 
 i32 Player_HasDeflectBolts(GameObject_s *object);
 i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt);
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 void NewBuzz(nupad_s *pad, float duration, i32 unused);
 void GameCam_HitJudder(void);

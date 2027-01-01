@@ -60,7 +60,7 @@ extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *ri
     return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
 }
 
-void operator delete(void *p);
+void operator delete(void *p) throw();
 
 template void std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Eos(size_type);
 

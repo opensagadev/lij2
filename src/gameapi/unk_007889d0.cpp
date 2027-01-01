@@ -310,7 +310,7 @@ struct GameObject_s {
             i16 s3b6;                           // 0x3b6, ResetPlayerAI: -1
             i16 s3b8;                           // 0x3b8, ResetPlayerAI: -1
             u8 pad3ba[0x3c0 - 0x3ba];
-            unsigned __int64 route_mask; // 0x3c0
+            u64 route_mask; // 0x3c0
         };
     };
 
@@ -673,7 +673,7 @@ extern i32 BonusArea;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 typedef struct GAMECAMERA_s {

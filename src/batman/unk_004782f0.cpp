@@ -243,7 +243,7 @@ struct StatusPacket64 {
 
 void NextStatusStage(StatusPacket64 *packet);
 
-void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
+void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier);
 
 int AllMiniKitsDone(char *p, u32 mask);
 
@@ -528,7 +528,7 @@ void FUN_004eba10(Unk0047a600Stage *stage, StatusPacket64 *packet) {
     if (packet->flags & 0x10) {
         if ((stage->step != 5 || !(stage->f24 >= stage->f28)) && stage->step != -1) {
             i32 done = AllMiniKitsDone((char *)Game_AreaSave, *(u32 *)(packet->area + 0xc0) & 0xc000);
-            unsigned __int64 amount;
+            u64 amount;
             if (done) {
                 amount = 1000000;
             } else {
@@ -1036,7 +1036,7 @@ void FUN_004ed350(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
 
 extern i16 g_unk009cd74c;
 extern f32 g_unk0093dc50;
-void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
+void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier);
 
 void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current);
 

@@ -147,9 +147,9 @@ typedef struct CHARCONFIG_RUNTIME_s {
     // 0x16c
     f32 lowres_swapdist;
     u8 pad24c[0x250 - 0x24c];
-    unsigned __int64 shadow_locators; // 0x250, bit per locator
-    unsigned __int64 thrust_locators; // 0x258
-    unsigned __int64 splat_locators;  // 0x260
+    u64 shadow_locators; // 0x250, bit per locator
+    u64 thrust_locators; // 0x258
+    u64 splat_locators;  // 0x260
     // 0x17c
     f32 ai_update_distance[4];
     // 0x180
@@ -1592,7 +1592,7 @@ void CC_shadow_locators(NUFPAR *parser) {
     CCS.runtime->shadow_locators = 0;
     while (CC_READ_LOCATOR_INDEX(parser, &locator)) {
         if (locator <= 49) {
-            CCS.runtime->shadow_locators |= (unsigned __int64)1 << locator;
+            CCS.runtime->shadow_locators |= (u64)1 << locator;
         }
     }
 }
@@ -1602,7 +1602,7 @@ void CC_thrust_locators(NUFPAR *parser) {
     CCS.runtime->thrust_locators = 0;
     while (CC_READ_LOCATOR_INDEX(parser, &locator)) {
         if (locator <= 49) {
-            CCS.runtime->thrust_locators |= (unsigned __int64)1 << locator;
+            CCS.runtime->thrust_locators |= (u64)1 << locator;
         }
     }
 }
@@ -1781,7 +1781,7 @@ void CC_splat_locators(NUFPAR *parser) {
     while (NuFParGetWord(parser) != 0) {
         u32 locator = NuAToI(parser->word_buf);
         if (locator <= 49) {
-            CCS.runtime->splat_locators |= (unsigned __int64)1 << locator;
+            CCS.runtime->splat_locators |= (u64)1 << locator;
         }
     }
 }

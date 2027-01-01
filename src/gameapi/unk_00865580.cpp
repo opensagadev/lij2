@@ -127,7 +127,7 @@ typedef struct bolt_s {
     f32 floor_height;      // 0x124
     f32 reflection_height; // 0x128
     u8 pad12c[0x4];
-    unsigned __int64 flags; // 0x130
+    u64 flags; // 0x130
     u8 pad138[0x4];
     u16 surface_x_rotation; // 0x13c
     u16 surface_z_rotation; // 0x13e
@@ -185,7 +185,7 @@ struct BoltTypeKw_s {
     f32 scale;     // 0x20
     f32 scaletime; // 0x24
     u8 pad28[0x30];
-    unsigned __int64 flags; // 0x58
+    u64 flags; // 0x58
     u8 pad60[0x14];
     nuhspecial_s obj;          // 0x74
     nuhspecial_s glow_obj;     // 0x80
@@ -854,7 +854,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     u32 used_locators = 0;
     BoltTypeKw_s *type = BoltType_FindByID(type_id, ((BTWorld_s *)WORLD));
     i32 sound_count = 0;
-    unsigned __int64 flags = type->flags;
+    u64 flags = type->flags;
     f32 speed = type->speed;
     f32 duration = type->duration;
     NUVEC aimed_position;

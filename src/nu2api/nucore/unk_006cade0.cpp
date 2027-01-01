@@ -25,7 +25,7 @@ static int NuFileOpen(char *path, int mode) {
 
 struct NUDATHDR {
     u8 pad00[0xb2];
-    short mode; // 0xb2
+    i16 mode; // 0xb2
     u8 padb4[0xc];
 };
 

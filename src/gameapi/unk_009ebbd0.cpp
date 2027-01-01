@@ -26,7 +26,7 @@ extern f32 menu_pulsate;
 extern u8 MENUENTRYR;
 extern u8 MENUENTRYG;
 extern u8 MENUENTRYB;
-extern unsigned short *g_txt_GEN_NEWSAVE;
+extern u16 *g_txt_GEN_NEWSAVE;
 extern i32 MenuA;
 extern f32 MenuTextScale;
 extern i32 memcard_slotsused;
@@ -116,8 +116,8 @@ void DrawMenuButtonPromptsEx(i32, i32, i32, i32, u8, u8, u8, u8);
 
 void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
 
-extern unsigned short *g_txt_GEN_SELECT;
-extern unsigned short *g_txt_GEN_BACK;
+extern u16 *g_txt_GEN_SELECT;
+extern u16 *g_txt_GEN_BACK;
 extern f32 MENUDY;
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 extern "C" i32 PcInput_PortIsUC(i32 port);
@@ -373,7 +373,7 @@ extern i32 MenuDrawDropShadows;
 void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 
 extern void (*drawslotinfofn)(f32, f32, i32, i32);
-extern unsigned short *g_txt_GEN_NEWSAVE;
+extern u16 *g_txt_GEN_NEWSAVE;
 extern f32 g_unk00ed59a8;
 extern i32 memcard_cardchanged;
 extern struct vufnt_s *QFont2D;

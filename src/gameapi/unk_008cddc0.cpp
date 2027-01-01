@@ -83,7 +83,7 @@ typedef struct nulisthdr_s {
 
 typedef struct CHEAT_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 extern i32 CUTSTOPGAME;

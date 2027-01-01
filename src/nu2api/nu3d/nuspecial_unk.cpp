@@ -410,7 +410,7 @@ u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character) {
     return UnicodeToIndexFast(font->unicode_map, font->unicode_count, character);
 }
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

@@ -133,7 +133,7 @@ struct SUPERCOUNTER;
 i32 SuperCounter_AnyCollected(struct SUPERCOUNTER *counter_, WORLDINFO_s *world_);
 
 extern i32 buildit_gizmotype_id;
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 struct Unk636930Item {
     u8 pad00[0x4];

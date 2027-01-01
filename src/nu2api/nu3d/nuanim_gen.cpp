@@ -54,9 +54,9 @@ struct Unk0072e970Obj;
 extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *, void *);
 
 typedef struct nuanimbuff_s {
-    int joint_count;  // 0x00
-    short max_joints; // 0x04
-    short pad06;
+    int joint_count; // 0x00
+    i16 max_joints;  // 0x04
+    i16 pad06;
     void *joints;               // 0x08
     unsigned char *joint_flags; // 0x0c
 } NUANIMBUFF;
@@ -171,13 +171,13 @@ unsigned char NuAnimPopUseQuatsFlag(void) {
 }
 
 typedef struct ani3_animheader_s {
-    unsigned int magic;         // 0x00
-    unsigned short node_count;  // 0x04
-    unsigned short key_count;   // 0x06
-    unsigned short key_stride;  // 0x08
-    unsigned short frame_count; // 0x0a
-    unsigned short curve_count; // 0x0c
-    unsigned short first_frame; // 0x0e
+    unsigned int magic; // 0x00
+    u16 node_count;     // 0x04
+    u16 key_count;      // 0x06
+    u16 key_stride;     // 0x08
+    u16 frame_count;    // 0x0a
+    u16 curve_count;    // 0x0c
+    u16 first_frame;    // 0x0e
 } ANI3_ANIMHEADER;
 
 struct AnimLODTable {
@@ -214,7 +214,7 @@ int NuAnimNumNodes(void *animation) {
     if ((header->magic & 0xffffff00) == 0x414e4900) {
         return header->node_count;
     }
-    return *(short *)((unsigned char *)animation + 4);
+    return *(i16 *)((unsigned char *)animation + 4);
 }
 
 extern "C" float NuAnimEndFrame(void *animation_data) {
@@ -244,7 +244,7 @@ extern "C" float NuAnimEndFrame(void *animation_data) {
 extern "C" float NuAnimEndFrameOld(void *animation_data) {
     ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
     if ((animation->magic & 0xffffff00) == 0x414e4900) {
-        unsigned short override_end = *(unsigned short *)((char *)animation + 0x16);
+        u16 override_end = *(u16 *)((char *)animation + 0x16);
         if (override_end != 0) {
             return (float)override_end;
         }
@@ -1136,7 +1136,7 @@ void _NuMtlUpdatePS(QfMtl *mtl);
 #include "../numath/nuinline_fn_unk.h"
 
 // The original calls this header static at every site in this TU.
-static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 
 struct PrimMtl;
 extern f32 nuqfnt_space_width;

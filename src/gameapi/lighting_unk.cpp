@@ -590,7 +590,7 @@ struct Unk63e9b0Owner {
 };
 
 i32 qrand(void);
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 struct Unk63f0f0Block {
     i32 active;

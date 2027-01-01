@@ -440,7 +440,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 te
 
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-short NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
+i16 NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
 typedef i16 (*NuPortalWhichRoom_fn)(nugscn_s *scene, nuvec_s *pos);
 
 void GizmoPickup_Init(WORLDINFO_s *world, Unk_WorldInfo5220Entry *pickup) {

@@ -370,7 +370,7 @@ f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 
 typedef struct CHEAT_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 enum CheatIndex {
@@ -459,8 +459,8 @@ extern i32 lb1_var_g_unk00962144;
 extern i32 g_unk00962144;
 
 typedef struct CHARCONTEXTINFO_s {
-    u8 pad0[8];             // 0x0
-    unsigned __int64 flags; // 0x8
+    u8 pad0[8]; // 0x0
+    u64 flags;  // 0x8
 } CHARCONTEXTINFO;
 
 typedef struct GAMECAMERA_s {
@@ -916,7 +916,7 @@ extern i32 g_unk00ec6e58;
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 a, f32 b, i32 c);
 void SetWeaponOut(GameObject_s *object);
 
-struct ItemLinkIndy *FUN_007a3500(struct GameObject_s *, unsigned __int64, unsigned __int64, int, int);
+struct ItemLinkIndy *FUN_007a3500(struct GameObject_s *, u64, u64, int, int);
 typedef u8 *(*FUN_007a3500_fn)(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
@@ -1297,7 +1297,7 @@ struct MoveVehCInfoEntry {
 #define OF(T, off) (*(T *)(object + (off)))
 void FUN_0085d820(GameObject_s *o, i32 action);
 
-unsigned __int64 FUN_0079a270(struct GameObject_s *);
+u64 FUN_0079a270(struct GameObject_s *);
 typedef __int64 (*FUN_0079a270_fn)(char *p);
 
 void Move_CANNON(GameObject_s *go);
@@ -1311,10 +1311,10 @@ void FUN_007f0eb0(char *obj, i32 flag);
 int FUN_0079a1c0(struct GameObject_s *);
 typedef i32 (*FUN_0079a1c0_fn)(struct Unk5f10c0View *p);
 
-unsigned __int64 FUN_0079a2b0(struct GameObject_s *);
+u64 FUN_0079a2b0(struct GameObject_s *);
 typedef __int64 (*FUN_0079a2b0_fn)(GameObject_s *p_);
 
-struct ItemLinkIndy *FUN_0079a320(struct GameObject_s *, unsigned __int64);
+struct ItemLinkIndy *FUN_0079a320(struct GameObject_s *, u64);
 typedef struct PLAYERITEM_s *(*FUN_0079a320_fn)(GameObject_s *obj, u64 mask);
 
 void lb1_fn_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);

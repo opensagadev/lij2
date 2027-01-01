@@ -677,7 +677,7 @@ extern unsigned char g_unk_029f400d;
 // Sequence header: items pointer, then a 16-bit count.
 struct GCutsceneSeq {
     void *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct GCutsceneData {
@@ -1139,7 +1139,7 @@ i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale, 
     }
     values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, filter, 0);
     if (locator->animation->curve_count == 4) {
-        // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+        // rounds half away from zero.
         return values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
     }
     result = (i32)(values[7] < 0.0f ? (f64)values[7] - 0.5 : (f64)values[7] + 0.5);
@@ -1679,7 +1679,7 @@ static void CutSceneRigidFixUpExtra(void *gscene, CUT_SCENE_LOAD *scene) {
 
 struct CutSysView {
     char *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutObjView {
@@ -1877,7 +1877,7 @@ struct CutCamView {
 
 struct CutCharSys {
     char *characters;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutScnView {
@@ -3521,6 +3521,7 @@ unsigned char *ResetUnk006ce710Entry(Unk009931d0 *o, const char *key) {
             }
         }
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 static void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 relocation_delta, i32 mode) {

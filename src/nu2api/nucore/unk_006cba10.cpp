@@ -22,13 +22,13 @@ void NuFileClose(int file);
 extern "C" int NuFileOpen(char *path, int mode);
 i32 NuStrICmp(const char *a, const char *b);
 extern "C" i32 NuStrCpy(char *dst, const char *src);
-void NuUnicodeToAscii(char *dst, const unsigned short *src);
+void NuUnicodeToAscii(char *dst, const u16 *src);
 
 static void NuFileError(...) {
 }
 
 extern int g_nuPadUnk099f308;
-extern short lij1_var_b0386c;
+extern i16 lij1_var_b0386c;
 typedef u16 NUWCHAR;
 
 static int NuStrCpy(char *dst, const char *src) {
@@ -44,7 +44,7 @@ static int NuStrCpy(char *dst, const char *src) {
 
 int NuStrLen(const char *s);
 
-static int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
+static int NuStrCpyW(u16 *dst, const u16 *src) {
     int count = 0;
     if (src == NULL) {
         *dst = 0;
@@ -57,7 +57,7 @@ static int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
     return count;
 }
 
-static int NuStrLenW(const unsigned short *s) {
+static int NuStrLenW(const u16 *s) {
     int n = 0;
     while (*s) {
         s++;
@@ -66,7 +66,7 @@ static int NuStrLenW(const unsigned short *s) {
     return n;
 }
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 typedef struct nustring_s {
     char *id; // 0x0
@@ -174,7 +174,7 @@ static __int64 NuFileOpenSize(int id) {
 }
 
 extern int nufile_lasterror;
-void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src);
+void NuUnicodeToUTF8(unsigned char *dst, const u16 *src);
 __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
 static __int64 NuFileSeek(int file, __int64 offset, int whence) {
@@ -258,7 +258,7 @@ struct NUDATHDR {
     u8 pad00[0x8];
     NUDATFILEINFO *file_info; // 0x8
     u8 pad0c[0xa6];
-    short mode; // 0xb2
+    i16 mode; // 0xb2
     u8 padb4[0xc];
 };
 
@@ -276,7 +276,7 @@ static __forceinline int NuFileSmallSeekStart(int file, int offset) {
     return offset;
 }
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
 int NuFParGetLine(NUFPAR *parser);
 extern "C" int NuFileExists(char *name);

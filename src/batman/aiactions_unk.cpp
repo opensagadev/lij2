@@ -2627,7 +2627,7 @@ static f32 Condition_Active(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
 
 extern i32 g_unk00962144;
 
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 
 // second PlayerItems_GetAllCarriedItemFlags argument goes through ecx/edx in
 // the original, eax/ecx here (2 tries)
@@ -3926,7 +3926,7 @@ static f32 Condition_HitPoints(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKE
 static f32 Condition_CollidingWithOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     // 0x1f0: colliding-objects mask; 0x1e8: collision identity mask.
     if (packet != NULL && packet->opponent != NULL && packet->owner != NULL &&
-        (*(unsigned __int64 *)((u8 *)packet->owner + 0x2140) & *(unsigned __int64 *)((u8 *)packet->opponent + 0x2138)) != 0) {
+        (*(u64 *)((u8 *)packet->owner + 0x2140) & *(u64 *)((u8 *)packet->opponent + 0x2138)) != 0) {
         return 1.0f;
     }
     return 0.0f;
@@ -3965,7 +3965,7 @@ i32 Unk_InlineUser_0044e280(UnkInterfaceUser **o, char **n) {
 
 static f32 Condition_Colliding(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     // 0x1f0: 64-bit mask of objects being collided with.
-    if (packet != NULL && packet->owner != NULL && *(unsigned __int64 *)((char *)packet->owner + 0x2140) != 0) {
+    if (packet != NULL && packet->owner != NULL && *(u64 *)((char *)packet->owner + 0x2140) != 0) {
         return 1.0f;
     }
     return 0.0f;
@@ -5002,7 +5002,7 @@ static f32 Condition_TakeOverTargetInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s
         if (OWNER(packet) != NULL) {
             target = OWNER(packet)->takeover_target;
         }
-        if (target != NULL && (target->area_mask & ((unsigned __int64)1 << index)) != 0) {
+        if (target != NULL && (target->area_mask & ((u64)1 << index)) != 0) {
             return 1.0f;
         }
     }
@@ -5014,11 +5014,11 @@ static f32 Condition_EitherPlayerInMyTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s
     AISysPlayer1_s *system = (AISysPlayer1_s *)sys;
     if (system != NULL && AREA != NULL) {
         if (system->player_1 != NULL && AREA->system != NULL &&
-            (system->player_1->area_mask & ((unsigned __int64)1 << (AREA - AREA->system->areas))) != 0) {
+            (system->player_1->area_mask & ((u64)1 << (AREA - AREA->system->areas))) != 0) {
             return 1.0f;
         }
         if (system->player_2 != NULL && AREA->system != NULL &&
-            (system->player_2->area_mask & ((unsigned __int64)1 << (AREA - AREA->system->areas))) != 0) {
+            (system->player_2->area_mask & ((u64)1 << (AREA - AREA->system->areas))) != 0) {
             return 1.0f;
         }
     }
@@ -5039,7 +5039,7 @@ static f32 Condition_AnyPartyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *proc
         if (area != NULL) {
             for (i32 i = 0; i < 32; i++) {
                 if (Player[i] != NULL && area->system != NULL &&
-                    (Player[i]->area_mask & ((unsigned __int64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) != 0) {
+                    (Player[i]->area_mask & ((u64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) != 0) {
                     return 1.0f;
                 }
             }
@@ -5061,7 +5061,7 @@ static f32 Condition_AllPartyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *proc
         if (area != NULL && area->system != NULL) {
             for (i32 i = 0; i < 32; i++) {
                 if (Player[i] != NULL && (Player[i]->flags1fc & 0x2000) &&
-                    (Player[i]->area_mask & ((unsigned __int64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) == 0) {
+                    (Player[i]->area_mask & ((u64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) == 0) {
                     return 0.0f;
                 }
             }
@@ -5310,7 +5310,7 @@ static f32 Condition_LocatorIsFirstInSet(AISYS_s *sys, AISCRIPTPROCESS_s *proces
 
 struct Unk_WorldApiObjSys {
     u8 pad0[8];
-    unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
+    u64 line_of_sight[64]; // 0x8, bit per object index
     u8 pad208[0x210 - 0x208];
     u32 flags210; // 0x210
 };
@@ -5322,14 +5322,12 @@ static f32 Condition_GotOpponentLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
         object = OWNER(packet);
         if (object->b9db == 0x1a) {
             opponent = object->force_target;
-            if (opponent != NULL &&
-                (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((unsigned __int64)1 << opponent->b259)) != 0) {
+            if (opponent != NULL && (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((u64)1 << opponent->b259)) != 0) {
                 return 1.0f;
             }
         } else {
             opponent = (GameObject_s *)packet->opponent;
-            if (opponent != NULL &&
-                (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((unsigned __int64)1 << opponent->b259)) != 0) {
+            if (opponent != NULL && (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((u64)1 << opponent->b259)) != 0) {
                 return 1.0f;
             }
         }
@@ -8247,7 +8245,7 @@ static i32 Action_EngageOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIP
             }
         } else if (packet->movement_instruction_parameter != 0.0f &&
                    (((opponent->flags1fc & 0x100) != 0 && object->b254 == 0) ||
-                    (((unsigned __int64)1 << opponent->b259) & WORLD->api_object_sys->line_of_sight[packet->owner->object_id]) == 0)) {
+                    (((u64)1 << opponent->b259) & WORLD->api_object_sys->line_of_sight[packet->owner->object_id]) == 0)) {
             goal_range = 0.1f;
         } else {
             goal_range = packet->movement_instruction_parameter;
@@ -8323,7 +8321,7 @@ static i32 Action_EngageOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIP
         } else {
             processor->action_timer -= param_6;
         }
-        if ((((unsigned __int64)1 << opponent->b259) & WORLD->api_object_sys->line_of_sight[object->b259]) == 0 &&
+        if ((((u64)1 << opponent->b259) & WORLD->api_object_sys->line_of_sight[object->b259]) == 0 &&
             (processor->action_data_1 & 0x80) == 0) {
             return 0;
         }
@@ -8433,8 +8431,7 @@ static i32 Action_ShootAtOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AI
             outside_arc = 0;
         }
     }
-    if ((((unsigned __int64)1 << opponent->b259) & WORLD->api_object_sys->line_of_sight[object->b259]) == 0 &&
-        !(processor->action_data_1 & 0x80)) {
+    if ((((u64)1 << opponent->b259) & WORLD->api_object_sys->line_of_sight[object->b259]) == 0 && !(processor->action_data_1 & 0x80)) {
         return 0;
     }
     if (object->b254 == 0 && (processor->action_data_1 & 1) == 0) {
@@ -8611,8 +8608,8 @@ static i32 Action_FollowDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPA
         APIOBJECT_s *opp = packet->opponent;
         if (opp != NULL && opp->ai != NULL && OBJECT(opp) != NULL) {
             f32 dist = NuVecDistSqr(&packet->owner->position, &opp->position, &diff);
-            if ((WORLD->api_object_sys->line_of_sight[obj->b259] & ((unsigned __int64)1 << packet->opponent->object_id)) != 0 &&
-                obj->b254 != 0 && dist < process->follow_direction_fire_range * process->follow_direction_fire_range) {
+            if ((WORLD->api_object_sys->line_of_sight[obj->b259] & ((u64)1 << packet->opponent->object_id)) != 0 && obj->b254 != 0 &&
+                dist < process->follow_direction_fire_range * process->follow_direction_fire_range) {
                 if (packet->opponent->dead == 0 || OBJECT(packet->opponent)->f1544 > 0.0f) {
                     process->action_timer -= dt;
                     if (packet->opponent->dead == 0 && process->action_timer <= 0.0f) {
@@ -12309,7 +12306,7 @@ static i32 Action_TakeDamage(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_
             for (i32 i = 0; i < g_unk01056ac0; i++) {
                 GameObject_s *p = Player[i];
                 if (p != NULL && (p->flags1fc & 1) && (p->flags1fc & 0x2000) && p->b257 == 0 && (p->flags1fc & 0x100) &&
-                    (p->area_mask & ((unsigned __int64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) != 0) {
+                    (p->area_mask & ((u64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) != 0) {
                     ObjHitObj(hitter, p, damage, 0, 0, 1);
                     NewRumble(p->p112c->pad0, 0.5f, 0);
                     NewBuzz(p->p112c->pad0, 0.1f, 0);
@@ -15341,9 +15338,8 @@ static i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
                             for (i32 j = 0; j < 8; j++) {
                                 GameObject_s *p = Player[j];
                                 if (p != 0 && (p->flags1fc & 0x100) == 0 &&
-                                    (area->system != 0
-                                         ? (p->area_mask & ((unsigned __int64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) != 0
-                                         : 0)) {
+                                    (area->system != 0 ? (p->area_mask & ((u64)1 << ((AISysMethods *)area->system)->AreaIndex(area))) != 0
+                                                       : 0)) {
                                     ((u8 *)obj)[0x867] = p->b24c;
                                     break;
                                 }
@@ -15755,7 +15751,7 @@ static i32 Action_SetHeadlights(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
     return 1;
 }
 
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, unsigned __int64 mask, i32 e);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
 
 static i32 Action_DisableWhip(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *obj = 0;
@@ -15774,10 +15770,10 @@ static i32 Action_DisableWhip(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET
             } else if (NuStrIStr(args[i], "false") != 0) {
                 disabled = 0;
                 if ((PlayerItems_GetAllCarriedItemFlags(obj) & 0x4000) != 0) {
-                    ((void (*)(GameObject_s *, i32, i32, i32, unsigned __int64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x4000);
+                    ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x4000);
                 }
                 if ((PlayerItems_GetAllCarriedItemFlags(obj) & 0x10000) != 0) {
-                    ((void (*)(GameObject_s *, i32, i32, i32, unsigned __int64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x10000);
+                    ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x10000);
                 }
             }
         }
@@ -16169,8 +16165,8 @@ char *Unk_FindEntryByName(Unk473da0Obj *obj, const char *name, i32 *out_index) {
 
 struct SPECIALROUTE_s {
     u8 pad0[0x18];
-    unsigned __int64 users;       // 0x18
-    unsigned __int64 saved_users; // 0x20
+    u64 users;       // 0x18
+    u64 saved_users; // 0x20
 };
 
 static i32 Action_ChangeSpecialRoute(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
@@ -16208,7 +16204,7 @@ static i32 Action_ChangeSpecialRoute(AISYS_s *sys, AISCRIPTPROCESS_s *process, A
         }
     } else if (restore != 0) {
         if ((route->saved_users & 0x8000000000000000) != 0) {
-            route->users = (unsigned __int64)-1;
+            route->users = (u64)-1;
         } else {
             route->users = route->saved_users;
         }

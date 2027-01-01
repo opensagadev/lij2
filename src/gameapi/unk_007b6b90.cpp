@@ -704,7 +704,7 @@ nuvec_s *FUN_0049a8e0(char *ctx, char *obj);
 struct EXPLOSION *lb1_fn_Detonate(nuvec_s *position, i32 flags, f32 radius);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
-struct ItemLinkIndy *FUN_007a3500(struct GameObject_s *, unsigned __int64, unsigned __int64, int, int);
+struct ItemLinkIndy *FUN_007a3500(struct GameObject_s *, u64, u64, int, int);
 typedef u8 *(*FUN_007a3500_fn)(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 
 void FUN_008b1680(char *obj, i32 item, i32 flag);
@@ -902,7 +902,7 @@ i32 FUN_007b7e10(Unk5a7970Obj *obj, i32 anim, f32 *out) {
 void FUN_007afbd0(void *, int);
 typedef i32 (*FUN_007afbd0_fn)(Unk5a7b30Obj *obj);
 
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 extern GIZMOTYPES_s *gizmotypes;
 char *FUN_007b5df0(char *obj);
 

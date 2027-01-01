@@ -15,16 +15,16 @@ char _fparbuffers[4 * 0x1000] = {0};
 unsigned char *implode_outbuffer = 0;
 unsigned int implode_bitbuf = 0;
 extern "C" int decode_buffer_pos = 0;
-static unsigned short offset_table[0x100] = {0};
+static u16 offset_table[0x100] = {0};
 static unsigned int subbitbuf = 0;
 static int heapsize = 0;
 // Both buffers end where the next global starts.
 extern "C" char decode_buffer[0x8000] = {0};
 static unsigned char literal_len[0x1fe] = {0};
 static unsigned int bitcount = 0;
-static unsigned short *sortptr = 0;
-static short heap[0x1fe + 1] = {0};
-static unsigned short literal_table[0x1000] = {0};
+static u16 *sortptr = 0;
+static i16 heap[0x1fe + 1] = {0};
+static u16 literal_table[0x1000] = {0};
 // The encoder's Huffman tree builder: ar002's maketree.c (Okumura), with the
 // make_len overflow message compiled out.
 
@@ -33,7 +33,7 @@ int numdevices = 0;
 static unsigned int blocksize = 0;
 static int g_implodeUnk00af41b4 = 0; // bytes left in implode_inbuffer
 static unsigned char *len = 0;
-static unsigned short *freq = 0;
+static u16 *freq = 0;
 
 // from saga nu2api/nucore/implode.cpp
 void ImplodeError(char *msg, ...) {
@@ -127,8 +127,8 @@ void ImplodeInitGetBits(void) {
 extern "C" int gExplodeInitialised;
 
 extern "C" unsigned char offset_len[0x13];
-extern unsigned short implode_left[0x3fb];
-extern unsigned short implode_right[0x3fb];
+extern u16 implode_left[0x3fb];
+extern u16 implode_right[0x3fb];
 
 // from saga nu2api/nucore/implode.cpp
 unsigned int ImplodeDecodeOffset(void) {
@@ -162,7 +162,7 @@ void ImplodeHufDecodeStart(void) {
     blocksize = 0;
 }
 
-extern "C" unsigned short len_cnt[17];
+extern "C" u16 len_cnt[17];
 
 static void count_len(int i) {
     static int depth = 0;
@@ -234,10 +234,10 @@ extern "C" unsigned char buffer[0x2000];
 extern unsigned int implode_origsize;
 
 // from saga nu2api/nucore/implode.cpp
-void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table) {
-    unsigned short symbol_count[17];
-    unsigned short masks[17];
-    unsigned short offsets[18];
+void ImplodeMakeTable(int size, unsigned char *len, int unknown, u16 *table) {
+    u16 symbol_count[17];
+    u16 masks[17];
+    u16 offsets[18];
     unsigned int symbol;
     int shift;
     unsigned int length;
@@ -247,7 +247,7 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short 
     unsigned int unknown2;
     unsigned int unknown3;
     unsigned int unknown4;
-    unsigned short *cursor;
+    u16 *cursor;
 
     for (i = 1; i <= 0x10; i++) {
         symbol_count[i] = 0;
@@ -327,9 +327,9 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short 
     }
 }
 
-static void make_code(int n, unsigned char len[], unsigned short code[]) {
+static void make_code(int n, unsigned char len[], u16 code[]) {
     int i;
-    unsigned short start[18];
+    u16 start[18];
 
     start[1] = 0;
     for (i = 1; i <= 16; i++) {
@@ -340,7 +340,7 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
     }
 }
 
-int ImplodeMakeTree(int nparm, unsigned short freqparm[], unsigned char lenparm[], unsigned short codeparm[]) {
+int ImplodeMakeTree(int nparm, u16 freqparm[], unsigned char lenparm[], u16 codeparm[]) {
     int i;
     int j;
     int k;

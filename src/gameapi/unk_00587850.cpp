@@ -527,7 +527,7 @@ extern i32 HIGHGAMEOBJECT;
 
 typedef struct CHEAT_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 enum CheatIndex {
@@ -622,7 +622,7 @@ extern i32 g_unk00962144;
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad00[0x8];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHARCONTEXTINFO;
 
 typedef struct numtx_s NUMTX;
@@ -1541,7 +1541,7 @@ typedef GameObject_s *(*FUN_00789ea0_fn)(GameObject_s *object, nuvec_s *position
 struct GizForceBoltSys;
 extern struct BoltSysIndy *g_unk00ecb160;
 
-void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, short b, short c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
 int ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 extern i32 LEGOCONTEXT_SPECIALMOVE;
@@ -1594,7 +1594,7 @@ extern u16 id_BATCAR;
 extern i32 lb1_var_0093a4c4[2];
 void FUN_0080a7c0(Unk004fdce0Obj *obj);
 
-unsigned __int64 FUN_0079a270(struct GameObject_s *);
+u64 FUN_0079a270(struct GameObject_s *);
 typedef __int64 (*FUN_0079a270_fn)(char *p);
 
 void FUN_00484980(char *obj);

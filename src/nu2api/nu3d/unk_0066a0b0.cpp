@@ -21,6 +21,7 @@ extern void lij1_fn_006d46c0(void);
 
 Cam006dccd0_6ffd60 *NuDynamicLightAlloc(void) {
     if (!g_dynamicLightsInit) {
+        // NOLINTNEXTLINE(clang-diagnostic-fortify-source)
         memset(g_dynamicLightUsed, 0, 32);
         g_dynamicLightsInit = 1;
     }

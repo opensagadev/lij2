@@ -106,7 +106,7 @@ struct GameObject_s { // size 0x1648
     f32 radius; // 0x1dc
     f32 height; // 0x1e0
     u8 pad1e4[4];
-    unsigned __int64 collide_mask; // 0x1e8
+    u64 collide_mask; // 0x1e8
     u8 pad1f0[8];
     u32 flags1f8; // 0x1f8
 

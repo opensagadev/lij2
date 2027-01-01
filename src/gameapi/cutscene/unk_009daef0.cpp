@@ -496,7 +496,7 @@ typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t, void *u
 // Sequence header: items pointer, then a 16-bit count.
 struct GCutsceneSeq {
     void *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct GCutsceneData {
@@ -1418,7 +1418,7 @@ struct CutCamView {
 
 struct CutCharSys {
     char *characters;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutScnView {
@@ -1815,9 +1815,9 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
     position.x = matrices[0].m30;
     position.y = matrices[0].m31;
     position.z = matrices[0].m32;
-    // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+    // rounds half away from zero.
     first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
-    // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+    // rounds half away from zero.
     second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
     if (state->secondary_material != 0) {
         if (first != 0) {
@@ -1897,7 +1897,7 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
             state->blend = 0.0f;
         }
     }
-    // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds the blend to the
+    // rounds the blend to the
     // nearest frame.
     selected_frame = (i32)((f64)state->blend + 0.5);
     if (selected_frame < minimum_frame) {

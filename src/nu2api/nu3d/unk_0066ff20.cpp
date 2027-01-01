@@ -19,10 +19,10 @@ struct NuParse {
 
 struct NuTexAnmProg {
     u8 pad00[0x130];
-    short labelName[0x20]; // 0x130
-    short labelOp[0x20];   // 0x170
-    int numLabels;         // 0x1b0
-    short numOps;          // 0x1b4
+    i16 labelName[0x20]; // 0x130
+    i16 labelOp[0x20];   // 0x170
+    int numLabels;       // 0x1b0
+    i16 numOps;          // 0x1b4
     u8 pad1b6[0x6];
 };
 
@@ -62,7 +62,7 @@ void pftaXDef(NuParse *p) {
     ((NuFParGetWord_fn)NuFParGetWord)(p);
     var = XDefLabTabFind(p->token);
     prog = g_texAnmProg;
-    prog->labelName[prog->numLabels] = (short)var;
+    prog->labelName[prog->numLabels] = (i16)var;
     prog->labelOp[prog->numLabels] = prog->numOps;
     prog->numLabels++;
 }

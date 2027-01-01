@@ -71,19 +71,19 @@ extern f32 menu_pulsate;
 extern u8 MENUENTRYR;
 extern u8 MENUENTRYG;
 extern u8 MENUENTRYB;
-extern unsigned short *g_txt_GEN_NEWSAVE;
+extern u16 *g_txt_GEN_NEWSAVE;
 extern i32 MenuA;
 f32 MenuTextScale = 0.5f;
 i32 memcard_slotsused;
 extern u8 MENUNORMALB;
 extern u8 MENUNORMALR;
 extern u8 MENUNORMALG;
-extern unsigned short *g_txt_GEN_SLOT;
-extern unsigned short *g_txt_GEN_PRESENT;
+extern u16 *g_txt_GEN_SLOT;
+extern u16 *g_txt_GEN_PRESENT;
 extern i32 saveload_freespace;
 extern i32 SAVESIZE_ADDITIONAL;
-extern unsigned short *g_txt_GEN_EMPTY;
-extern unsigned short *g_txt_GEN_NOSPACE;
+extern u16 *g_txt_GEN_EMPTY;
+extern u16 *g_txt_GEN_NOSPACE;
 extern u8 MENUWARNB;
 extern u8 MENUWARNG;
 extern u8 MENUWARNR;
@@ -139,7 +139,7 @@ extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out);
 
 typedef struct vufnt_s VUFNT;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font);
 
@@ -259,7 +259,7 @@ typedef struct vufnt_s VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 void TextDecode(char *text, u8 *destination);
 extern int NuStrLenU(u8 *str);
@@ -375,8 +375,8 @@ static inline void MenuCancelVideo(void) {
 
 void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
 
-extern unsigned short *g_txt_GEN_SELECT;
-extern unsigned short *g_txt_GEN_BACK;
+extern u16 *g_txt_GEN_SELECT;
+extern u16 *g_txt_GEN_BACK;
 extern f32 MENUDY;
 extern f32 g_unk00ed59a8;
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
@@ -430,7 +430,7 @@ void SmartTextEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 a
 
 void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
 
-extern unsigned short *apitxt_NOTENOUGHSPACE;
+extern u16 *apitxt_NOTENOUGHSPACE;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
@@ -511,11 +511,11 @@ extern VUFNT *SmartTextFont;
 
 extern i32 MenuDrawDropShadows;
 
-extern unsigned short *g_txt_PC_GAMESAVING;
+extern u16 *g_txt_PC_GAMESAVING;
 
-extern unsigned short *g_txt_PC_NODATAAVAILABLE;
+extern u16 *g_txt_PC_NODATAAVAILABLE;
 
-extern unsigned short *g_txt_GAMENAME;
+extern u16 *g_txt_GAMENAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void Unk_00a1b070(void) {
@@ -531,7 +531,7 @@ static void MenuDrawSavingMessage(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_GEN_GAMESAVED;
+extern u16 *g_txt_GEN_GAMESAVED;
 
 static void MenuDrawSavedMessage(void) {
     f32 scale = MenuTextScale;
@@ -539,9 +539,9 @@ static void MenuDrawSavedMessage(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_PC_FAILEDTOSAVE;
+extern u16 *g_txt_PC_FAILEDTOSAVE;
 
-extern unsigned short *g_txt_PC_FAILEDTOOVERWRITE;
+extern u16 *g_txt_PC_FAILEDTOOVERWRITE;
 
 extern i32 Menu_Overwriteflag;
 
@@ -557,7 +557,7 @@ static void MenuDrawSaveFailedMessage(void) {
     }
 }
 
-extern unsigned short *g_txt_PC_GAMELOADING;
+extern u16 *g_txt_PC_GAMELOADING;
 
 void Unk_00a1b2f0(void) {
     f32 scale = MenuTextScale;
@@ -565,7 +565,7 @@ void Unk_00a1b2f0(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_GEN_GAMELOADED;
+extern u16 *g_txt_GEN_GAMELOADED;
 
 void Unk_00a1b370(void) {
     f32 scale = MenuTextScale;
@@ -573,7 +573,7 @@ void Unk_00a1b370(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_PC_FAILEDTOLOAD;
+extern u16 *g_txt_PC_FAILEDTOLOAD;
 extern char *g_unk00ed474c;
 extern i32 g_unk0109b268;
 
@@ -590,7 +590,7 @@ void Unk_00a1b3f0(void) {
     }
 }
 
-extern unsigned short *g_txt_GEN_CORRUPTLOAD;
+extern u16 *g_txt_GEN_CORRUPTLOAD;
 
 void Unk_00a1b4f0(void) {
     f32 scale = MenuTextScale;
@@ -598,7 +598,7 @@ void Unk_00a1b4f0(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_GEN_FORMATTING;
+extern u16 *g_txt_GEN_FORMATTING;
 
 static void MenuDrawFormattingMessage(void) {
     f32 scale = MenuTextScale;
@@ -606,7 +606,7 @@ static void MenuDrawFormattingMessage(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_PC_FORMATTINGCOMPLETE;
+extern u16 *g_txt_PC_FORMATTINGCOMPLETE;
 
 static void MenuDrawFormattedMessage(void) {
     f32 scale = MenuTextScale;
@@ -614,7 +614,7 @@ static void MenuDrawFormattedMessage(void) {
                     1.5f, 3, NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_GEN_DELETING;
+extern u16 *g_txt_GEN_DELETING;
 
 static void MenuDrawDeletingMessage(void) {
     f32 scale = MenuTextScale;
@@ -622,7 +622,7 @@ static void MenuDrawDeletingMessage(void) {
                     NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_PC_DELETECOMPLETE;
+extern u16 *g_txt_PC_DELETECOMPLETE;
 
 // from saga-pc gameapi/gamemenuall.cpp
 static void MenuDrawDeletedMessage(void) {
@@ -631,7 +631,7 @@ static void MenuDrawDeletedMessage(void) {
                     3, NULL, 0, MenuA);
 }
 
-extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
+extern u16 *g_txt_PC_AUTOSAVE_ENABLED;
 
 static i32 MenuFormattingResultShown = 0;
 
@@ -649,7 +649,7 @@ void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
 void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
                      i32 max_lines, void *box, i32 suppress, i32 alpha);
 
-extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
+extern u16 *g_txt_PC_AUTOSAVE_ENABLED;
 
 void Unk_006c7300(void) {
     char message[1024];
@@ -690,7 +690,7 @@ u8 MENUHEADERG = 0x7f;
 u8 MENUHEADERR = 0;
 extern char MenuHeader[];
 
-extern unsigned short *apitxt_DELETEGAME;
+extern u16 *apitxt_DELETEGAME;
 
 char MenuHeader[64];
 
@@ -728,7 +728,7 @@ void MenuDrawFileCorrupt(MENU *menu) {
 
 static i32 MenuSaveResultShown = 0;
 
-extern unsigned short *g_txt_GEN_SAVEGAME;
+extern u16 *g_txt_GEN_SAVEGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawSaving(MENU *menu) {
@@ -757,7 +757,7 @@ void MenuDrawSaving(MENU *menu) {
 }
 
 static i32 MenuLoadResultShown = 0;
-extern unsigned short *apitxt_LOADGAME;
+extern u16 *apitxt_LOADGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawLoading(MENU *menu) {
@@ -793,11 +793,11 @@ void MenuDrawLoading(MENU *menu) {
     }
 }
 
-extern unsigned short *g_txt_GEN_CANCEL;
+extern u16 *g_txt_GEN_CANCEL;
 
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 
-extern unsigned short *apitxt_RETRY;
+extern u16 *apitxt_RETRY;
 
 extern f32 MENUBOTY;
 
@@ -808,32 +808,32 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 s
     SmartTextEx(text, x, y, z, sx, sy, sz, align, red, green, blue, max_width, center, NULL, 0, 128, 0);
 }
 
-extern unsigned short *g_txt_GEN_OK;
+extern u16 *g_txt_GEN_OK;
 
 void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
 extern i32 Menu_DisableCancel;
 
-extern unsigned short *apitxt_NO;
+extern u16 *apitxt_NO;
 
-extern unsigned short *apitxt_YES;
+extern u16 *apitxt_YES;
 
-extern unsigned short *apitxt_CONFIRMDELETE;
+extern u16 *apitxt_CONFIRMDELETE;
 
-extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
-extern unsigned short *g_txt_GEN_CONFIRMSAVE;
-extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
+extern u16 *g_txt_GEN_OVERWRITEWARNING;
+extern u16 *g_txt_GEN_CONFIRMSAVE;
+extern u16 *g_txt_GEN_CONFIRMOVERWRITE;
 
 extern i32 MenuASCancelFinished;
 
 void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 
-extern unsigned short *apitxt_CONFIRMLOAD;
+extern u16 *apitxt_CONFIRMLOAD;
 
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORT;
+extern u16 *g_txt_GEN_DOYOUWANTTOABORT;
 
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
+extern u16 *g_txt_GEN_DOYOUWANTTOABORTLOAD;
 
-extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
+extern u16 *apitxt_DOYOUWANTTOABORTFORMAT;
 
 extern const char *g_pcStringTable[40];
 extern i32 g_pcStringsInit;
@@ -861,45 +861,45 @@ static inline bool MenuShadowsChangeable(void) {
 
 void (*headerdrawfn)(void) = DrawMenuHeader;
 
-extern unsigned short *apitxt_YES;
-extern unsigned short *apitxt_NO;
-extern unsigned short *g_txt_GEN_OK;
-extern unsigned short *g_txt_GEN_CANCEL;
-extern unsigned short *apitxt_RETRY;
-extern unsigned short *g_txt_GEN_SLOT;
-extern unsigned short *g_txt_GEN_PRESENT;
-extern unsigned short *g_txt_GEN_EMPTY;
-extern unsigned short *g_txt_GEN_NOSPACE;
-unsigned short *g_txt_GEN_SAVEGAME = (unsigned short *)"Save Game";
-extern unsigned short *apitxt_LOADGAME;
-extern unsigned short *apitxt_DELETEGAME;
-extern unsigned short *g_txt_GEN_GAMESAVED;
-extern unsigned short *g_txt_GEN_GAMELOADED;
-extern unsigned short *g_txt_GEN_DELETING;
-extern unsigned short *g_txt_GEN_FORMATTING;
-extern unsigned short *g_txt_GEN_CORRUPTLOAD;
-extern unsigned short *apitxt_CONFIRMLOAD;
-extern unsigned short *g_txt_GEN_CONFIRMSAVE;
-extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORT;
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
-extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
-unsigned short *g_txt_GEN_NEWSAVE = (unsigned short *)"New Save";
-extern unsigned short *g_txt_GEN_SELECT;
-extern unsigned short *g_txt_GEN_BACK;
-extern unsigned short *apitxt_CONFIRMDELETE;
-extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
-extern unsigned short *g_txt_PC_GAMESAVING;
-extern unsigned short *g_txt_PC_GAMELOADING;
-extern unsigned short *g_txt_PC_FAILEDTOLOAD;
-extern unsigned short *g_txt_PC_FAILEDTOSAVE;
-extern unsigned short *g_txt_PC_FAILEDTOOVERWRITE;
-extern unsigned short *g_txt_PC_NODATAAVAILABLE;
-extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
-extern unsigned short *g_txt_PC_FORMATTINGCOMPLETE;
-extern unsigned short *g_txt_PC_DELETECOMPLETE;
-extern unsigned short *apitxt_NOTENOUGHSPACE;
-extern unsigned short *g_txt_GAMENAME;
+extern u16 *apitxt_YES;
+extern u16 *apitxt_NO;
+extern u16 *g_txt_GEN_OK;
+extern u16 *g_txt_GEN_CANCEL;
+extern u16 *apitxt_RETRY;
+extern u16 *g_txt_GEN_SLOT;
+extern u16 *g_txt_GEN_PRESENT;
+extern u16 *g_txt_GEN_EMPTY;
+extern u16 *g_txt_GEN_NOSPACE;
+u16 *g_txt_GEN_SAVEGAME = (u16 *)"Save Game";
+extern u16 *apitxt_LOADGAME;
+extern u16 *apitxt_DELETEGAME;
+extern u16 *g_txt_GEN_GAMESAVED;
+extern u16 *g_txt_GEN_GAMELOADED;
+extern u16 *g_txt_GEN_DELETING;
+extern u16 *g_txt_GEN_FORMATTING;
+extern u16 *g_txt_GEN_CORRUPTLOAD;
+extern u16 *apitxt_CONFIRMLOAD;
+extern u16 *g_txt_GEN_CONFIRMSAVE;
+extern u16 *g_txt_GEN_CONFIRMOVERWRITE;
+extern u16 *g_txt_GEN_DOYOUWANTTOABORT;
+extern u16 *g_txt_GEN_DOYOUWANTTOABORTLOAD;
+extern u16 *apitxt_DOYOUWANTTOABORTFORMAT;
+u16 *g_txt_GEN_NEWSAVE = (u16 *)"New Save";
+extern u16 *g_txt_GEN_SELECT;
+extern u16 *g_txt_GEN_BACK;
+extern u16 *apitxt_CONFIRMDELETE;
+extern u16 *g_txt_GEN_OVERWRITEWARNING;
+extern u16 *g_txt_PC_GAMESAVING;
+extern u16 *g_txt_PC_GAMELOADING;
+extern u16 *g_txt_PC_FAILEDTOLOAD;
+extern u16 *g_txt_PC_FAILEDTOSAVE;
+extern u16 *g_txt_PC_FAILEDTOOVERWRITE;
+extern u16 *g_txt_PC_NODATAAVAILABLE;
+extern u16 *g_txt_PC_AUTOSAVE_ENABLED;
+extern u16 *g_txt_PC_FORMATTINGCOMPLETE;
+extern u16 *g_txt_PC_DELETECOMPLETE;
+extern u16 *apitxt_NOTENOUGHSPACE;
+extern u16 *g_txt_GAMENAME;
 extern char *TextInputButtonGlyphs[12];
 extern char *TextInputAxisGlyphs[4];
 
