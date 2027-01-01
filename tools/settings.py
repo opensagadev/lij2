@@ -23,6 +23,9 @@ LIBRARIES = ["libogg-1.1.3", "libvorbis-1.2.0", "dxsdk-aug2007"]
 # the address ranges of the game's own code. What lies outside is not counted
 CODE = [(0x00406db1, 0x00aad226), (0x00adda84, 0x00c7355a)]
 
+# addresses of library functions in CODE that have no name in config/functions.tsv
+LIBRARY_FUNCTIONS = ()
+
 # the exe's incremental-link jmp thunks: the first address, and the one behind the last. Both 0: it has none
 THUNKS = (0x00401005, 0x00406db1)
 
@@ -34,6 +37,23 @@ BUILT_AT = "c:\\"
 
 # /MT or /MD: how the original was linked with the C runtime
 CRT = "/MT"
+
+# its compiler flags. /Gy only changes packaging: one COMDAT section per function, so each function's size is exact.
+# docs/setup.md#flags says how to tell which flags the original had. C files get no /EHsc
+CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS-", "/EHsc", CRT, "/Gd", "/Gy", "/Z7",
+          "/D_WIN32_WINNT=0x0501"]  # Windows XP: the headers hide its newer functions otherwise
+
+# files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
+# one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
+# The game and the libvorbis core were built with /GS-. libvorbisfile (vorbisfile.c, its own library upstream) and some of
+# the code behind it were not: the game's /GS cookies are all in 0x00713df0-0x00720670.
+# job_occlusion.cpp was built without optimization: each function keeps its variables on the stack.
+EXCEPTIONS = {"lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
+              "batman/pc/unk_00531ff0.cpp": {"/GS-": "/GS"},
+              "batman/job_occlusion.cpp": {"/O2": "/Od"}}
+
+# whether it was linked with /opt:ref and /opt:icf: without what nothing uses, equal functions once
+FOLDS = False
 
 # windows, or console for a program that starts at main
 SUBSYSTEM = "windows"
@@ -58,3 +78,24 @@ HELPERS = {
 
 # .def files for DLLs that the toolchain has no import library for
 IMPORTS = ["tools/imports/binkw32.def", "tools/imports/x3daudio1_6.def"]
+
+# the folder in src/ for a function that nothing places
+GAME_FOLDER = "game"
+
+# the game's own functions that were asm in its source: {address: the digest of its text}. Each entry pins one function, from
+# its first line to the closing brace, so asm can neither grow nor sit in an inexact function. Adding one needs the
+# maintainer; what it needs: docs/manifest.md, "Asm"
+ASM = {}
+
+# headers whose macros are asm of the game's own source: {file: sha256}. Only the functions in ASM may use them
+ASM_MACROS = {}
+
+# third-party code the game really was built from, asm and all, and its license: {path: sha256 of the file}. An edit to one
+# of these files is checked like any other file
+ALLOWED = {}
+
+# files whose matched functions are not one contiguous run of the exe, though the linker lays a translation unit out
+# contiguously: {file: why}. Inlines and templates the linker folded away can land elsewhere, and are listed here with what
+# they are. Any other entry is debt: split the file, delete the entry (one that no longer interleaves with a file outside
+# this table is an error, so the table only shrinks)
+LAYOUT_EXEMPT = {}
