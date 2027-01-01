@@ -101,10 +101,15 @@ i32 ResetGizmoType(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     return 0;
 }
 
+struct GIZMOIndy2 { // size 0xc
+    u8 pad00[0x8];
+    u8 type_id; // 0x8
+};
+
 char *GizmoGetName(GIZMO *gizmo) {
     GIZMOTYPES *types = gizmotypes;
-    if (types != NULL && gizmo != NULL && gizmo->type_id < types->count) {
-        GIZMOGETGIZMONAMEFN get_name = types->types[gizmo->type_id].fns.get_gizmo_name_fn;
+    if (types != NULL && gizmo != NULL && ((GIZMOIndy2 *)gizmo)->type_id < types->count) {
+        GIZMOGETGIZMONAMEFN get_name = types->types[((GIZMOIndy2 *)gizmo)->type_id].fns.get_gizmo_name_fn;
         if (get_name != NULL) {
             return get_name(gizmo);
         }

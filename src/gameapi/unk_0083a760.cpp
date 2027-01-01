@@ -111,7 +111,6 @@ class FadeBase {
     }
 
     virtual ~FadeBase();
-    virtual void Init(FADEINFO_s *info) = 0;
     virtual void InitFade() = 0;
     virtual void UpdateFade() = 0;
     virtual void DrawFade() = 0;
@@ -163,7 +162,6 @@ class FadeSystem : public FADEINFO_s { // size 0x2c
 
 class Fade : public FadeBase {
   public:
-    void Init(FADEINFO_s *state);
     void InitFade();
     void UpdateFade();
     void DrawFade();

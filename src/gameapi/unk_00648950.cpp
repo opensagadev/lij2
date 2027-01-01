@@ -355,9 +355,72 @@ struct Unk006496c0LevelLb1 {
     u8 pad00[0x148];
 };
 
-void FUN_008f7f40(MENU_sLb1 *menu) {
+// from lij1 gameapi/unk_00620160.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <d3d9types.h>
+
+struct EpLevelEntryLb1_8f7f40 {
+    u8 pad00[0x4];
+    i16 levels[10]; // 0x4
+    u8 level_count; // 0x18
+    u8 pad19[0x3];
+};
+
+extern struct EDATA_s *EDataList;
+struct MENU_sLb1_8f7f40;
+
+struct MENU_sLb1_8f7f40 {
+    u8 pad00[0xa];
+    i16 selected_row; // 0xa
+    u8 pad0c[0x2];
+    i16 first_row; // 0xe
+    u8 pad10[0x2];
+    i16 last_row; // 0x12
+    u8 pad14[0x50];
+    i32 confirm; // 0x64
+    i32 cancel;  // 0x68
+};
+
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
+struct MISSIONDATA_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+void Mission_Clear(MISSIONSYS *ms);
+extern struct MISSIONSYS_s *MissionSys;
+extern i32 g_unk009629c4;
+struct menu_s;
+void BackupMenu(void);
+struct LEVELDATA_s;
+extern i32 lij1_var_00ad1da8;
+
+struct Unk00649250WorldLb1_8f7f40 {
+    u8 pad00[0x124];
+    i32 level; // 0x124
+    i32 area;  // 0x128
+};
+
+struct Unk006496c0LevelLb1_8f7f40 {
+    u8 pad00[0xd8];
+    i8 sd8; // 0xd8
+    u8 padd9[0x437];
+};
+
+extern LEVELDATA_s *LDataList;
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+extern i32 g_unk00ecbd54;
+
+void FUN_008f7f40(struct MENU_sLb1 *menu_) {
+    MENU_sLb1_8f7f40 *menu = (MENU_sLb1_8f7f40 *)menu_;
     if (menu->confirm != 0) {
-        i32 count = ((Unk00648d80AreaLb1 *)(*(AREADATA_s **)&EDataList))[g_unk00ad11cc].level_count;
+        i32 count = ((EpLevelEntryLb1_8f7f40 *)(*(EpLevelEntryLb1_8f7f40 **)&EDataList))[g_unk00ad11cc].level_count;
         i32 row = menu->selected_row - menu->first_row;
         menu->last_row = (i16)(menu->first_row + count - 1);
         if (row > count - 1) {
@@ -369,11 +432,15 @@ void FUN_008f7f40(MENU_sLb1 *menu) {
             g_unk009629c4 = -1;
             Mission_Clear((MISSIONSYS *)(*(u8 **)&MissionSys));
         }
-        ChallengeMode = 0;
-        ((NewMenuBatte_fn)NewMenuBatte)(
-            (LEVELDATA *)&(
-                (Unk006496c0LevelLb1 *)LDataList)[((Unk00648d80AreaLb1 *)(*(AREADATA_s **)&EDataList))[g_unk00ad11cc].levels[row]],
-            -1, -1, 1);
+        i32 y;
+        i32 area = ((EpLevelEntryLb1_8f7f40 *)(*(EpLevelEntryLb1_8f7f40 **)&EDataList))[g_unk00ad11cc].levels[row];
+        lij1_var_00ad1da8 = area;
+        if (area == ((Unk00649250WorldLb1_8f7f40 *)WORLD)->area) {
+            y = ((Unk006496c0LevelLb1_8f7f40 *)LDataList)[((Unk00649250WorldLb1_8f7f40 *)WORLD)->level].sd8;
+        } else {
+            y = -1;
+        }
+        NewMenuBatte(g_unk00ecbd54, y, -1);
     } else if (menu->cancel != 0) {
         BackupMenu();
     }

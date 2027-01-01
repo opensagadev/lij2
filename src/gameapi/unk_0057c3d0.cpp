@@ -449,6 +449,120 @@ static f32 NuFsign(f32 f);
 static i16 NuACos(f32 cos);
 static f32 NuSinApprox(i32 angle);
 
+// from lij1 legogame/unk_004b7b30.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+typedef i32 NUANG;
+extern NUVEC v001;
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
+extern "C" void NuVecRotateY(NUVEC *out, NUVEC *input, NUANG angle);
+typedef i32 NUANG;
+struct nuvec_s;
+struct JPad;
+struct JGameChar;
+struct JCharData;
+
+struct JPad {
+    u8 pad00[0x28];
+    f32 input_magnitude; // 0x28
+    u8 pad2c[0x2c];
+};
+
+struct JGameChar {
+    u8 pad00[0x184];
+    f32 jump_duration; // 0x184
+    u8 pad188[0x170];
+};
+
+struct JCharData {
+    u8 pad00[0x2c];
+    JGameChar *game_character; // 0x2c
+    u8 pad30[0x18];
+};
+
+extern i32 VehicleArea;
+
+struct JObj_4b8080 {
+    u8 pad00[0x12];
+    u16 facing_angle; // 0x12
+    nuvec_s position; // 0x14
+    u8 pad20[0x4d];
+    u8 b24d; // 0x6d
+    u8 pad6e[0x1f62];
+    JCharData *character_data; // 0x1fd0
+    u8 pad1fd4[0x4];
+    f32 velocity_x; // 0x1fd8
+    u8 pad1fdc[0x28];
+    u32 flags_1fc; // 0x2004
+    u8 pad2008[0x154];
+    f32 unknown_21c; // 0x215c
+    u8 pad2160[0x17a];
+    f32 unknown_17c; // 0x22da
+    u8 pad22de[0x542];
+    f32 unknown_8a8; // 0x2820
+    u8 pad2824[0x4];
+    f32 unknown_8b0; // 0x2828
+    u8 pad282c[0x4];
+    f32 unknown_8b8; // 0x2830
+    u8 pad2834[0xc4];
+    f32 context_timer; // 0x28f8
+    u8 pad28fc[0x47];
+    u8 character_context; // 0x2943
+    u8 pad2944[0x10];
+    u8 unknown_15c0; // 0x2954
+    u8 pad2955[0x1003];
+    JPad *pad; // 0x3958
+    u8 pad395c[0x480];
+    f32 unknown_1e0; // 0x3ddc
+    u8 pad3de0[0x2f0];
+    f32 velocity_z; // 0x40d0
+};
+
+i32 FUN_0057d010(JObj_4b8080 *object) {
+    nuvec_s direction;
+    f32 delta;
+    f32 threshold;
+    f32 delta_x;
+    f32 delta_z;
+    if (VehicleArea != 0 || (object->flags_1fc & 0x80) == 0) {
+        return 0;
+    }
+    if (object->character_context == 0 && object->context_timer < object->character_data->game_character->jump_duration * 0.5) {
+        return 0;
+    }
+    if (!(object->pad->input_magnitude > 0.0f) && object->velocity_x == 0.0f && object->velocity_z == 0.0f) {
+        return 0;
+    }
+    if ((object->b24d & 2) != 0 || object->unknown_15c0 == 0) {
+        return 0;
+    }
+    if (!(object->unknown_8b8 > NuSinApprox(0x8000)) || !(object->unknown_8b8 < NuSinApprox(0x6000))) {
+        return 0;
+    }
+    delta = object->unknown_17c - object->unknown_21c;
+    threshold = object->unknown_1e0 / (f64)0.21f;
+    if (!(delta > threshold * (f64)0.035f)) {
+        return 0;
+    }
+    if (object->pad->input_magnitude > 0.0f) {
+        NuVecRotateY(&direction, &v001, object->facing_angle);
+    } else {
+        direction.x = object->velocity_x;
+        direction.y = 0.0f;
+        direction.z = object->velocity_z;
+        NuVecNorm(&direction, &direction);
+    }
+    delta_x = object->unknown_8b0 - object->position.z;
+    delta_z = object->unknown_8a8 - object->position.x;
+    return delta_x * direction.z + delta_z * direction.x > 0.0;
+}
+
 extern "C" f32 VehicleTurnOrLoopOffset(GameObject_s *o) {
     if (o->character_context == 0x2a) {
         f32 v;

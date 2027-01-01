@@ -618,6 +618,41 @@ extern i16 g_unk00ec7b7c;
 extern i32 g_unk00ec6e34;
 extern i16 g_unk00ec7b64;
 
+// from lij1 gameapi/unk_005c6510.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+typedef i32 NUANG;
+extern "C" void NuVecRotateY(NUVEC *out, NUVEC *input, NUANG angle);
+typedef i32 NUANG;
+struct nuvec_s;
+extern u32 g_unk0105d350;
+extern u32 g_unk00ecb728;
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
+
+i32 FUN_008ce070(char *obj, i32 type) {
+    nuvec_s a;
+    nuvec_s b;
+    a.x = *(f32 *)(obj + 0x5c);
+    a.y = *(f32 *)(obj + 0x60) + *(f32 *)(obj + 0x148c) * *(f32 *)(obj + 0xa8);
+    a.z = *(f32 *)(obj + 0x64);
+    b.y = b.x = 0.0f;
+    b.z = (f32)((f64)0.05f + *(f32 *)(obj + 0x1dc));
+    NuVecRotateY(&b, &b, *(u16 *)(obj + 0x5a));
+    if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0, 0x5f | (g_unk00ecb728 | g_unk0105d350)) && NewRayCastGetImpactTerrainType() == type) {
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
 void FUN_008ceeb0(GameObject_s *o) {
     if (g_unk00ec6e34 == -1) {
         return;

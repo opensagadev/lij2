@@ -84,6 +84,7 @@ address,symbol,size,ctype,unit
 0x00412250,?FUN_00412250@@YAXXZ,82,,batman/unk_00411f10.cpp
 0x004127b0,?FUN_004127b0@@YAHH@Z,45,,nu2api/nucore/unk_004127b0.cpp
 0x004127e0,?FUN_004127e0@@YAPAUSlot00ad1c60@@PAX@Z,52,,gameapi/unk_004127e0.cpp
+0x00412990,?DynamicGrapple_Detach@@YAPAUGRAPPLE_s@@PAX@Z,72,,gameapi/unk_00412990.cpp
 0x00413230,?FUN_00413230@@YAXPAD@Z,99,,batman/unk_00409200.cpp
 0x004132b0,?FUN_004132b0@@YAPAUAITriggerSetView00408cc0@@PAUAITriggerSetSys00408cc0@@HH@Z,57,,batman/unk_00409200.cpp
 0x00413920,?FUN_00413920@@YAPAXPAX0@Z,36,,batman/unk_00409200.cpp
@@ -150,6 +151,7 @@ address,symbol,size,ctype,unit
 0x0047a8a0,?Unk_0047a8a0@@YAHPAUUnk432200Obj@@@Z,32,,batman/unk_00431950.cpp
 0x0047a8d0,?GameObject_Release_0047a8d0@@YAXPAUGameObject_s@@H@Z,50,,batman/unk_00431950.cpp
 0x0047a910,?InitPartyCharacterScript@@YAXPAUUnk432480Obj@@H@Z,584,,batman/unk_00431950.cpp
+0x0047b2d0,?FUN_0047b2d0@@YAXPAUAnimSfxObj@@PAX@Z,76,,batman/unk_00431950.cpp
 0x0047b860,?FUN_0047b860@@YAHMM@Z,,,
 0x0047bb90,?Unk_0047bb90@@YAMXZ,42,,batman/unk_00431950.cpp
 0x0047bc60,?CharFlagsUpdate_0047bc60@@YAXXZ,468,,batman/unk_00431950.cpp
@@ -157,6 +159,7 @@ address,symbol,size,ctype,unit
 0x0047c390,?FUN_0047c390@@YAXPAD@Z,260,,batman/unk_00431950.cpp
 0x0047c520,?FUN_0047c520@@YAHPAUUnk434000Obj@@@Z,40,,batman/unk_00431950.cpp
 0x0047cce0,?AreaComplete@GameSaveMethods@@QAE_NH@Z,,,
+0x0047d3d0,_FUN_0047d3d0,,,
 0x0047d490,?Cheats_UnlockFlagged_0047d490@@YAXXZ,161,,batman/unk_00431950.cpp
 0x0047d560,?Game_KillPart@@YAXPADH@Z,191,,batman/unk_00431950.cpp
 0x0047d680,?GizObstacle_SetDefaultSFXFn_BATMAN@@YAXPAXPAUGIZOBSTACLE_s@@@Z,52,,gameapi/unk_0047d680.cpp
@@ -166,6 +169,7 @@ address,symbol,size,ctype,unit
 0x00480b40,?PartCollide@@YAXPAUPART_s@@H@Z,1897,,gameapi/unk_0047d680.cpp
 0x004815c0,?Areas_OpenAll@@YAXH@Z,232,,gameapi/unk_0047d680.cpp
 0x004816d0,?Episodes_CompleteAllSuperStories@@YAXXZ,117,,gameapi/unk_004816d0.cpp
+0x00481780,?FUN_00481780@@YAXPAX@Z,161,,gameapi/unk_00481780.cpp
 0x00483fb0,?FUN_00405f79@@YA_NH@Z,,,
 0x00484300,?NuRndrDwaInit@@YAXXZ,96,,nu2api/nu3d/unk_00484300.cpp
 0x00484380,?FUN_00484380@@YAXXZ,310,,gameapi/unk_00484380.cpp
@@ -232,6 +236,9 @@ address,symbol,size,ctype,unit
 0x0049f790,batman/aiactions_unk.cpp:?NuFmin@@YAMMM@Z,39,,
 0x0049fd70,batman/aiactions_unk.cpp:?NuSinApprox@@YAMH@Z,136,,
 0x004a0040,batman/aiactions_unk.cpp:?NuVec4Set@@YAXPAMMMMM@Z,28,,
+0x004a00f0,?FUN_004a00f0@@YAXAAUVuVec@@ABU1@M@Z,37,,batman/aiactions_unk.cpp
+0x004a0190,?FUN_004a0190@@YAMABUVuVec@@@Z,37,,batman/aiactions_unk.cpp
+0x004a0220,?FUN_004a0220@@YAXPAM0@Z,103,,batman/aiactions_unk.cpp
 0x004a02a0,?SetXYZW@NUVEC4@@QAEXMMMM@Z,,,
 0x004a0350,?GetNamedGameObject@@YAPAUGameObject_s@@PAUAISYS_s@@PAD@Z,31,,batman/aiactions_unk.cpp
 0x004a0380,batman/aiactions_unk.cpp:?PartyMemberInWay@@YAHPAUGameObject_s@@0@Z,323,,
@@ -873,6 +880,8 @@ address,symbol,size,ctype,unit
 0x0051e780,?Hub_HasAreaKey@@YAHH@Z,47,,gameapi/unk_0051e520.cpp
 0x0051e7c0,?HubBuildits_Update@@YAXXZ,118,,gameapi/unk_0051e520.cpp
 0x0051e850,?HubDrawBonusStats@@YAXMHHH@Z,1035,,gameapi/unk_0051e520.cpp
+0x0051eda0,?HubDrawSuperBonusStats@@YAXPAUHubStatsArea@@M@Z,487,,gameapi/unk_0051e520.cpp
+0x0051f110,?HubDrawSelectModeMenu@@YAXHM@Z,613,,gameapi/unk_0051e520.cpp
 0x0051fa60,?FUN_0051fa60@@YAXXZ,51,,gameapi/unk_0051e520.cpp
 0x0051fab0,?FUN_0051fab0@@YAXPAUmenu_s@@@Z,87,,gameapi/unk_0051e520.cpp
 0x0051fb30,_Arcade_DrawEndMenu,109,,gameapi/unk_0051e520.cpp
@@ -882,6 +891,7 @@ address,symbol,size,ctype,unit
 0x00521880,?FUN_00521880@@YAXPAUHubMkWorld@@PATvariptr_u@@1@Z,425,,batman/hub_unk.cpp
 0x00521a70,?Unk_00521a70@@YAHXZ,40,,batman/hub_unk.cpp
 0x00521ab0,?FUN_00521ab0@@YAXXZ,,,
+0x00521ad0,?FUN_00521ad0@@YAXPAUmenu_sLb1_521ad0@@@Z,193,,batman/hub_unk.cpp
 0x00521bf0,?InitializeDummyChars@@YAXPAUWORLDINFO_sLb1@@@Z,148,,batman/hub_unk.cpp
 0x00522420,?Percent_UpdateHint@@YAHPAUHINTLij1@@@Z,182,,batman/hub_unk.cpp
 0x00522580,?Unk_004988f0@@YAXPAUHub4988f0Obj@@@Z,68,,batman/hub_unk.cpp
@@ -907,12 +917,17 @@ address,symbol,size,ctype,unit
 0x0052a0d0,?Hub_Init@@YAXPAUWORLDINFO_s@@@Z,442,,gameapi/unk_005247b0.cpp
 0x0052a2d0,?Hub_Draw3D@@YAXPAUWORLDINFO_s@@@Z,987,,gameapi/unk_005247b0.cpp
 0x0052a790,?Hub_DrawEpisodeStats@@YAXHM@Z,1662,,gameapi/unk_005247b0.cpp
+0x0053d5a0,_FUN_0053d5a0,57,,nu2api/unk_0053d5a0.cpp
 0x0053e630,?LabTabFind@@YAHPAD@Z,,,
 0x0053e680,?pftaLabel@@YAXPAUNuParse@@@Z,48,,nu2api/nu3d/unk_0053e680.cpp
+0x005412a0,?FUN_005412a0@@YAXPAUnuvec_s@@0M@Z,37,,nu2api/unk_005412a0.cpp
+0x00541590,_FUN_00541590,37,,nu2api/unk_00541590.c
+0x00541e10,_FUN_00541e10,85,,nu2api/unk_00541e10.cpp
 0x00542620,?FUN_00542620@@YA_NPAUGameObject_s@@@Z,,,
+0x005439d0,?FUN_005439d0@@YAHPAUFindTexAnimFromMtl@@H@Z,42,,gameapi/cutscene/unk_005439d0.cpp
 0x0054fd80,?FUN_0054fd80@@YA_NPAUGameObject_s@@@Z,,,
 0x00552ed0,gameapi/edtools/unk_007994c0.cpp:?NuMtxCopyInline@@YAXPAM0@Z,,,
-0x00553320,?GetInitialTransform@SplineObject@@UBEXPAUVuMtx@@@Z,102,,gameapi/edtools/unk_00553320.cpp
+0x00553320,?FUN_00553320@SplineObject@@QBEXPAUVuMtx@@@Z,102,,gameapi/edtools/unk_00553320.cpp
 0x00562a60,?FUN_00562a60@@YAMPAUGameObject_s@@PAURidePlaceIndy@@MPAM@Z,,,
 0x00565260,?FUN_00565260@@YAHPAD@Z,64,,batman/credits_unk.cpp
 0x00566670,?Titles_Update@@YAXPAUWORLDINFO_s@@@Z,251,,batman/credits_unk.cpp
@@ -924,6 +939,9 @@ address,symbol,size,ctype,unit
 0x00567440,?FUN_00567440@@YAXM@Z,131,,batman/credits_unk.cpp
 0x00567880,?FUN_00567880@@YAXPAUWORLDINFO_s@@@Z,470,,batman/credits_unk.cpp
 0x00567b40,?LC_BL_max_pushblock_endpos@@YAXPAUnufpar_s@@@Z,47,,gameapi/unk_00567b40.cpp
+0x00567f50,gameapi/unk_00567b40.cpp:?DemoLevelPath@@YAXPAD@Z,112,,
+0x00568160,?Credits_Draw_Game@@YAXPAUWORLDINFO_s@@@Z,563,,gameapi/unk_00567b40.cpp
+0x00568430,?Level_StatusUpdate2@@YAXPAUWORLDINFO_s@@@Z,107,,gameapi/unk_00567b40.cpp
 0x005684b0,?FUN_005684b0@@YAXXZ,239,,gameapi/unk_00567b40.cpp
 0x00568c10,?Unk_AddCreditEntry@@YAHHE@Z,123,,gameapi/unk_00567b40.cpp
 0x0056f2a0,_MenuUpdateButtonHistory,122,,gameapi/unk_0056f2a0.cpp
@@ -936,6 +954,7 @@ address,symbol,size,ctype,unit
 0x0056fbd0,?FUN_0056fbd0@@YAXPAUmenu_s@@@Z,55,,batman/unk_004b18d0.cpp
 0x0056fca0,_MenuUpdateControlSetup,120,,gameapi/unk_0056fca0.cpp
 0x0056fd70,?FUN_0056fd70@@YAXPAUmenu_sLb1@@@Z,82,,gameapi/unk_0056fca0.cpp
+0x0056fe10,_FUN_0056fe10,495,,gameapi/unk_0056fca0.cpp
 0x00570590,_MenuDrawPauseRestart,214,,gameapi/unk_0056fca0.cpp
 0x00570890,?FUN_00570890@@YAXXZ,114,,gameapi/unk_00570890.cpp
 0x00570bb0,_MenuUpdateBonusComplete,83,,gameapi/unk_00570bb0.cpp
@@ -948,6 +967,8 @@ address,symbol,size,ctype,unit
 0x00571c70,gameapi/unk_005714d0.cpp:?FUN_00571c70@@YAXXZ,261,,
 0x00571dc0,?FUN_00571dc0@@YAXPAUmenu_s@@@Z,761,,gameapi/unk_005714d0.cpp
 0x005721e0,?FUN_005721e0@@YAXPAUmenu_s@@@Z,402,,gameapi/unk_005714d0.cpp
+0x005728e0,_FUN_005728e0,201,,gameapi/unk_005728e0.cpp
+0x00572990,_FUN_00572990,222,,gameapi/unk_005728e0.cpp
 0x00574090,?InverseLerpFactor@@YAMMMM@Z,75,,gameapi/unk_00574090.cpp
 0x00574290,?FUN_00574290@@YAHPAUJObj@@@Z,57,,gameapi/unk_00574290.cpp
 0x005742e0,?IsAFallAnim@@YAHH@Z,41,,gameapi/unk_00574290.cpp
@@ -1000,6 +1021,7 @@ address,symbol,size,ctype,unit
 0x0057bb50,?Animate_SpecialHalf@@YAXPAUGameObject_s@@@Z,65,,batman/move_unk.cpp
 0x0057bbb0,?Cheat_SpecialHits@@YAXMPAUnuvec_s@@@Z,235,,batman/move_unk.cpp
 0x0057c3d0,?FUN_0057c3d0@@YAXPAUUnk4c5300Fx@@M@Z,54,,gameapi/unk_0057c3d0.cpp
+0x0057d010,?FUN_0057d010@@YAHPAUJObj_4b8080@@@Z,418,,gameapi/unk_0057c3d0.cpp
 0x0057d210,_VehicleTurnOrLoopOffset,277,,gameapi/unk_0057c3d0.cpp
 0x0057d370,_GetHoverPosY,263,,gameapi/unk_0057d370.cpp
 0x0057d4e0,?FUN_0057d4e0@@YAXPAUGameObject_s@@@Z,836,,gameapi/unk_0057d4e0.cpp
@@ -1035,6 +1057,7 @@ address,symbol,size,ctype,unit
 0x00597330,_NetPlay_Unpack16x2,24,,batman/unk_004db8b0.cpp
 0x00597350,_NetPlay_Unpack8x4,47,,batman/unk_004db8b0.cpp
 0x005974e0,?FUN_005974e0@@YAMMM@Z,57,,gameapi/ai/aisys/unk_005974e0.cpp
+0x00598060,?FUN_00598060@@YAXPAM0@Z,103,,gameapi/unk_00598060.cpp
 0x0059cce0,?FUN_0059cce0@@YAHXZ,,,
 0x0059d0d0,?Shop_BuyCheatFx@@YAXXZ,45,,gameapi/unk_0059d0d0.cpp
 0x0059dee0,?FUN_0059dee0@@YAXPAD@Z,,,
@@ -1056,6 +1079,7 @@ address,symbol,size,ctype,unit
 0x005a9d80,?FUN_005a9d80@@YAIPBD@Z,163,,gameapi/ai/aisys/unk_005a9d80.cpp
 0x005aa6f0,?FUN_0040233d@Unk00f12148@@QAEXXZ,,,
 0x005b4e60,?WayneVillainD_Reset@@YAXPAUWORLDINFO_s@@@Z,138,,gameapi/unk_005b4e60.cpp
+0x005b6e50,?FUN_005b6e50@@YAXPAMPAUnuvec_s@@@Z,88,,gameapi/edtools/unk_005b6e50.cpp
 0x005b6ec0,?DrawSortedDebris@@YAXH@Z,51,,gameapi/unk_005b6ec0.cpp
 0x005b7900,?scale@Vec3Scale@@QAEXPAMH@Z,53,,nu2api/nu3d/unk_005b7900.cpp
 0x005bef40,?FUN_005bef40@ScreensIndy@@QAE_NXZ,,,
@@ -1083,6 +1107,8 @@ address,symbol,size,ctype,unit
 0x005d3020,?Dot@Unk0076b550@@QAEMPBU1@@Z,35,,gameapi/edtools/unk_005d3020.cpp
 0x005d3050,??KClipVec@@QBE?AU0@M@Z,,,
 0x005d3af0,??0Unk00404450@@QAE@MMMMMMMMMMMMMMMM@Z,116,,nu2api/gamelib/listman_gen.cpp
+0x005d50c0,?FUN_005d50c0@@YAXPAUnumtx_s@@@Z,53,,nu2api/gamelib/listman_gen.cpp
+0x005d5dd0,?FUN_005d5dd0@@YAHPAX_JH@Z,32,,nu2api/gamelib/listman_gen.cpp
 0x005d63d0,?ClampPositiveF32@@YAHM@Z,58,,nu2api/gamelib/listman_gen.cpp
 0x005d6410,?NuLstCreateBuff@@YAPAUnulst_s@@HHPATvariptr_u@@T2@H@Z,173,,nu2api/gamelib/listman_gen.cpp
 0x005d64c0,?NuLstAllocHead@@YAPAUnulstnode_s@@PAUnulst_s@@@Z,82,,nu2api/gamelib/listman_gen.cpp
@@ -1137,6 +1163,7 @@ address,symbol,size,ctype,unit
 0x005db8a0,nu2api/nu3d/unk_005db480.cpp:?ShadowSegmentClip@@YAHPBUnuvec_s@@00MM@Z,417,,
 0x005dbfd0,?TestSphere@Unk00706b80Light@@QAEHPBUnuvec_s@@MH@Z,59,,nu2api/nu3d/unk_005db480.cpp
 0x005dc410,?FUN_005dc410@@YAXPAMMMMMMMMMMMMMMMMM@Z,116,,nu2api/nu3d/unk_005db480.cpp
+0x005dcd50,?FUN_005dcd50@@YAXPAX@Z,42,,nu2api/nucore/unk_005dcd50.cpp
 0x005dce00,?FUN_005dce00@@YAPAUInstSurfEntry44@@PAX@Z,59,,nu2api/nu3d/unk_005dce00.cpp
 0x005dce40,?FUN_005dce40@@YAPAUInstSurfEntry44@@PAX@Z,59,,nu2api/nu3d/unk_005dce00.cpp
 0x005dceb0,?buildBitCountTable@@YAXXZ,118,,nu2api/nu3d/nuinstsurfgeom_gen.cpp
@@ -1363,6 +1390,7 @@ address,symbol,size,ctype,unit
 0x005e7400,?NuEffectTexDestroy@@YAXPAUnueffecttex_s@@@Z,,,
 0x005e74e0,?PCGraphicsEffectTextureSetLowNibbles@@YAXPAUUnkGraphicsRenderTexture@@II@Z,44,,nu2api/nu3d/pc/unk_005e74e0.cpp
 0x005e76c0,?PCGraphicsEffectTextureSetWrapFields@@YAXPAUUnkRenderTexWrap@@HH@Z,244,,nu2api/nu3d/pc/unk_005e74e0.cpp
+0x005e7910,?NuEffectTexAlloc@@YAPAUnueffecttex_s@@XZ,41,,nu2api/nu3d/unk_005e7910.cpp
 0x005e7940,?PCGraphicsResetRenderTexture@@YAXPAUGRAPHICS_RENDER_TEXTURE@@@Z,,,
 0x005e79e0,?PCGraphicsRenderTextureFromTexture@@YAXPAUGRAPHICS_RENDER_TEXTURE@@H@Z,,,
 0x005e7d20,?PCGraphicsFramebufferTarget@@YAPAUUnk_006e5ff0_Target@@PAUUnk_006e5ff0_Frame@@H@Z,21,,nu2api/nu3d/pc/nutex_pc.cpp
@@ -1747,7 +1775,8 @@ address,symbol,size,ctype,unit
 0x0061c270,?NuMtxGetZAxis@@YAXPAUnumtx_s@@PAUnuvec_s@@@Z,26,,nu2api/numath/nuvec_unk.cpp
 0x0061c290,?NuMtxGetTranslation@@YAXPAUnumtx_s@@PAUnuvec_s@@@Z,26,,nu2api/numath/nuvec_unk.cpp
 0x0061c2b0,?FUN_0061c2b0@@YAXHMMPAM0@Z,83,,nu2api/numath/nuvec_unk.cpp
-0x0061c450,?NuMtxGetEulerXYZ@@YAXPAUnumtx_s@@PAH11@Z,,,
+0x0061c310,_FUN_0061c310,,,
+0x0061c450,?NuMtxGetEulerXYZ@@YAXPAUnumtx_s@@PAH11@Z,81,,nu2api/numath/nuvec_unk.cpp
 0x0061c4b0,?FUN_0061c4b0@@YAXHMMPAM0@Z,87,,nu2api/numath/nuvec_unk.cpp
 0x0061c520,_NuMtxVecToEulerXYZ,,,
 0x0061c630,_FUN_0061c630,81,,nu2api/numath/nuvec_unk.cpp
@@ -2165,6 +2194,10 @@ address,symbol,size,ctype,unit
 0x00634500,?Equal@ShaderIterEq@@QBE_NABU1@@Z,41,,nu2api/nu3d/unk_00634500.cpp
 0x00635c00,?Contains@Unk006c9e00Pool@@QAEHPAUUnk006c9e00Item@@@Z,38,,nu2api/nu3d/unk_00635c00.cpp
 0x00636d00,?SetProgramOccupied@Unk006c9f10Pool@@QAEXH_N@Z,44,,nu2api/nu3d/unk_00636d00.cpp
+0x00636e30,?FUN_00636e30@@YAXPAUUnk006f33b0Entry@@0PBU1@@Z,36,,nu2api/nu3d/unk_00636e30.cpp
+0x00636e80,?FUN_00636e80@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0PBU1@@Z,36,,nu2api/nu3d/unk_00636e30.cpp
+0x00636ee0,?FUN_00636ee0@@YAXPAI0PBI@Z,30,,nu2api/nu3d/unk_00636ee0.cpp
+0x00636f30,?FUN_00636f30@@YAXPAI0PBI@Z,30,,nu2api/nu3d/unk_00636ee0.cpp
 0x006374d0,?SetOccupied@Unk_006fe7b0_s@@QAEXH_N@Z,44,,nu2api/nu3d/unk_006374d0.cpp
 0x006384a0,?PcSetAmbientLight@@YAXPBUnuvec_s@@@Z,85,,nu2api/nu3d/unk_006384a0.cpp
 0x006389d0,?TakeFrom@VirtualStackAllocator@@QAEXAAU1@I@Z,54,,nu2api/nucore/unk_006389d0.cpp
@@ -2262,6 +2295,7 @@ address,symbol,size,ctype,unit
 0x006501c0,?AddDevice@@YAPAUNUFILEDEVICE@@PAU1@@Z,156,,nu2api/nucore/unk_006501c0.cpp
 0x00650290,_NuFileGetAppDirectory,42,,nu2api/nucore/unk_006501c0.cpp
 0x006502c0,_NuFileSetAppDirectory,98,,nu2api/nucore/unk_006501c0.cpp
+0x00650330,?NuFileSetCurrentSysDirectory@@YAXPAD@Z,187,,nu2api/nucore/unk_006501c0.cpp
 0x006503f0,?NuFileGetCurrentDllPath@@YAXPAD@Z,132,,nu2api/nucore/unk_006501c0.cpp
 0x00650480,?NuFileSetCurrentDllDirectory@@YAXPAD@Z,67,,nu2api/nucore/unk_006501c0.cpp
 0x006504d0,?NuFileOpenSize@@YA_JH@Z,123,,nu2api/nucore/unk_006501c0.cpp
@@ -2301,9 +2335,10 @@ address,symbol,size,ctype,unit
 0x00652db0,?NuRDPIVar@@YAHPADP6AH0PAMPAH@Z@Z,53,,nu2api/nucore/unk_00652b60.cpp
 0x00652df0,?NuRDPI@@YAHPAD@Z,47,,nu2api/nucore/unk_00652b60.cpp
 0x00653080,?decode_start@@YAXXZ,45,,nu2api/nucore/unk_00653080_lij1.cpp
-0x006530b0,?read_offset_len@@YAXHHH@Z,275,,nu2api/nucore/unk_00653080.cpp
-0x006531f0,?read_literal_len@@YAXXZ,333,,nu2api/nucore/unk_00653080.cpp
-0x00653360,?ImplodeDecodeC@@YAIXZ,148,,nu2api/nucore/unk_00653080.cpp
+0x006530b0,?read_offset_len@@YAXHHH@Z,299,,nu2api/nucore/unk_00653080.cpp
+0x006531f0,?read_literal_len@@YAXXZ,358,,nu2api/nucore/unk_00653080.cpp
+0x00653360,?ImplodeDecodeC@@YAIXZ,151,,nu2api/nucore/unk_00653080.cpp
+0x00653400,?FUN_00653400@@YAXXZ,53,,gameapi/unk_00653400.cpp
 0x00653740,??0NuPadUnk006ae2e0@@QAE@PAHH@Z,47,,nu2api/nucore/unk_00653740.cpp
 0x00653770,?NuStrICmpWC@@YAHPAD00@Z,305,,nu2api/nucore/unk_00653770.cpp
 0x006538a0,?NuStrIStr@@YAPADPAD0@Z,120,,nu2api/nucore/unk_00653770.cpp
@@ -2318,11 +2353,12 @@ address,symbol,size,ctype,unit
 0x00653bf0,?NuStrToLower@@YAXPAD@Z,51,,nu2api/nucore/unk_00653770.cpp
 0x00653cb0,?FUN_00653cb0@@YAPADPADH@Z,,,
 0x00653e50,?NuStrFixExtPlatform@@YAHPAD00H0@Z,420,,nu2api/nucore/unk_00653e50.cpp
+0x00654020,?FUN_00654020@@YAHPAD00H@Z,31,,nu2api/nucore/unk_00654020.cpp
 0x00656dd0,?NuFileReadDir@@YAHHPAUNUFILEDIRENTRY_s@@@Z,315,,nu2api/nucore/pc/unk_00656dd0.cpp
 0x00657230,_NuPSFileRead,49,,nu2api/nufile/pc/nufile_ps_unk.cpp
 0x00657270,_NuPSFileWrite,53,,nu2api/nufile/pc/nufile_ps_unk.cpp
 0x006572b0,_NuPSFileLSeek,98,,nu2api/nufile/pc/nufile_ps_unk.cpp
-0x00657570,?FUN_00657570@@YAPADXZ,63,,gameapi/unk_00657570.cpp
+0x00657570,?FUN_00657570@@YAPADXZ,74,,gameapi/unk_00657570.cpp
 0x00657650,?fullslotname@@YAPADHH@Z,,,
 0x00657720,?FUN_00657720@@YAPADXZ,170,,gameapi/unk_00657570.cpp
 0x00657870,?saveloadCheckSlotsUsed@@YAHXZ,57,,gameapi/unk_00657870.cpp
@@ -2484,6 +2520,7 @@ address,symbol,size,ctype,unit
 0x006607f0,?Diff@ShaderIterDiff@@QBEHABU1@@Z,37,,nu2api/nu3d/unk_006607f0.cpp
 0x00660940,?Add@PairIterAdd@@QAEAAU1@H@Z,56,,nu2api/nu3d/unk_00660940.cpp
 0x006609c0,?Add@ShaderIterAdd2@@QAEAAU1@H@Z,54,,nu2api/nu3d/unk_006609c0.cpp
+0x00660a00,?Add@ShaderIterAdd@@QAEAAU1@H@Z,54,,nu2api/nu3d/unk_00660a00.cpp
 0x00661400,?FUN_00661400@@YAXHPAX@Z,,,
 0x00661620,?Set2@Unk70aa90Holder@@QAEXPBDHPAUUnk70aa90Table@@@Z,51,,nu2api/nu3d/unk_00661620.cpp
 0x00661680,?Set@Unk70aa90Holder@@QAEXPBDHPAUUnk70aa90Table@@@Z,51,,nu2api/nu3d/unk_00661620.cpp
@@ -2493,6 +2530,8 @@ address,symbol,size,ctype,unit
 0x00662b90,?Unk_00662b90@@YAPAUUnk007a4660Entry@@PBU1@PAU1@HPAE@Z,108,,gameapi/edtools/unk_0079e2d0.cpp
 0x00665cd0,?Allocate@POST_SHADER_PROGRAM_POOL@@QAEPAUPOST_SHADER_PROGRAM@@XZ,156,,nu2api/nu3d/unk_00665cd0.cpp
 0x00665d70,?Alloc@Pool0070ab30@@QAEPAXXZ,220,,nu2api/nu3d/unk_00665d70.cpp
+0x00665f80,?FUN_00665f80@@YAPAHPAH00@Z,47,,nu2api/nu3d/unk_00665f80.cpp
+0x00665fb0,?FUN_00665fb0@@YAPAHPAH00@Z,47,,nu2api/nu3d/unk_00665f80.cpp
 0x00666280,?CopyPairs2@@YAPAIPAI00@Z,43,,nu2api/nu3d/unk_00666280.cpp
 0x006662b0,?CopyPairs@@YAPAIPAI00@Z,43,,nu2api/nu3d/unk_00666280.cpp
 0x00666a40,_FUN_00666a40,50,,gameapi/unk_00666a40.cpp
@@ -2626,6 +2665,8 @@ address,symbol,size,ctype,unit
 0x0068a7c0,?FUN_0068a7c0@@YAPAHPAH00@Z,47,,nu2api/nu3d/unk_0068a750.cpp
 0x0068b370,?FillPairs2@@YAXPAII0PAXUUnk006fbCat@@UUnk006d2f90Tag@@@Z,,,
 0x0068b3a0,?FillPairs@@YAXPAII0PAXUUnk006fbCat@@UUnk006d2f90Tag@@@Z,,,
+0x0068b700,?FUN_0068b700@@YAPAIPAI00PAX@Z,43,,nu2api/nu3d/unk_0068b700.cpp
+0x0068b730,?FUN_0068b730@@YAPAIPAI00PAX@Z,43,,nu2api/nu3d/unk_0068b700.cpp
 0x0068b920,?BindStage6f7080@@YAXIPAUStageTexView@@@Z,69,,nu2api/nu3d/unk_0068b920.cpp
 0x0068d300,?FUN_0068d300@@YAXHH@Z,,,
 0x0068d460,?NuPrimFlushCount@@YAXXZ,,,
@@ -2701,6 +2742,8 @@ address,symbol,size,ctype,unit
 0x0069eea0,?NuShaderManagerSetElementfv@NuShaderManager@@QAEXHHPBM@Z,,,
 0x0069f470,?FUN_0069f470@@YAXPAII0PAX@Z,42,,nu2api/nu3d/unk_0069f470.cpp
 0x0069f4a0,?FUN_0069f4a0@@YAXPAII0PAX@Z,42,,nu2api/nu3d/unk_0069f470.cpp
+0x006a0d70,?FUN_006a0d70@@YAXPAIIPBI@Z,33,,nu2api/nu3d/unk_006a0d70.cpp
+0x006a0da0,?FUN_006a0da0@@YAXPAIIPBI@Z,33,,nu2api/nu3d/unk_006a0d70.cpp
 0x006a1570,?NuLstCreate@@YAPAUnulst_s@@HH@Z,134,,nu2api/gamelib/unk_006a1570.cpp
 0x006a1600,?FUN_006a1600@@YAXPAUAISYS_s@@PAUnuvec_s@@PAUAIPathInfoW@@PAUAIPATH@@H@Z,38,,gameapi/ai/aisys/unk_006a1600.cpp
 0x006a1630,?NuStrFixExt@@YAHPAD00H@Z,31,,nu2api/nucore/unk_006a1630.cpp
@@ -2716,6 +2759,7 @@ address,symbol,size,ctype,unit
 0x006a9fe0,?NuTexDestroy@@YAXH@Z,,,
 0x006aa050,_NuTexInitExPS,,,
 0x006aa300,?FUN_006aa300@@YAXXZ,,,
+0x006aa6f0,?FUN_006aa6f0@@YAXPADPAMMMGGG@Z,53,,gameapi/unk_006aa6f0.cpp
 0x006aa740,?blurSM1@NuPostFilter@@SAXPAUnueffecttex_s@@H0HHH_NMPAUnushaderprogram_s@@@Z,,,
 0x006abda0,?initTextureResources@NuSSAOFilter@@UAEXHH@Z,380,,nu2api/nu3d/unk_006abda0.cpp
 0x006ac140,?NuMovieGrabAttachFrameBuffer@@YAHPAUnumoviegrabinfo_s@@@Z,84,,nu2api/nu3d/pc/unk_006ac140.cpp
@@ -2821,6 +2865,7 @@ address,symbol,size,ctype,unit
 0x006cad80,?NuFilePakLoad@@YAPAXPADPATvariptr_u@@T1@H@Z,35,,nu2api/nucore/unk_006cad50.cpp
 0x006cadb0,?NuFilePakLoadPrePad@@YAPAXPADPATvariptr_u@@T1@HH@Z,38,,nu2api/nucore/unk_006cad50.cpp
 0x006cade0,?NuFParCreate@@YAPAUnufpar_s@@PAD@Z,94,,nu2api/nucore/unk_006cade0.cpp
+0x006cae40,?NuPadSetConnected@@YAXHD@Z,,,
 0x006cb170,?NuStringTableLoadCSV@@YAHPADPATvariptr_u@@T1@00H@Z,,,
 0x006cba10,?NuStringTableLoadTXT@@YAHPADPATvariptr_u@@T1@@Z,883,,nu2api/nucore/unk_006cba10.cpp
 0x006cbd80,?NuStringTableLoad@@YAHPADPATvariptr_u@@T1@@Z,116,,nu2api/nucore/unk_006cba10.cpp
@@ -2829,6 +2874,7 @@ address,symbol,size,ctype,unit
 0x006ce5d0,?NuWin32InitDATFiles@@YAXPAPBDHPAX@Z,116,,gameapi/unk_006ce5d0.cpp
 0x006cea40,??1VecDtor006d3090@@QAE@XZ,42,,nu2api/nu3d/unk_006cea40.cpp
 0x006cebf0,?FUN_006cebf0@@YAXXZ,,,
+0x006cec60,?FUN_006cec60@@YAXXZ,,,
 0x006cf5b0,??1ShaderCompilerOwner_97e40@@QAE@XZ,99,,nu2api/nu3d/unk_006cf5b0.cpp
 0x006d4900,?FUN_006d4900@@YAXIIPAUPrimMtl@@@Z,,,
 0x006d4be0,?FUN_006d4be0@@YAXPAXH0HHHHH@Z,,,
@@ -2854,6 +2900,7 @@ address,symbol,size,ctype,unit
 0x006e7270,?InitData@NuMusic@@QAEXPBDPATvariptr_u@@T2@@Z,577,,nu2api/unk_006e7270.cpp
 0x006e74e0,?Initialise@NuMusic@@QAEHPBDPADPATvariptr_u@@T2@@Z,139,,nu2api/unk_006e74e0.cpp
 0x006eaff0,?Buy@Vec006fba10@@QAE_NI@Z,83,,nu2api/nu3d/unk_006eaff0.cpp
+0x006eb040,?Buy@Vec006fb9c0@@QAE_NI@Z,83,,nu2api/nu3d/unk_006eb040.cpp
 0x006ef110,?NuQFntPrintW@@YAXPAUvufnt_s@@PAG@Z,39,,nu2api/nu3d/unk_006ef110.cpp
 0x006ef140,?NuQFntPrintU@@YAXPAUvufnt_s@@PAD@Z,80,,nu2api/nu3d/unk_006ef110.cpp
 0x006ef190,?NuQFntPrintV@@YAXPAUvufnt_s@@PBDPAD@Z,102,,nu2api/nu3d/unk_006ef110.cpp
@@ -3302,7 +3349,7 @@ address,symbol,size,ctype,unit
 0x0073a5e0,?Reset@EdSystem@@QAEXXZ,26,,gameapi/edtools/unk_0073a5e0.cpp
 0x00745dd0,?NotifyDestroyObject@EdRegistry@@QAEXPAXPAUEdClass@@HH@Z,61,,gameapi/edtools/unk_00745dd0.cpp
 0x00748170,?GizMiniCut_ResetAll@@YAXPAX00@Z,46,,gameapi/unk_00748170.cpp
-0x007547e0,?SetInitialPosition@Placeable@@UAEXPBUVuVec@@@Z,43,,gameapi/edtools/unk_007547e0.cpp
+0x007547e0,?FUN_007547e0@Placeable@@QAEXPBUVuVec@@@Z,43,,gameapi/edtools/unk_007547e0.cpp
 0x00764c00,?FUN_00764c00@@YIXPAUUnk006f8d00Obj@@@Z,37,,nu2api/unk_00764c00.cpp
 0x00784020,?Get@CCStringTable@@QAEPADH@Z,,,
 0x00784050,?Has@CCStringTable@@QAEHPAD@Z,,,
@@ -3440,8 +3487,8 @@ address,symbol,size,ctype,unit
 0x00793000,?FUN_00793000@@YAXXZ,329,,gameapi/unk_00792940.cpp
 0x00793140,gameapi/unk_00796830.cpp:?TagGetPoint@@YAXPADPAUnuvec_s@@M@Z,47,,
 0x00793190,?FUN_00793190@@YAXPAUUnk0060de50Src@@PAUUnk0060de50Player@@@Z,268,,gameapi/unk_00792940.cpp
-0x007935d0,?FUN_007935d0@@YAXPAD@Z,104,,gameapi/unk_007935d0.cpp
-0x00793690,?FUN_00793690@@YAHPAD0@Z,,,
+0x007935d0,?FUN_007935d0@@YAXPAD@Z,106,,gameapi/unk_007935d0.cpp
+0x00793690,?FUN_00793690@@YAHPAD0@Z,159,,gameapi/unk_00793690.cpp
 0x00793bc0,?FUN_00793bc0@@YAXPAUGameObject_s@@0@Z,286,,gameapi/unk_00793d10.cpp
 0x00793cf0,?FUN_00793cf0@@YAXPAUGameObject_s@@@Z,27,,gameapi/unk_00793d10.cpp
 0x00793d10,?FUN_00793d10@@YAXPAUGameObject_s@@HH@Z,278,,gameapi/unk_00793d10.cpp
@@ -3576,6 +3623,7 @@ address,symbol,size,ctype,unit
 0x007ad780,?AnimSpeedXZ@@YAHPAUCHARACTERMODEL_s@@HPAM1@Z,,,
 0x007ad900,?AnimSpeedZ@@YAMPAUCHARACTERMODEL_s@@H@Z,,,
 0x007ada80,?AnimListFrame@@YAMPAUCHARACTERMODEL_s@@HH@Z,121,,gameapi/unk_007acf50.cpp
+0x007adb00,?AnimFlags@@YAIPAUCHARACTERMODEL_s@@H@Z,,,
 0x007adb60,?FUN_007adb60@@YAHPAUCHARACTERMODEL_s@@H@Z,56,,gameapi/unk_007acf50.cpp
 0x007adba0,?SetAnimTimeRandom@@YAXPAUCHARACTERMODEL_s@@PAUANIMPACKET_s@@@Z,,,
 0x007adc00,?AnimBlendingFromTo@@YAHPAUCHARACTERMODEL_s@@PAUANIMPACKET_s@@HH@Z,,,
@@ -3842,6 +3890,7 @@ address,symbol,size,ctype,unit
 0x007d4840,?FUN_007d4840@@YAXHPAUGizmoTypeIndy@@@Z,162,,gameapi/unk_007c9390.cpp
 0x007d5470,?FUN_007d5470@@YAXPAX@Z,,,
 0x007d5600,?GizObstacle_StopLooping@@YAXPAUGIZOBSTACLE_s@@H@Z,,,
+0x007d5640,?FUN_007d5640@@YAHPAUGIZOBSTACLE_s@@PAUnuvec_s@@@Z,195,,gameapi/unk_007d5640.cpp
 0x007d57b0,?FUN_007d57b0@@YAHPAUnugscn_s@@@Z,34,,nu2api/nu3d/unk_007d57b0.cpp
 0x007d5ac0,?GizObstacle_SetTechnoControlled@@YAXPAUGIZOBSTACLE_s@@M@Z,,,
 0x007d5c00,?FUN_007d5c00@@YAXPAUGIZMO_s@@@Z,,,
@@ -3852,6 +3901,7 @@ address,symbol,size,ctype,unit
 0x007d97d0,?ReadSample@PC_INPUT_RUNTIME@@QAEHHPAE0000000PAI0PAH@Z,,,
 0x007da190,?GizObstacles_Hit@@YAHPAXPAUGIZOBSTACLE_s@@PAUnuvec_s@@HH@Z,,,
 0x007da340,?GizForces_GetBestBoltTarget@@YAPAUGIZMO_s@@PAUGizForceSetRef@@PAMPAUnuvec_s@@2PAUGameObject_s@@22MMHHH@Z,895,,gameapi/unk_007da340.cpp
+0x007da6b0,?GizObstacles_BoltHit@@YAHPAX0PAUGameObject_s@@PAUnuvec_s@@HM22PAUBOLT_5aa4f0@@HPAE@Z,717,,gameapi/unk_007da6b0.cpp
 0x007dac50,?GizObstacleUpdate_AutoStart@@YAXPAUgizobstacle_s@@@Z,69,,gameapi/unk_007dac50.cpp
 0x007dade0,_FUN_007dade0,79,,nu2api/unk_007dade0.cpp
 0x007dae20,?GizObstacle_FindNearest@@YAPAUGIZOBSTACLE_s@@PAUGIZOBSTACLESYS_s@@PAUnuvec_s@@PAUGameObject_s@@PAMH@Z,,,
@@ -3913,13 +3963,17 @@ address,symbol,size,ctype,unit
 0x007e9470,_SetSpecialMove,,,
 0x007ea350,?FUN_007ea350@@YAHPAX00@Z,2044,,gameapi/unk_007ea350.cpp
 0x007eb030,?StarWars_PrepareObstacle@@YAHPAUAIPACKET@@PAUAPIOBJECT@@H@Z,515,,gameapi/unk_007eb030.cpp
+0x007eb510,?FUN_007eb510@@YAHPAUPacket00411d90@@PAUObject00412f80@@@Z,429,,gameapi/unk_007eb510.cpp
+0x007eb6d0,?FUN_007eb6d0@@YAHPAUPacket00411d90@@PAUObject00412f80@@@Z,141,,gameapi/unk_007eb510.cpp
 0x007eb800,?FUN_007eb800@@YAHPAUPacket00411d90@@PAUObject00412f80@@@Z,127,,gameapi/unk_007eb800.cpp
 0x007ebed0,?FUN_007ebed0@@YAHPAUPacket00411d90@@PAUObject00412f80@@@Z,288,,gameapi/unk_007eb800.cpp
+0x007ec030,?FUN_007ec030@@YAHPAX00@Z,749,,gameapi/unk_007ec030.cpp
 0x007edfa0,?FUN_007edfa0@@YAHPAUPacket00411d90@@PAX1@Z,763,,gameapi/unk_007edfa0.cpp
 0x007ee520,?Batman_MidSpecialMove@@YAHPAX0PAUObject00412f80@@@Z,117,,gameapi/unk_007edfa0.cpp
 0x007ee730,?FUN_007ee730@@YAHPAD@Z,59,,gameapi/unk_007ee7b0.cpp
 0x007ee7b0,_InitSuperStory,69,,gameapi/unk_007ee7b0.cpp
 0x007ee800,?FUN_007ee800@@YAHXZ,49,,gameapi/unk_007ee7b0.cpp
+0x007ee8f0,_CanSaveAndExit,,,
 0x007ee9e0,?AddToCompletionPoints@@YAXI@Z,87,,batman/unk_005bd720.cpp
 0x007eea40,?Game_100PercentComplete@@YAHXZ,24,,batman/unk_005bd720.cpp
 0x007eea60,?AddToGoldBricks@@YAXXZ,76,,batman/unk_005bd720.cpp
@@ -3928,6 +3982,7 @@ address,symbol,size,ctype,unit
 0x007eeaf0,?SetBonusWinner@@YAXH@Z,55,,batman/unk_005bd720.cpp
 0x007eeb30,?InitChallenge@@YAXH@Z,47,,batman/unk_005bd720.cpp
 0x007eeb60,?EndChallenge@@YAXHH@Z,189,,batman/unk_005bd720.cpp
+0x007eec20,_FUN_007eec20,83,,batman/unk_005bd720.cpp
 0x007eec80,?MenuDrawEndChallenge@@YAXPAUMENU_s@@@Z,394,,batman/unk_005bd720.cpp
 0x007eee10,?LoadVersionName@@YAXPAD@Z,84,,batman/unk_005bd720.cpp
 0x007ef0d0,?TrueHeroBarActive@@YAHXZ,,,
@@ -4018,6 +4073,7 @@ address,symbol,size,ctype,unit
 0x00808ec0,?getMaxTorpedos@@YAHPAUUnk004fc450Obj@@@Z,,,
 0x00808ee0,?Torpedo_InitRicochet@@YAXPAUTorpBolt@@PAUnuvec_s@@@Z,85,,batman/unk_004fbc90.cpp
 0x00808f40,?Torpedo_Scale@@YAMPAUTorpBolt@@@Z,43,,batman/unk_004fbc90.cpp
+0x00808fb0,?FUN_00808fb0@@YAHPAUnumtx_s@@@Z,90,,gameapi/unk_00808fb0.cpp
 0x008090d0,?RegisterTransformTypes@@YAXPAUTRANSFORM_TYPE_s@@H@Z,69,,gameapi/unk_008090d0.cpp
 0x008092b0,_TorpedoArcSine,,,
 0x008097d0,?FUN_008097d0@@YAXPAX00E@Z,105,,gameapi/unk_008097d0.cpp
@@ -4026,6 +4082,7 @@ address,symbol,size,ctype,unit
 0x0080b720,?FUN_0080b720@@YAXPBDPAD1@Z,,,
 0x0080b980,?FUN_0080b980@@YAHPBDPAXPAPAXMP6AHXZMH@Z,,,
 0x0080ca60,?Level_FindByName@@YAPAULEVELDATA_s@@PADPAH@Z,107,,gameapi/unk_0080ca60.cpp
+0x0080cad0,?FUN_0080cad0@@YAPADH@Z,70,,gameapi/unk_0080cad0.cpp
 0x0080cba0,?Levels_FixUp@@YAXPAULEVELFIXUP@@@Z,222,,batman/levels_unk.cpp
 0x0080ccc0,?LC_BL_mipmapmode@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
 0x0080cce0,?LC_BL_fix_strobing_anims@@YAXPAUnufpar_s@@@Z,22,,batman/levels_unk.cpp
@@ -4065,6 +4122,7 @@ address,symbol,size,ctype,unit
 0x0080d4d0,?LC_AL_cam_tilt@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
 0x0080d4f0,?LC_AL_raycaststep@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
 0x0080d510,?LC_AL_plat_scan_dist@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
+0x0080d530,_FUN_0080d530,50,,batman/levels_unk.cpp
 0x0080d5f0,?LC_AL_waterripple_startcol_r@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
 0x0080d610,?LC_AL_waterripple_startcol_g@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
 0x0080d630,?LC_AL_waterripple_startcol_b@@YAXPAUnufpar_s@@@Z,26,,batman/levels_unk.cpp
@@ -4099,7 +4157,7 @@ address,symbol,size,ctype,unit
 0x0080e3f0,?FUN_0080e3f0@@YAXPAUUnk0060ef10Obj@@@Z,144,,batman/levels_unk.cpp
 0x0080e4b0,?GoToNewLevel@@YAXH@Z,,,
 0x0080e620,?CompleteLevel@@YAXPAUWORLDINFO_s@@@Z,,,
-0x0080e750,?FUN_0060f100@@YAXPAULEVELDATA_s@@HHH@Z,,,
+0x0080e750,?FUN_0060f100@@YAXPAULEVELDATA_s@@HHH@Z,176,,batman/levels_unk.cpp
 0x0080e820,?FUN_0080e820@@YAHXZ,71,,batman/levels_unk.cpp
 0x0080e870,?FUN_0080e870@@YAXPAUUnk0060f2c0Menu@@@Z,108,,batman/levels_unk.cpp
 0x0080e8e0,?FUN_0080e8e0@@YAXPAUUnk005f1f90Menu@@@Z,211,,batman/levels_unk.cpp
@@ -4181,6 +4239,7 @@ address,symbol,size,ctype,unit
 0x00838310,?DrawStillScreenWithAlpha@@YAXHM@Z,168,,gameapi/unk_00838310.cpp
 0x00838390,?DrawCurrentScreenWithAlpha@@YAXHM@Z,178,,gameapi/unk_00838390.cpp
 0x00838820,?DrawFade@Fade@@UAEXXZ,138,,gameapi/unk_00838820.cpp
+0x008389a0,?DrawFade@BlackCrossFade@@UAEXXZ,159,,gameapi/unk_008389a0.cpp
 0x00838e30,?FinishLoop@@YAXH@Z,,,
 0x00838ea0,?FadeLoop_SetObj@@YAXPAUNUGSCN_s@@PAD@Z,44,,gameapi/screen_unk.cpp
 0x00838ee0,?FadeLoop_DrawObj@@YAXM@Z,101,,gameapi/screen_unk.cpp
@@ -4319,10 +4378,12 @@ address,symbol,size,ctype,unit
 0x008528a0,?FUN_008528a0@@YAXPAD@Z,,,
 0x008529e0,?FUN_005cfc30@@YAXPAUUnk5cfc30Obj@@PAUnuvec_s@@1@Z,,,
 0x00852af0,?FUN_00852af0@@YAHPAUGameObject_s@@@Z,86,,gameapi/unk_00852af0.cpp
+0x00852eb0,?FUN_00852eb0@@YAHPAD@Z,215,,gameapi/unk_00852af0.cpp
 0x008530e0,?FUN_008530e0@@YAHPADM@Z,169,,gameapi/unk_00852af0.cpp
 0x00853900,?FUN_00853900@@YAHXZ,76,,gameapi/unk_00852af0.cpp
+0x00853c90,_FUN_00853c90,,,
 0x00853e90,?MakeJumpReachHeight@@YAXPADMH@Z,,,
-0x00853f70,?StartBigJump@@YAHPAUGameObject_s@@PAUnuvec_s@@HMMHH@Z,,,
+0x00853f70,?StartBigJump@@YAHPAUGameObject_s@@PAUnuvec_s@@HMMHH@Z,496,,gameapi/unk_00852af0.cpp
 0x008541a0,?FUN_008541a0@@YAXPAD@Z,1129,,gameapi/unk_00852af0.cpp
 0x00854650,?FUN_00854650@@YAHPAUJObj@@@Z,346,,gameapi/unk_00852af0.cpp
 0x008547c0,?FUN_008547c0@@YAHPAD@Z,311,,gameapi/unk_00852af0.cpp
@@ -4432,6 +4493,8 @@ address,symbol,size,ctype,unit
 0x00870b20,?PowerUp_ImpactPart@@YAXPAUPART_s@@@Z,160,,gameapi/unk_00870b20.cpp
 0x00870c90,_Cheat_PowerUpActive,107,,gameapi/unk_00870c90.cpp
 0x00870d10,?FUN_00870d10@@YAXPAUUnk0048b790Obj@@@Z,173,,gameapi/unk_00870d10.cpp
+0x00870e00,?FUN_00870e00@@YAHPAUnumtx_s@@@Z,,,
+0x00870e60,?FUN_00870e60@@YAXPAX0MMH@Z,338,,gameapi/unk_00870e60.cpp
 0x00870fe0,?FUN_00870fe0@@YAMH@Z,104,,gameapi/unk_00870fe0.cpp
 0x00871170,?FUN_00871170@@YAXH@Z,152,,gameapi/unk_00871170.cpp
 0x00871240,?FUN_00871240@@YAXPAX@Z,118,,gameapi/unk_00871240.cpp
@@ -4487,6 +4550,7 @@ address,symbol,size,ctype,unit
 0x00878160,?Grabber_FindControllerObj@@YAPAUUnk601a40Obj@@XZ,113,,gameapi/grabber_unk.cpp
 0x008781e0,?IsGrabbable@@YAHPAUGameObject_s@@@Z,28,,gameapi/grabber_unk.cpp
 0x00878200,?Unk00878200@@YAXPAD0@Z,82,,gameapi/grabber_unk.cpp
+0x00878260,?FUN_00878260@@YAMMMM@Z,39,,nu2api/numath/unk_00878260.cpp
 0x00878580,?FUN_00878580@@YAHMM@Z,,,
 0x008787a0,?FUN_008787a0@@YAXPAM0@Z,103,,gameapi/unk_008787a0.cpp
 0x008789b0,?Grabber_IsActiveGrabber@@YAHPAUGameObject_s@@@Z,58,,gameapi/unk_008789b0.cpp
@@ -4513,7 +4577,7 @@ address,symbol,size,ctype,unit
 0x0087bb90,?PartImpact_ThermalDetonator@@YAXPAUPART_s@@@Z,457,,batman/thermaldetonators_unk.cpp
 0x0087bd60,?PartUpdate_ThermalDetonator@@YAXPAUPART_s@@@Z,341,,batman/thermaldetonators_unk.cpp
 0x0087bec0,?PartDraw_ThermalDetonator@@YAHPAUPART_s@@@Z,316,,batman/thermaldetonators_unk.cpp
-0x0087c020,?PartKill_ThermalDetonator@@YAXPAUPART_s@@H@Z,176,,batman/thermaldetonators_unk.cpp
+0x0087c020,?PartKill_ThermalDetonator@@YAXPAUPART_s@@H@Z,134,,batman/thermaldetonators_unk.cpp
 0x0087c0c0,?ThermalDetonator_ThrowMom@@YAXPAUGameObject_s@@PAUnuvec_s@@@Z,660,,gameapi/unk_0087c0c0.cpp
 0x0087c360,?FUN_0087c360@@YAHPAUGameObject_s@@@Z,733,,gameapi/unk_0087c0c0.cpp
 0x0087cdd0,?FUN_0087cdd0@@YAHMM@Z,,,
@@ -5176,6 +5240,7 @@ address,symbol,size,ctype,unit
 0x008bb5d0,?PartUpdate_Heart@@YAXPAUUnk00617d50Obj@@@Z,129,,gameapi/unk_008bb5d0.cpp
 0x008bb660,?AddOffsetToVec80@@YAXPAD@Z,25,,batman/unk_008bb1b0.cpp
 0x008bb690,?FUN_008bb690@@YAXPAUPowerObjView@@PAUnuvec_s@@@Z,,,
+0x008bb8f0,?FUN_008bb8f0@@YAMM@Z,40,,gameapi/unk_008bb8f0.cpp
 0x008bbc90,?PickupSetRotationX@@YAXPAMH@Z,150,,gameapi/unk_008bbc90.cpp
 0x008bbf90,?FUN_008bbf90@@YAHXZ,,,
 0x008bd190,_GizmoPickup_InBox,322,,gameapi/unk_008bd190.cpp
@@ -5210,6 +5275,7 @@ address,symbol,size,ctype,unit
 0x008c2f60,_CollectAllCharacters,77,,gameapi/unk_0063feb0.cpp
 0x008c30a0,?FUN_008c30a0@@YAHPAUUnk640aa0List@@IIPAFPAH2H@Z,185,,gameapi/unk_0063feb0.cpp
 0x008c3210,?Collection_Draw@@YAXPAUUnk00640b80Collection@@MMMPAUAPICHARACTERMODELLIST_s@@MH@Z,,,
+0x008c3ac0,?FUN_008c3ac0@@YAPAUSlot00ad1c60@@XZ,31,,gameapi/unk_008c3ac0.cpp
 0x008c42b0,?FUN_008c42b0@@YAPAXPAD@Z,,,
 0x008c4640,?FUN_008c4640@@YAXPAUUnk0040eee0Obj@@@Z,109,,gameapi/unk_008c4640.cpp
 0x008c46b0,?FUN_008c46b0@@YAXPAX@Z,264,,gameapi/unk_008c4640.cpp
@@ -5236,6 +5302,7 @@ address,symbol,size,ctype,unit
 0x008c7c80,?ShoveSystemCheckGameObject@@YAXPAUgameobject_s@@@Z,698,,gameapi/unk_008c7c80.cpp
 0x008c80d0,?DropInOutCode@@YAXPAUUnk42de40@@@Z,,,
 0x008c8540,?FUN_008c8540@@YAHPAUUnk0042Obj@@@Z,495,,gameapi/unk_008c8540.cpp
+0x008c8740,_FUN_008c8740,,,
 0x008c9250,?ObjOpponentStillThere@@YAHPAUGameObject_s@@0M@Z,226,,gameapi/unk_00639330.cpp
 0x008c9340,?SetWeaponOut@@YAXPAUGameObject_s@@@Z,90,,gameapi/unk_008c9340.cpp
 0x008c93a0,?FastWeaponOut@@YAXPAUGameObject_s@@H@Z,,,
@@ -5275,6 +5342,7 @@ address,symbol,size,ctype,unit
 0x008cd830,?FUN_008cd830@@YAXPAUUnk5e2e90World@@@Z,,,
 0x008cda90,?FUN_008cda90@@YAXPAUUnk5e30f0World@@PAIPAPAX@Z,784,,gameapi/unk_005e23d0.cpp
 0x008cddc0,?FUN_008cddc0@@YAXPAUUnk5e30f0World@@@Z,698,,gameapi/unk_008cddc0.cpp
+0x008ce070,?FUN_008ce070@@YAHPADH@Z,164,,gameapi/unk_008cddc0.cpp
 0x008ceeb0,?FUN_008ceeb0@@YAXPAUGameObject_s@@@Z,657,,gameapi/unk_008cddc0.cpp
 0x008cf160,?FUN_008cf160@@YAHPAUUnk5e4790Obj@@@Z,502,,gameapi/unk_008cddc0.cpp
 0x008cf370,?ClimbObject_FindNormal@@YAXPAUclimb_slot_s@@@Z,,,
@@ -5586,7 +5654,7 @@ address,symbol,size,ctype,unit
 0x008f7a10,?FUN_008f7a10@@YAHH@Z,85,,gameapi/unk_00648950.cpp
 0x008f7a70,?Episode_CountOpenAreas@@YAHHH@Z,,,
 0x008f7d90,?Unk_008f7d90@@YAXPAUMENU_s@@@Z,160,,gameapi/unk_00648950.cpp
-0x008f7f40,?FUN_008f7f40@@YAXPAUMENU_sLb1@@@Z,195,,gameapi/unk_00648950.cpp
+0x008f7f40,?FUN_008f7f40@@YAXPAUMENU_sLb1@@@Z,248,,gameapi/unk_00648950.cpp
 0x008f8140,?Unk_008f8140@@YAXPAUMENU_s@@@Z,198,,gameapi/unk_00648950.cpp
 0x008f9480,?FUN_008f9480@@YAXPAUnuvec_s@@HHEEEM@Z,,,
 0x008f9a90,?FUN_008f9a90@@YAXPAUWORLDINFO_s@@PAUnuvec_s@@HHPAUGameObject_s@@H@Z,,,
@@ -5724,6 +5792,7 @@ address,symbol,size,ctype,unit
 0x00919510,?AddExplosion@@YAPAUEXPLOSION@@PAUnuvec_s@@MMPAUGameObject_s@@HHH@Z,174,,gameapi/unk_009194f0.cpp
 0x009195d0,?FUN_009195d0@@YAXPAUUnklb1x_5f6_eb0Obj@@@Z,86,,gameapi/unk_009194f0.cpp
 0x00919630,?Detonate@@YAPAUEXPLOSION@@PAUnuvec_s@@HM@Z,,,
+0x009197d0,?FUN_009197d0@@YAMMM@Z,39,,gameapi/unk_009194f0.cpp
 0x009198c0,gameapi/unk_009194f0.cpp:?NuVec4Set@@YAXPAMMMMM@Z,28,,
 0x009198f0,?UpdateExplosion_Generic@@YAXPAUEXPLOSION@@@Z,,,
 0x0091a1a0,?UpdateExplosions@@YAXXZ,111,,gameapi/unk_009194f0.cpp
@@ -5841,7 +5910,7 @@ address,symbol,size,ctype,unit
 0x00938290,?RideObject_FindAvailable@@YAPAURIDEOBJECT_s@@PAUGameObject_s@@H@Z,142,,gameapi/unk_00663840.cpp
 0x00938320,?FUN_00938320@@YAPAUEnt0063ca60@@PAUObj0063ca60@@PAX@Z,239,,gameapi/unk_00663840.cpp
 0x00938420,?FUN_00938420@@YAHPAXPAUUnk663e30Obj@@@Z,147,,gameapi/unk_00663840.cpp
-0x009384c0,?FUN_009384c0@@YAMMM@Z,,,
+0x009384c0,?FUN_009384c0@@YAMMM@Z,39,,nu2api/numath/unk_009384c0.cpp
 0x00938710,?FUN_00938710@@YAXPAUUnk663ad0Obj@@MM@Z,630,,gameapi/unk_00938710.cpp
 0x00938990,?FUN_00938990@@YAXPAXPAUGameObject_s@@@Z,2368,,gameapi/unk_00938710.cpp
 0x009396f0,?WorldInfo_CurrentlyActive@@YAPAUWORLDINFO_s@@XZ,,,
@@ -6292,6 +6361,7 @@ address,symbol,size,ctype,unit
 0x00988a40,?RestoreGameMusic@@YAXXZ,122,,nu2api/numusic/unk_00988080.cpp
 0x00988ba0,?StopAltGameMusic@@YAXXZ,74,,nu2api/numusic/unk_00988080.cpp
 0x00988bf0,?PauseGameCut@@YAXXZ,72,,nu2api/numusic/unk_00988bf0.cpp
+0x00988c30,?RestoreGameCut@@YAXXZ,67,,nu2api/numusic/unk_00988c30.cpp
 0x00988c80,?PlayMusic@@YAXHH@Z,673,,nu2api/numusic/unk_00988c80.cpp
 0x00988f40,?SwapMusic@@YAXH@Z,314,,nu2api/numusic/unk_00988c80.cpp
 0x00989060,?SoundUpdate@@YAXM@Z,942,,nu2api/numusic/unk_00988c80.cpp
@@ -6882,8 +6952,10 @@ address,symbol,size,ctype,unit
 0x009c3700,?Push@Unk_00771460_s@@QAEXUUnk_00771460_Block@@@Z,47,,gameapi/edtools/unk_009c3700.cpp
 0x009c3730,?Pop@Unk_00771460_s@@QAE?AUUnk_00771460_Block@@XZ,43,,gameapi/edtools/unk_009c3700.cpp
 0x009c5360,?WorldToCell@AIBugPitGrid32@@QAEXPBUAIVec@@PAH1@Z,94,,gameapi/ai/aisys/unk_009c5360.cpp
+0x009c53c0,?CellAt@Unk00689850Grid@@QAEXMMPAH0@Z,49,,gameapi/ai/aisys/unk_009c53c0.cpp
 0x009c5410,?IndexOf@AIBugPitGrid48@@QAEHHH@Z,,,
 0x009c5560,?IndexOf@AIBugPitGrid32@@QAEHHH@Z,,,
+0x009c7410,?FUN_009c7410@Unklb1x005890d0@@QAEHH@Z,31,,gameapi/unk_009c7410.cpp
 0x009cc320,?FUN_009cc320@AIPathSysIndy@@QAEPAEPADH@Z,,,
 0x009ce600,?FUN_009ce600@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAUAICONDITION_s@@H@Z,444,,gameapi/ai/aisys/unk_009ce600.cpp
 0x009ce7d0,gameapi/ai/aisys/unk_009cf140.cpp:?ConditionsParseLineRunTime@@YAHPAUAISYS_s@@PAUAIPACKET_s@@PAUAISCRIPTPROCESS_s@@PAPADH@Z,,,
@@ -7022,6 +7094,7 @@ address,symbol,size,ctype,unit
 0x009f0800,?Free@MemoryManager@@QAEXPAXHH@Z,,,
 0x009f08e0,?RenderTypes@MemoryManager@@QAEXXZ,,,
 0x009f1930,?FUN_009f1930@MagicStepIndy@@QAEXXZ,,,
+0x009f3190,?FUN_009f3190@@YAXPAUNuParse@@@Z,48,,nu2api/nu3d/unk_009f3190.cpp
 0x009f5a00,?IndexAt@Unk00690720Grid@@QAEHMM@Z,45,,gameapi/ai/aisys/unk_009f5a00.cpp
 0x009f5a30,?IndexOfPos@Unk006b93a0Grid@@QAEHPBUAIVec@@@Z,96,,gameapi/ai/aisys/unk_009fe230.cpp
 0x009f5b40,?CellCenterOf@AIBugPitGrid48@@QAE?AUAIVec@@PBUAIBugPitCell48@@@Z,108,,gameapi/ai/aisys/unk_009fe230.cpp
@@ -7029,7 +7102,7 @@ address,symbol,size,ctype,unit
 0x009f5c30,?CellCenterOf@AIBugPitGrid32@@QAE?AUAIVec@@PBUAIBugPitCell32@@@Z,94,,gameapi/ai/aisys/unk_009fe230.cpp
 0x009f82d0,?ForwardAttributeData@EdClass@@QAEHPAXHH0H@Z,76,,gameapi/ai/aisys/unk_009fe230.cpp
 0x009f8360,?GetAttributeData@ClassObject@@QAEHHHPAXH@Z,131,,gameapi/ai/aisys/unk_009fe230.cpp
-0x009f8940,??0EdRefFog@@QAE@PAD0HHHPAUEdControl@@@Z,54,,gameapi/ai/aisys/unk_009fe230.cpp
+0x009f8940,??0EdRefUnk009f8940@@QAE@PAD0HHHPAUEdControl@@@Z,54,,gameapi/ai/aisys/unk_009fe230.cpp
 0x009fdde0,?FUN_009fdde0@LightListIndy@@QAEXI@Z,,,
 0x009fde90,?FUN_009fde90@LightListIndy@@QAEXI@Z,,,
 0x009fe0e0,gameapi/ai/aisys/unk_009fe230.cpp:?FUN_006b9670@@YAHPAUBugPitScriptOwner@@@Z,151,,
@@ -7230,7 +7303,7 @@ address,symbol,size,ctype,unit
 0x00a8ee40,?MenuDrawAutoSaveCancel@@YAXPAUmenu_s@@@Z,50,,gameapi/unk_00a8e9e0.cpp
 0x00a8ee80,?MenuDrawLoad@@YAXPAUmenu_s@@@Z,,,
 0x00a8ef60,?MenuDrawLoadConfirm@@YAXPAUmenu_s@@@Z,214,,gameapi/unk_00a8e9e0.cpp
-0x00a8f040,?MenuDrawSaveCancel@@YAXPAUmenu_s@@@Z,,,
+0x00a8f040,?MenuDrawSaveCancel@@YAXPAUmenu_s@@@Z,232,,gameapi/unk_00a8e9e0.cpp
 0x00a8f130,?FUN_00a8f130@@YAXPAUmenu_s@@@Z,232,,gameapi/unk_00a8e9e0.cpp
 0x00a8f220,?MenuDrawLoadCancel@@YAXPAUmenu_s@@@Z,232,,gameapi/unk_00a8e9e0.cpp
 0x00a8f310,?MenuDrawFormatCancel@@YAXPAUmenu_s@@@Z,174,,gameapi/unk_00a8e9e0.cpp
@@ -9414,6 +9487,9 @@ address,symbol,size,ctype,unit
 0x00c8bd70,??_C@_0BF@FNHEPLFM@Indy_Customisable_01?$AA@,21,,
 0x00c8bfe8,??_C@_02LHFGBEJL@PC?$AA@,3,,
 0x00c8bfec,??_C@_02FGJGKGGD@us?$AA@,3,,libcmt.lib:getqloc.obj
+0x00c8bff0,??_C@_09FDJLPKOB@usspanish?$AA@,10,,
+0x00c8bffc,??_C@_08ECAPMCHG@usfrench?$AA@,9,,
+0x00c8c008,??_C@_05DLGOAJHF@demo_?$AA@,6,,
 0x00c8c2a8,??_C@_04PJLKLIFA@?4gsc?$AA@,5,,
 0x00c8c2b0,??_C@_01KICIPPFI@?2?$AA@,2,,
 0x00c8c2dc,??_C@_0BE@OKKINLCG@CharScenes_AreaLoad?$AA@,20,,
@@ -9489,6 +9565,7 @@ address,symbol,size,ctype,unit
 0x00c9b7f0,??_C@_06NDLDHCHI@float2?$AA@,7,,
 0x00c9b7f8,??_C@_09MLGAJAED@undefined?$AA@,10,,
 0x00c9cb18,??_C@_04IBBNLEM@Game?$AA@,5,,
+0x00c9cb20,??_C@_0N@CKCBCEKP@ioprp300?4img?$AA@,13,,
 0x00c9cfcc,??_C@_03JDBMONBN@tex?$AA@,4,,
 0x00c9d52c,??_C@_1DE@MECKLEJL@?$AA?$CB?$AA$?$AA?$CF?$AA?$FO?$AA?$CG?$AA?$CK?$AA?$CI?$AA?$CJ?$AA_?$AA?$CL?$AA?9?$AA?$DN?$AA?$HL?$AA?$HN?$AA?$FL?$AA?$FN?$AA?$EA?$AA?$HO?$AA?$CD?$AA?$DP?$AA?$DM?$AA?$DO?$AA?0?$AA?4?$AA?5?$AA?$AA@,52,,
 0x00ceaef8,?g_unk00ceaef8@@3PAEA,,,
@@ -9586,6 +9663,7 @@ address,symbol,size,ctype,unit
 0x00cfbd30,??_C@_01LFCBOECM@?4?$AA@,2,,libcmt.lib:setlocal.obj
 0x00cfbd34,??_C@_01KMDKNFGN@?1?$AA@,2,,libcmt.lib:undname.obj
 0x00cfbd80,?g_unk00cfbd80@@3PADA,,,
+0x00cfc0bc,??_C@_0L@BKAHIOAH@SavedGames?$AA@,11,,
 0x00cfc1c0,??_7NuMotionFilterGen@@6B@,12,,nu2api/nu3d/unk_00668b10.cpp
 0x00cfc1e8,??_C@_0BH@KCNPFJOA@postEffect?4depthBuffer?$AA@,23,,
 0x00cfc200,??_C@_0BK@KNEEFNMG@postEffect?4velocityBuffer?$AA@,26,,
@@ -9972,7 +10050,7 @@ address,symbol,size,ctype,unit
 0x00d1ca80,??_C@_0BA@KMGIPFKI@Permanent?5Block?$AA@,16,,
 0x00d1ca90,??_C@_09GAOHPIJ@PermBlock?$AA@,10,,
 0x00d1cc40,??_C@_06LHGEHABH@?$CINULL?$CJ?$AA@,7,,
-0x00d1db68,??_7EdRefFog@@6B@,12,,gameapi/ai/aisys/unk_009fe230.cpp
+0x00d1db68,??_7EdRefUnk009f8940@@6B@,12,,gameapi/ai/aisys/unk_009fe230.cpp
 0x00d1e044,??_7EdRefRTL@@6B@,12,,gameapi/unk_00a08390.cpp
 0x00d1e9b0,__real@408c200000000000,8,,
 0x00d1f14c,??_C@_02PHMGELLB@?6?6?$AA@,3,,libcmt.lib:crt0msg.obj
@@ -19751,6 +19829,7 @@ address,symbol,size,ctype,unit
 0x00e066f4,?g_unk00e066f4@@3IA,,,
 0x00e066f8,?g_unk00e066f8@@3IA,,,
 0x00e077f8,?g_unk00e077f8@@3PAULESSON_s@@A,,,
+0x00e07cc0,?g_unk00e07cc0@@3MA,,,
 0x00e07d38,?g_unk00e07d38@@3PAPADA,72,,batman/credits_unk.cpp
 0x00e08828,?g_unk00e08828@@3MA,,,
 0x00e0882c,?g_unk00e0882c@@3EA,,,
@@ -19763,6 +19842,8 @@ address,symbol,size,ctype,unit
 0x00e08844,?g_unk00e08844@@3HA,,,
 0x00e08848,?g_unk00e08848@@3MA,,,
 0x00e0884c,?g_unk00e0884c@@3MA,,,
+0x00e08850,_g_unk00e08850,,,
+0x00e08854,_g_unk00e08854,,,
 0x00e08f14,?g_unk00e08f14@@3MA,,,
 0x00e08f1c,?testlaser_sizew@@3MA,4,,batman/move_unk.cpp
 0x00e08f20,?testlaser_sizel@@3MA,4,,batman/move_unk.cpp
@@ -19805,6 +19886,7 @@ address,symbol,size,ctype,unit
 0x00e6bf9c,?PCStereoChannel1B@@3HA,,,
 0x00e6bfa0,?blkcnt@@3HA,,,
 0x00e6bfa4,?wblkcnt@@3HA,,,
+0x00e6bfac,?iop_image_name@@3PADA,4,,nu2api/nucore/nupad_gen.cpp
 0x00e6bfb0,?nufile_lsn_allowed@@3HA,4,,nu2api/nucore/nupad_gen.cpp
 0x00e6bfb4,?g_unk00e6bfb4@@3PAUNuFileDevice_s@@A,,,
 0x00e6bfb8,?g_unk00e6bfb8@@3UNUFILEDEVICE@@A,,,
@@ -20290,6 +20372,7 @@ address,symbol,size,ctype,unit
 0x00ec80ec,?g_unk00ec80ec@@3PAPAFA,,,
 0x00ec80f8,?g_unk00ec80f8@@3PAPAFA,,,
 0x00ec811c,?g_unk00ec811c@@3PAPAFA,,,
+0x00ec82f4,_g_unk00ec82f4,,,
 0x00ec8324,?g_unk00ec8324@@3HA,,,
 0x00ec8334,?levspl_i_start@@3HA,4,,batman/levels_unk.cpp
 0x00ec8338,?levspl_i_startcam@@3HA,4,,batman/levels_unk.cpp
@@ -20326,6 +20409,7 @@ address,symbol,size,ctype,unit
 0x00ec84dc,?g_unk00ec84dc@@3HA,,,
 0x00ec84e8,?g_unk00ec84e8@@3HA,,,
 0x00ec84ec,?LevSafePlatID@@3PAHA,,,
+0x00ec852c,_g_unk00ec852c,,,
 0x00ec87a0,?IconPath@@3PADA,64,,gameapi/characters_unk.cpp
 0x00ec87e0,?DwaBlockTable@@3PADA,1024,,nu2api/nu3d/nurndrstat_android_unk.cpp
 0x00ec8820,?id_SUPER_SHORT@@3FA,,,
@@ -20368,6 +20452,7 @@ address,symbol,size,ctype,unit
 0x00ecac3c,?g_unk009629c4@@3HA,,,
 0x00ecac58,?g_unk00ecac58@@3MA,,,
 0x00ecac5c,?g_unk00ecac5c@@3MA,,,
+0x00ecac64,?g_unk00ecac64@@3P6AFPAUGameObject_sLb1_852eb0@@@ZA,,,
 0x00ecac68,?g_unk00ecac68@@3P6AFPAD@ZA,,,
 0x00ecac70,?g_unk00ecac70@@3MA,,,
 0x00ecadd8,?g_unk00ecadd8@@3MA,,,
@@ -20409,12 +20494,16 @@ address,symbol,size,ctype,unit
 0x00ecbd2c,?g_unk00ecbd2c@@3HA,,,
 0x00ecbd38,?g_unk00ecbd38@@3HA,,,
 0x00ecbd50,?g_unk009630ac@@3HA,,,
+0x00ecbd54,?g_unk00ecbd54@@3HA,,,
 0x00ecbd78,?g_unk00ecbd78@@3HA,,,
 0x00ecbd9c,?g_unk00ecbd9c@@3HA,,,
 0x00ecbdc8,?g_unk00ecbdc8@@3MA,,,
 0x00ecbe30,?g_unk00ecbe30@@3UDoorSystemIndy@@A,,,
 0x00ecbf04,?g_unk00ecbf04@@3PAUDOOR_s@@A,,,
+0x00ecbf88,?hub_new_level@@3HA,4,,gameapi/hubareainfo_unk.cpp
 0x00ecbf90,?last_hub_area@@3HA,4,,gameapi/hubareainfo_unk.cpp
+0x00ecbf94,_hub_from_superstory,,,
+0x00ecbf98,_g_unk00ecbf98,,,
 0x00ecbfa4,?g_unk00ecbfa4@@3MA,,,
 0x00ecbfa8,?HubEpisodeTitleY@@3MA,,,
 0x00ecbfac,?HubEpisodeTitleSize@@3MA,,,
@@ -20648,7 +20737,9 @@ address,symbol,size,ctype,unit
 0x00ed46fc,?g_txt_GEN_SELECT@@3PAGA,4,,gameapi/menu_unk.cpp
 0x00ed4700,?g_txt_GEN_BACK@@3PAGA,4,,gameapi/menu_unk.cpp
 0x00ed4708,?apitxt_CONFIRMDELETE@@3PAGA,4,,gameapi/menu_unk.cpp
+0x00ed4718,_g_txt_GEN_PCPRESSSTARTFE,,,
 0x00ed471c,?g_txt_GEN_OVERWRITEWARNING@@3PAGA,4,,gameapi/menu_unk.cpp
+0x00ed4720,?g_unk00ed4720@@3PADA,,,
 0x00ed4724,?g_txt_PC_GAMESAVING@@3PAGA,4,,gameapi/menu_unk.cpp
 0x00ed4728,?g_txt_PC_GAMELOADING@@3PAGA,4,,gameapi/menu_unk.cpp
 0x00ed472c,?g_txt_PC_FAILEDTOLOAD@@3PAGA,4,,gameapi/menu_unk.cpp
@@ -20880,6 +20971,7 @@ address,symbol,size,ctype,unit
 0x00f0cb10,?g_unk00f0cb10@@3MA,,,
 0x00f0cb30,?bonusmodearcade@@3HA,,,
 0x00f0cb48,?g_unk00f0cb48@@3MA,,,
+0x00f0cb4c,?g_unk00f0cb4c@@3HA,,,
 0x00f0cb50,?g_unk00f0cb50@@3MA,,,
 0x00f0cb54,?HubMiniKitPanelTime@@3MA,,,
 0x00f0cb58,?g_unk009c9130@@3HA,,,
@@ -20887,6 +20979,7 @@ address,symbol,size,ctype,unit
 0x00f0cb60,?HubStatsTime@@3MA,,,
 0x00f0cb64,?HubEpisode@@3HA,,,
 0x00f0cb7c,?g_unk00f0cb7c@@3HA,,,
+0x00f0cb80,?g_unk00f0cb80@@3HA,,,
 0x00f0cb84,?g_unk00f0cb84@@3PAUHubUpdateView9114@@A,,,
 0x00f0cb88,?g_unk00f0cb88@@3PAUUnk009c96b4@@A,,,
 0x00f0cb8c,?HubEpisodeBlue@@3EA,,,
@@ -20916,8 +21009,10 @@ address,symbol,size,ctype,unit
 0x00f0eed0,?g_unk00f0eed0@@3PAPAUHubSpecialView@@A,,,
 0x00f0f010,?LevHSpecial@@3PAUnuhspecial_s@@A,1056,,batman/credits_unk.cpp
 0x00f0f434,?g_unk00f0f434@@3PAPAUGIZMOBLOWUP_s@@A,36,,batman/credits_unk.cpp
+0x00f0f458,?g_unk00f0f458@@3Unumtx_sLb1@@A,,,
 0x00f0f534,?g_unk00f0f534@@3HA,,,
 0x00f0f56c,?g_unk00f0f56c@@3HA,,,
+0x00f0f570,?Credits_SpecialCount@@3HA,4,,batman/credits_unk.cpp
 0x00f0f58f,?g_unk00f0f58f@@3EA,,,
 0x00f0f598,?g_unk00f0f598@@3HA,,,
 0x00f0f59c,?g_unk00f0f59c@@3IA,,,
@@ -20929,6 +21024,8 @@ address,symbol,size,ctype,unit
 0x00f1053c,?g_unk00f1053c@@3MA,,,
 0x00f10540,?g_unk00f10540@@3MA,,,
 0x00f10544,_MenuButtonHistory,,,
+0x00f106a8,_g_unk00f106a8,,,
+0x00f106ac,?g_unk00f106ac@@3HA,,,
 0x00f106bc,?g_unk00f106bc@@3EA,,,
 0x00f106bd,?g_unk00f106bd@@3EA,,,
 0x00f106be,?g_unk00f106be@@3EA,,,
@@ -21006,6 +21103,7 @@ address,symbol,size,ctype,unit
 0x00f286c0,?g_unk00f286c0@@3PAEA,,,
 0x00f2a6c8,?file_info@@3PAUfileinfo_s@@A,2112,,nu2api/nucore/nupad_gen.cpp
 0x00f2b4f8,?g_nuFileUnk0ae3f80@@3PAUNuFileUnk0ae3f80@@A,960,,nu2api/nucore/nupad_gen.cpp
+0x00f2c2c0,?g_unk00f2c2c0@@3HA,,,
 0x00f2c2c4,?implode_outbuffer@@3PAEA,4,,nu2api/nucore/implode_unk.cpp
 0x00f2c2cc,?g_unk00f2c2cc@@3MA,,,
 0x00f2c344,?g_unk00f2c344@@3HA,4,,nu2api/nu3d/nuscratch_android_unk.cpp
@@ -21046,6 +21144,7 @@ address,symbol,size,ctype,unit
 0x00f3c8d4,?PcMouseAxisModes@@3PAEA,8,,batman/unk_0051e910.cpp
 0x00f3c8e0,?PcSurfaceRegistry@@3PAPAUPC_EFFECT_SURFACE@@A,1024,,nu2api/nu3d/nurndrstat_android_unk.cpp
 0x00f3cd08,?g_unk00f3cd08@@3Unuvec4_s@@A,,,
+0x00f3cd20,?literal_len@@3PAEA,,,
 0x00f3cf88,?g_unk00f3cf88@@3PAUPrimBufferIndy@@A,,,
 0x00f3d088,?nufile_blkinfo@@3PAUNuFileReadBlock@@A,,,
 0x00f410d4,?g_inputRemap@@3PAVInputRemapClass@@A,,,
@@ -21062,6 +21161,7 @@ address,symbol,size,ctype,unit
 0x00f4e8c4,?NuLgtLaserCnt@@3HA,,,
 0x00f4e8c8,_TextureAnimationListBuffer,,,
 0x00f4ebc8,?NuQFntScanY@@3HA,4,,nu2api/nu3d/nurndrstat_android_unk.cpp
+0x00f4ed60,?g_unk00f4ed60@@3HA,,,
 0x00f4ed68,?g_pcWindowCallbacks@@3PAP6AHPAXIIIPAH@ZA,,,
 0x00f4ed88,?QuatPushes@@3PAEA,,,
 0x00f4ed8c,nu2api/nucore/implode_unk.cpp:_len,4,,
@@ -21081,6 +21181,7 @@ address,symbol,size,ctype,unit
 0x00f766c0,?nusysdir_finddata@@3PAU_WIN32_FIND_DATAA@@A,5120,,nu2api/nucore/pc/nufile_pc.cpp
 0x00f77af4,?read_buffer_decoded_size@@3HC,,,
 0x00f77af8,batman/unk_0051e910.cpp:_mbuttons,4,,
+0x00f77b04,?g_unk00f77b04@@3HA,,,
 0x00f77b08,?PS2_SCRATCH_BASE@@3PAEA,16384,,nu2api/nu3d/nuscratch_android_unk.cpp
 0x00f7bb0c,?implode_compsize@@3IA,4,,nu2api/nucore/nupad_gen.cpp
 0x00f7bc30,?implode_left@@3PAGA,2038,,nu2api/nucore/nupad_gen.cpp
@@ -21091,6 +21192,7 @@ address,symbol,size,ctype,unit
 0x00f7cddc,?g_unk00f7cddc@@3HA,,,
 0x00f7cdf0,_fstackmem,,,
 0x00f80274,?g_unk00f80274@@3IA,,,
+0x00f80280,?literal_table@@3PAGA,,,
 0x00f82280,?PcExecutableFilename@@3PADA,,,
 0x00f82880,?saveload_slotused@@3PAHA,,,
 0x00f82954,?bytes_to_copy@@3HA,,,
@@ -21120,6 +21222,7 @@ address,symbol,size,ctype,unit
 0x00f8c260,?enum_numdevices@@3HA,4,,nu2api/nucore/nupad_gen.cpp
 0x00f8c268,?g_unk00f8c268@@3PAXA,,,
 0x00f8c26c,?g_unk00f8c26c@@3MA,,,
+0x00f8c298,?g_unk00f8c298@@3HA,,,
 0x00f8c2a8,?g_unk00f8c2a8@@3PAUnuvec_s@@A,,,
 0x00f8c2ac,?g_pcWindowMessage@@3UPC_MSG@@A,,,
 0x00f8c2c8,?g_unk00f8c2c8@@3PAUnuvec_s@@A,,,
@@ -21138,6 +21241,7 @@ address,symbol,size,ctype,unit
 0x00fb44c8,?g_nuInstSurfGeomUnk029f1b38@@3PAUnueffecttex_s@@A,,,
 0x00fb44cc,?g_nuInstSurfGeomUnk029f1b3c@@3PAUnueffecttex_s@@A,,,
 0x00fb48e0,?NuLgtArcLaserCnt@@3HA,,,
+0x00fb48e4,?g_unk00fb48e4@@3HA,,,
 0x00fb48e8,?g_unk00fb48e8@@3PAHA,,,
 0x00fb4af8,?g_nuTimeStart@@3T_LARGE_INTEGER@@A,8,,nu2api/nucore/pc/nutime_pc.cpp
 0x00fb4b00,?PCGlobalLightingState@@3UPcGlobalLightingState@@A,,,
@@ -21161,6 +21265,7 @@ address,symbol,size,ctype,unit
 0x00fc84e8,?g_unk00fc84e8@@3IA,,,
 0x00fc84f8,?g_unk00fc84f8@@3HA,,,
 0x00fc8600,nu2api/nucore/implode_unk.cpp:_subbitbuf,4,,
+0x00fc8628,?g_unk00fc8628@@3HA,,,
 0x00fc862c,?NuQFntScanX@@3HA,4,,nu2api/nu3d/nurndrstat_android_unk.cpp
 0x00fc8630,?g_unk00fc8630@@3PAEA,,,
 0x00fc8830,nu2api/nu3d/nurndrstat_android_unk.cpp:_g_stream_29d1074,4,,
@@ -21176,6 +21281,7 @@ address,symbol,size,ctype,unit
 0x00fd5124,?g_unk00fd5124@@3Unuvec_s@@A,,,
 0x00fd5b10,?g_unk00fd5b10@@3PAXA,,,
 0x00fd5b14,?NuDisplayListStreamCursor@@3PAUDLVertexGroupCursor@@A,,,
+0x00fd5b48,?g_unk00fd5b48@@3HA,,,
 0x00fd5b60,?nta_script_mask@@3GA,,,
 0x00fd5b68,batman/cnuconsole_unk.cpp:_PCNativeDebugFormatBuffer,2048,,
 0x00fd6380,?g_filterParams@@3PAUNuPostFilterGen@@A,,,
@@ -21281,6 +21387,8 @@ address,symbol,size,ctype,unit
 0x00fd7154,?fpars@@3PAUnufpar_s@@A,4,,nu2api/nucore/nupad_gen.cpp
 0x00fd7158,?fparbuffers@@3PADA,4,,nu2api/nucore/nupad_gen.cpp
 0x00fd7170,?g_unk00fd7170@@3HA,,,
+0x00fd71a0,?g_unk00fd71a0@@3HA,,,
+0x00fd71a4,?g_unk00fd71a4@@3HA,,,
 0x00fd71a8,?g_nuStrUnk0b038fc@@3HA,4,,nu2api/nucore/nupad_gen.cpp
 0x00fd7828,nu2api/nucore/nupad_gen.cpp:_BadWords,4,,
 0x00fd7830,nu2api/nucore/numem_unk.cpp:_alloc_list,4,,
@@ -21457,6 +21565,7 @@ address,symbol,size,ctype,unit
 0x01056e5c,?g_unk01056e5c@@3EA,,,
 0x01056e6c,?g_unk01056e6c@@3PADA,,,
 0x01056e70,?g_unk01056e70@@3HA,,,
+0x01056e88,?g_unk01056e88@@3P6AXPAD@ZA,,,
 0x01056e8c,?g_unk01056e8c@@3HA,,,
 0x01056e90,?g_unk01056e90@@3P6AXPAHPAUGameObject_s@@1@ZA,,,
 0x01056ea0,?permbuffer_ptr@@3Tvariptr_u@@A,,,
@@ -21481,6 +21590,7 @@ address,symbol,size,ctype,unit
 0x010585b8,?FRAMETIME@@3MA,,,
 0x010585bc,?DEFAULTFPS@@3MA,,,
 0x010585c4,?g_unk010585c4@@3MA,,,
+0x010585c8,?g_unk010585c8@@3HA,,,
 0x010585d0,?g_unk010585d0@@3MA,,,
 0x010585d4,?g_unk010585d4@@3MA,,,
 0x010585e8,?g_unk010585e8@@3HA,,,
@@ -21497,6 +21607,7 @@ address,symbol,size,ctype,unit
 0x01058694,?g_unk01058694@@3MA,,,
 0x01058698,?g_unk01058698@@3MA,,,
 0x010586a4,?g_unk010586a4@@3IA,,,
+0x010597dc,_g_unk010597dc,,,
 0x010597e8,?g_unk02a14dc0@@3PAUTransMtlView@@A,4,,gameapi/apiobject_unk.cpp
 0x010597f0,?APIObjPlaySfxByIdFn@@3P6AXHPAUnuvec_s@@@ZA,,,
 0x01059808,?g_unk01059808@@3P6AMMMM@ZA,,,
@@ -21565,6 +21676,7 @@ address,symbol,size,ctype,unit
 0x01059c18,?g_unk00ab08d0@@3HA,,,
 0x01059c50,?COMPLETIONPOINTS@@3HA,4,,batman/unk_005bd720.cpp
 0x01059c58,?g_unk01059c58@@3HA,,,
+0x01059c68,?EpisodeGoldBrickForSuperBonus@@3HA,,,
 0x01059c6c,?EpisodeGoldBrickForSuperStory@@3HA,,,
 0x01059c7c,?GOLDBRICKPOINTS@@3HA,4,,batman/unk_005bd720.cpp
 0x01059c84,?g_unk01059c84@@3HA,,,
@@ -21589,6 +21701,7 @@ address,symbol,size,ctype,unit
 0x01059dcc,?g_unk009cae58@@3HA,,,
 0x01059de0,nu2api/nusound/nusound3_include_unk.cpp:_NarrowSockException,4,,
 0x01059de4,?g_unk01059de4@@3HA,4,,nu2api/nusound/nusound3_include_unk.cpp
+0x01059df0,_g_unk01059df0,,,
 0x01059df4,?g_unk00ab39d0@@3UStreamState00ab39d0@@A,,,
 0x01059dfc,?g_unk00ab39e0@@3HA,,,
 0x01059e0c,?WORLD@@3PAUWORLDINFO_s@@A,,,
@@ -21628,6 +21741,7 @@ address,symbol,size,ctype,unit
 0x0105b5d0,?ExtraLevelObject_NameTableIndex@@3HA,,,
 0x0105b5d4,?g_unk00aca8f8@@3HA,,,
 0x0105b5d8,?g_unk00aca8fc@@3PAUSC_LEVELSAVE@@A,,,
+0x0105b5e4,_g_unk0105b5e4,,,
 0x0105b5f8,?Chapter1IntroALevel@@3PAULEVELDATA_sLb1@@A,,,
 0x0105b5fc,?GothamStreetsIntroLevel@@3PAULEVELDATA_sLb1@@A,,,
 0x0105b608,?g_hoseMtlTextured@@3PAUHOSEMTL_s@@A,,,
@@ -21650,6 +21764,7 @@ address,symbol,size,ctype,unit
 0x0105b650,?g_unk0105b650@@3UIconSceneList@@A,,,
 0x0105b664,?g_unk0105b664@@3PAUCCBuilderAbilities@@A,,,
 0x0105b6f0,?g_unk0105b6f0@@3PAEA,,,
+0x0105b794,?wait_till_next_frame@@3HA,,,
 0x0105b79c,?MainRenderTargetTime@@3MA,4,,gameapi/screen_unk.cpp
 0x0105b7a0,_MainRenderTime,,,
 0x0105b7a8,_back_rgba,,,
@@ -21820,6 +21935,7 @@ address,symbol,size,ctype,unit
 0x0105f88c,?g_unk00ad0bf0@@3HA,4,,gameapi/unk_0063feb0.cpp
 0x0105f890,gameapi/unk_0063feb0.cpp:_g_unk00ad0bf4,4,,
 0x0105f894,?g_unk0105f894@@3HA,,,
+0x0105f8b0,?g_unk0105f8b0@@3PAUSlot00ad1c60@@A,,,
 0x0105fa4c,?g_unk0105fa4c@@3PAUUnk00637020Entry@@A,,,
 0x0105fdc8,?g_unk0105fdc8@@3PAUUnk006370f0Ent@@A,,,
 0x0105ff14,?g_unk0105ff14@@3HA,,,
@@ -22340,6 +22456,7 @@ address,symbol,size,ctype,unit
 0x0109b420,?g_unk0109b420@@3PAXA,4,,nu2api/gamelib/unk_0067e270.cpp
 0x0109b524,?g_unk0109b524@@3PAEA,,,
 0x0109b59c,?g_memPool@@3PAUGMemPool@@A,4,,gameapi/ai/aisys/AIBugPit.cpp
+0x0109b5d8,?g_unk0109b5d8@@3PAUNuTexAnmProg@@A,,,
 0x0109c33c,?g_unk0109c33c@@3HA,,,
 0x0109c410,?g_unk0109c410@@3PAUUnk_0076ece0_SceneSlot@@A,,,
 0x010a37e0,?g_unk00ad75f0@@3Unumtx_s@@A,64,,gameapi/cutscene/gcutscn.cpp

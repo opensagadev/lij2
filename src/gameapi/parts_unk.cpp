@@ -445,6 +445,21 @@ extern "C" void DestroySnakeBody(GAMEOBJECT *);
 #pragma pack(push, 1)
 #pragma pack(pop)
 
+// from lij1 gameapi/edtools/unk_0076b500.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <d3d9types.h>
+
+struct VuMtx;
+struct VuVec;
+extern u8 Placeable_CurrentLedFile;
+
 void DestroySnakeBody(GAMEOBJECT *object) {
     if (object != NULL && object->snake_body != NULL) {
         memset(object->snake_body, 0, sizeof(*object->snake_body));

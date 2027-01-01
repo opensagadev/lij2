@@ -15,7 +15,11 @@ extern unsigned int blocksize;
 extern unsigned char *len;
 void ImplodeFillBuf(int count);
 
-unsigned int ImplodeGetBits(int count);
+static unsigned int TakeBits(int count) {
+    unsigned int bits = implode_bitbuf >> (0x20 - count);
+    ImplodeFillBuf(count);
+    return bits;
+}
 
 extern "C" unsigned char offset_len[0x13];
 extern u16 implode_left[0x3fb];
@@ -50,9 +54,9 @@ void read_offset_len(int table_size, int bit_count, int zero_value) {
     int i;
     int value;
 
-    n = ImplodeGetBits(bit_count);
+    n = TakeBits(bit_count);
     if (n == 0) {
-        value = ImplodeGetBits(bit_count);
+        value = TakeBits(bit_count);
         for (i = 0; i < table_size; i++) {
             offset_len[i] = 0;
         }
@@ -73,7 +77,7 @@ void read_offset_len(int table_size, int bit_count, int zero_value) {
         offset_len[i] = value;
         i++;
         if (i == zero_value) {
-            value = ImplodeGetBits(2);
+            value = TakeBits(2);
             while (--value >= 0) {
                 offset_len[i] = 0;
                 i++;
@@ -91,9 +95,9 @@ void read_literal_len(void) {
     int i;
     int value;
 
-    n = ImplodeGetBits(9);
+    n = TakeBits(9);
     if (n == 0) {
-        value = ImplodeGetBits(9);
+        value = TakeBits(9);
         for (i = 0; i < (int)sizeof(literal_len); i++) {
             literal_len[i] = 0;
         }
@@ -110,9 +114,9 @@ void read_literal_len(void) {
             if (value == 0) {
                 value = 1;
             } else if (value == 1) {
-                value = ImplodeGetBits(4) + 0x3;
+                value = TakeBits(4) + 0x3;
             } else {
-                value = ImplodeGetBits(9) + 0x14;
+                value = TakeBits(9) + 0x14;
             }
             while (--value >= 0) {
                 literal_len[i] = 0;
@@ -133,7 +137,7 @@ unsigned int ImplodeDecodeC(void) {
     unsigned int value;
 
     if (blocksize == 0) {
-        blocksize = ImplodeGetBits(0x10);
+        blocksize = TakeBits(0x10);
         read_offset_len(0x13, 5, 3);
         read_literal_len();
         read_offset_len(0xe, 4, -1);

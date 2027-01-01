@@ -255,14 +255,14 @@ u32 Unk_00671770::FUN_005d78b0() {
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::FUN_005d7a30() {
-    if (!filtered && (desc->flags1b8 & 2) && desc->unk38 > unk1c) {
+    if (!filtered && (desc->pad1b5[0] & 1) && desc->unk38 > unk1c) {
         return 1;
     }
     return 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::FUN_005d79e0() {
-    if (!filtered && (desc->flags1b8 & 1) && desc->unk38 > unk1c) {
+    if (!filtered && (desc->flags1bc & 8) && desc->unk38 > unk1c) {
         return 1;
     }
     return 0;

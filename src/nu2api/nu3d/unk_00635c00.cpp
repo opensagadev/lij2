@@ -4,7 +4,7 @@
 #include <xmemory>
 
 struct Unk006c9e00Item {
-    char pad[0x90];
+    char pad[0xb0];
 };
 
 struct Unk006c9e00Pool {

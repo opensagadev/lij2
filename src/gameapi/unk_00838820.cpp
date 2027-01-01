@@ -43,7 +43,6 @@ class FadeBase {
   public:
     FadeBase();
     virtual ~FadeBase();
-    virtual void Init(FADEINFO_s *info) = 0;
     virtual void InitFade() = 0;
     virtual void UpdateFade() = 0;
     virtual void DrawFade() = 0;
@@ -56,7 +55,6 @@ class Fade : public FadeBase {
   public:
     Fade();
     virtual ~Fade();
-    virtual void Init(FADEINFO_s *info);
     virtual void InitFade();
     virtual void UpdateFade();
     virtual void DrawFade();

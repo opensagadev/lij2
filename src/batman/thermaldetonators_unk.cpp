@@ -250,33 +250,135 @@ struct WORLDINFO_sLb1;
 int PartDraw_ThermalDetonator(struct PART_s *);
 struct PART_sLb1;
 
-void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
+void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
+
+void PartKill_ThermalDetonator(PART_s *part, i32 reason);
+
+struct PART_s;
+
+// from lij1 legogame/unk_004ff200.cpp
+#include <string.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+struct nuvec_s;
+
+typedef struct CHEAT_sLb1_87c020 {
+    u8 pad00[0xc];
+} CHEAT_sLb1_87c020;
+
+struct GameObject_sLb1_87c020 {
+    u8 pad00[0x15b0];
+};
+
+struct PART_sLb1_87c020 {
+    u8 pad00[0x148];
+    u32 flags148;         // 0x148
+    void *source_special; // 0x14c
+
+    struct {
+        void *scene; // 0x150
+        u32 pad[2];
+    } special; // 0x150
+
+    u8 pad15c[0xd0];
+    f32 reflection_height; // 0x22c
+    u8 pad230[0x20];
+};
+
+struct GameObject_sLb1_87c020;
+struct PART_sLb1_87c020;
+void AlertSurroundingCreatures(struct GameObject_s *, struct nuvec_s *, int);
+typedef void (*AlertSurroundingCreatures_fn)(GameObject_sLb1_87c020 *object, nuvec_s *pos);
+int Cheat_IsOn(struct CHEAT_s *);
+typedef i32 (*Cheat_IsOn_fn)(CHEAT_sLb1_87c020 *cheat);
+extern CHEAT_sLb1_87c020 lij1_var_009099e8[53];
+
+enum CheatIndexLb1_87c020 {
+    CHEAT_EXTRATOGGLELb1_87c020,
+    CHEAT_POOLb1_87c020,
+    CHEAT_DISGUISESLb1_87c020,
+    CHEAT_DAISYCHAINSLb1_87c020,
+    CHEAT_C3POBITSLb1_87c020,
+    CHEAT_TOWDEATHSTARLb1_87c020,
+    CHEAT_SILHOUETTESLb1_87c020,
+    CHEAT_BEEPBEEPLb1_87c020,
+    CHEAT_ICERINKLb1_87c020,
+    CHEAT_SUPERGONKLb1_87c020,
+    CHEAT_POOMONEYLb1_87c020,
+    CHEAT_WALKIETALKIEDISABLELb1_87c020,
+    CHEAT_POWERBRICKDETECTOR,
+    CHEAT_SUPERSLAPLb1_87c020,
+    CHEAT_FORCEZIPUP,
+    CHEAT_COINMAGNET,
+    CHEAT_DISARMTROOPERS,
+    CHEAT_CHARACTERSTUDS,
+    CHEAT_PERFECTDEFLECTLb1_87c020,
+    CHEAT_EXPLODINGBLASTERBOLTSLb1_87c020,
+    CHEAT_FORCEPULL,
+    CHEAT_VEHICLESMARTBOMBLb1_87c020,
+    CHEAT_SUPERASTROMECHLb1_87c020,
+    CHEAT_SUPERJEDISLAMLb1_87c020,
+    CHEAT_SUPERTHERMALDETONATORLb1_87c020,
+    CHEAT_DEFLECTBOLTSLb1_87c020,
+    CHEAT_DARKSIDELb1_87c020,
+    CHEAT_SUPERBLASTERSLb1_87c020,
+    CHEAT_FASTFORCE,
+    CHEAT_SUPERSABRESLb1_87c020,
+    CHEAT_TRACTORBEAMLb1_87c020,
+    CHEAT_INVINCIBILITYLb1_87c020,
+    CHEAT_SCOREX2Lb1_87c020,
+    CHEAT_SELFDESTRUCTLb1_87c020,
+    CHEAT_FASTBUILDLb1_87c020,
+    CHEAT_SCOREX4Lb1_87c020,
+    CHEAT_REGENERATE,
+    CHEAT_MINIKITDETECTOR,
+    CHEAT_SCOREX6Lb1_87c020,
+    CHEAT_SUPERZAPPERLb1_87c020,
+    CHEAT_ROCKETSLb1_87c020,
+    CHEAT_SCOREX8Lb1_87c020,
+    CHEAT_SUPEREWOKCATAPULTLb1_87c020,
+    CHEAT_INFINITETORPEDOS,
+    CHEAT_SCOREX10Lb1_87c020,
+    CHEAT_FASTDIGLb1_87c020,
+    CHEAT_FASTMECHANIC,
+    CHEAT_SONARDISABLE,
+    CHEAT_ADAPTIVEDIFFICULTY,
+    CHEAT_SONAR360,
+    CHEAT_DETONATORSUIT,
+    CHEAT_GLIDESUIT,
+    CHEAT_MAGNETSUIT,
+};
+
+struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
+
+void PartKill_ThermalDetonator(struct PART_s *obj__, i32 arg) {
+    PART_sLb1_87c020 *obj_ = (PART_sLb1_87c020 *)obj__;
     u8 *obj = (u8 *)obj_;
     if (obj != NULL) {
         if (*(u8 **)(obj + 0xd4) != NULL) {
-            AlertSurroundingCreatures((GameObject_s *)(*(u8 **)(obj + 0xd4)), (nuvec_s *)(obj + 0x30), 1);
+            ((AlertSurroundingCreatures_fn)AlertSurroundingCreatures)((GameObject_sLb1_87c020 *)(*(u8 **)(obj + 0xd4)),
+                                                                      (nuvec_s *)(obj + 0x30));
         }
         u8 *p = *(u8 **)(obj + 0xd4);
         i32 id = 0x227;
-        if (p != NULL && (p[0x1fc] & 0x80) && Cheat_IsOn(&g_unk00dfb180[CHEAT_SUPERTHERMALDETONATOR])) {
+        if (p != NULL && (p[0x1fc] & 0x80) && ((Cheat_IsOn_fn)Cheat_IsOn)(&lij1_var_009099e8[CHEAT_SUPERTHERMALDETONATORLb1_87c020])) {
             id = 0x1227;
         }
         u8 *r = (u8 *)Detonate((nuvec_s *)(obj + 0x30), id, 0.75f);
         if (r != NULL) {
             u8 *q = *(u8 **)(obj + 0xd4);
             if (q != NULL) {
-                u8 c = q[0x24c];
+                u8 c = q[0x6c];
                 if (c == 0 || c == 1) {
                     r[0x33] = c;
                 }
             }
         }
-        if (((WorldInfoView *)WORLD)->f12c == g_unk009ca868) {
-            Unk00501a40((struct Unk00501a40Obj *)obj, arg);
-        }
     }
 }
-
-void PartKill_ThermalDetonator(PART_s *part, i32 reason);
-
-struct PART_s;

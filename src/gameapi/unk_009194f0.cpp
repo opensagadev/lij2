@@ -204,6 +204,21 @@ void FUN_009195d0(Unklb1x_5f6_eb0Obj *o) {
     }
 }
 
+// from lij1 legogame/aiconditions_unk.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <d3d9types.h>
+
+f32 FUN_009197d0(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
 void UpdateExplosions(void) {
     i32 i;
     EXPLOSION *explosion = Explosion;

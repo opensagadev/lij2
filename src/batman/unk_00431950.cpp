@@ -321,6 +321,56 @@ extern f32 minikittime;
 extern i32 ChallengeMode;
 extern f32 g_unk0105b4d0;
 
+// from lij1 legogame/game.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <d3d9types.h>
+#include <string.h>
+#include <stdio.h>
+void GameAudio_PlaySfx(i32, NUVEC *, i32, i32);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct nuvec_s;
+
+struct AnimSfxObj {
+    u8 pad00[0x8];
+    void *model; // 0x8
+    u8 pad0c[0x83c];
+    i16 anim; // 0x848
+    u8 pad84a[0x17a6];
+    char position[0x9ba - 0x80]; // 0x1ff0
+    u8 pad292a[0x2];
+};
+
+struct CHARACTERMODEL_s {
+    u8 pad0[0x6c - 0x0];
+};
+
+u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
+
+void FUN_0047b2d0(AnimSfxObj *obj, void *position) {
+    if (AnimFlags((CHARACTERMODEL_s *)obj->model, obj->anim) & 0x1000000) {
+        if (position != 0) {
+            GameAudio_PlaySfx(0x5e, (nuvec_s *)position, 0, 0);
+        } else {
+            GameAudio_PlaySfx(0x5f, (nuvec_s *)obj->position, 0, 0);
+        }
+    }
+}
+
 f32 Unk_0047bb90(void) {
     if ((minikittime > 0.0f && ChallengeMode == 0) || g_unk0105b4d0 > 0.0f) {
         return 0.0f;

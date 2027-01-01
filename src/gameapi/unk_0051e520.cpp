@@ -469,6 +469,175 @@ void HubBuildits_Update() {
     }
 }
 
+// from lij1 legogame/hub_unk.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <d3d9types.h>
+struct GAMESAVE_s;
+extern "C" GAMESAVE_s Game;
+extern struct LEVELDATA_s LDataList[];
+extern struct AREADATA_s ADataList[];
+extern i32 hub_new_level;
+extern i32 g_unk00f0cb80;
+
+struct HubMenuLevel {
+    u8 pad00[0xab];
+    char area_index; // 0xab
+    u8 padac[0x464];
+};
+
+struct HubMenuAreaSave {
+    u8 pad00[0x2];
+    u8 open;          // 0x2
+    u8 area_complete; // 0x3
+    u8 pad04[0xc];
+};
+
+struct HubMenuGame {
+    u8 pad00[0x782c];
+    HubMenuAreaSave area_save[1]; // 0x782c
+};
+
+extern i16 lij1_var_009c529c;
+extern i16 lij1_var_009c5288;
+
+struct HubMenuArea {
+    u8 pad00[0x7c];
+    u32 flags; // 0x7c
+    u8 pad80[0x2c];
+};
+
+extern i16 lij1_var_009c528c;
+extern i32 g_unk01059cb0;
+extern i16 lij1_var_009c5150;
+extern f32 HubSelectMenuY;
+extern i32 menu_flash;
+extern u8 MENUFLASH0R;
+extern u8 MENUFLASH0G;
+extern u8 MENUFLASH0B;
+extern u8 MENUFLASH1R;
+extern u8 MENUFLASH1G;
+extern u8 MENUFLASH1B;
+extern f32 menu_pulsate;
+extern u8 MENUENTRYR;
+extern u8 MENUENTRYG;
+extern u8 MENUENTRYB;
+
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                            u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
+
+extern struct GAMESAVE_s *Game_;
+
+void HubDrawSelectModeMenu(i32 selected, f32 alpha) {
+    const i32 area = ((HubMenuLevel *)(*(char **)&LDataList))[hub_new_level].area_index;
+    const i32 complete = ((HubMenuGame *)&Game)->area_save[area].area_complete;
+    i32 ids[10];
+    i32 opacity[10];
+    i32 count;
+    ids[0] = complete != 0 ? lij1_var_009c529c : lij1_var_009c5288;
+    opacity[0] = 128;
+    count = 1;
+    if ((((HubMenuArea *)(char *)(*(char **)&ADataList))[area].flags & 0x1000) == 0) {
+        ids[1] = lij1_var_009c528c;
+        opacity[1] = complete != 0 ? 128 : 32;
+        count = 2;
+        if (g_unk01059cb0 != 0 && (((HubMenuArea *)(char *)(*(char **)&ADataList))[area].flags & 0x10) != 0) {
+            ids[2] = lij1_var_009c5150;
+            opacity[2] = opacity[1];
+            count = 3;
+        }
+    }
+    f32 y = (f32)(HubSelectMenuY - (count - 1) * -0.20000000298023224 * 0.5);
+    for (i32 i = 0; i < count; ++i) {
+        i32 red;
+        i32 green;
+        i32 blue;
+        if (selected != 0 && g_unk00f0cb80 == i) {
+            if (menu_flash != 0) {
+                red = MENUFLASH0R;
+                green = MENUFLASH0G;
+                blue = MENUFLASH0B;
+            } else {
+                red = MENUFLASH1R;
+                green = MENUFLASH1G;
+                blue = MENUFLASH1B;
+            }
+            if (menu_pulsate > 0.0f) {
+                red = (i32)(MENUFLASH0R * menu_pulsate + MENUFLASH1R * (1.0f - menu_pulsate));
+                green = (i32)(MENUFLASH0G * menu_pulsate + MENUFLASH1G * (1.0f - menu_pulsate));
+                blue = (i32)(MENUFLASH0B * menu_pulsate + MENUFLASH1B * (1.0f - menu_pulsate));
+            }
+        } else {
+            red = MENUENTRYR;
+            green = MENUENTRYG;
+            blue = MENUENTRYB;
+        }
+        SmartTextEx((*(char ***)&Game_)[ids[i]], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, blue, 1.7f, 1, NULL, 0,
+                    (i32)(opacity[i] * alpha));
+        y = (f32)(y - 0.20000000298023224);
+    }
+}
+
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count, i32 total);
+extern f32 HubEpisodeTitleSize;
+extern f32 HubEpisodeTitleY;
+extern f32 HubEpisodeSubtitleSize;
+extern u8 HubEpisodeRed;
+extern u8 HubEpisodeGreen;
+extern u8 HubEpisodeBlue;
+extern f32 HubEpisodeSubtitleY;
+
+struct HubStatsArea {
+    u8 pad00[0x78];
+    i16 name_id; // 0x78
+    u8 pad7a[0x4e];
+    u8 index; // 0xc8
+    u8 padc9[0x51];
+};
+
+struct HubGameAreaSave {
+    u8 pad00[0x3];
+    u8 area_complete; // 0x3
+    u8 pad04[0x34];
+    f32 challenge_trial_time; // 0x38
+};
+
+struct HubGameSave {
+    u8 pad00[0x782c];
+    HubGameAreaSave area_save[1]; // 0x782c
+};
+
+extern i16 lij1_var_009c50f0;
+extern "C" void Text_MakeTime(float time, i32 show_hours, i32 show_minutes, i32 show_seconds, char *out);
+extern i32 EpisodeGoldBrickForSuperBonus;
+
+void HubDrawSuperBonusStats(HubStatsArea *area, f32 alpha) {
+    const i32 opacity = (i32)(alpha * 128.0);
+    if (area == NULL) {
+        SmartTextEx((char *)"?", 0.0f, HubEpisodeSubtitleY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0,
+                    HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, opacity);
+        return;
+    }
+    SmartTextEx((*(char ***)&Game_)[area->name_id], 0.0f, HubEpisodeSubtitleY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
+                HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, opacity);
+    if (((HubGameSave *)&Game)->area_save[area->index].area_complete != 0) {
+        char text[68];
+        SmartTextEx((*(char ***)&Game_)[lij1_var_009c50f0], 0.0f, (f32)(HubEpisodeTitleY + 0.125), 1.0f, HubEpisodeTitleSize,
+                    HubEpisodeTitleSize, HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, opacity);
+        Text_MakeTime(((HubGameSave *)&Game)->area_save[area->index].challenge_trial_time, 1, 1, 1, text);
+        Text3DEx(text, 0.0f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255,
+                 255, opacity);
+        if (EpisodeGoldBrickForSuperBonus != 0) {
+            Hub_DrawImportantBrick(256, 0.0f, (f32)(HubEpisodeTitleY + 0.125), alpha, -1, -1);
+        }
+    }
+}
+
 void FUN_0051fa60() {
     if (GetMenuID() == -1 && Arcade_BothPlayersActive() == 0) {
         ((FUN_007c9e40_fn)FUN_007c9e40)(NULL, &HubForceBackPosition, HubForceBackRadius, 4);

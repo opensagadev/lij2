@@ -84,10 +84,10 @@ struct EdRegistry {
     u8 *table_14; // 0x14, 0x20-byte entries, inline name
     u8 *table_18; // 0x18, 0x10-byte entries, name first
     u8 pad_table_1c[0x4];
-    u8 *table_1c;                    // 0x1c, 0x28-byte entries, name first
-    EdRegistryNameMapping *mappings; // 0x20
-    EdObjectNotifier **notifiers;    // 0x24
-    u32 unknown_28;
+    u8 *table_1c; // 0x1c, 0x28-byte entries, name first
+    u8 pad_mappings[0x4];
+    EdRegistryNameMapping *mappings; // 0x28
+    EdObjectNotifier **notifiers;    // 0x2c
     i32 table_14_capacity;
     i32 table_14_count; // 0x30
     i32 table_18_cap;   // 0x34

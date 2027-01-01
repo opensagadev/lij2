@@ -109,6 +109,7 @@ class Placeable { // size 0x18
     virtual void SetCurrentPosition(const struct VuVec *position);
     virtual void Render(const struct VuMtx *matrix) const;
 
+    void FUN_007547e0(const struct VuVec *position);
     i32 GetSceneId();
     i32 GetAttributes();
     void SetAttributes(i32 value);
@@ -173,7 +174,7 @@ static inline VuVec operator*(const VuVec &a, f32 scale) {
     return product;
 }
 
-void Placeable::SetInitialPosition(const VuVec *position) {
+void Placeable::FUN_007547e0(const VuVec *position) {
     __declspec(align(16)) NUMTX m;
     GetInitialTransform((VuMtx *)&m);
     NuMtxInvRSS(&m, (NUVEC *)position);
