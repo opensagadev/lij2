@@ -39,7 +39,7 @@ BUILT_AT = "c:\\"
 CRT = "/MT"
 
 # its compiler flags. /Gy only changes packaging: one COMDAT section per function, so each function's size is exact.
-# docs/setup.md#flags says how to tell which flags the original had. C files get no /EHsc
+# tools/decomp-tools/docs/setup.md#flags says how to tell which flags the original had. C files get no /EHsc
 CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS-", "/EHsc", CRT, "/Gd", "/Gy", "/Z7",
           "/D_WIN32_WINNT=0x0501"]  # Windows XP: the headers hide its newer functions otherwise
 
@@ -84,7 +84,7 @@ GAME_FOLDER = "game"
 
 # the game's own functions that were asm in its source: {address: the digest of its text}. Each entry pins one function, from
 # its first line to the closing brace, so asm can neither grow nor sit in an inexact function. Adding one needs the
-# maintainer; what it needs: docs/manifest.md, "Asm"
+# maintainer; what it needs: tools/decomp-tools/docs/manifest.md, "Asm"
 ASM = {}
 
 # headers whose macros are asm of the game's own source: {file: sha256}. Only the functions in ASM may use them
