@@ -1139,7 +1139,7 @@ i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale, 
     }
     values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, filter, 0);
     if (locator->animation->curve_count == 4) {
-        // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+        // rounds half away from zero.
         return values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
     }
     result = (i32)(values[7] < 0.0f ? (f64)values[7] - 0.5 : (f64)values[7] + 0.5);
