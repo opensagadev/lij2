@@ -19,10 +19,10 @@ address,symbol,size,ctype,unit
 
 - `symbol` is the linker's name, `file.cpp:name` for a file-local one, so the row also covers code the compiler
   generates, such as ``Menu::`scalar deleting destructor'``. A function that `src/` has carries its `size`.
-- `make new` and `tools/decomp-tools/decomp-tools/decomp.py tiny` add the rows of what they write. For a function you wrote by hand:
-  `tools/decomp-tools/decomp-tools/decomp.py symbols --set 0x00401060 Greet`. Until then
+- `make new` and `tools/decomp-tools/decomp.py tiny` add the rows of what they write. For a function you wrote by hand:
+  `tools/decomp-tools/decomp.py symbols --set 0x00401060 Greet`. Until then
   no check looks at it.
-- After a rename, a changed signature or a move to another file, run `tools/decomp-tools/decomp-tools/decomp.py symbols`: it updates the rows.
+- After a rename, a changed signature or a move to another file, run `tools/decomp-tools/decomp.py symbols`: it updates the rows.
 - Search the file for the address before you write a function.
 - `matching.json` says which functions are exact. `make proof` writes it; never edit it by hand.
 - A body that does not compile yet stays in `#if 0` below `// TODO NAME 0x...` (`NAME` in `tools/settings.py`). It has no linker name, so it gets
