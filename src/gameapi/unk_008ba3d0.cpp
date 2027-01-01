@@ -443,6 +443,54 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i16 NuPortalWhichRoom(struct NUGSCN_s *, struct nuvec_s *);
 typedef i16 (*NuPortalWhichRoom_fn)(nugscn_s *scene, nuvec_s *pos);
 
+// from lij1 legoapi/gizmopickups.cpp
+#include <new>
+struct area_data_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+enum AREA_FLAGS {
+    AREAFLAG_VEHICLE_AREA = 0x1,                                            /* vehicle_area */
+    AREAFLAG_ENDING_AREA = 0x2,                                             /* ending_area */
+    AREAFLAG_BONUS_AREA = 0x4,                                              /* bonus_area */
+    AREAFLAG_SINGLE_BUFFER = 0x8,                                           /* single_buffer */
+    AREAFLAG_MINIKIT = 0x10,                                                /* minikit */
+    AREAFLAG_TEST_AREA = 0x20,                                              /* test_area */
+    AREAFLAG_HUB_AREA = 0x40,                                               /* hub_area */
+    AREAFLAG_NO_CHARACTER_COLLISION = 0x80,                                 /* nocharactercollision(s), no_character_collision(s) */
+    AREAFLAG_SUPER_BONUS = 0x100,                                           /* the bit super_bonus_area adds to AREAFLAG_BONUS_AREA */
+    AREAFLAG_SUPER_BONUS_AREA = AREAFLAG_SUPER_BONUS | AREAFLAG_BONUS_AREA, /* super_bonus_area */
+    AREAFLAG_NOPICKUPGRAVITY = 0x200,                                       /* nopickupgravity */
+    AREAFLAG_OVERRIDE_THINGS_SCENE = 0x400,                                 /* override_things_scene */
+    AREAFLAG_NO_GOLD_BRICK = 0x800,                                         /* no_gold_brick */
+    AREAFLAG_NO_FREEPLAY = 0x1000,                                          /* no_freeplay */
+    AREAFLAG_NO_COMPLETION_POINTS = 0x2000                                  /* no_completion_points */
+};
+
+typedef struct area_data_s {
+    u8 pad00[0x7c];
+    u16 flags; // 0x7c
+    u8 pad7e[0x2e];
+} AREA_DATA;
+
+void AdjustPickupDrawDistance(i32 version, i32 area, f32 *distance) {
+    if (version > 6) {
+        return;
+    }
+    if (version <= 5 && *distance < 10.0f) {
+        *distance = 10.0f;
+    }
+    if (area >= 0 && area < AREACOUNT && (ADataList[area].flags & AREAFLAG_VEHICLE_AREA) != 0 && (f64)*distance < 100.0) {
+        *distance = 100.0f;
+    }
+}
+
 void GizmoPickup_Init(WORLDINFO_s *world, Unk_WorldInfo5220Entry *pickup) {
     pickup->type_index = FindPickupTypeIndex(pickup->type_code);
     FUN_00616e30();

@@ -135,6 +135,85 @@ i32 FUN_008d5320(Unk5e1e80 *p) {
     return 3;
 }
 
+// from lij1 gameapi/unk_005ca4a0.cpp
+struct nuvec_s;
+typedef i32 NUANG;
+extern "C" void NuVecRotateY(NUVEC *out, NUVEC *input, NUANG angle);
+void NuVecSub(NUVEC *dst, NUVEC *a, NUVEC *b);
+
+struct Unk5e0870Cam {
+    u8 pad00[0x3c];
+    nuvec_s pos; // 0x3c
+    u8 pad48[0x2];
+    u16 angle; // 0x4a
+};
+
+struct Unk5e0870Obj {
+    u8 pad00[0x7c4];
+    nuvec_s p94c; // 0x7c4
+    nuvec_s p958; // 0x7d0
+    nuvec_s p964; // 0x7dc
+    nuvec_s p970; // 0x7e8
+    u8 pad7f4[0x3c];
+    Unk5e0870Cam *cam; // 0x830
+    u8 pad834[0x1776];
+    u16 angle; // 0x1faa
+    u8 pad1fac[0x180];
+    f32 f1dc; // 0x212c
+};
+
+f32 FUN_008d5870(i32 angle);
+static f32 NuCosApprox(i32 angle);
+
+void Ledge_SetPlayerAttach(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
+    o->angle = angle;
+    o->p94c = *pos;
+    nuvec_s d;
+    d.x = -FUN_008d5870(angle) * o->f1dc;
+    d.z = -NuCosApprox(angle) * o->f1dc;
+    o->p958.x = d.x + o->p94c.x;
+    o->p958.y = o->p94c.y;
+    o->p958.z = o->p94c.z + d.z;
+    o->p964.x = o->p958.x - o->cam->pos.x;
+    o->p964.y = 0.0f;
+    o->p964.z = o->p958.z - o->cam->pos.z;
+    NuVecRotateY(&o->p964, &o->p964, -o->cam->angle);
+    NuVecSub(&o->p970, &o->p94c, &o->cam->pos);
+    NuVecRotateY(&o->p970, &o->p970, -o->cam->angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return FUN_008d5870(angle + 0x4000);
+}
+
+void Ledge_SetPlayerAttach(Unk5e0870Obj *o, nuvec_s *pos, u16 angle);
+
+static f32 FUN_008d5870(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
 i32 Ledge_LateralMiss(nuvec_s *pos, Unk5cad10Obj *obj) {
     nuvec_s v;
     v.x = pos->x - obj->f5c;

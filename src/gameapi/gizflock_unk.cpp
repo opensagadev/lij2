@@ -1645,7 +1645,7 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config, u32 load_s
                 }
             } else if (NuStrICmp(parser->word_buf, "name") == 0) {
                 if (NuFParGetWord(parser) != 0) {
-                    NuStrCpy(path, "stuff\\extra\\");
+                    NuStrCpy(path, "stuff\\extras\\");
                     NuStrCat(path, parser->word_buf);
                     NuStrCat(path, ".gsc");
                     if (NuStrICmp(parser->word_buf, "BatSwarm") == 0) {
@@ -1667,7 +1667,7 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config, u32 load_s
     NuFParDestroy(parser);
     if (load_swarm != 0 && sys->extra_count < 5) {
         world->buf104.addr = (world->buf104.addr + 3) & ~3;
-        sys->extras[sys->extra_count].scene = NuGScnRead(&world->buf104, world->bufEnd108, "stuff\\extra\\BatSwarm.gsc");
+        sys->extras[sys->extra_count].scene = NuGScnRead(&world->buf104, world->bufEnd108, "stuff\\extras\\BatSwarm.gsc");
         sys->extras[sys->extra_count].anim_speed = 24.0f;
         sys->extra_count++;
     }

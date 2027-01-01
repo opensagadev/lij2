@@ -109,13 +109,6 @@ void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 
 }
 
 // from saga-pc gameapi/gameliball.cpp
-void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
-    f32 m[16];
-    NuMtxCopyInline(m, (f32 *)&vumtx_identity);
-    NuMtxRotateZInline(m, z_rotation);
-    NuMtxRotateYInline(m, y_rotation);
-    AddVariableShotDebrisEffectMtx3(effect, position, (NUVEC *)&APIObjectZeroMomentumPC, count, (NUMTX *)m, NULL);
-}
 
 void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *, NUMTX *);
 

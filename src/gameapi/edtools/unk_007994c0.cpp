@@ -239,6 +239,157 @@ i32 EdRefAttribute::GetAttributeData(void *object, i32 attribute, i32 requested_
     return 0;
 }
 
+// from lij1 gameapi/edtools/unk_0076b500.cpp
+#include <xmmintrin.h>
+struct MemoryBuffer;
+struct VuVecLb1;
+
+struct VuVecLb1 { // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &Component(i32 index);
+    VuVecLb1 DividedBy(f32 value) const;
+
+    VuVecLb1 &operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        return *this;
+    }
+
+    VuVecLb1 &operator/=(i32 scale);
+    f32 Dot(const VuVecLb1 &other) const;
+};
+
+struct EdClassIfaceView {
+    virtual void V0() = 0;
+    virtual void V1() = 0;
+    virtual void V2() = 0;
+    virtual void V3() = 0;
+    virtual void V4() = 0;
+    virtual void V5() = 0;
+    virtual void V6() = 0;
+    virtual void V7() = 0;
+    virtual void V8() = 0;
+    virtual void V9() = 0;
+    virtual void V10() = 0;
+    virtual void V11() = 0;
+    virtual void V12() = 0;
+    virtual void V13() = 0;
+    virtual void V14() = 0;
+    virtual void V15() = 0;
+    virtual void V16() = 0;
+    virtual void V17() = 0;
+    virtual void V18() = 0;
+    virtual void V19(i32 a) = 0;
+    virtual void V20(i32 a) = 0;
+    virtual void V25() = 0;
+    virtual void V24() = 0;
+    virtual void V21(MemoryBuffer *a, MemoryBuffer *b) = 0;
+    virtual void V22(MemoryBuffer *a, MemoryBuffer *b) = 0;
+    virtual void V23(MemoryBuffer *a, MemoryBuffer *b) = 0;
+};
+
+struct EdClassView {
+    u8 pad00[0x4c];
+    EdClassIfaceView *object_interface; // 0x4c
+    u8 pad50[0x4];
+};
+
+extern EdClassView *g_unk00ed664c;
+extern i32 g_unk00ed6674;
+
+struct ClassEditorView {
+    void FUN_009965a0(i32 level);
+    void FUN_00996550(i32 level);
+    void Unk76c140();
+    void Unk76c180();
+    void Unk76c1c0();
+    void Unk76c200(MemoryBuffer *a, MemoryBuffer *b);
+    void Unk76c250(MemoryBuffer *a, MemoryBuffer *b);
+    void Unk76c2a0(MemoryBuffer *a, MemoryBuffer *b);
+    void FUN_00996630();
+    void FUN_009965f0();
+};
+
+void ClassEditorView::FUN_009965a0(i32 level) {
+    i32 i;
+    for (i = 0; i < g_unk00ed6674; i++) {
+        if (g_unk00ed664c[i].object_interface != NULL) {
+            g_unk00ed664c[i].object_interface->V20(level);
+        }
+    }
+}
+
+void ClassEditorView::FUN_00996550(i32 level) {
+    i32 i;
+    for (i = 0; i < g_unk00ed6674; i++) {
+        if (g_unk00ed664c[i].object_interface != NULL) {
+            g_unk00ed664c[i].object_interface->V19(level);
+        }
+    }
+}
+
+void ClassEditorView::FUN_00996630() {
+    i32 i;
+    for (i = 0; i < g_unk00ed6674; i++) {
+        EdClassView *c = &g_unk00ed664c[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->V24();
+        }
+    }
+}
+
+void ClassEditorView::FUN_009965f0() {
+    i32 i;
+    for (i = 0; i < g_unk00ed6674; i++) {
+        EdClassView *c = &g_unk00ed664c[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->V25();
+        }
+    }
+}
+
+static inline VuVecLb1 operator+(const VuVecLb1 &a, const VuVecLb1 &b) {
+    VuVecLb1 sum;
+    sum.x = a.x + b.x;
+    sum.y = a.y + b.y;
+    sum.z = a.z + b.z;
+    return sum;
+}
+
+static inline VuVecLb1 operator-(const VuVecLb1 &a, const VuVecLb1 &b) {
+    VuVecLb1 difference;
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+    return difference;
+}
+
+static inline VuVecLb1 operator*(const VuVecLb1 &a, f32 scale) {
+    VuVecLb1 product;
+    product.x = a.x * scale;
+    product.y = a.y * scale;
+    product.z = a.z * scale;
+    return product;
+}
+
 // saga: EdRef::SetAttributeData
 i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
     if (attributes & attribute) {
@@ -421,7 +572,7 @@ u8 *EdRegistry::GetTable14Entry(i32 index) {
 
 i32 EdRegistry::FindTable18Index(char *name) {
     for (i32 index = 0; index < table_18_count; index++) {
-        if (NuStrICmp(*(char **)(table_18 + index * 0x10), name) == 0) {
+        if (NuStrICmp(*(char **)(table_18 + index * 0x54), name) == 0) {
             return index;
         }
     }
@@ -507,12 +658,6 @@ void EdRegistry::AddNotifier(EdObjectNotifier *notifier) {
 void EdRegistry::NotifyCreateObject(void *object, EdClass *object_class, void *source, i32 index, i32 context, i32 flags) {
     for (i32 i = 0; i < notifier_count; i++) {
         notifiers[i]->NotifyCreateObject(object, object_class, source, index, context, flags);
-    }
-}
-
-void EdRegistry::NotifyDestroyObject(void *object, EdClass *object_class, i32 index, i32 flags) {
-    for (i32 i = 0; i < notifier_count; i++) {
-        notifiers[i]->NotifyDestroyObject(object, object_class, index, flags);
     }
 }
 
@@ -793,11 +938,6 @@ void SceneInstance::SetCurrentTransform(const VuMtx *matrix) {
     NuMtxCopyInline(current_transform.m, (f32 *)matrix);
 }
 
-void SceneInstance::SetInitialPosition(const VuVec *position) {
-    EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
-    current_transform.translation.w = 1.0f;
-}
-
 void SceneInstance::GetCurrentPosition(VuVec *out) const {
     __declspec(align(16)) EdVec4 position;
     EdCopyVec4(position, (*(EdVec4 *)&current_transform));
@@ -1027,7 +1167,6 @@ i32 EdInputStream::Unk_0079b130(i32, i32, i32) {
 // from lij1 gameapi/edtools/unk_0076ee00.cpp
 #include <stdio.h>
 #include <stdlib.h>
-#include <xmmintrin.h>
 struct nugscn_s;
 struct nugscn_s;
 struct nuspecial_s;
@@ -2827,27 +2966,6 @@ struct Unk_0079cba0_Mtx {
     f32 m[16]; // 0x0
     void SetTranslation(nuvec_s *position);
 };
-
-void SplineObject::GetInitialTransform(VuMtx *out) const {
-    __declspec(align(16)) f32 m[16];
-    m[0] = 1.0f;
-    m[1] = 0.0f;
-    m[2] = 0.0f;
-    m[3] = 0.0f;
-    m[4] = 0.0f;
-    m[5] = 1.0f;
-    m[6] = 0.0f;
-    m[7] = 0.0f;
-    m[8] = 0.0f;
-    m[9] = 0.0f;
-    m[10] = 1.0f;
-    m[11] = 0.0f;
-    m[12] = centre[0];
-    m[13] = centre[1];
-    m[14] = centre[2];
-    m[15] = 1.0f;
-    NuMtxCopyInline((f32 *)out, m);
-}
 
 void SplineObject::GetCurrentTransform(VuMtx *out) const {
     __declspec(align(16)) f32 m[16];

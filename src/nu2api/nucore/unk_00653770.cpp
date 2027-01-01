@@ -26,6 +26,16 @@ int NuStrNICmp(const char *a, const char *b, int n);
 
 #define NU_IS_UPPER(c) ((unsigned char)((c) - 'A') <= 'Z' - 'A' || (unsigned char)((c) + 0x40) <= 0x1f)
 
+// from lij1 nu2api/nucore/nupad_gen.cpp
+int NuStrLen(const char *s);
+
+static unsigned char NuToUpper(unsigned char c) {
+    if ((unsigned char)(c - 'a') <= 'z' - 'a' || c >= 0xe0) {
+        c -= 0x20;
+    }
+    return c;
+}
+
 int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
     int index;
     char a;

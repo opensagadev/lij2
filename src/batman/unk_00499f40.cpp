@@ -68,6 +68,37 @@ static i32 IsSpecialRouteCharacterSkipped(char *name) {
     return 0;
 }
 
+// from lij1 legogame/unk_004415f0.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+
+struct CharNameViewLb1 {
+    u8 pad00[0xc];
+    char *name; // 0xc
+    u8 pad10[0x38];
+};
+
+struct CharSysNameViewLb1 {
+    i32 count; // 0x0
+    u8 pad04[0x1c];
+    CharNameViewLb1 *chars; // 0x20
+};
+
+extern struct APICHARSYS_s *apicharsys;
+
+char *FUN_0049a4c0(i32 id) {
+    if (id != -1 && id < (*(CharSysNameViewLb1 **)&apicharsys)->count) {
+        return (*(CharSysNameViewLb1 **)&apicharsys)->chars[id].name;
+    }
+    return NULL;
+}
+
 i32 GameAIActionParseSpeed(char *str, u8 *out) {
     if (!NuStrICmp(str, "RUN")) {
         *out = 0;
@@ -719,14 +750,6 @@ struct Unk447c70Obj {
 };
 
 // from lij1 legogame/gameai.cpp
-#include <windows.h>
-#include <mmsystem.h>
-#include <shellapi.h>
-#include <shlobj.h>
-#include <objbase.h>
-#include <oleauto.h>
-#include <math.h>
-#include <xmmintrin.h>
 #include <float.h>
 #include <stdio.h>
 struct PLAYERCHARACTERCONFIG;

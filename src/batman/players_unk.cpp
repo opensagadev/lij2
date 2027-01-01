@@ -1447,6 +1447,12 @@ static f32 NuVecMagInline(f32 *v);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 
+// from lij1 legogame/aiconditions_unk.cpp
+
+f32 FUN_00959ca0(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
 // Header static (copies at 0x5129a0, 0x5145f0, 0x60fc10, 0x671e10): dst =
 // a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
 // aligned temporary.

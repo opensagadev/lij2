@@ -670,8 +670,8 @@ struct BoltTypeKw_sLb1 {
 struct BTWorld_sLb1 {
     u8 pad00[0x138];
     i32 i138; // 0x138
-    u8 pad13c[0x35f4];
-    BoltTypeKw_sLb1 bolt_types[8]; // 0x3730
+    u8 pad13c[0x2334];
+    BoltTypeKw_sLb1 bolt_types[32]; // 0x2470
 };
 
 static void NuVec4Copy(f32 *dst, f32 *src);
@@ -695,7 +695,7 @@ BoltTypeKw_sLb1 *BoltType_FindByName(char *name, BTWorld_sLb1 *world);
 BoltTypeKw_sLb1 *BoltType_FindByName(char *name, BTWorld_sLb1 *world) {
     if (NuStrLen(name) != 0) {
         if (world != 0) {
-            for (i32 i = 7; i >= 0; i--) {
+            for (i32 i = 31; i >= 0; i--) {
                 if (NuStrICmp(name, world->bolt_types[i].name) == 0) {
                     return &world->bolt_types[i];
                 }

@@ -307,6 +307,78 @@ void Unk_008f7d90(MENU_s *menu) {
     }
 }
 
+// from lij1 gameapi/unk_00620160.cpp
+
+typedef struct AREADATA_s {
+    u8 pad00[0x60];
+    i16 levels[0xe]; // 0x60
+    u8 pad7c[0x5];
+    u8 level_count; // 0x81
+    u8 pad82[0x36];
+} AREADATA;
+
+struct MENU_sLb1;
+
+struct MENU_sLb1 {
+    u8 pad00[0xa];
+    i16 selected_row; // 0xa
+    u8 pad0c[0x2];
+    i16 first_row; // 0xe
+    u8 pad10[0x2];
+    i16 last_row; // 0x12
+    u8 pad14[0x50];
+    i32 confirm; // 0x64
+    i32 cancel;  // 0x68
+};
+
+struct MISSIONDATA_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+void Mission_Clear(MISSIONSYS *ms);
+extern struct MISSIONSYS_s *MissionSys;
+extern i32 g_unk009629c4;
+void BackupMenu(void);
+struct LEVELDATA_s;
+
+struct Unk00648d80AreaLb1 {
+    u8 pad00[0x60];
+    i16 levels[14]; // 0x60
+    u8 pad7c[0x5];
+    u8 level_count; // 0x81
+    u8 pad82[0x2a];
+};
+
+extern struct EDATA_s *EDataList;
+struct menu_s *NewMenuBatte(int, int, int);
+typedef void (*NewMenuBatte_fn)(LEVELDATA *cur, i32 b, i32 c, i32 d);
+
+struct Unk006496c0LevelLb1 {
+    u8 pad00[0x148];
+};
+
+void FUN_008f7f40(MENU_sLb1 *menu) {
+    if (menu->confirm != 0) {
+        i32 count = ((Unk00648d80AreaLb1 *)(*(AREADATA_s **)&EDataList))[g_unk00ad11cc].level_count;
+        i32 row = menu->selected_row - menu->first_row;
+        menu->last_row = (i16)(menu->first_row + count - 1);
+        if (row > count - 1) {
+            row = count - 1;
+        } else if (row < 0) {
+            row = 0;
+        }
+        if (Mission_Active((MISSIONSYS *)(*(u8 **)&MissionSys)) != 0) {
+            g_unk009629c4 = -1;
+            Mission_Clear((MISSIONSYS *)(*(u8 **)&MissionSys));
+        }
+        ChallengeMode = 0;
+        ((NewMenuBatte_fn)NewMenuBatte)(
+            (LEVELDATA *)&(
+                (Unk006496c0LevelLb1 *)LDataList)[((Unk00648d80AreaLb1 *)(*(AREADATA_s **)&EDataList))[g_unk00ad11cc].levels[row]],
+            -1, -1, 1);
+    } else if (menu->cancel != 0) {
+        BackupMenu();
+    }
+}
+
 void Unk_008f8140(MENU_s *menu) {
     if (menu->confirm != 0) {
         i32 count = ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;

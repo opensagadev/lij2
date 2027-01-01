@@ -85,6 +85,45 @@ extern "C" void PCNativeMessagePrint(PC_NATIVE_DEBUG_STATE *state, const char *f
     MessageBoxA(g_hwnd, PCNativeDebugOutputBuffer, "", 0x30);
 }
 
+// from lij1 nu2api/nudebug_pc.cpp
+extern "C" char PCNativeDebugFormatBuffer[];
+extern "C" char PCNativeDebugOutputBuffer[];
+extern "C" void lij1_fn_PCNativeErrorHook(char *text);
+extern "C" void PCNativeErrorPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
+extern "C" void NuFileWriteString(NUFILE file, const char *text);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+extern HWND g_hwnd;
+extern "C" char PCNativeDebugOutputBuffer[2048];
+extern "C" char PCNativeDebugFormatBuffer[2048];
+
+extern "C" void PCNativeErrorPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
+    va_list arguments;
+    if (format != NULL) {
+        va_start(arguments, format);
+        vsprintf(PCNativeDebugFormatBuffer, format, arguments);
+        va_end(arguments);
+    }
+    sprintf(PCNativeDebugOutputBuffer, "Important. Do not ignore!\n\n%s\n\n(Your application has generated an error message)\n\n",
+            PCNativeDebugFormatBuffer);
+    lij1_fn_PCNativeErrorHook(PCNativeDebugOutputBuffer);
+    switch (MessageBoxA(g_hwnd, PCNativeDebugOutputBuffer, "Nu2Api Runtime Error!", 0x12)) {
+        case IDABORT:
+            raise(22);
+            _exit(3);
+        case IDRETRY:
+            DebugBreak();
+            break;
+    }
+    sprintf(PCNativeDebugOutputBuffer, "NUERROR: %s\r\n", PCNativeDebugFormatBuffer);
+    OutputDebugStringA(PCNativeDebugOutputBuffer);
+    if (state->write_log && state->log_file != 0) {
+        NuFileWriteString(state->log_file, PCNativeDebugOutputBuffer);
+    }
+}
+
 extern "C" void PCNativeWarningPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {

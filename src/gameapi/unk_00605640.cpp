@@ -671,6 +671,178 @@ extern Unk0062c340Entry g_unk0062c340Table[39];
 
 #define NEEDS_WHIP(object) (g_unk00962144 != 0 && (object->character_data->config->flags214 & 0x80000000) == 0 && g_unk010585f0 != 0)
 
+// from lij1 gameapi/unk_005e4f40.cpp
+struct BOLT_s;
+typedef struct GIZMO_sLb1_800150 GIZMOLb1_800150;
+struct GIZMOSYS_sLb1_800150;
+struct nuvec_sLb1_800150;
+typedef void (*GIZMOADDGIZMOSFNLb1_800150)(struct GIZMOSYS_sLb1_800150 *gizmo_sysLb1_800150, i32 type_idLb1_800150, void *worldLb1_800150,
+                                           void *dataLb1_800150);
+typedef void (*GIZMOUPDATEFNLb1_800150)(void *worldLb1_800150, void *dataLb1_800150, f32 delta_time);
+typedef struct nuvec_sLb1_800150 *(*GIZMOGETPOSFNLb1_800150)(GIZMOLb1_800150 *gizmo);
+typedef i32 (*GIZMOUSINGSPECIALFNLb1_800150)(void *outLb1_800150, void *worldLb1_800150, i32 maxLb1_800150, char *name);
+typedef i32 (*GIZMOBOLTHITPLATFNLb1_800150)(void *worldLb1_800150, void *dataLb1_800150, struct BOLT_s *boltLb1_800150, u8 *hit_flags);
+typedef void (*GIZMOCLEARPROGRESSFNLb1_800150)(void *worldLb1_800150, void *progress);
+typedef void (*GIZMOPROGRESSFNLb1_800150)(void *worldLb1_800150, void *dataLb1_800150, void *progress);
+typedef i32 (*GIZMOLOADFNLb1_800150)(void *worldLb1_800150, void *dataLb1_800150);
+typedef void (*GIZMOPOSTLOADFNLb1_800150)(void *worldLb1_800150, void *dataLb1_800150);
+typedef void (*GIZMOADDLEVELSFXFNLb1_800150)(void *worldLb1_800150, void *dataLb1_800150, i32 *idsLb1_800150, i32 *countLb1_800150,
+                                             i32 capacity);
+
+typedef struct GIZMOSYS_sLb1_800150 {
+    u8 pad00[0x8];
+    u16 flags; // 0x8
+    u8 pad0a[0x2];
+} GIZMOSYSLb1_800150;
+
+typedef struct nuvec_sLb1_800150 { // size 0xc
+    f32 x;                         // 0x0
+    f32 y;                         // 0x4
+    f32 z;                         // 0x8
+} NUVECLb1_800150;
+
+float NuVecDistSqr(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef f32 (*NuVecDistSqr_fn)(NUVECLb1_800150 *v0, NUVECLb1_800150 *v1, NUVECLb1_800150 *delta);
+
+struct GameObject_sLb1_800150 {
+    u8 pad00[0x1fc];
+
+    union {
+        u32 flags1fc; // 0x1fc
+
+        struct {
+            u32 : 1;
+            u32 dont_push : 1; // 0x1fc bit 1
+        };
+
+        struct {
+            u32 : 8;
+            u32 ai_override_control : 1; // 0x1fc bit 8
+        };
+
+        u8 b1fc; // 0x1fc low byte; bit 7 = active player (PlayerIdToGameObj)
+    };
+
+    u8 pad200[0x980];
+
+    struct {
+        f32 m[16];
+    } locator_mtx[21]; // 0xb80
+
+    u8 pad10c0[0x4f0];
+};
+
+struct WORLDINFO_sLb1_800150 {
+    u8 pad00[0x134];
+    struct AREADATA_s *area; // 0x134
+    u8 pad138[0x3c94];
+    struct WHIPPER_s *whippers; // 0x3dcc
+    i32 whipper_count;          // 0x3dd0
+    u8 pad3dd4[0x155c];
+};
+
+extern "C" WORLDINFO_sLb1_800150 *lij1_fn_800150(void);
+
+typedef struct WHIPPER_s {
+    u8 pad00[0x1c];
+    nuvec_sLb1_800150 v1c; // 0x1c
+    u8 pad28[0x44];
+    u16 angle; // 0x6c
+    u8 b6e;    // 0x6e
+    u8 pad6f[0x21];
+} WHIPPER;
+
+extern struct GameObject_s *g_unk01056a98[];
+
+struct WhipTargetObj {
+    i16 id; // 0x0
+    u8 pad02[0x14];
+    u8 b16; // 0x16
+    u8 pad17;
+};
+
+extern i32 g_unk00ec66d4;
+extern i32 g_unk00ec66d8;
+
+struct WhipPlayerPart {
+    u8 pad00[0xf8];
+    u32 flags; // 0xf8
+};
+
+struct WhipPlayerInner {
+    u8 pad00[0x24];
+    WhipPlayerPart *part; // 0x24
+};
+
+struct WhipPlayerObj {
+    u8 pad00[0x54];
+    WhipPlayerInner *inner; // 0x54
+    u8 pad58[0x144];
+    nuvec_sLb1_800150 pos; // 0x19c
+    u8 pad1a8[0x54];
+    u8 b1fc; // 0x1fc
+    u8 pad1fd[0x117f];
+    u32 f137c; // 0x137c
+};
+
+i32 FUN_00800150(WhipTargetObj *obj) {
+    if (obj->b16 != 0) {
+        return 0;
+    }
+    WORLDINFO_sLb1_800150 *worldLb1_800150 = lij1_fn_800150();
+    WHIPPER *ws;
+    i32 which;
+    if (worldLb1_800150 == NULL || (ws = worldLb1_800150->whippers) == NULL) {
+        return 0;
+    }
+    if (worldLb1_800150->area != NULL && (*(u8 *)((char *)worldLb1_800150->area + 0x7c) & 0x40) != 0) {
+        return 0;
+    }
+    if (g_unk00ec66d4 != -1 && obj->id == g_unk00ec66d4) {
+        which = g_unk00ec66d4;
+    } else if (g_unk00ec66d8 != -1 && obj->id == g_unk00ec66d8) {
+        which = g_unk00ec66d8;
+    } else {
+        return 0;
+    }
+    {
+        WhipPlayerObj *list[8];
+        i32 n = 0;
+#define WHIP_COLLECT(e)                                                                                                                    \
+    {                                                                                                                                      \
+        WhipPlayerObj *p = (WhipPlayerObj *)(e);                                                                                           \
+        if (p != NULL && (p->b1fc & 0x80) != 0 && (p->inner->part->flags & 0x80000000) != 0 && (p->f137c & 0x100000) == 0) {               \
+            list[n++] = p;                                                                                                                 \
+        }                                                                                                                                  \
+    }
+        for (i32 i = 0; i < 8; i += 4) {
+            WHIP_COLLECT(((GameObject_sLb1_800150 **)&g_unk01056a98)[i]);
+            WHIP_COLLECT(((GameObject_sLb1_800150 **)&g_unk01056a98)[i + 1]);
+            WHIP_COLLECT(((GameObject_sLb1_800150 **)&g_unk01056a98)[i + 2]);
+            WHIP_COLLECT(((GameObject_sLb1_800150 **)&g_unk01056a98)[i + 3]);
+        }
+        if (n != 0) {
+            WHIPPER *w = ws;
+            for (i32 k = 0; k < worldLb1_800150->whipper_count; k++, w++) {
+                if ((which == g_unk00ec66d4 && w->b6e == 0) || (which == g_unk00ec66d8 && w->b6e == 1)) {
+                    for (i32 j = 0; j < n; j++) {
+                        if (((NuVecDistSqr_fn)NuVecDistSqr)(&list[j]->pos, &w->v1c, 0) < 0.0625f) {
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+typedef struct AREADATA_s {
+    u8 pad00[0x7c];
+    u32 flags; // 0x7c
+    u8 pad80[0x24];
+} AREADATA;
+
 // Aiming with the whip (the context Whip_Target). `buttons` is 1 when the
 // button goes down and 2 while it is held.
 void FUN_00801b10(WORLDINFO_s *world, GameObject_s *object_, u8 buttons) {

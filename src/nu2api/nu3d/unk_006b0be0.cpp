@@ -271,3 +271,46 @@ template unsigned int std::vector<ShaderParserInclude *>::capacity() const;
 template unsigned int std::vector<ShaderParserInclude *>::size() const;
 
 template bool std::vector<ShaderParserInclude *>::_Buy(unsigned int);
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+#include <stdexcept>
+#include <xutility>
+#include <stdarg.h>
+
+struct Unk006fbCat {};
+
+static inline Unk006fbCat Unk006fbPtrCat() {
+    Unk006fbCat cat;
+    return cat;
+}
+
+struct Unk006d2f90Tag {
+    char c;
+};
+
+void FillPairs2(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat, Unk006d2f90Tag t);
+
+struct Unk006d2fd0Obj {
+    u32 *Run(u32 *a, u32 b, u32 *c);
+};
+
+u32 *Unk006d2fd0Obj::Run(u32 *a, u32 b, u32 *c) {
+    Unk006d2f90Tag t;
+    t.c = 0;
+    FillPairs2(a, b, c, this, Unk006fbPtrCat(), t);
+    return a + b * 2;
+}
+
+// from lij1 nu2api/nu3d/unk_006d2240.cpp
+void FillPairs(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat, Unk006d2f90Tag t);
+
+struct Unk006d2f90Obj {
+    u32 *Run(u32 *a, u32 b, u32 *c);
+};
+
+u32 *Unk006d2f90Obj::Run(u32 *a, u32 b, u32 *c) {
+    Unk006d2f90Tag t;
+    t.c = 0;
+    FillPairs(a, b, c, this, Unk006fbPtrCat(), t);
+    return a + b * 2;
+}

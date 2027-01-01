@@ -502,6 +502,45 @@ extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
     }
 }
 
+// from lij1 nu2api/PCInput.cpp
+#include <WbemIdl.h>
+struct KNOWNJOYPADMAPPINGS;
+#pragma pack(push, 4)
+#pragma pack(pop)
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 player);
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+class InputRemapClassLb1 {
+  public:
+    u8 pad_0x0[0x1];
+    i32 MakeCtrlStringEx(int pad, int ctrl, char *out, int a4, int a5, int a6, int a7, char *brackets);
+    void FUN_0051b750();
+    i32 FUN_0051c2b0(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown, i32 *flags);
+    void DebugGenMappingText(char *out, KNOWNJOYPADMAPPINGS *m);
+    void DebugSaveMappingAsText(char *dir, KNOWNJOYPADMAPPINGS *m);
+};
+
+extern class InputRemapClass *g_inputRemap;
+
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
+    if (port < 10) {
+        return port;
+    }
+    if (port >= 14) {
+        return port;
+    }
+    if (slot != *(i32 *)((u8 *)(*(InputRemapClassLb1 **)&g_inputRemap) + 0x6610)) {
+        port++;
+    }
+    if (slot >= 0) {
+        port += slot * 2;
+    }
+    return port;
+}
+
+class InputRemapClassLb1;
+
 extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 auxiliary, i32 bank) {
     ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->InstallConfig((PC_INPUT_CONFIG *)config, port, key, auxiliary, bank);
 }

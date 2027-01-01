@@ -547,10 +547,6 @@ struct Unk005896d0 : EdClassInterface {
 Unk005896d0::~Unk005896d0() {
 }
 
-EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control)
-    : EdRefConstruct(type_name, member_name, offset, member_size, member_attributes, control, 0) {
-}
-
 void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
     RTL_LIGHT_VIEW *light = static_cast<RTL_LIGHT_VIEW *>(object);
     f32 radius;
@@ -656,10 +652,6 @@ void RTLHelper::Free(i32 i) {
         g_unk02a125cc->Release((ChainNodeB *)tables[i], 0x6fac, 0);
         tables[i] = 0;
     }
-}
-
-EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control)
-    : EdRefConstruct(type_name, member_name, offset, member_size, member_attributes, control, 0) {
 }
 
 void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) {

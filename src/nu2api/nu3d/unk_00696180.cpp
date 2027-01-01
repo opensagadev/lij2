@@ -606,11 +606,6 @@ ShaderRegisterBlock::ShaderRegisterBlock() {
     register_count = 0;
 }
 
-void ShaderRegisterBlock::SetRegisterBlock(const char *block_name, i32 count) {
-    NuMemCpy(name, block_name, NuStrLen(block_name) + 1);
-    register_count = count;
-}
-
 PreInterpretor::~PreInterpretor() {
 }
 

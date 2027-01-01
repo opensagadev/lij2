@@ -93,6 +93,90 @@ extern struct numemfile_s memfiles[];
 extern struct NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[];
 int lb1_fn_006d3060(int file);
 
+// from lij1 nu2api/nucore/nupad_gen.cpp
+extern "C" i32 NuStrCpyLb1(char *dst, const char *src);
+
+inline int NuStrCpyLb1(char *dst, const char *src) {
+    char *start = dst;
+    if (src) {
+        while (*src) {
+            *dst++ = *src++;
+        }
+    }
+    *dst = 0;
+    return dst - start;
+}
+
+struct NUFILEDEVICELb1 {
+    u8 pad00[0x10];
+    char separator; // 0x10
+    u8 pad11[0x3b];
+    char root[0x20]; // 0x4c
+    u8 pad6c[0x40];
+    char app_dir[0x80]; // 0xac
+    char sys_dir[0x80]; // 0x12c
+    char dll_dir[0x80]; // 0x1ac
+    u8 pad22c[0x8];
+};
+
+extern struct NuFileDevice_s *g_unk00e6bfb4;
+
+extern "C" void NuFileGetAppDirectory(char *dest) {
+    NuStrCpyLb1(dest, (*(NUFILEDEVICELb1 **)&g_unk00e6bfb4)->app_dir);
+}
+
+// from lij1 nu2api/nucore/nupad_gen.cpp
+extern "C" i32 NuStrCpyLb1_6503f0(char *dst, const char *src);
+extern "C" void NuStrCatLb1_6503f0(char *str, const char *ext);
+
+inline void NuStrCatLb1_6503f0(char *dst, const char *src) {
+    while (*dst) {
+        dst++;
+    }
+    if (src) {
+        do {
+            *dst = *src;
+            dst++;
+        } while (*src++);
+    }
+}
+
+inline int NuStrCpyLb1_6503f0(char *dst, const char *src) {
+    char *start = dst;
+    if (src) {
+        while (*src) {
+            *dst++ = *src++;
+        }
+    }
+    *dst = 0;
+    return dst - start;
+}
+
+int NuStrLen_nupad(const char *s);
+
+struct NUFILEDEVICELb1_6503f0 {
+    u8 pad00[0x10];
+    char separator; // 0x10
+    u8 pad11[0x3b];
+    char root[0x20]; // 0x4c
+    u8 pad6c[0x40];
+    char app_dir[0x80]; // 0xac
+    char sys_dir[0x80]; // 0x12c
+    char dll_dir[0x80]; // 0x1ac
+    u8 pad22c[0x8];
+};
+
+extern struct NuFileDevice_s *g_unk00e6bfb4;
+void NuFileUpCase(struct NUFILEDEVICE *, char *);
+typedef void (*NuFileUpCase_fn)(NUFILEDEVICELb1_6503f0 *device, char *filepath);
+
+void NuFileGetCurrentDllPath(char *dest) {
+    NuStrCpyLb1_6503f0(dest, (*(NUFILEDEVICELb1_6503f0 **)&g_unk00e6bfb4)->root);
+    NuStrCatLb1_6503f0(dest, (*(NUFILEDEVICELb1_6503f0 **)&g_unk00e6bfb4)->dll_dir);
+    ((NuFileUpCase_fn)NuFileUpCase)((*(NUFILEDEVICELb1_6503f0 **)&g_unk00e6bfb4),
+                                    dest + NuStrLen_nupad((*(NUFILEDEVICELb1_6503f0 **)&g_unk00e6bfb4)->root));
+}
+
 __int64 NuFileOpenSize(int id) {
     if (id >= 0x2000) {
         return lb1_fn_006d3060(id);
@@ -169,12 +253,6 @@ extern NUFILEDEVICE devices[16];
 extern int numdevices;
 void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
 
-void NuFileGetCurrentDllPath(char *dest) {
-    NuStrCpy(dest, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->root);
-    NuStrCat(dest, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir);
-    NuFileUpCase((*(NUFILEDEVICE **)&g_unk00e6bfb4), dest + NuStrLen((*(NUFILEDEVICE **)&g_unk00e6bfb4)->root));
-}
-
 void NuFileSetCurrentDllDirectory(char *path) {
     char *separator = "\\";
     if (*path != '\0') {
@@ -184,6 +262,22 @@ void NuFileSetCurrentDllDirectory(char *path) {
         (*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir[0] = '\0';
     }
 }
+
+// from lij1 nu2api/nucore/nupad_gen.cpp
+extern "C" i32 NuStrCpyLb1_650710(char *dst, const char *src);
+
+inline int NuStrCpyLb1_650710(char *dst, const char *src) {
+    char *start = dst;
+    if (src) {
+        while (*src) {
+            *dst++ = *src++;
+        }
+    }
+    *dst = 0;
+    return dst - start;
+}
+
+int NuStrLen_nupad(const char *s);
 
 int NuFileExtractFilename(char *dest, char *path) {
     char *start = strrchr(path, '\\');
@@ -196,19 +290,8 @@ int NuFileExtractFilename(char *dest, char *path) {
     } else {
         start = path;
     }
-    NuStrCpy(dest, start);
-    return NuStrLen(dest);
-}
-
-int NuFileExtractExt(char *dest, char *path) {
-    char *start = strrchr(path, '.');
-    if (start != NULL) {
-        ++start;
-    } else {
-        start = path;
-    }
-    NuStrCpy(dest, start);
-    return NuStrLen(dest);
+    NuStrCpyLb1_650710(dest, start);
+    return NuStrLen_nupad(dest);
 }
 
 NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
@@ -218,10 +301,6 @@ NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
     NuStrCpy(devices[numdevices].dll_dir, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->dll_dir);
     ++numdevices;
     return &devices[numdevices - 1];
-}
-
-extern "C" void NuFileGetAppDirectory(char *dest) {
-    NuStrCpy(dest, (*(NUFILEDEVICE **)&g_unk00e6bfb4)->app_dir);
 }
 
 extern "C" void NuFileSetAppDirectory(char *path) {
@@ -250,6 +329,33 @@ typedef struct fileextinfo_s {
 
 extern FILEEXTINFO extensions[0x60];
 extern "C" int num_extensions;
+
+// from lij1 nu2api/nucore/nupad_gen.cpp
+extern "C" i32 NuStrCpyLb1_650780(char *dst, const char *src);
+
+inline int NuStrCpyLb1_650780(char *dst, const char *src) {
+    char *start = dst;
+    if (src) {
+        while (*src) {
+            *dst++ = *src++;
+        }
+    }
+    *dst = 0;
+    return dst - start;
+}
+
+int NuStrLen_nupad(const char *s);
+
+int NuFileExtractExt(char *dest, char *path) {
+    char *start = strrchr(path, '.');
+    if (start != NULL) {
+        ++start;
+    } else {
+        start = path;
+    }
+    NuStrCpyLb1_650780(dest, start);
+    return NuStrLen_nupad(dest);
+}
 
 static int MatchExtension(char *extension, char *path_end, int path_len) {
     while (*extension != '\0') {
