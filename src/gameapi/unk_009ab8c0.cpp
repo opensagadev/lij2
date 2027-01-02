@@ -36,6 +36,315 @@ extern i32 memcard_autosaveenabled;
 extern i32 memcard_autosave_blocked;
 
 // from saga-pc gameapi/gamemenuall.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <float.h>
+#include <stdlib.h>
+extern i32 MenuLoadOccurred;
+extern i32 MenuSaveOccurred;
+extern i32 memcard_autosavedisabled;
+extern "C" f32 memcard_autosavecanceldelay;
+extern i32 memcard_slot;
+extern i32 memcard_loadneeded;
+extern i32 memcard_loadstarted;
+extern i32 memcard_loadfailed;
+extern i32 memcard_loadcorrupt;
+extern i32 memcard_saveneeded;
+extern i32 memcard_savestarted;
+extern i32 memcard_savefailed;
+extern i32 memcard_deleteneeded;
+extern i32 memcard_deletestarted;
+extern i32 memcard_deletefailed;
+extern i32 memcard_formatme;
+extern i32 memcard_formatting;
+extern i32 memcard_formatfailed;
+extern "C" i32 memcard_justformatted;
+extern f32 memcard_loadmessage_delay;
+extern f32 memcard_savemessage_delay;
+extern f32 memcard_formatmessage_delay;
+extern "C" f32 memcard_createmessage_delay;
+extern f32 memcard_deletemessage_delay;
+extern f32 memcard_loadresult_delay;
+extern f32 memcard_saveresult_delay;
+extern f32 memcard_formatresult_delay;
+extern "C" f32 memcard_createresult_delay;
+extern f32 memcard_deleteresult_delay;
+extern "C" f32 memcard_message_delay;
+extern "C" f32 memcard_result_delay;
+extern SAVE_HASH_FN memcard_hashfn;
+extern "C" SAVE_VOID_FN savesuccessfn;
+extern "C" i32 saveload_autosavedisabled;
+void UpdateSaveSlots(void);
+extern i32 memcard_autosavestarted;
+extern f32 memcard_autosavepredelay;
+extern f32 memcard_autosavepostdelay;
+extern i32 saveload_autosave;
+extern i32 saveload_status;
+extern i32 saveload_cardtype;
+extern i32 saveload_cardformatted;
+extern i32 memcard_autosaveneeded;
+extern i32 memcard_autosaveinprogress;
+extern "C" void *g_unk0109b23c;
+extern void *memcard_savedatabuffer;
+extern i32 memcard_savedatasize;
+extern "C" i32 saveload_error;
+typedef i32 (*ChecksumSaveData_fn_9ab250)(void *, i32);
+i32 ChecksumSaveData(void *buffer, i32 size);
+void saveloadASLoad(i32 slot, void *buffer, i32 size);
+extern "C" void saveloadASDelete(i32 slot);
+extern "C" void saveloadASFormat(void);
+void saveloadASSave(int, void *, int, unsigned int, int);
+typedef void (*saveloadASSave_fn)(i32 slot, void *buffer, i32 size, u32 hash);
+extern "C" f32 NuTimeGetFrameTime(void);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern i32 MenuLoadOccurred;
+extern i32 MenuSaveOccurred;
+extern i32 memcard_slot;
+extern i32 memcard_loadneeded;
+extern i32 memcard_loadstarted;
+extern i32 memcard_loadfailed;
+extern i32 memcard_loadcorrupt;
+extern i32 memcard_saveneeded;
+extern i32 memcard_savestarted;
+extern i32 memcard_savefailed;
+extern i32 memcard_autosaveneeded;
+extern i32 memcard_autosavestarted;
+extern f32 memcard_autosavepredelay;
+extern f32 memcard_autosavepostdelay;
+extern i32 memcard_autosaveinprogress;
+extern i32 memcard_autosavedisabled;
+extern i32 memcard_deleteneeded;
+extern i32 memcard_deletestarted;
+extern i32 memcard_deletefailed;
+extern i32 memcard_formatme;
+extern i32 memcard_formatting;
+extern i32 memcard_formatfailed;
+extern i32 memcard_justformatted;
+extern f32 memcard_loadmessage_delay;
+extern f32 memcard_savemessage_delay;
+extern f32 memcard_formatmessage_delay;
+extern f32 memcard_createmessage_delay;
+extern f32 memcard_deletemessage_delay;
+extern f32 memcard_loadresult_delay;
+extern f32 memcard_saveresult_delay;
+extern f32 memcard_formatresult_delay;
+extern f32 memcard_createresult_delay;
+extern f32 memcard_deleteresult_delay;
+extern f32 memcard_message_delay;
+extern f32 memcard_result_delay;
+extern void *memcard_savedatabuffer;
+extern i32 memcard_savedatasize;
+extern SAVE_HASH_FN memcard_hashfn;
+extern SAVE_VOID_FN savesuccessfn;
+i32 ChecksumSaveData(void *buffer, i32 size);
+
+void UpdateSaveSlots(void) {
+    const f32 elapsed = NuTimeGetFrameTime();
+    if (memcard_autosavecanceldelay > 0.0f) {
+        memcard_autosavecanceldelay -= elapsed;
+    }
+    if (memcard_loadmessage_delay > 0.0f) {
+        memcard_loadmessage_delay -= elapsed;
+    } else if (memcard_loadresult_delay > 0.0f) {
+        memcard_loadresult_delay -= elapsed;
+    }
+    if (memcard_savemessage_delay > 0.0f) {
+        memcard_savemessage_delay -= elapsed;
+    } else if (memcard_saveresult_delay > 0.0f) {
+        memcard_saveresult_delay -= elapsed;
+    }
+    if (memcard_autosavepredelay > 0.0f) {
+        memcard_autosavepredelay -= elapsed;
+    } else if (memcard_autosavepostdelay > 0.0f) {
+        memcard_autosavepostdelay -= elapsed;
+        if (memcard_autosavepostdelay <= 0.0f) {
+            memcard_autosaveinprogress = 0;
+        }
+    }
+    if (memcard_formatmessage_delay > 0.0f) {
+        memcard_formatmessage_delay -= elapsed;
+    } else if (memcard_formatresult_delay > 0.0f) {
+        memcard_formatresult_delay -= elapsed;
+    }
+    if (memcard_createmessage_delay > 0.0f) {
+        memcard_createmessage_delay -= elapsed;
+    } else if (memcard_createresult_delay > 0.0f) {
+        memcard_createresult_delay -= elapsed;
+    }
+    if (memcard_deletemessage_delay > 0.0f) {
+        memcard_deletemessage_delay -= elapsed;
+    } else if (memcard_deleteresult_delay > 0.0f) {
+        memcard_deleteresult_delay -= elapsed;
+    }
+    if (memcard_message_delay > 0.0f) {
+        memcard_message_delay -= elapsed;
+    } else if (memcard_result_delay > 0.0f) {
+        memcard_result_delay -= elapsed;
+    }
+
+    if (saveload_cardtype != 2) {
+        memcard_justformatted = 0;
+    }
+    if (saveload_autosavedisabled != 0) {
+        if (memcard_autosavestarted != 0) {
+            memcard_savefailed = 1;
+            memcard_saveresult_delay = 1.5f;
+        }
+        memcard_autosavestarted = 0;
+        memcard_autosavepredelay = 0.0f;
+        memcard_autosaveinprogress = 0;
+        memcard_autosaveneeded = 0;
+        memcard_autosavepostdelay = 0.0f;
+        memcard_autosavedisabled = 1;
+        saveload_autosavedisabled = 0;
+    }
+
+    if (memcard_loadneeded != 0) {
+        if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
+            memcard_loadmessage_delay = 1.5f;
+            if (memcard_savedatabuffer == NULL || memcard_savedatasize == 0) {
+                memcard_loadneeded = 0;
+                memcard_loadstarted = 0;
+                memcard_loadfailed = 1;
+                return;
+            }
+            saveloadASLoad(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4);
+            memcard_loadneeded = 0;
+            memcard_loadcorrupt = 0;
+            if (saveload_status != 1) {
+                memcard_loadstarted = 1;
+                memcard_loadfailed = 0;
+            } else {
+                memcard_loadstarted = 0;
+                memcard_loadfailed = 1;
+            }
+        }
+    } else if (memcard_loadstarted != 0 && saveload_status == 1) {
+        memcard_loadstarted = 0;
+        if (saveload_error == 0) {
+            if (((ChecksumSaveData_fn_9ab250)ChecksumSaveData)(memcard_savedatabuffer, memcard_savedatasize) !=
+                *(i32 *)((char *)memcard_savedatabuffer + memcard_savedatasize)) {
+                memcard_loadcorrupt = 1;
+                saveload_autosave = -1;
+            } else {
+                memcpy(g_unk0109b23c, memcard_savedatabuffer, memcard_savedatasize);
+                MenuLoadOccurred = 1;
+            }
+        } else {
+            memcard_loadfailed = 1;
+            saveload_autosave = -1;
+        }
+    }
+
+    if (memcard_autosaveneeded != 0) {
+        memcard_autosaveneeded = 0;
+        if (saveload_autosave != -1) {
+            memcard_autosavepredelay = 1.0f;
+            memcard_autosavestarted = 1;
+            memcard_autosaveinprogress = 1;
+        }
+    } else if (memcard_autosavestarted != 0 && memcard_saveneeded == 0 && memcard_savestarted == 0 && memcard_autosavepredelay <= 0.0f) {
+        memcard_slot = saveload_autosave;
+        memcard_saveneeded = 1;
+    }
+
+    if (memcard_saveneeded != 0) {
+        if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
+            i32 save_hash;
+            memcard_savemessage_delay = 1.5f;
+            if (memcard_savedatabuffer == NULL || memcard_savedatasize == 0) {
+                memcard_saveneeded = 0;
+                memcard_savestarted = 0;
+                memcard_savefailed = 1;
+                return;
+            }
+            save_hash = memcard_hashfn != NULL ? memcard_hashfn() : -1;
+            if (memcard_slot != -1) {
+                memcpy(memcard_savedatabuffer, g_unk0109b23c, memcard_savedatasize);
+                *(i32 *)((char *)memcard_savedatabuffer + memcard_savedatasize) =
+                    ((ChecksumSaveData_fn_9ab250)ChecksumSaveData)(memcard_savedatabuffer, memcard_savedatasize);
+                ((saveloadASSave_fn)saveloadASSave)(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4, (u32)save_hash);
+            }
+            memcard_saveneeded = 0;
+            memcard_savestarted = 1;
+            memcard_savefailed = 0;
+            memcard_justformatted = 0;
+        }
+    } else if (memcard_savestarted != 0 && saveload_status == 1) {
+        memcard_savestarted = 0;
+        if (saveload_error == 0) {
+            MenuSaveOccurred = 1;
+            if (savesuccessfn != NULL) {
+                savesuccessfn();
+            }
+        } else {
+            memcard_savefailed = 1;
+            if (saveload_autosave != -1) {
+                saveload_autosavedisabled = 1;
+                memcard_saveresult_delay = 1.5f;
+                saveload_autosave = -1;
+                memcard_autosavedisabled = 1;
+            }
+            memcard_autosavestarted = 0;
+            memcard_autosaveinprogress = 0;
+        }
+        if (memcard_autosavestarted != 0) {
+            memcard_autosavestarted = 0;
+            memcard_autosavepostdelay = 1.0f;
+        }
+    }
+
+    if (memcard_deleteneeded != 0) {
+        if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
+            saveloadASDelete(memcard_slot);
+            memcard_deleteneeded = 0;
+            memcard_deletemessage_delay = 1.5f;
+            memcard_deletestarted = 1;
+            memcard_deletefailed = 0;
+        }
+    } else if (memcard_deletestarted != 0 && saveload_status == 1) {
+        memcard_deletestarted = 0;
+        memcard_deletefailed = 0;
+        if (saveload_error != 0) {
+            memcard_deletefailed = 1;
+        }
+    }
+    if (memcard_formatme != 0) {
+        if (saveload_status == 1 && saveload_cardtype == 2) {
+            saveloadASFormat();
+            memcard_formatme = 0;
+            memcard_formatmessage_delay = 1.5f;
+            memcard_formatting = 1;
+            memcard_formatfailed = 0;
+            memcard_justformatted = 0;
+        }
+    } else if (memcard_formatting != 0 && saveload_status == 3) {
+        memcard_formatting = 0;
+        if (saveload_error == 0) {
+            memcard_justformatted = 1;
+        } else {
+            memcard_formatfailed = 1;
+        }
+    }
+}
+
+extern f32 memcard_autosavecanceldelay;
+
+// from saga-pc gameapi/gamemenuall.cpp
 i32 TriggerAutoSave(void) {
     if (memcard_autosave_blocked == 0 && memcard_autosave != 0 && memcard_autosaveenabled != 0 && saveload_autosave != -1) {
         memcard_autosaveneeded = 1;

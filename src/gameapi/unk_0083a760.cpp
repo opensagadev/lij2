@@ -425,6 +425,235 @@ extern "C" void DrawPauseScreenWipe(void) {
     NuRndrEndScene();
 }
 
+// from saga-pc legoapi/screen.cpp
+struct WORLDINFO_s;
+struct level_data_s;
+struct area_data_s;
+extern "C" i32 (*PauseRenderOffFn)(void);
+extern "C" struct level_data_s *HUB_LDATA;
+extern "C" struct level_data_s *STATUS_LDATA;
+extern "C" struct level_data_s *CREDITS_LDATA;
+struct FADEINFO_sTcs;
+
+class FadeBaseTcs {
+  public:
+    FADEINFO_sTcs *info;
+
+    FadeBaseTcs() : info(NULL) {
+    }
+
+    virtual ~FadeBaseTcs() {
+    }
+
+    virtual void Init(FADEINFO_sTcs *info) = 0;
+    virtual void InitFade() = 0;
+    virtual void UpdateFade() = 0;
+    virtual void DrawFade() = 0;
+    virtual FADETYPE_VALUE GetFadeType() const = 0;
+};
+
+struct FADEINFO_sTcs {
+    u8 pad00[0x4];
+    f32 fade; // 0x4
+    u8 pad08[0x8];
+    i32 stage; // 0x10
+    u8 pad14[0x10];
+    FADETYPE_VALUE pending_type; // 0x24
+    i32 fade_started;            // 0x28
+};
+
+class FadeSystemTcs : public FADEINFO_sTcs { // size 0x2c
+  public:
+    FadeSystemTcs();
+    ~FadeSystemTcs();
+
+    void SetFadeStarted(i32 started) {
+        fade_started = started;
+    }
+
+    i32 GetFadeStarted() {
+        return fade_started;
+    }
+
+    f32 GetFade() {
+        return fade;
+    }
+
+    void SetFade(f32 value) {
+        fade = value;
+    }
+
+    FADEINFO_sTcs *GetInfo() {
+        return this;
+    }
+
+    FADETYPE_VALUE GetPendingType() {
+        return pending_type;
+    }
+
+    void Init();
+    void Update();
+    void Draw();
+    void SetStage(char stage);
+    i32 SetFade(FADETYPE const &type, u32 frames);
+    i32 AddFade(FadeBaseTcs *fade);
+};
+
+extern i32 screendump;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i32 GAMEDEMO;
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef struct FadeBaseTcs FadeBaseTcs;
+
+enum AREA_FLAGS {
+    AREAFLAG_VEHICLE_AREA = 0x1,                                            /* vehicle_area */
+    AREAFLAG_ENDING_AREA = 0x2,                                             /* ending_area */
+    AREAFLAG_BONUS_AREA = 0x4,                                              /* bonus_area */
+    AREAFLAG_SINGLE_BUFFER = 0x8,                                           /* single_buffer */
+    AREAFLAG_MINIKIT = 0x10,                                                /* minikit */
+    AREAFLAG_TEST_AREA = 0x20,                                              /* test_area */
+    AREAFLAG_HUB_AREA = 0x40,                                               /* hub_area */
+    AREAFLAG_NO_CHARACTER_COLLISION = 0x80,                                 /* nocharactercollision(s), no_character_collision(s) */
+    AREAFLAG_SUPER_BONUS = 0x100,                                           /* the bit super_bonus_area adds to AREAFLAG_BONUS_AREA */
+    AREAFLAG_SUPER_BONUS_AREA = AREAFLAG_SUPER_BONUS | AREAFLAG_BONUS_AREA, /* super_bonus_area */
+    AREAFLAG_NOPICKUPGRAVITY = 0x200,                                       /* nopickupgravity */
+    AREAFLAG_OVERRIDE_THINGS_SCENE = 0x400,                                 /* override_things_scene */
+    AREAFLAG_NO_GOLD_BRICK = 0x800,                                         /* no_gold_brick */
+    AREAFLAG_NO_FREEPLAY = 0x1000,                                          /* no_freeplay */
+    AREAFLAG_NO_COMPLETION_POINTS = 0x2000                                  /* no_completion_points */
+};
+
+typedef struct area_data_s {
+    u8 pad00[0x7a];
+    u16 flags; // 0x7a
+    u8 pad7c[0xb];
+    i8 area_index; // 0x87
+    u8 pad88[0x7a0];
+} AREA_DATA;
+
+extern "C" i32 FUN_009bbfd0(void);
+
+typedef struct WORLDINFO_s {
+    u8 pad00[0x128];
+    i32 area_index; // 0x128
+    u8 pad12c[0x4];
+    struct level_data_s *current_level; // 0x130
+    struct area_data_s *area;           // 0x134
+    u8 pad138[0x5074];
+} WORLDINFO;
+
+extern WORLDINFO *WORLD;
+extern "C" volatile i32 waiting_for_level;
+extern i32 g_unk00ab39e0;
+extern "C" void FUN_0083b170(i32 clear);
+extern "C" void HandleStillRender(void);
+extern "C" i32 gone_through_door_to_new_level;
+extern "C" u32 LevelCompletionFallbackFlagPC;
+extern "C" i32 clear_screen_onstill;
+extern "C" i32 cut_waiting_for_new_level;
+
+inline FadeSystemTcs::FadeSystemTcs() {
+}
+
+inline FadeSystemTcs::~FadeSystemTcs() {
+}
+
+typedef struct level_display_s {
+    u8 pad00[0x4];
+    f32 near_clip;      // 0x4
+    i16 far_clip;       // 0x8
+    u8 bg_red_top;      // 0xa
+    u8 bg_red_bottom;   // 0xb
+    u8 bg_green_top;    // 0xc
+    u8 bg_green_bottom; // 0xd
+    u8 bg_blue_top;     // 0xe
+    u8 bg_blue_bottom;  // 0xf
+} LEVEL_DISPLAY;
+
+typedef struct level_data_s {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0x1c];
+    LEVEL_DISPLAY display; // 0x84
+    u8 pad94[0xf];
+    i8 area_index; // 0xa3
+    u8 pada4[0x8c];
+} LEVELDATATcs;
+
+extern struct LEVELDATA_s *LastLData;
+extern struct LEVELDATA_s *NewLData;
+extern "C" i32 pause_rndr_on;
+extern i32 Paused;
+extern u8 ScreenGrabNeeded;
+extern u8 ScreenGrabNeeded;
+extern "C" i32 old_pause_state;
+extern "C" i32 pause_rt;
+
+extern "C" void HandleStillRender(void) {
+    FUN_009bbfd0();
+    if (pause_rndr_on != 0 && FadeSys.pending_type == -1) {
+        NuRndrBeginScene(1);
+        if (MainRenderTime < 1.0f) {
+            if (back_rgba[0] == back_rgba[1]) {
+                NuRndrClear(0xf00, back_rgba[0], 1.0f);
+            } else {
+                NuRndrGradClear(0xf00, back_rgba[0], back_rgba[1], 1.0f);
+            }
+            BackDrop_Draw(1.0f - MainRenderTime, 0);
+        } else {
+            NuRndrClear(0x300, 0, 1.0f);
+        }
+        NuRndrEndScene();
+    }
+    if (LevelCompletionFallbackFlagPC != 2 && pause_rndr_on != 0 && pause_rt != 0 && FadeSys.pending_type == -1) {
+        FUN_0083b170(clear_screen_onstill);
+    }
+    if (Paused != 0) {
+        if (old_pause_state == 0 && FadeSys.pending_type == -1) {
+            ScreenGrabNeeded = 1;
+        }
+    } else if (old_pause_state != 0) {
+        pause_rndr_on = 0;
+    }
+    old_pause_state = Paused;
+    if (waiting_for_level != -1 && (gone_through_door_to_new_level != 0 || cut_waiting_for_new_level != 0 || g_unk00ab39e0 != 0)) {
+        pause_rndr_on = 1;
+    } else if ((*(LEVELDATATcs **)&NewLData) == CREDITS_LDATA && (*(LEVELDATATcs **)&LastLData) == STATUS_LDATA) {
+        pause_rndr_on = 1;
+    } else if ((*(LEVELDATATcs **)&NewLData) == STATUS_LDATA && WORLD->area_index != -1 &&
+               (WORLD->area[WORLD->area_index].flags & AREAFLAG_ENDING_AREA) != 0) {
+        pause_rndr_on = 1;
+    } else if (((*(LEVELDATATcs **)&NewLData) == STATUS_LDATA && GAMEDEMO != 0) || (*(LEVELDATATcs **)&NewLData) == CREDITS_LDATA) {
+        pause_rndr_on = 1;
+    } else if ((*(LEVELDATATcs **)&NewLData) == HUB_LDATA && WORLD->area_index != -1 &&
+               (WORLD->area[WORLD->area_index].flags & AREAFLAG_ENDING_AREA) != 0) {
+        pause_rndr_on = 1;
+    } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
+        pause_rndr_on = 1;
+    } else if (Paused != 0 && ScreenGrabNeeded == 0) {
+        if (PauseRenderOffFn != NULL && PauseRenderOffFn() != 0) {
+            pause_rndr_on = 0;
+        } else {
+            pause_rndr_on = 1;
+        }
+    } else if (LevelCompletionFallbackFlagPC == 0 || LevelCompletionFallbackFlagPC == 1) {
+        pause_rndr_on = 0;
+    } else {
+        pause_rndr_on = 1;
+    }
+    if (screendump != 0) {
+        pause_rndr_on = 0;
+    }
+    LevelCompletionFallbackFlagPC = 0;
+    clear_screen_onstill = 1;
+}
+
 extern "C" void NoRender(void) {
     (*(struct nucamera_s **)&g_unk01059d1c)->mtx = numtx_identity;
     NuCameraSet((*(struct nucamera_s **)&g_unk01059d1c));
@@ -438,4 +667,149 @@ extern "C" void NoRender(void) {
         BackDrop_Draw(1.0f - MainRenderTime, 0);
     }
     NuRndrEndScene();
+}
+
+// from saga-pc legoapi/screen.cpp
+struct WORLDINFO_sTcs_83a7e0;
+struct level_data_sTcs_83a7e0;
+struct area_data_s;
+struct cutinfo_s;
+struct nucamera_sTcs_83a7e0;
+extern struct CutStopInfo_unk *g_unk0105c230;
+extern unsigned char *g_unk01059d1c;
+
+typedef struct cutinfo_s {
+    u8 pad00[0x50];
+    u32 flags; // 0x50
+    u8 pad54[0x18];
+    f32 camera_near_clip; // 0x6c
+    u8 pad70[0x78];
+    u16 camera_far_clip; // 0xe8
+    u8 padea[0xa6];
+} CUTINFO;
+
+extern "C" f32 MainRenderTime;
+
+typedef struct nucamera_sTcs_83a7e0 {
+    u8 pad00[0x48];
+    f32 near_clip; // 0x48
+    f32 far_clip;  // 0x4c
+    u8 pad50[0x28];
+} NUCAMERATcs_83a7e0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct WORLDINFO_sTcs_83a7e0 {
+    u8 pad00[0x128];
+    i32 area_index; // 0x128
+    u8 pad12c[0x4];
+    struct level_data_sTcs_83a7e0 *current_level; // 0x130
+    struct area_data_s *area;                     // 0x134
+    u8 pad138[0x5074];
+} WORLDINFOTcs_83a7e0;
+
+extern void (*g_unk0105b84c)(f32 *);
+extern f32 g_unk0105b81c;
+extern f32 g_unk0105b820;
+extern "C" f32 RenderBackdropTopB;
+extern "C" f32 RenderBackdropBottomR;
+extern f32 g_unk0105b828;
+extern f32 g_unk0105b82c;
+void BackDrop_UpdateColours(i32);
+
+enum LEVEL_FLAGS {
+    LEVEL_CONFIG_LOADED = 0x1,                   /* set once the level's config file has been read */
+    LEVEL_GAMEPLAY = 0x2,                        /* a playable level: AI and gizmos load (status_level clears it) */
+    LEVEL_TERRAIN = 0x8,                         /* the level has terrain (status_level clears it) */
+    LEVEL_FLAT_TERRAIN = 0x10,                   /* flat_terrain */
+    LEVEL_INTRO = 0x20,                          /* intro_level */
+    LEVEL_MIDTRO = 0x40,                         /* midtro_level, cutscene_level */
+    LEVEL_OUTRO = 0x80,                          /* outro_level */
+    LEVEL_FIX_STROBING_ANIMS = 0x100,            /* fix_strobing_anims */
+    LEVEL_TEST = 0x200,                          /* test_level */
+    LEVEL_STATUS = 0x400,                        /* status_level */
+    LEVEL_DOUBLE_SCORE = 0x800,                  /* double_score */
+    LEVEL_METAL = 0x1000,                        /* metal */
+    LEVEL_SHOW_COIN_TOTAL = 0x2000,              /* story levels of an episode: Super Story draws the coin total */
+    LEVEL_CAMERA_RAIN = 0x4000,                  /* camera_rain */
+    LEVEL_TERRAIN_RAIN = 0x8000,                 /* terrain_rain */
+    LEVEL_NEWGAME = 0x10000,                     /* newgame_level */
+    LEVEL_LOADGAME = 0x20000,                    /* loadgame_level */
+    LEVEL_IN_SPACE = 0x40000,                    /* in_space */
+    LEVEL_PICKUPS_TO_PANEL = 0x80000,            /* pickups_to_panel */
+    LEVEL_FORGET_TAKEOVERS = 0x100000,           /* forget_takeovers */
+    LEVEL_NARROW_SOCKS = 0x200000,               /* narrow_socks */
+    LEVEL_OVERRIDE_NO_PICKUP_GRAVITY = 0x400000, /* override_nopickupgravity */
+    LEVEL_HIDE_ICONS = 0x800000                  /* hidden_icons off */
+};
+
+typedef struct level_data_sTcs_83a7e0 {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0x1c];
+    LEVEL_DISPLAY display; // 0x84
+    u8 pad94[0xf];
+    i8 area_index; // 0xa3
+    u8 pada4[0x8c];
+} LEVELDATATcs_83a7e0;
+
+extern struct LEVELDATA_s *TITLES_LDATA;
+void BackDrop_UpdateColours(i32 instant);
+
+extern "C" void GameDisplaySettings(LEVEL_DISPLAY *display, i32 *colours) {
+    CUTINFO *cut = (*(struct cutinfo_s **)&g_unk0105c230);
+    i32 red[2];
+    i32 green[2];
+    i32 blue[2];
+    f32 alpha;
+
+    if (cut != NULL && cut->camera_near_clip != 0.0f) {
+        (*(struct nucamera_sTcs_83a7e0 **)&g_unk01059d1c)->near_clip = cut->camera_near_clip;
+    } else {
+        (*(struct nucamera_sTcs_83a7e0 **)&g_unk01059d1c)->near_clip = display->near_clip;
+    }
+    cut = (*(struct cutinfo_s **)&g_unk0105c230);
+    if (cut != NULL && cut->camera_far_clip != 0) {
+        (*(struct nucamera_sTcs_83a7e0 **)&g_unk01059d1c)->far_clip = (f32)cut->camera_far_clip;
+    } else {
+        (*(struct nucamera_sTcs_83a7e0 **)&g_unk01059d1c)->far_clip = (f32)(u16)display->far_clip;
+    }
+    if ((*(WORLDINFOTcs_83a7e0 **)&(*(struct WORLDINFO_s **)&WORLD))->current_level != (*(LEVELDATATcs_83a7e0 **)&TITLES_LDATA) &&
+        ((*(WORLDINFOTcs_83a7e0 **)&(*(struct WORLDINFO_s **)&WORLD))->current_level->flags & LEVEL_STATUS) == 0 &&
+        (*(WORLDINFOTcs_83a7e0 **)&(*(struct WORLDINFO_s **)&WORLD))->current_level != (*(struct level_data_sTcs_83a7e0 **)&STATUS_LDATA) &&
+        (*(WORLDINFOTcs_83a7e0 **)&(*(struct WORLDINFO_s **)&WORLD))->current_level !=
+            (*(struct level_data_sTcs_83a7e0 **)&CREDITS_LDATA) &&
+        !(MainRenderTime < 1.0f)) {
+        colours[0] = (((0xffff8000 | display->bg_blue_top) << 8 | display->bg_green_top) << 8) | display->bg_red_top;
+        colours[1] = (((0xffff8000 | display->bg_blue_bottom) << 8 | display->bg_green_bottom) << 8) | display->bg_red_bottom;
+        return;
+    }
+    BackDrop_UpdateColours(0);
+    red[0] = (i32)g_unk0105b81c;
+    green[0] = (i32)g_unk0105b820;
+    blue[0] = (i32)RenderBackdropTopB;
+    red[1] = (i32)RenderBackdropBottomR;
+    green[1] = (i32)g_unk0105b828;
+    blue[1] = (i32)g_unk0105b82c;
+    alpha = 1.0f;
+    if (g_unk0105b84c != NULL) {
+        g_unk0105b84c(&alpha);
+        if (alpha != 1.0f) {
+            red[0] = (i32)(red[0] * alpha);
+            green[0] = (i32)(green[0] * alpha);
+            blue[0] = (i32)(blue[0] * alpha);
+            red[1] = (i32)(red[1] * alpha);
+            green[1] = (i32)(green[1] * alpha);
+            blue[1] = (i32)(blue[1] * alpha);
+        }
+    }
+    colours[0] = (((0xffff8000 | (blue[0] & 0xff)) << 8 | (green[0] & 0xff)) << 8) | (red[0] & 0xff);
+    colours[1] = (((0xffff8000 | (blue[1] & 0xff)) << 8 | (green[1] & 0xff)) << 8) | (red[1] & 0xff);
 }
