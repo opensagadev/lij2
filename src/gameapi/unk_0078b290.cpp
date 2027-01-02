@@ -519,6 +519,73 @@ extern GAMECHARACTERDATA_s *GCDataList;
 u64 Cheats_CheckFlags(u64 flags);
 extern i32 FreePlay;
 
+// from lsw2 legogame/panel.cpp
+#include <string.h>
+#include <math.h>
+
+typedef struct HINT {
+    u8 pad00[0x2];
+    unsigned char flags; /* 0x2, 1: the hint is shown one time only */ // 0x2
+    u8 pad03[0x11];
+} HINT;
+
+extern HINT HintData[64];
+extern "C" void ClearHintsAndDoneFlags(void);
+extern "C" int Done_AnyToggle;
+extern "C" int Done_AnyBuildIt;
+extern "C" int Done_AnyForce;
+extern "C" int Done_AnyVehicleTakeOver;
+extern "C" int Done_AnyBeastTakeOver;
+extern "C" int Done_ATATTakeOver;
+extern "C" int Done_AnyGrabberTakeOver;
+extern "C" int Done_AnyGetOut;
+extern "C" int Done_AnyGrab;
+extern "C" int Done_AnyDroidPanel;
+extern "C" int Done_AnyBHDroidPanel;
+extern "C" int Done_AnyStormTrooperPanel;
+extern "C" int Done_AnyBountyHunterPanel;
+extern "C" int Done_AnyZipUp;
+extern "C" int Done_AnyTag;
+extern "C" int Done_FirstTag;
+extern "C" int Done_AnyPush;
+extern "C" int Done_YodaTakeOver;
+extern "C" int Done_AnyTowCable;
+extern "C" int Done_AnyTeleport;
+extern "C" int Done_AnyLever;
+extern "C" int Done_AnyTorpedo;
+extern "C" int Done_AnyBHHatThrow;
+
+extern "C" void ClearHintsAndDoneFlags(void) {
+    int i;
+
+    Done_AnyToggle = 0;
+    Done_AnyBuildIt = 0;
+    Done_AnyForce = 0;
+    Done_AnyVehicleTakeOver = 0;
+    Done_AnyBeastTakeOver = 0;
+    Done_ATATTakeOver = 0;
+    Done_AnyGrabberTakeOver = 0;
+    Done_AnyGetOut = 0;
+    Done_AnyGrab = 0;
+    Done_AnyDroidPanel = 0;
+    Done_AnyBHDroidPanel = 0;
+    Done_AnyStormTrooperPanel = 0;
+    Done_AnyBountyHunterPanel = 0;
+    Done_AnyZipUp = 0;
+    Done_AnyTag = 0;
+    Done_FirstTag = 0;
+    Done_AnyPush = 0;
+    Done_YodaTakeOver = 0;
+    Done_AnyTowCable = 0;
+    Done_AnyTeleport = 0;
+    Done_AnyLever = 0;
+    Done_AnyTorpedo = 0;
+    Done_AnyBHHatThrow = 0;
+    for (i = 0; i < 64; i++) {
+        HintData[i].flags &= ~2;
+    }
+}
+
 i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position) {
     nuvec_s total = {0.0f, 0.0f, 0.0f};
     f32 player_count = 0.0f;

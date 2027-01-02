@@ -274,6 +274,23 @@ struct Unk00f12148 {
 
 extern Unk00f12148 *g_unk00f12148;
 
+// from lsw2 nu2api/nu3d/nudlist.c
+#include <math.h>
+#include <stdio.h>
+#include <float.h>
+
+typedef struct nuvec_sLsw2 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2;
+
+extern "C" void FUN_004627f0(NUVECLsw2 *v, NUVECLsw2 *v0, float k) {
+    v->x = v0->x * k;
+    v->y = v0->y * k;
+    v->z = v0->z * k;
+}
+
 void FUN_00462840() {
     if (g_unk00f12148 != 0) {
         g_unk00f12148->FUN_0040233d();

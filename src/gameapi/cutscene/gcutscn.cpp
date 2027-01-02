@@ -1228,6 +1228,184 @@ i32 NuGCutLocatorIsVisble(CUT_LOAD_LOCATOR *locator, f32 frame, NUANIM_TIME2 *ti
     return visible;
 }
 
+// from lsw2 nu2api/gamelib/gcutscn.c
+#include <math.h>
+#include <float.h>
+#include <stdio.h>
+typedef struct NUGCUTCHAR_s NUGCUTCHAR;
+typedef struct NUGCUTSCENE_s NUGCUTSCENE;
+typedef struct instNUGCUTCHAR_s instNUGCUTCHAR;
+typedef struct NUGCUTLOCATOR_s NUGCUTLOCATOR;
+typedef struct NUGCUTLOCATORSYS_s NUGCUTLOCATORSYS;
+typedef struct NUTRIGGER_s NUTRIGGER;
+typedef struct instNUGCUTCAMSYS_s instNUGCUTCAMSYS;
+typedef struct instNUGCUTLOCATOR_s instNUGCUTLOCATOR;
+typedef struct instNUGCUTRIGID_s instNUGCUTRIGID;
+typedef struct instNUGCUTTRIGGER_s instNUGCUTTRIGGER;
+typedef struct instNUTRIGGER_s instNUTRIGGER;
+typedef struct nugscn_sLsw2 nugscn_sLsw2;
+
+typedef struct nuvec_sLsw2 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2;
+
+typedef struct numtx_sLsw2 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2;
+
+typedef int (*NuStrICmp_fn)(char *a, char *b);
+typedef struct rndrstream_s RNDRSTREAM;
+typedef void nurndrburst_fn(RNDRSTREAM *rs, NUMTXLsw2 *mtx, int outcode);
+
+typedef struct instNUGCUTLOCATORSYS_s {
+    instNUGCUTLOCATOR *ilocators;
+} instNUGCUTLOCATORSYS;
+
+typedef struct instNUGCUTRIGIDSYS_s {
+    instNUGCUTRIGID *irigids;
+} instNUGCUTRIGIDSYS;
+
+typedef struct instNUGCUTCHARSYS_s {
+    instNUGCUTCHAR *ichars;
+} instNUGCUTCHARSYS;
+
+typedef struct instNUTRIGGERSYS_s {
+    struct instNUTRIGGERSYS_s *next;
+    struct instNUTRIGGERSYS_s *prev;
+    struct NUTRIGGERSYS_s *triggersys;
+    instNUTRIGGER *itriggers;
+} instNUTRIGGERSYS;
+
+typedef struct instNUGCUTTRIGGERSYS_s {
+    struct instNUTRIGGERSYS_s *itriggersys;
+    instNUGCUTTRIGGER *itriggers;
+} instNUGCUTTRIGGERSYS;
+
+typedef struct NUTRIGGERSYS_s {
+    int version;
+    int address_offset;
+    int ntriggers;
+    NUTRIGGER *triggers;
+} NUTRIGGERSYS;
+
+typedef void NUGCUTLOC_INITFN();
+
+typedef void NUGCUTLOC_RESETFN(struct instNUGCUTSCENE_s *icutscene, NUGCUTLOCATORSYS *locatorsys, instNUGCUTLOCATOR *ilocator,
+                               NUGCUTLOCATOR *locator);
+
+typedef void NUGCUTLOC_DESTROYFN();
+
+typedef void NUGCUTLOC_UPDATEFN(struct instNUGCUTSCENE_s *icutscene, NUGCUTLOCATORSYS *locatorsys, instNUGCUTLOCATOR *ilocator,
+                                NUGCUTLOCATOR *locator, float current_frame, NUMTXLsw2 *wm, int paused);
+
+typedef struct NUGCUTLOCFNDATA_s {
+    char *name;
+    NUGCUTLOC_INITFN *initfn;
+    NUGCUTLOC_RESETFN *resetfn;
+    NUGCUTLOC_DESTROYFN *destroyfn;
+    NUGCUTLOC_UPDATEFN *updatefn;
+} NUGCUTLOCFNDATA;
+
+typedef void NUCUTSCENEFINISHEDCALLBACKFN(struct instNUGCUTSCENE_s *icutscene);
+
+typedef struct instNUGCUTSCENE_s {
+    struct instNUGCUTSCENE_s *next;
+    struct instNUGCUTSCENE_s *prev;
+    char name[16];
+    NUMTXLsw2 mtx;
+    NUGCUTSCENE *cutscene;
+    NUGCUTSCENE *Firstcutscene;
+    NUVECLsw2 centre;
+    NUVECLsw2 sboxmin;
+    NUVECLsw2 sboxmax;
+    float maxdistsqr;
+    int played_first_frame : 1;
+    int is_playing : 1;
+    int is_paused : 1;
+    int looping : 1;
+    int oscillate : 1;
+    int dont_stop_at_start : 1;
+    int autostart : 1;
+    int has_mtx : 1;
+    int checkbboxclip : 1;
+    int checkmaxdist : 1;
+    int is_visible : 1;
+    int is_disabled : 1;
+    int is_finished : 1;
+    int repeat : 5;
+    int inverted : 1;
+    int synchro_counter : 8;
+    int next_loaded : 1;
+    int doublebuff : 1;
+    int is_streaming : 1;
+    int waitsoundstream : 1;
+    int waitsoundtimer : 4;
+    int can_quit : 1;
+    int got_soundbox : 1;
+    int wait_at_end : 1;
+    int load_in_progress : 1;
+    int disable_loading : 1;
+    int lock_player : 1;
+    int is_quitting : 1;
+    int release_sound : 1;
+    int camera_change : 1;
+    float cframe;
+    float eval_frame;
+    float rate;
+    instNUGCUTCAMSYS *icameras;
+    struct instNUGCUTRIGIDSYS_s *irigids;
+    struct instNUGCUTCHARSYS_s *ichars;
+    struct instNUGCUTLOCATORSYS_s *ilocators;
+    struct instNUGCUTTRIGGERSYS_s *itriggersys;
+    struct instNUGCUTSCENE_s *next_to_play;
+    NUCUTSCENEFINISHEDCALLBACKFN *endfn;
+    char *next_file;
+    VARIPTR streambuff[2];
+    struct nugscn_sLsw2 *gscene;
+    struct instNUTRIGGERSYS_s *triggersys;
+    char *SoundName;
+    char *SoundNameR;
+    i16 SoundPitch;
+    i16 SoundFlags;
+    i16 SoundStreamId;
+    i16 SoundStreamIdR;
+    i16 pads;
+    char SoundStream;
+    unsigned char chain_index;
+    float gframe;
+    float FrameTime;
+    float alpha;
+    VARIPTR load_buffer;
+    int MemSize;
+    struct instNUGCUTSCENE_s *next_preload;
+} instNUGCUTSCENE;
+
+typedef void NUCUTSCENECHARACTERRENDER(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNUGCUTCHAR *icutchar, NUGCUTCHAR *cutchar,
+                                       float current_frame, int paused);
+
+typedef void NUCUTSCENESFXUPDATE(NUGCUTLOCATORSYS *locatorsys, instNUGCUTLOCATOR *ilocator, NUGCUTLOCATOR *locator, float current_frame,
+                                 NUMTXLsw2 *wm, int paused);
+
+extern "C" int FindLocatorFn(char *name) {
+    int i;
+
+    i = 0;
+    if ((*(NUGCUTLOCFNDATA **)&CutSceneLocatorFunctions) != NULL && (*(NUGCUTLOCFNDATA **)&CutSceneLocatorFunctions)[0].name != NULL) {
+        do {
+            if (((NuStrICmp_fn)NuStrICmp)(name, (*(NUGCUTLOCFNDATA **)&CutSceneLocatorFunctions)[i].name) == 0) {
+                return i;
+            }
+            i++;
+        } while ((*(NUGCUTLOCFNDATA **)&CutSceneLocatorFunctions)[i].name != NULL);
+    }
+    return -1;
+}
+
 // Returns 1-based index of the item with the given type byte, 0 if none.
 int FindUnk006ca380Item(Unk0098f4b0 *o, int type) {
     int i = 0;
@@ -1814,6 +1992,251 @@ typedef struct cut_load_character_animation_sTcs {
 
 typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_sTcs *special);
 extern "C" void CutSceneMissingObjectDiagnostic(char *format, ...);
+
+// from lsw2 nu2api/gamelib/gcutscn.c
+typedef struct nuanimcurve2_s NUANIMCURVE2;
+typedef struct NUGCUTBBOX_s NUGCUTBBOX;
+typedef struct NUGCUTCAMSYS_s NUGCUTCAMSYS;
+typedef struct NUGCUTRIGIDSYS_s NUGCUTRIGIDSYS;
+typedef struct NUGCUTTRIGGERSYS_s NUGCUTTRIGGERSYS;
+typedef struct nugscn_sLsw2_98fa90 nugscn_sLsw2_98fa90;
+
+typedef struct nuvec_sLsw2_98fa90 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2_98fa90;
+
+typedef struct numtx_sLsw2_98fa90 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2_98fa90;
+
+typedef void nurndrburst_fnLsw2_98fa90(RNDRSTREAM *rsLsw2_98fa90, NUMTXLsw2_98fa90 *mtxLsw2_98fa90, int outcode);
+
+typedef struct nuanimdata2_s {
+    float _endframe;
+    i16 _nnodes;
+    i16 ncurves;
+    i16 nchunks;
+    i16 pad;
+    NUANIMCURVE2 *curves;
+    char *curveflags;
+    char *curvesetflags;
+} NUANIMDATA2Lsw2_98fa90;
+
+extern "C" NUANIMDATA2Lsw2_98fa90 *NuAnimData2FixPtrs(NUANIMDATA2Lsw2_98fa90 *animdata, int address_offset, int RelocateFlag);
+
+typedef struct NUGCUTCHAR_sLsw2_98fa90 {
+    NUMTXLsw2_98fa90 mtxLsw2_98fa90;
+    char *name;
+    NUANIMDATA2Lsw2_98fa90 *char_anim;
+    NUANIMDATA2Lsw2_98fa90 *joint_anim;
+    NUANIMDATA2Lsw2_98fa90 *face_anim;
+    void *character;
+    NUGCUTLOCATOR *locators;
+    float animrate;
+    unsigned char flags;
+    unsigned char animix;
+    unsigned char nlocators;
+    unsigned char type;
+    unsigned char first_locator;
+    unsigned char blendframes;
+    char ownerix;
+    char startframe;
+} NUGCUTCHARLsw2_98fa90;
+
+typedef struct NUGCUTCHARSYS_s {
+    NUGCUTCHARLsw2_98fa90 *chars;
+    u16 nchars;
+    char pad[2];
+} NUGCUTCHARSYS;
+
+typedef void NUGCUTLOC_UPDATEFNLsw2_98fa90(struct instNUGCUTSCENE_sLsw2_98fa90 *icutsceneLsw2_98fa90,
+                                           NUGCUTLOCATORSYS *locatorsysLsw2_98fa90, instNUGCUTLOCATOR *ilocatorLsw2_98fa90,
+                                           NUGCUTLOCATOR *locatorLsw2_98fa90, float current_frameLsw2_98fa90,
+                                           NUMTXLsw2_98fa90 *wmLsw2_98fa90, int paused);
+
+typedef struct NUGCUTCHAR_EXTRA_s {
+    unsigned char CharId;
+    unsigned char Pad1;
+    unsigned char Pad2;
+    unsigned char Pad3;
+    int Unused1;
+    int Unused2;
+    int Unused3;
+} NUGCUTCHAR_EXTRA;
+
+typedef struct NUGCUTSCENE_sLsw2_98fa90 {
+    int version;
+    int address_offset;
+    float nframes;
+    char *name_table;
+    NUGCUTCAMSYS *cameras;
+    NUGCUTRIGIDSYS *rigids;
+    NUGCUTCHARSYS *chars;
+    NUGCUTLOCATORSYS *locators;
+    NUGCUTBBOX *bbox;
+    NUGCUTTRIGGERSYS *triggersys;
+    int anim_address_offset;
+    char *filename;
+    unsigned char *streambuff[2];
+    unsigned int is_streaming : 1;
+    unsigned int doublebuff : 1;
+    unsigned int hassfx : 1;
+    unsigned int preload : 1;
+    unsigned int bitpad : 28;
+    unsigned int buffer_size;
+    unsigned char nchunks;
+    unsigned char pad;
+    u16 NumFramesRemaining;
+    struct nugscn_sLsw2_98fa90 *gscene;
+    NUTRIGGERSYS *nutriggersys;
+    int header_size;
+    NUGCUTCHAR_EXTRA *chars_extra;
+    i16 *FocusRemapTable;
+    int FileSize;
+    int Unused2;
+    int Unused3;
+    int Unused4;
+    int Unused5;
+    int Unused6;
+} NUGCUTSCENELsw2_98fa90;
+
+typedef void NUCUTSCENEFINISHEDCALLBACKFNLsw2_98fa90(struct instNUGCUTSCENE_sLsw2_98fa90 *icutsceneLsw2_98fa90);
+
+typedef struct instNUGCUTSCENE_sLsw2_98fa90 {
+    struct instNUGCUTSCENE_sLsw2_98fa90 *next;
+    struct instNUGCUTSCENE_sLsw2_98fa90 *prev;
+    char name[16];
+    NUMTXLsw2_98fa90 mtxLsw2_98fa90;
+    NUGCUTSCENELsw2_98fa90 *cutsceneLsw2_98fa90;
+    NUGCUTSCENELsw2_98fa90 *Firstcutscene;
+    NUVECLsw2_98fa90 centre;
+    NUVECLsw2_98fa90 sboxmin;
+    NUVECLsw2_98fa90 sboxmax;
+    float maxdistsqr;
+    int played_first_frame : 1;
+    int is_playing : 1;
+    int is_paused : 1;
+    int looping : 1;
+    int oscillate : 1;
+    int dont_stop_at_start : 1;
+    int autostart : 1;
+    int has_mtx : 1;
+    int checkbboxclip : 1;
+    int checkmaxdist : 1;
+    int is_visible : 1;
+    int is_disabled : 1;
+    int is_finished : 1;
+    int repeat : 5;
+    int inverted : 1;
+    int synchro_counter : 8;
+    int next_loaded : 1;
+    int doublebuff : 1;
+    int is_streaming : 1;
+    int waitsoundstream : 1;
+    int waitsoundtimer : 4;
+    int can_quit : 1;
+    int got_soundbox : 1;
+    int wait_at_end : 1;
+    int load_in_progress : 1;
+    int disable_loading : 1;
+    int lock_player : 1;
+    int is_quitting : 1;
+    int release_sound : 1;
+    int camera_change : 1;
+    float cframe;
+    float eval_frame;
+    float rate;
+    instNUGCUTCAMSYS *icameras;
+    struct instNUGCUTRIGIDSYS_s *irigids;
+    struct instNUGCUTCHARSYS_s *ichars;
+    struct instNUGCUTLOCATORSYS_s *ilocators;
+    struct instNUGCUTTRIGGERSYS_s *itriggersys;
+    struct instNUGCUTSCENE_sLsw2_98fa90 *next_to_play;
+    NUCUTSCENEFINISHEDCALLBACKFNLsw2_98fa90 *endfn;
+    char *next_file;
+    VARIPTR streambuff[2];
+    struct nugscn_sLsw2_98fa90 *gscene;
+    struct instNUTRIGGERSYS_s *triggersys;
+    char *SoundName;
+    char *SoundNameR;
+    i16 SoundPitch;
+    i16 SoundFlags;
+    i16 SoundStreamId;
+    i16 SoundStreamIdR;
+    i16 pads;
+    char SoundStream;
+    unsigned char chain_index;
+    float gframe;
+    float FrameTime;
+    float alpha;
+    VARIPTR load_buffer;
+    int MemSize;
+    struct instNUGCUTSCENE_sLsw2_98fa90 *next_preload;
+} instNUGCUTSCENELsw2_98fa90;
+
+typedef void NUCUTSCENECHARACTERRENDERLsw2_98fa90(instNUGCUTSCENELsw2_98fa90 *icutsceneLsw2_98fa90,
+                                                  NUGCUTSCENELsw2_98fa90 *cutsceneLsw2_98fa90, instNUGCUTCHAR *icutcharLsw2_98fa90,
+                                                  NUGCUTCHARLsw2_98fa90 *cutcharLsw2_98fa90, float current_frameLsw2_98fa90, int paused);
+
+typedef void NUCUTSCENECHARACTEREVAL(instNUGCUTSCENELsw2_98fa90 *icutsceneLsw2_98fa90, NUGCUTSCENELsw2_98fa90 *cutsceneLsw2_98fa90,
+                                     instNUGCUTCHAR *icutcharLsw2_98fa90, NUGCUTCHARLsw2_98fa90 *cutcharLsw2_98fa90,
+                                     float current_frameLsw2_98fa90);
+
+typedef void NUCUTSCENECHARACTERCREATEDATA(NUGCUTCHARLsw2_98fa90 *cutcharLsw2_98fa90, instNUGCUTCHAR *icutcharLsw2_98fa90, VARIPTR *buff);
+typedef void NUCUTSCENECHARACTERDESTROYDATA(NUGCUTCHARLsw2_98fa90 *cutcharLsw2_98fa90, instNUGCUTCHAR *icutcharLsw2_98fa90);
+
+typedef void NUCUTSCENESFXUPDATELsw2_98fa90(NUGCUTLOCATORSYS *locatorsysLsw2_98fa90, instNUGCUTLOCATOR *ilocatorLsw2_98fa90,
+                                            NUGCUTLOCATOR *locatorLsw2_98fa90, float current_frameLsw2_98fa90,
+                                            NUMTXLsw2_98fa90 *wmLsw2_98fa90, int paused);
+
+extern "C" void NuGCutCharSysFixPtrs(NUGCUTSCENELsw2_98fa90 *cutsceneLsw2_98fa90, int address_offset, int anim_address_offset,
+                                     int RelocateFlag) {
+    NUGCUTCHARSYS *charsys;
+    NUGCUTCHARLsw2_98fa90 *cutcharLsw2_98fa90;
+    int i;
+
+    if (cutsceneLsw2_98fa90->chars != NULL) {
+        cutsceneLsw2_98fa90->chars = (NUGCUTCHARSYS *)((int)cutsceneLsw2_98fa90->chars + address_offset);
+        if ((cutsceneLsw2_98fa90->version & 0xff) >= 4) {
+            cutsceneLsw2_98fa90->chars_extra = cutsceneLsw2_98fa90->chars_extra != NULL
+                                                   ? (NUGCUTCHAR_EXTRA *)((int)cutsceneLsw2_98fa90->chars_extra + address_offset)
+                                                   : NULL;
+        }
+        charsys = cutsceneLsw2_98fa90->chars;
+        charsys->chars = charsys->chars != NULL ? (NUGCUTCHARLsw2_98fa90 *)((int)charsys->chars + address_offset) : NULL;
+        if (charsys->chars != NULL) {
+            for (i = 0; i < charsys->nchars; i++) {
+                cutcharLsw2_98fa90 = &charsys->chars[i];
+                if (cutcharLsw2_98fa90->name != NULL) {
+                    if (RelocateFlag == 0) {
+                        cutcharLsw2_98fa90->name = cutsceneLsw2_98fa90->name_table + (int)cutcharLsw2_98fa90->name - 1;
+                    } else {
+                        cutcharLsw2_98fa90->name += address_offset;
+                    }
+                }
+                if (anim_address_offset != 0) {
+                    if (cutcharLsw2_98fa90->char_anim != NULL) {
+                        cutcharLsw2_98fa90->char_anim =
+                            NuAnimData2FixPtrs(cutcharLsw2_98fa90->char_anim, anim_address_offset, RelocateFlag);
+                    }
+                    if (cutcharLsw2_98fa90->joint_anim != NULL) {
+                        cutcharLsw2_98fa90->joint_anim =
+                            NuAnimData2FixPtrs(cutcharLsw2_98fa90->joint_anim, anim_address_offset, RelocateFlag);
+                    }
+                    if (cutcharLsw2_98fa90->face_anim != NULL) {
+                        cutcharLsw2_98fa90->face_anim =
+                            NuAnimData2FixPtrs(cutcharLsw2_98fa90->face_anim, anim_address_offset, RelocateFlag);
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern "C" void CutSceneRigidFixUp(CUT_SCENE_LOADTcs *scene, NUGSCNTcs *gscene) {
     CUT_LOAD_RIGID_SYSTEMTcs *system = scene->rigid_system;
@@ -2626,6 +3049,397 @@ static void GCutsceneFireItemCallback(GCutscene *cs, float t, void *user) {
         GCutsceneSeq *seq = cs->data->seq18;
         for (int i = 0; i < seq->count; i++) {
             g_cutsceneCallback_ad7590(i, cs, t, user);
+        }
+    }
+}
+
+// from lsw2 nu2api/gamelib/gcutscn.c
+typedef struct nuanimdata2_sLsw2_990670 NUANIMDATA2Lsw2_990670;
+typedef struct NUGCUTCHAR_EXTRA_sLsw2_990670 NUGCUTCHAR_EXTRALsw2_990670;
+typedef struct nudisplaylist_sLsw2_990670 NUDISPLAYLIST;
+typedef struct nujointdata_s NUJOINTDATA;
+typedef struct nulayerdata_s NULAYERDATA;
+typedef struct numtlgeomref_s NUMTLGEOMREF;
+typedef struct nupointofinterest_s NUPOINTOFINTEREST;
+typedef struct nurndritem_s NURNDRITEM;
+typedef struct nutexanimenv_s NUTEXANIMENV;
+typedef struct nugscn_sLsw2_990670 nugscn_sLsw2_990670;
+
+typedef struct nuvec_sLsw2_990670 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2_990670;
+
+typedef struct numtx_sLsw2_990670 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2_990670;
+
+typedef struct numtl_s NUMTLLsw2_990670;
+
+typedef struct nucolour3_s {
+    float r;
+    float g;
+    float b;
+} NUCOLOUR3;
+
+typedef struct numtlattrib_s {
+    unsigned int alpha : 4;
+    unsigned int filter : 2;
+    unsigned int fx : 2;
+    unsigned int utc : 2;
+    unsigned int vtc : 2;
+    unsigned int cull : 2;
+    unsigned int zmode : 2;
+    unsigned int lighting : 2;
+    unsigned int colour : 1;
+    unsigned int fill : 1;
+    unsigned int atst : 3;
+    unsigned int aref : 8;
+    unsigned int afail : 2;
+    unsigned int uvmode : 1;
+    unsigned int ot : 1;
+    unsigned int shade : 1;
+    unsigned int date : 1;
+    unsigned int datm : 1;
+    unsigned int trackskin : 1;
+    unsigned int only2d : 1;
+    unsigned int fastblend : 1;
+    unsigned int sortpri : 1;
+    unsigned int stencil_shadows : 2;
+    unsigned int sticky : 1;
+    unsigned int mtl_layers : 8;
+    unsigned int unknown_54 : 1;
+    unsigned int pad : 9;
+} NUMTLATTRIB;
+
+struct numtl_s {
+    i16 used : 1;
+    i16 fromblock : 1;
+    i16 intalloc : 1;
+    i16 zupd : 1;
+    i16 renderplane : 8;
+    i16 pad : 4;
+    i16 unknown_02;
+    NURNDRITEM *rsLsw2_990670;
+    NUMTLGEOMREF *unknown_08;
+    NUMTLGEOMREF *unknown_0c;
+    NUMTLGEOMREF *unknown_10; /* a list of them */
+    int unknown_14[(0x24 - 0x14) / 4];
+    unsigned char unknown_24; /* copied to render items (NuMtlAddRndrItemEx) */
+    unsigned char unknown_25;
+    i16 unknown_26;
+    struct numtl_s *snext;
+    struct numtl_s *slast;
+    struct numtl_s *next; /* the next pass of a multi-pass material */
+    int unknown_34[2];
+    NUDISPLAYLIST *dlist_mtl; /* the material's list in a dynamic scene */
+    NUMTLATTRIB attrib;
+    NUCOLOUR3 ambient;
+    NUCOLOUR3 diffuse;
+    float power;
+
+    union {
+        int unknown_64;
+        float unknown_64f;
+    };
+
+    float unknown_68; /* scaled for "misc/things.nup" (NuGScnLoadFix) */
+    float unknown_6c;
+    void **anim_textures;
+    float alpha;
+    i16 tid;
+    i16 sort_pri;
+    i16 K;
+    unsigned char L;
+    unsigned char uanmmode;
+    unsigned char vanmmode;
+    unsigned char unknown_81[3];
+    float du;
+    float dv;
+    float su;
+    float sv;
+    int unknown_94[(0x9c - 0x94) / 4];
+    char context;
+    unsigned char fxid;       /* the shader effect: 0x81 and 0x85 are specular */
+    unsigned char special_id; /* index into nurndr_forced_mtl_table */
+    unsigned char unknown_9f;
+    unsigned int fb_mask;
+    int unknown_a4[(0xac - 0xa4) / 4];
+    float uoffset;
+    float voffset;
+};
+
+typedef struct nuhgobj_s NUHGOBJ;
+typedef void nurndrburst_fnLsw2_990670(RNDRSTREAM *rsLsw2_990670, NUMTXLsw2_990670 *mtxLsw2_990670, int outcode);
+
+struct nuhgobj_s {
+    i16 *tids;
+    int numtid;
+    struct numtl_s **mtls;
+    int nummtl;
+    int loadtype;
+    NUJOINTDATA *joints;
+    NUMTXLsw2_990670 *T;
+    NUMTXLsw2_990670 *INV_WT;
+    unsigned char *joint_ixs;
+    NULAYERDATA *layers;
+    NUPOINTOFINTEREST *points_of_interest;
+    unsigned char *poi_ixs;
+    char *string_table;
+    int string_table_size;
+    float tbrdist;
+    void *shadow_data;
+    float sphere_radius;
+    float sphere_yoff;
+    NUVECLsw2_990670 min;
+    NUVECLsw2_990670 max;
+    float cylinder_yoff;
+    float cylinder_height;
+    float cylinder_radius;
+    void *collision_data;
+    int numtexanims;
+    struct nutexanim_s *texanims;
+    i16 *texanim_tids;
+    unsigned char num_joints;
+    unsigned char num_joint_ixs;
+    unsigned char num_layers;
+    unsigned char num_points_of_interest;
+    unsigned char num_poi_ixs;
+    unsigned char shadowoff;
+    void *display_scene;
+    void *specials;
+    VARIPTR data_start;
+    VARIPTR data_end;
+    int nshadow_data;
+    void *ps;
+    void **d3d_textures;    /* 0x9c: released with the object */
+    void **vertex_buffers;  /* 0xa0 */
+    void *index_buffer;     /* 0xa4 */
+    int num_vertex_buffers; /* 0xa8 */
+    int num_d3d_textures;   /* 0xac */
+    int nshadow_data_pc;
+    void *display_scene_pc; /* 0xb4 */
+};
+
+typedef struct NUGCUTCHAR_sLsw2_990670 {
+    NUMTXLsw2_990670 mtxLsw2_990670;
+    char *name;
+    NUANIMDATA2Lsw2_990670 *char_anim;
+    NUANIMDATA2Lsw2_990670 *joint_anim;
+    NUANIMDATA2Lsw2_990670 *face_anim;
+    void *character;
+    NUGCUTLOCATOR *locators;
+    float animrate;
+    unsigned char flags;
+    unsigned char animix;
+    unsigned char nlocators;
+    unsigned char type;
+    unsigned char first_locator;
+    unsigned char blendframes;
+    char ownerix;
+    char startframe;
+} NUGCUTCHARLsw2_990670;
+
+typedef struct NUGCUTCHARSYS_sLsw2_990670 {
+    NUGCUTCHARLsw2_990670 *chars;
+    u16 nchars;
+    char pad[2];
+} NUGCUTCHARSYSLsw2_990670;
+
+typedef struct instNUGCUTCHAR_sLsw2_990670 {
+    void *character;
+    float blend;
+    float mtxblend;
+    float frame1;
+    float frame2;
+    char flags;
+    unsigned char prev_animix;
+    unsigned char current_animix;
+    unsigned char blendto_animix;
+} instNUGCUTCHARLsw2_990670;
+
+typedef struct instNUGCUTCHARSYS_sLsw2_990670 {
+    instNUGCUTCHARLsw2_990670 *ichars;
+} instNUGCUTCHARSYSLsw2_990670;
+
+typedef void NUGCUTLOC_RESETFNLsw2_990670(struct instNUGCUTSCENE_sLsw2_990670 *icutsceneLsw2_990670,
+                                          NUGCUTLOCATORSYS *locatorsysLsw2_990670, instNUGCUTLOCATOR *ilocatorLsw2_990670,
+                                          NUGCUTLOCATOR *locatorLsw2_990670);
+
+typedef void NUGCUTLOC_UPDATEFNLsw2_990670(struct instNUGCUTSCENE_sLsw2_990670 *icutsceneLsw2_990670,
+                                           NUGCUTLOCATORSYS *locatorsysLsw2_990670, instNUGCUTLOCATOR *ilocatorLsw2_990670,
+                                           NUGCUTLOCATOR *locatorLsw2_990670, float current_frameLsw2_990670,
+                                           NUMTXLsw2_990670 *wmLsw2_990670, int paused);
+
+typedef struct NUGCUTSCENE_sLsw2_990670 {
+    int version;
+    int address_offset;
+    float nframes;
+    char *name_table;
+    NUGCUTCAMSYS *cameras;
+    NUGCUTRIGIDSYS *rigids;
+    NUGCUTCHARSYSLsw2_990670 *chars;
+    NUGCUTLOCATORSYS *locators;
+    NUGCUTBBOX *bbox;
+    NUGCUTTRIGGERSYS *triggersys;
+    int anim_address_offset;
+    char *filename;
+    unsigned char *streambuff[2];
+    unsigned int is_streaming : 1;
+    unsigned int doublebuff : 1;
+    unsigned int hassfx : 1;
+    unsigned int preload : 1;
+    unsigned int bitpad : 28;
+    unsigned int buffer_size;
+    unsigned char nchunks;
+    unsigned char pad;
+    u16 NumFramesRemaining;
+    struct nugscn_sLsw2_990670 *gscene;
+    NUTRIGGERSYS *nutriggersys;
+    int header_size;
+    NUGCUTCHAR_EXTRALsw2_990670 *chars_extra;
+    i16 *FocusRemapTable;
+    int FileSize;
+    int Unused2;
+    int Unused3;
+    int Unused4;
+    int Unused5;
+    int Unused6;
+} NUGCUTSCENELsw2_990670;
+
+typedef void NUCUTSCENEFINISHEDCALLBACKFNLsw2_990670(struct instNUGCUTSCENE_sLsw2_990670 *icutsceneLsw2_990670);
+
+typedef struct instNUGCUTSCENE_sLsw2_990670 {
+    struct instNUGCUTSCENE_sLsw2_990670 *next;
+    struct instNUGCUTSCENE_sLsw2_990670 *prev;
+    char name[16];
+    NUMTXLsw2_990670 mtxLsw2_990670;
+    NUGCUTSCENELsw2_990670 *cutsceneLsw2_990670;
+    NUGCUTSCENELsw2_990670 *Firstcutscene;
+    NUVECLsw2_990670 centre;
+    NUVECLsw2_990670 sboxmin;
+    NUVECLsw2_990670 sboxmax;
+    float maxdistsqr;
+    int played_first_frame : 1;
+    int is_playing : 1;
+    int is_paused : 1;
+    int looping : 1;
+    int oscillate : 1;
+    int dont_stop_at_start : 1;
+    int autostart : 1;
+    int has_mtx : 1;
+    int checkbboxclip : 1;
+    int checkmaxdist : 1;
+    int is_visible : 1;
+    int is_disabled : 1;
+    int is_finished : 1;
+    int repeat : 5;
+    int inverted : 1;
+    int synchro_counter : 8;
+    int next_loaded : 1;
+    int doublebuff : 1;
+    int is_streaming : 1;
+    int waitsoundstream : 1;
+    int waitsoundtimer : 4;
+    int can_quit : 1;
+    int got_soundbox : 1;
+    int wait_at_end : 1;
+    int load_in_progress : 1;
+    int disable_loading : 1;
+    int lock_player : 1;
+    int is_quitting : 1;
+    int release_sound : 1;
+    int camera_change : 1;
+    float cframe;
+    float eval_frame;
+    float rate;
+    instNUGCUTCAMSYS *icameras;
+    struct instNUGCUTRIGIDSYS_s *irigids;
+    struct instNUGCUTCHARSYS_sLsw2_990670 *ichars;
+    struct instNUGCUTLOCATORSYS_s *ilocators;
+    struct instNUGCUTTRIGGERSYS_s *itriggersys;
+    struct instNUGCUTSCENE_sLsw2_990670 *next_to_play;
+    NUCUTSCENEFINISHEDCALLBACKFNLsw2_990670 *endfn;
+    char *next_file;
+    VARIPTR streambuff[2];
+    struct nugscn_sLsw2_990670 *gscene;
+    struct instNUTRIGGERSYS_s *triggersys;
+    char *SoundName;
+    char *SoundNameR;
+    i16 SoundPitch;
+    i16 SoundFlags;
+    i16 SoundStreamId;
+    i16 SoundStreamIdR;
+    i16 pads;
+    char SoundStream;
+    unsigned char chain_index;
+    float gframe;
+    float FrameTime;
+    float alpha;
+    VARIPTR load_buffer;
+    int MemSize;
+    struct instNUGCUTSCENE_sLsw2_990670 *next_preload;
+} instNUGCUTSCENELsw2_990670;
+
+typedef NUHGOBJ *NUCUTSCENEGETHGOBJ(instNUGCUTSCENELsw2_990670 *icutsceneLsw2_990670, int ix);
+
+typedef void NUCUTSCENECHARACTERRENDERLsw2_990670(instNUGCUTSCENELsw2_990670 *icutsceneLsw2_990670,
+                                                  NUGCUTSCENELsw2_990670 *cutsceneLsw2_990670,
+                                                  instNUGCUTCHARLsw2_990670 *icutcharLsw2_990670, NUGCUTCHARLsw2_990670 *cutcharLsw2_990670,
+                                                  float current_frameLsw2_990670, int paused);
+
+typedef void NUCUTSCENECHARACTERRELEASE(instNUGCUTCHARLsw2_990670 *icutcharLsw2_990670, NUGCUTCHARLsw2_990670 *cutcharLsw2_990670);
+
+typedef void NUCUTSCENECHARACTEREVALLsw2_990670(instNUGCUTSCENELsw2_990670 *icutsceneLsw2_990670,
+                                                NUGCUTSCENELsw2_990670 *cutsceneLsw2_990670, instNUGCUTCHARLsw2_990670 *icutcharLsw2_990670,
+                                                NUGCUTCHARLsw2_990670 *cutcharLsw2_990670, float current_frameLsw2_990670);
+
+typedef void NUCUTSCENECHARACTERCREATEDATALsw2_990670(NUGCUTCHARLsw2_990670 *cutcharLsw2_990670,
+                                                      instNUGCUTCHARLsw2_990670 *icutcharLsw2_990670, VARIPTR *buff);
+typedef void NUCUTSCENECHARACTERDESTROYDATALsw2_990670(NUGCUTCHARLsw2_990670 *cutcharLsw2_990670,
+                                                       instNUGCUTCHARLsw2_990670 *icutcharLsw2_990670);
+
+typedef void NUCUTSCENESFXUPDATELsw2_990670(NUGCUTLOCATORSYS *locatorsysLsw2_990670, instNUGCUTLOCATOR *ilocatorLsw2_990670,
+                                            NUGCUTLOCATOR *locatorLsw2_990670, float current_frameLsw2_990670,
+                                            NUMTXLsw2_990670 *wmLsw2_990670, int paused);
+
+typedef struct nutexanim_s {
+    struct nutexanim_s *succ;
+    struct nutexanim_s *prev;
+    i16 *tids;
+    i16 numtids;
+    unsigned char dynalloc;
+    unsigned char layer;
+    NUMTLLsw2_990670 *mtl;
+    NUTEXANIMENV *env;
+    char *ntaname;
+    char *scriptname;
+} NUTEXANIM;
+
+extern "C" void instNuCGutCharSysDestroy(instNUGCUTSCENELsw2_990670 *icutsceneLsw2_990670) {
+    NUGCUTSCENELsw2_990670 *cutsceneLsw2_990670;
+    NUGCUTCHARSYSLsw2_990670 *chars;
+    instNUGCUTCHARSYSLsw2_990670 *ichars;
+    NUGCUTCHARLsw2_990670 *cutcharLsw2_990670;
+    instNUGCUTCHARLsw2_990670 *icutcharLsw2_990670;
+    int i;
+
+    cutsceneLsw2_990670 = icutsceneLsw2_990670->cutsceneLsw2_990670;
+    chars = cutsceneLsw2_990670->chars;
+    ichars = icutsceneLsw2_990670->ichars;
+    if (chars != NULL && chars->nchars != 0) {
+        for (i = 0; i < chars->nchars; i++) {
+            cutcharLsw2_990670 = &chars->chars[i];
+            if ((cutcharLsw2_990670->flags & 2) &&
+                (*(NUCUTSCENECHARACTERDESTROYDATALsw2_990670 **)&(*(int *)&NuCutSceneCharacterDestroyData)) != NULL) {
+                icutcharLsw2_990670 = &ichars->ichars[i];
+                (*(NUCUTSCENECHARACTERDESTROYDATALsw2_990670 **)&(*(int *)&NuCutSceneCharacterDestroyData))(cutcharLsw2_990670,
+                                                                                                            icutcharLsw2_990670);
+            }
         }
     }
 }

@@ -1779,6 +1779,62 @@ inline void SceneInstance::SetName(const char *value) {
     name.Set(value);
 }
 
+// from lsw2 nu2api/gamelib/gcutscn.c
+#include <float.h>
+typedef struct nuanimdata2_s NUANIMDATA2;
+typedef struct NUGCUTCAM_s NUGCUTCAM;
+typedef struct NUGCUTCAMTGT_s NUGCUTCAMTGT;
+typedef struct NUSTATEANIM_s NUSTATEANIM;
+
+typedef struct instNUGCUTCAM_s {
+    unsigned char flags;
+    unsigned char tgt_ix;
+    char pad[2];
+} instNUGCUTCAM;
+
+typedef struct NUGCUTCAMSYS_s {
+    unsigned int ncutcams;
+    NUGCUTCAM *cutcams;
+    NUANIMDATA2 *camanim;
+    NUSTATEANIM *camchanges;
+    char initial_camid;
+    char remap_table[10];
+    unsigned char pad;
+    NUANIMDATA2 *camanim2;
+    NUSTATEANIM *camfocuschanges;
+    int Unused[2];
+} NUGCUTCAMSYS;
+
+typedef struct instNUGCUTCAMSYS_s {
+    NUGCUTCAMTGT *tgts;
+    instNUGCUTCAM *icutcams;
+    unsigned char next_switch;
+    char current_camera;
+    unsigned char next_tgt_ix;
+    unsigned char tgtarraysize;
+    unsigned char ntgts;
+    unsigned char next_focusswitch;
+    char current_focusid;
+    char pad[1];
+} instNUGCUTCAMSYS;
+
+extern "C" instNUGCUTCAMSYS *instNuCGutCamSysCreate(NUGCUTCAMSYS *cameras, VARIPTR *buff) {
+    instNUGCUTCAMSYS *icameras;
+
+    icameras = NULL;
+    if (cameras != NULL && cameras->ncutcams != 0 && buff != NULL) {
+        buff->addr = (buff->addr + 0xf) & ~0xf;
+        icameras = (instNUGCUTCAMSYS *)buff->addr;
+        buff->addr += sizeof(instNUGCUTCAMSYS);
+        memset(icameras, 0, sizeof(instNUGCUTCAMSYS));
+        buff->addr = (buff->addr + 0xf) & ~0xf;
+        icameras->icutcams = (instNUGCUTCAM *)(buff->void_ptr);
+        buff->addr += cameras->ncutcams * sizeof(instNUGCUTCAM);
+        memset(icameras->icutcams, 0, cameras->ncutcams * sizeof(instNUGCUTCAM));
+    }
+    return icameras;
+}
+
 void SplineObject::GenLinearPoints() {
     points.Clear();
     VuVecTcs point;

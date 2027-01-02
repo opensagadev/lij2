@@ -80,6 +80,25 @@ static inline void NuTimeSubInl(NUTIME *t, NUTIME *a, NUTIME *b) {
 extern i32 g_unk0104b52c;
 extern volatile i32 nuapi_forced_frame_time;
 
+// from lsw2 gameapi/gui/gamemenu/apitext.c
+#include <stddef.h>
+extern "C" void SmartTextSetWidescreen(int enabled);
+extern float g_unk01049800;
+
+extern "C" void SmartTextSetWidescreen(int mode) {
+    switch (mode) {
+        case 1:
+            g_unk01049800 = 0.75f;
+            break;
+        case 2:
+            g_unk01049800 = 0.77f;
+            break;
+        default:
+            g_unk01049800 = 1.0f;
+            break;
+    }
+}
+
 void FUN_00652480(void) {
     i32 frames;
     NUTIME cur;

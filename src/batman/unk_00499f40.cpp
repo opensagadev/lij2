@@ -1444,6 +1444,98 @@ struct nuvec_s *FUN_0049a8e0(char *systemTcs_, char *packet_) {
     return (struct nuvec_s *)(&packet->creature_origin);
 }
 
+// from lsw2 legogame/gameai.cpp
+typedef struct AIPATHINFO_sLsw2 AIPATHINFOLsw2;
+
+typedef struct nuvec_sLsw2 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2;
+
+typedef struct APIOBJECT_sLsw2 APIOBJECTLsw2;
+
+struct APIOBJECT_sLsw2 {
+    void *objptr; // 0x0
+    u8 pad04[0x60];
+    struct characterdata_sLsw2 *character_data; // 0x64
+    u8 pad68[0x233];
+    signed char dead; // 0x29b
+    u8 pad29c[0x1c];
+};
+
+typedef void GLOBALCHARACTERRENDER(NUVECLsw2 *position, i16 angle, int character, int unused, struct EDCREATURE_s *creature);
+struct GameObject_sLsw2;
+
+typedef struct characterdata_sLsw2 {
+    u8 pad00[0xc];
+    char *name;      // 0xc
+    u32 model_flags; // 0x10
+    u8 pad14[0x34];
+} CHARACTERDATALsw2;
+
+typedef struct PLAYERPACKETLsw2 {
+    u8 pad00[0x508];
+
+    union { /* 0x508 */
+        struct GameObject_sLsw2 *takeover_source;
+        struct GameObject_sLsw2 *rider;
+    };
+
+    u8 pad50c[0x195];
+    signed char character_context; /* 0x6a1 */ // 0x6a1
+    u8 pad6a2[0xa];
+} PLAYERPACKETLsw2;
+
+typedef struct GameObject_sLsw2 {
+    struct GameObject_sLsw2 *objptr; /* 0x000 */ // 0x0
+    u8 pad04[0x40];
+    float respawn_timer; /* 0x1e8 */ // 0x44
+    u8 pad48[0x26];
+    unsigned char dead; /* 0x29b */ // 0x6e
+    u8 pad6f[0x1f61];
+    CHARACTERDATALsw2 *character_data; /* 0x064 */ // 0x1fd0
+    u8 pad1fd4[0x4];
+    NUVECLsw2 position; /* 0x06c */ // 0x1fd8
+    NUVECLsw2 velocity; /* 0x078 */ // 0x1fe4
+    u8 pad1ff0[0x18];
+    NUVECLsw2 start_position; /* 0x09c */ // 0x2008
+    u8 pad2014[0x634];
+    PLAYERPACKETLsw2 player; /* 0x6dc */ // 0x2648
+    u8 pad2cf4[0x1e0];
+} GAMEOBJECTLsw2;
+
+struct PLAYERPACKETLsw2;
+extern struct nuvec_s v000;
+void SnapCreaturePos(struct GameObject_s *, struct nuvec_s *, int, struct AIPATHINFO_s *, int);
+typedef void (*SnapCreaturePos_fn)(GAMEOBJECTLsw2 *obj, NUVECLsw2 *position, int yrot, AIPATHINFOLsw2 *pathinfo, int on_surface);
+void ResetPlayerMoves(struct GameObject_s *);
+typedef void (*ResetPlayerMoves_fn)(GAMEOBJECTLsw2 *obj);
+extern "C" int AIBigJumpToDestination(APIOBJECTLsw2 *apiobject, NUVECLsw2 *destination);
+int StartBigJump(struct GameObject_s *, struct nuvec_s *, int, float, float, int, int);
+typedef void (*StartBigJump_fn)(GAMEOBJECTLsw2 *, NUVECLsw2 *, int, float, float, int);
+
+int AIBigJumpToDestination(APIOBJECTLsw2 *apiobject, NUVECLsw2 *destination) {
+    GAMEOBJECTLsw2 *object = (GAMEOBJECTLsw2 *)apiobject;
+    GAMEOBJECTLsw2 *owner;
+    if (destination != NULL && object != NULL && object->objptr != NULL && object->dead == 0 &&
+        object->objptr->player.character_context != 0x2c) {
+        owner = object->objptr;
+        if (owner->player.takeover_source != NULL) {
+            ((SnapCreaturePos_fn)SnapCreaturePos)(owner, destination, 0, NULL, 0);
+        } else if ((object->character_data->model_flags & 0x200000) == 0) {
+            ((StartBigJump_fn)StartBigJump)(owner, destination, 0, 0.5f, 1.0f, 0);
+        } else {
+            object->start_position = *destination;
+            object->position = *destination;
+            object->velocity = (*(NUVECLsw2 *)&v000);
+            ((ResetPlayerMoves_fn)ResetPlayerMoves)(owner);
+            object->respawn_timer = 0.0f;
+        }
+    }
+    return 1;
+}
+
 // from saga-pc legogame/gameai.cpp (GameAPIOBJECTFromObjID)
 void *FUN_0049afb0(u8 id) {
     if (id < HIGHGAMEOBJECT) {
