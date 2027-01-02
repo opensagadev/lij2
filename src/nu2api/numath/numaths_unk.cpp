@@ -169,6 +169,88 @@ void NuMtx24BitCorrection(NUMTXLij1 *correction, NUMTXLij1 *matrix) {
     }
 }
 
+// from saga-pc nu2api/numath_includes.cpp
+typedef struct NUVEC4Tcs {
+    u8 pad00[0x10];
+} NUVEC4Tcs;
+
+struct NUVEC4Tcs;
+
+typedef union nuplane_sTcs { // size 0x10
+
+    struct {   // size 0x10
+        f32 a; // 0x0
+        f32 b; // 0x4
+        f32 c; // 0x8
+        f32 d; // 0xc
+    };
+
+    struct {          // size 0x10
+        NUVEC normal; // 0x0
+        f32 distance; // 0xc
+    };
+
+    NUVEC4Tcs equation;
+} NUPLANETcs;
+
+i32 NuPtInPolyXY(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
+i32 NuPtInPolyYX(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
+i32 NuPtInPolyXZ(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
+i32 NuPtInPolyZX(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i32 NuPtInPoly(NUVEC *, NUVEC *, NUVEC *, NUVEC *, NUPLANETcs *);
+i32 NuPtInPolyXY(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
+i32 NuPtInPolyYX(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
+
+i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANETcs *plane) {
+    union {
+        f32 value;
+        u32 bits;
+    } magnitude;
+
+    f32 abs_a;
+    f32 abs_b;
+    f32 abs_c;
+    magnitude.value = plane->a;
+    magnitude.bits &= 0x7fffffff;
+    abs_a = magnitude.value;
+    magnitude.value = plane->b;
+    magnitude.bits &= 0x7fffffff;
+    abs_b = magnitude.value;
+    magnitude.value = plane->c;
+    magnitude.bits &= 0x7fffffff;
+    abs_c = magnitude.value;
+    if (abs_a > abs_b) {
+        if (abs_a > abs_c) {
+            if (plane->a <= 0.0f) {
+                return NuPtInPolyZX(pnt, t0, t1, t2);
+            }
+            return NuPtInPolyXZ(pnt, t0, t1, t2);
+        }
+        if (plane->c <= 0.0f) {
+            return NuPtInPolyXY(pnt, t0, t1, t2);
+        }
+        return NuPtInPolyYX(pnt, t0, t1, t2);
+    }
+    if (abs_b > abs_c) {
+        if (plane->b <= 0.0f) {
+            return NuPtInPolyZX(pnt, t0, t1, t2);
+        }
+        return NuPtInPolyXZ(pnt, t0, t1, t2);
+    }
+    if (plane->c <= 0.0f) {
+        return NuPtInPolyXY(pnt, t0, t1, t2);
+    }
+    return NuPtInPolyYX(pnt, t0, t1, t2);
+}
+
 f32 Unk_00658fc0(NUVEC *start, NUVEC *end, NUVEC *point) {
     return NuLineSegToPointDistSqrEx(start, end, point, NULL);
 }

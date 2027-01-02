@@ -2041,3 +2041,93 @@ GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
     }
     return NULL;
 }
+
+void FUN_004f7140(void);
+extern "C" void GizActions_SetGizmoVisibility(void);
+extern "C" void GizActions_SetPickupVisibility(void);
+extern "C" void GizActions_ActivateGizmo(void);
+void FUN_004f7c10(void);
+void FUN_004f79d0(void);
+extern "C" void FUN_004f4a80(void);
+void FUN_004f5be0(void);
+void FUN_004f5a80(void);
+void FUN_004f5b30(void);
+void FUN_004f6c90(void);
+void FUN_004f6d80(void);
+void FUN_004f6460(void);
+void FUN_004f4260(void);
+void FUN_004f43a0(void);
+void FUN_004f4470(void);
+void FUN_004f4580(void);
+void FUN_004f76d0(void);
+void FUN_004f8a50(void);
+void FUN_004f6e70(void);
+void FUN_004f8e70(void);
+void FUN_004f6ee0(void);
+void FUN_004f8fb0(void);
+void FUN_004f7340(void);
+void FUN_004f73f0(void);
+
+struct Entry00e04e80 { // size 0xc
+    char *name;        // 0x0
+    void *fn04;        // 0x4
+    void *fn08;        // 0x8
+};
+
+Entry00e04e80 g_unk00e04e80[55] = {
+    {"SetVisibility", (void *)FUN_004f7140, NULL},
+    {"SetGizmoVisibility", (void *)GizActions_SetGizmoVisibility, NULL},
+    {"SetPickupVisibility", (void *)GizActions_SetPickupVisibility, NULL},
+    {"ActivateGizmo", (void *)GizActions_ActivateGizmo, NULL},
+    {"ActivateChar", (void *)FUN_004f7c10, NULL},
+    {"TurnOnFlowBox", (void *)FUN_004f79d0, NULL},
+    {"ActivateEffect", (void *)GizAction_ActivateEffect, NULL},
+    {"ActivatePartEffect", (void *)GizAction_ActivatePartEffect, NULL},
+    {"ChangeTechnoTarget", (void *)FUN_004f4a80, NULL},
+    {"SetAIMessage", (void *)GizAction_SetAIMessage, NULL},
+    {"SetAIState", (void *)GizAction_SetAIState, NULL},
+    {"CompleteLevel", (void *)GizActions_CompleteLevel, NULL},
+    {"GoToNewLevel", (void *)GizActions_GoToNewLevel, NULL},
+    {"GoThroughDoor", (void *)GizActions_GoThroughDoor, NULL},
+    {"PlayObstacle", (void *)GizActions_PlayObstacle, NULL},
+    {"SetObstacleSpeed", (void *)FUN_004f5be0, NULL},
+    {"StopObstacle", (void *)FUN_004f5a80, NULL},
+    {"ResetObstacle", (void *)FUN_004f5b30, NULL},
+    {"PlaySpecial", (void *)GizActions_PlaySpecial, NULL},
+    {"PlayForce", (void *)GizActions_PlayForce, NULL},
+    {"ChangeObstTriggerType", (void *)GizActions_ChangeObstTriggerType, NULL},
+    {"PlayCutscene", (void *)GizActions_PlayCutscene, NULL},
+    {"StopCutscene", (void *)GizActions_StopCutscene, NULL},
+    {"HitBlowup", (void *)GizActions_HitBlowup, NULL},
+    {"ActivateBelt", (void *)GizActions_ActivateBelt, NULL},
+    {"EnableSock", (void *)GizActions_EnableSock, NULL},
+    {"ActivateGrabber", (void *)GizActions_ActivateGrabber, NULL},
+    {"canTakeOver", (void *)GizActions_CanTakeOver, NULL},
+    {"canReleaseTakeOver", (void *)GizActions_CanReleaseTakeOver, NULL},
+    {"SetRailSpecial", (void *)GizActions_SetRailSpecial, NULL},
+    {"PlaySfx", (void *)GizActions_PlaySfx, (void *)GizActions_PlaySfxInit},
+    {"SetObstacleLooping", (void *)GizActions_SetObstacleLooping, NULL},
+    {"PlayOverlay", (void *)GizActions_PlayOverlay, NULL},
+    {"SetSuperCounter", (void *)GizActions_SetSuperCounter, NULL},
+    {"GetNextSignalSuit", (void *)GizActions_GetNextSignalSuit, NULL},
+    {"ActivateEpisodeLevelSelect", (void *)GizActions_ActivateEpisodeLevelSelect, NULL},
+    {"SetRTL", (void *)GizActions_SetRTL, NULL},
+    {"ForceBoxReProcess", (void *)GizAction_ForceBoxReProcess, NULL},
+    {"SetArcadeSpawnArea", (void *)FUN_004f6c90, NULL},
+    {"SetArcadeFlagArea", (void *)FUN_004f6d80, NULL},
+    {"GizCutSetNextClip", (void *)FUN_004f6460, NULL},
+    {"SetGizmoDynamic", (void *)FUN_004f4260, NULL},
+    {"SetLEDObjectVisible", (void *)FUN_004f43a0, NULL},
+    {"PlayLEDAnimation", (void *)FUN_004f4470, NULL},
+    {"PlayUVTexAnimation", (void *)FUN_004f4580, NULL},
+    {"GiveItem", (void *)FUN_004f76d0, NULL},
+    {"PaintingShootBolt", (void *)FUN_004f8a50, NULL},
+    {"PaintingShootBolt", (void *)FUN_004f8a50, NULL},
+    {"CharModNoTimeLimit", (void *)FUN_004f6e70, NULL},
+    {"BlockEdgeGroup", (void *)FUN_004f8e70, NULL},
+    {"TriggerAutoSave", (void *)FUN_004f6ee0, NULL},
+    {"SetAreaAchievement", (void *)FUN_004f8fb0, NULL},
+    {"ResetGizmoTimer", (void *)FUN_004f7340, NULL},
+    {"SetGizHintComplete", (void *)FUN_004f73f0, NULL},
+    {NULL, NULL, NULL},
+};

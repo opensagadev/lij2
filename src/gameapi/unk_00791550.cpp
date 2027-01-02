@@ -770,6 +770,232 @@ i32 FUN_00791a50(Unk00631610Obj *obj) {
     return 0;
 }
 
+// from saga-pc legogame/move.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+#include <float.h>
+#include <stdlib.h>
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
+f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
+void NuVecAdd(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef void (*NuVecAdd_fn)(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+void NuVecSub(NUVEC *dst, NUVEC *a, NUVEC *b);
+void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
+struct gameobject_s;
+struct CHARACTER_MODEL_LAYERS;
+struct FRAME_PAD;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct GAMEPAD;
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_s;
+#define APIOBJECT_FLAG_IN_USE 0x1
+#define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80
+#define APIOBJECT_FLAG_CHARACTER 0x1000
+#define CHARACTER_CONTEXT_NONE (-1)
+#define CHARACTER_CONTEXT_FLATTEN 61
+
+typedef struct CHARACTER_MODEL_LAYERS {
+    u8 pad00[0xc];
+
+    union { // size 0x4
+        void **action_animations;
+        void **model_data_b;
+    }; // 0x0c
+
+    u8 pad10[0x44];
+} CHARACTER_MODEL_LAYERS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0xb8];
+    f32 context_timer; // 0xb8
+    u8 padbc[0x4];
+    f32 context_duration; // 0xc0
+    u8 padc4[0x2d];
+    i8 character_context; // 0xf1
+    u8 padf2[0x4ee];
+    struct GAMEPAD *pad; // 0x5e0
+    u8 pad5e4[0x1a4];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    u8 pad20[0x2c];
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x1e];
+    u8 dead; // 0x6e
+    u8 pad6f[0x6dd];
+    PLAYERPACKET player; // 0x74c
+    u8 paded4[0x1104];
+    NUVEC velocity;                          // 0x1fd8
+    CHARACTER_MODEL_LAYERS *character_model; // 0x1fe4
+    struct characterdata_s *character_data;  // 0x1fe8
+    u8 pad1fec[0x1c];
+    NUVEC collision_position; // 0x2008
+    u8 pad2014[0x118];
+    f32 bounds_radius; // 0x212c
+    u8 pad2130[0x1a0];
+} GAMEOBJECT;
+
+void FUN_00852750(char *, int, int);
+typedef void (*FUN_00852750_fn)(GAMEOBJECT *, i32);
+extern i32 HIGHGAMEOBJECT;
+extern struct GameObject_s Obj[];
+
+typedef struct CHARACTER_CONTEXT_INFO_s {
+    u8 pad00[0x8];
+
+    union { // size 0x8
+        u64 flags;
+
+        struct {                          // size 0x8
+            u64 : 15;                     // 0x8:0
+            u64 cannot_be_targeted : 1;   // 0x8:15
+            u64 : 10;                     // 0x8:16
+            u64 always_invulnerable : 1;  // 0x8:26
+            u64 variant_invulnerable : 1; // 0x8:27
+            u64 : 36;                     // 0x8:28
+        };
+    }; // 0x8
+} CHARACTER_CONTEXT_INFO;
+
+extern struct CHARCONTEXTINFO_s *CInfo;
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+
+typedef struct GAMEPAD {
+    // size 0x60
+    struct FRAME_PAD *bound_pad;
+    u8 pad04[0x5c];
+} GAMEPAD;
+
+#define CHARACTER_RUNTIME_CAN_FLATTEN 0x1000
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x90];
+    u32 flags_090; // 0x90
+    u8 pad94[0x8c];
+} PLAYERCHARACTERCONFIG;
+
+void FUN_00791af0(struct GameObject_s *);
+
+typedef struct characterdata_s {
+    u8 pad00[0x24];
+    PLAYERCHARACTERCONFIG *game_character; // 0x24
+    u8 pad28[0x18];
+    u8 flags; // 0x40
+    u8 pad41[0xb];
+} CHARACTERDATA;
+
+typedef struct FRAME_PAD {
+    u8 pad00[0x80];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                             // size 0x4
+            i32 has_analog_sticks : 1;       // 0x80:0
+            i32 has_analog_buttons : 1;      // 0x80:1
+            i32 is_valid : 1;                // 0x80:2
+            i32 must_have_analog_sticks : 1; // 0x80:3
+        };
+    }; // 0x80
+
+    u8 pad84[0x20];
+} FRAME_PAD;
+
+typedef void (*NewRumble_fn_791af0)(struct nupad_s *, float, int);
+typedef void (*NewRumble_fn)(void *, f32, i32);
+i32 qrand(void);
+
+extern f32 FRAMETIME;
+extern "C" GAMEOBJECT *player;
+
+void FUN_00791af0(struct GameObject_s *object_) {
+    GAMEOBJECT *object = (GAMEOBJECT *)object_;
+    GAMEOBJECT *nearest = NULL;
+    GAMEOBJECT *candidate;
+    f32 nearest_distance;
+    i32 index;
+    if (object->player.character_context != CHARACTER_CONTEXT_FLATTEN) {
+        return;
+    }
+    nearest_distance = 1000000000.0f;
+    candidate = (*(GAMEOBJECT **)&Obj);
+    for (index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
+        f32 radius;
+        f32 distance;
+        if ((candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
+            candidate->dead != 0 || (candidate->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_FLATTEN) == 0 ||
+            ((*(CHARACTER_CONTEXT_INFO **)&CInfo)[candidate->player.character_context].flags & 0x8000) != 0) {
+            continue;
+        }
+        radius = object->bounds_radius + candidate->bounds_radius + 0.1f;
+        distance = NuVecDistSqr(&object->collision_position, &candidate->collision_position, NULL);
+        if (distance < radius * radius && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            object->player.context_timer = 0.0f;
+            return;
+        }
+        if (distance < nearest_distance && candidate != object) {
+            nearest_distance = distance;
+            nearest = candidate;
+        }
+    }
+    object->player.context_timer += FRAMETIME;
+    if (object->player.context_timer >= object->player.context_duration) {
+        object->player.character_context = CHARACTER_CONTEXT_NONE;
+        if (object->character_model->model_data_b[6] != NULL) {
+            ((FUN_00852750_fn)FUN_00852750)(object, 0);
+            if (nearest != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                NUVEC direction;
+                NuVecSub(&direction, &object->position, &nearest->position);
+                direction.y = 0.0f;
+                NuVecNorm(&direction, &direction);
+                NuVecScale(&direction, &direction, 12.0f);
+                ((NuVecAdd_fn)NuVecAdd)(&object->velocity, &object->velocity, &direction);
+            }
+        }
+    } else {
+        ((NewRumble_fn)((NewRumble_fn_791af0)NewRumble))(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
+    }
+}
+
 i32 GCData_GetSfxId(i32 index) {
     if ((i16)((GCData00631be0 *)GCDataList)[index].sfx != -1) {
         return (i16)((GCData00631be0 *)GCDataList)[index].sfx;

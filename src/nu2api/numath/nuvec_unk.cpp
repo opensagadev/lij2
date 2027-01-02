@@ -839,6 +839,202 @@ void NuMtxRotateZ(numtx_s *m, i32 a) {
     m->m31 = m30 * sinx + m->m31 * cosx;
 }
 
+// from saga-pc editor/edlevelall.cpp
+struct nuvec_s;
+struct numtx_sTcs_619f80;
+
+typedef struct NUVEC4Tcs_619f80 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs_619f80;
+
+typedef struct numtx_sTcs_619f80 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs_619f80 rows[4];
+    }; // 0x00
+} NUMTXTcs_619f80;
+
+struct NUVEC4Tcs_619f80;
+struct VuVec;
+struct VuMtx;
+typedef struct VuVec VuVec;
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+
+struct __declspec(align(16)) VuVec : NUVEC4Tcs_619f80 { // size 0x10
+
+    VuVec();
+
+    VuVec(f32 x, f32 y, f32 z, f32 w);
+
+    VuVec(const VuVec *v);
+
+    VuVec(const NUVEC4Tcs_619f80 &v);
+
+    VuVec &SetPoint(const NUVEC &v);
+    VuVec &SetPoint(const NUVEC *v);
+    VuVec &Set(const VuVec &v);
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
+    void NormaliseXYZ();
+    f32 LengthSq() const;
+    void Cross(const VuVec &a, const VuVec &b);
+    f32 Dot(const VuVec &other) const;
+    void Transform(VuVec *out, const struct numtx_sTcs_619f80 *matrix) const;
+    VuVec &operator=(const VuVec &other);
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &operator[](i32 index);
+    f32 operator[](i32 index) const;
+    VuVec DividedBy(f32 value) const;
+    f32 DotPc(const VuVec &other) const;
+    VuVec &operator*=(f32 scale);
+    VuVec &operator/=(f32 scale);
+    VuVec &operator+=(const VuVec &other);
+    VuVec &operator-=(const VuVec &other);
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator-() const;
+    VuVec operator*(f32 scale) const;
+    VuVec operator*(i32 scale) const;
+};
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" f32 NuTrigTable[32768];
+
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+inline VuVec::VuVec(f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(this, x, y, z, w);
+}
+
+typedef struct VuMtx VuMtx;
+
+struct __declspec(align(16)) VuMtx { // size 0x40
+
+    NUMTXTcs_619f80 matrix; // 0x00
+    VuMtx();
+
+    NUMTXTcs_619f80 *GetMtx();
+
+    VuMtx(const NUMTXTcs_619f80 *other);
+
+    VuMtx(const NUMTXTcs_619f80 &other);
+
+    VuMtx &Set(const NUMTXTcs_619f80 *other);
+    VuMtx &operator=(const NUMTXTcs_619f80 &other);
+    void SetTranslation(const VuVec &translation);
+
+    VuVec &GetRow(i32 row);
+
+    VuVec &operator[](i32 row);
+
+    VuMtx operator*(const VuMtx &other) const;
+    VuVec GetColumn(i32 column) const;
+    void SetScale(const VuVec &scale);
+};
+
+inline VuVec::VuVec() {
+}
+
+void VuMtxRotateZ(VuMtx &matrix, i32 angle) {
+    f32 cosine = NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff];
+    f32 sine = NuTrigTable[angle >> 1 & 0x7fff];
+    f32 x0 = matrix.matrix.m00;
+    f32 x1 = matrix.matrix.m10;
+    f32 x2 = matrix.matrix.m20;
+    f32 x3 = matrix.matrix.m30;
+    matrix.matrix.m00 = (x0 * cosine) - (matrix.matrix.m01 * sine);
+    matrix.matrix.m01 = (x0 * sine) + (matrix.matrix.m01 * cosine);
+    matrix.matrix.m10 = x1 * cosine - matrix.matrix.m11 * sine;
+    matrix.matrix.m11 = x1 * sine + matrix.matrix.m11 * cosine;
+    matrix.matrix.m20 = x2 * cosine - matrix.matrix.m21 * sine;
+    matrix.matrix.m21 = x2 * sine + matrix.matrix.m21 * cosine;
+    matrix.matrix.m30 = (x3 * cosine) - (matrix.matrix.m31 * sine);
+    matrix.matrix.m31 = x3 * sine + matrix.matrix.m31 * cosine;
+}
+
+inline VuVec::VuVec(const VuVec *v) {
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    w = v->w;
+}
+
+inline VuVec::VuVec(const NUVEC4Tcs_619f80 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+}
+
+inline VuMtx::VuMtx() {
+}
+
+inline VuMtx::VuMtx(const NUMTXTcs_619f80 &other) : matrix(other) {
+}
+
+inline VuVec operator*(f32 scale, const VuVec &v) {
+    VuVec result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
 // saga body.
 void NuMtxPreRotateZ(numtx_s *m, i32 a) {
     f32 cosx = NuCosApprox(a);
@@ -1453,6 +1649,271 @@ extern "C" void NuMtxInvH(NUMTXLij1_61b230 *mi, const NUMTXLij1_61b230 *m0) {
     mi->m31 = a[3][1];
     mi->m32 = a[3][2];
     mi->m33 = a[3][3];
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+struct numtx_sTcs;
+
+typedef struct NUVEC4Tcs {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+extern "C" void NuMtxAlignX(NUMTXTcs *m, NUVEC *v);
+struct NUVEC4Tcs;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" f32 NuFsqrtTcs(f32 f);
+
+void NuMtxAlignX(NUMTXTcs *m, NUVEC *v) {
+    f32 s;
+    m->m00 = v->x;
+    m->m01 = v->y;
+    m->m02 = v->z;
+    m->m20 = (m->m01 * m->m12) - (m->m02 * m->m11);
+    m->m21 = (m->m02 * m->m10) - (m->m00 * m->m12);
+    m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
+
+    s = NuFsqrtTcs(m->m20 * m->m20 + m->m21 * m->m21 + m->m22 * m->m22);
+    s = NumathIncludesFdiv(1.0f, s);
+
+    m->m20 = m->m20 * s;
+    m->m21 = m->m21 * s;
+    m->m22 = m->m22 * s;
+    m->m10 = m->m21 * m->m02 - m->m22 * m->m01;
+    m->m11 = m->m22 * m->m00 - m->m20 * m->m02;
+    m->m12 = m->m20 * m->m01 - m->m21 * m->m00;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+struct numtx_sTcs_61b7e0;
+
+typedef struct NUVEC4Tcs_61b7e0 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs_61b7e0;
+
+typedef struct numtx_sTcs_61b7e0 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs_61b7e0 rows[4];
+    }; // 0x00
+} NUMTXTcs_61b7e0;
+
+extern "C" void NuMtxAlignY(NUMTXTcs_61b7e0 *m, NUVEC *v);
+struct NUVEC4Tcs_61b7e0;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" f32 saga_fn_61b7e0(f32 f);
+
+void NuMtxAlignY(NUMTXTcs_61b7e0 *m, NUVEC *v) {
+    f32 s;
+    m->m10 = v->x;
+    m->m11 = v->y;
+    m->m12 = v->z;
+    m->m00 = (m->m11 * m->m22) - (m->m12 * m->m21);
+    m->m01 = (m->m12 * m->m20) - (m->m10 * m->m22);
+    m->m02 = (m->m10 * m->m21) - (m->m11 * m->m20);
+
+    s = saga_fn_61b7e0(m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02);
+    s = NumathIncludesFdiv(1.0f, s);
+
+    m->m00 = m->m00 * s;
+    m->m01 = m->m01 * s;
+    m->m02 = m->m02 * s;
+    m->m20 = (m->m01 * m->m12) - (m->m02 * m->m11);
+    m->m21 = (m->m02 * m->m10) - (m->m00 * m->m12);
+    m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+struct numtx_sTcs_61c0c0;
+
+typedef struct NUVEC4Tcs_61c0c0 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs_61c0c0;
+
+typedef struct numtx_sTcs_61c0c0 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs_61c0c0 rows[4];
+    }; // 0x00
+} NUMTXTcs_61c0c0;
+
+extern "C" void NuMtxOrth(NUMTXTcs_61c0c0 *matrix);
+struct NUVEC4Tcs_61c0c0;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef f32 (*NuFsqrt_fn_61c0c0)(f32 f);
+
+void NuMtxOrth(NUMTXTcs_61c0c0 *m) {
+    f32 magnitude;
+
+    magnitude = 1.0f / ((NuFsqrt_fn_61c0c0)NuFsqrt)(m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02);
+    m->m00 = m->m00 * magnitude;
+    m->m01 = m->m01 * magnitude;
+    m->m02 = m->m02 * magnitude;
+
+    magnitude = 1.0f / ((NuFsqrt_fn_61c0c0)NuFsqrt)(m->m10 * m->m10 + m->m11 * m->m11 + m->m12 * m->m12);
+    m->m10 = m->m10 * magnitude;
+    m->m11 = m->m11 * magnitude;
+    m->m12 = m->m12 * magnitude;
+
+    m->m20 = (m->m01 * m->m12) - (m->m02 * m->m11);
+    m->m21 = (m->m02 * m->m10) - (m->m00 * m->m12);
+    m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
+    m->m10 = m->m21 * m->m02 - m->m22 * m->m01;
+    m->m11 = m->m22 * m->m00 - m->m20 * m->m02;
+    m->m12 = m->m20 * m->m01 - m->m21 * m->m00;
 }
 
 void NuMtxGetXAxis(numtx_s *m, nuvec_s *x) {
@@ -2232,6 +2693,32 @@ extern "C" void NuQuatInv(NUQUAT *out, NUQUAT *quat) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
+struct nuquat_s;
+extern "C" void NuQuatNormalise(NUQUAT *out, NUQUAT *q);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" f32 NuFsqrtTcs(f32 f);
+
+extern "C" void NuQuatNormalise(NUQUAT *out, NUQUAT *q) {
+    f32 magnitude_squared = q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z;
+    if (magnitude_squared > 0.0f) {
+        f32 inverse_magnitude = NumathIncludesFdiv(1.0, NuFsqrtTcs(magnitude_squared));
+        out->w = q->w * inverse_magnitude;
+        out->x = q->x * inverse_magnitude;
+        out->y = q->y * inverse_magnitude;
+        out->z = q->z * inverse_magnitude;
+    } else {
+        *out = *q;
+    }
+}
+
+// from saga-pc nu2api/numath_includes.cpp
 extern "C" f32 NuQuatMagnitude(NUQUAT *q) {
     return q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z;
 }
@@ -2741,6 +3228,106 @@ i32 NuPtInPolyZY(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2) {
         }
     }
 
+    return 0;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+typedef f32 (*NuVecNorm_fn_61f600)(NUVEC *out, NUVEC *input);
+
+typedef struct NUVEC4Tcs_61f600 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs_61f600;
+
+struct NUVEC4Tcs_61f600;
+
+typedef union nuplane_sTcs_61f600 { // size 0x10
+
+    struct {   // size 0x10
+        f32 a; // 0x0
+        f32 b; // 0x4
+        f32 c; // 0x8
+        f32 d; // 0xc
+    };
+
+    struct {          // size 0x10
+        NUVEC normal; // 0x0
+        f32 distance; // 0xc
+    };
+
+    NUVEC4Tcs_61f600 equation;
+} NUPLANETcs_61f600;
+
+extern "C" i32 NuPlnPlnIntersect(NUPLANETcs_61f600 *first, NUPLANETcs_61f600 *second, NUVEC *point, NUVEC *direction);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef f32 (*NuVecNorm_fn_61f600)(NUVEC *out, NUVEC *vector);
+
+i32 NuPlnPlnIntersect(NUPLANETcs_61f600 *first, NUPLANETcs_61f600 *second, NUVEC *point, NUVEC *direction) {
+    f32 cross_y = (first->c * second->a) - (first->a * second->c);
+    f32 cross_z = first->a * second->b - first->b * second->a;
+    NUVEC normal;
+    normal.x = (first->b * second->c) - first->c * second->b;
+    normal.y = cross_y;
+    normal.z = cross_z;
+    ((NuVecNorm_fn_61f600)NuVecNorm)(&normal, &normal);
+    *direction = normal;
+    normal.x = NumathIncludesFabs(normal.x);
+    normal.y = NumathIncludesFabs(normal.y);
+    normal.z = NumathIncludesFabs(normal.z);
+    if (normal.z >= normal.x && normal.z >= normal.y) {
+        if (NumathIncludesFabs(second->a) < 0.0001f) {
+            point->y = (first->d * second->a / first->a - second->d) / (-second->a * first->b / first->a + second->b);
+            point->x = (-first->d - first->b * point->y) / first->a;
+            point->z = 0.0f;
+        } else {
+            point->y = (second->d * first->a / second->a - first->d) / (-first->a * second->b / second->a + first->b);
+            point->x = (-second->d - second->b * point->y) / second->a;
+            point->z = 0.0f;
+        }
+    } else if (normal.y >= normal.x && normal.y >= normal.z) {
+        if (NumathIncludesFabs(second->a) < 0.0001f) {
+            point->z = (first->d * second->a / first->a - second->d) / (-second->a * first->c / first->a + second->c);
+            point->x = (-first->d - first->c * point->z) / first->a;
+            point->y = 0.0f;
+        } else {
+            point->z = (second->d * first->a / second->a - first->d) / (-first->a * second->c / second->a + first->c);
+            point->x = (-second->d - second->c * point->z) / second->a;
+            point->y = 0.0f;
+        }
+    } else {
+        if (NumathIncludesFabs(second->b) < 0.0001f) {
+            point->z = (first->d * second->b / first->b - second->d) / (-second->b * first->c / first->b + second->c);
+            point->y = (-first->d - first->c * point->z) / first->b;
+            point->x = 0.0f;
+        } else {
+            point->z = (second->d * first->b / second->b - first->d) / (-first->b * second->c / second->b + first->c);
+            point->y = (-second->d - second->c * point->z) / second->b;
+            point->x = 0.0f;
+        }
+    }
+    // The original evaluates this residual but returns zero on both paths.
+    if (first->a * point->x + first->b * point->y + first->c * point->z + first->d > 0.0001f) {
+        return 0;
+    }
     return 0;
 }
 

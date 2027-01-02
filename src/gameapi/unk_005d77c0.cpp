@@ -127,6 +127,55 @@ Unk5d7ee0Node *StreakHeaderAlloc(void) {
     return header;
 }
 
+// from saga-pc legoapi/streaks.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+typedef void (*NuVecAdd_fn_91a300)(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+typedef void (*NuVecAdd_fn)(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+typedef void (*NuVecScale_fn_91a300)(NUVEC *dst, NUVEC *src, f32 scale);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end, NUVEC *start_tangent, NUVEC *end_tangent,
+                                         i32 negate_start, i32 negate_end, f32 amount) {
+    NUVEC negative_start;
+    NUVEC negative_end;
+    NUVEC control_a;
+    NUVEC control_b;
+    if (negate_start != 0) {
+        ((NuVecScale_fn_91a300)NuVecScale)(&negative_start, start_tangent, -1.0f);
+        start_tangent = &negative_start;
+    }
+    if (negate_end != 0) {
+        ((NuVecScale_fn_91a300)NuVecScale)(&negative_end, end_tangent, -1.0f);
+        end_tangent = &negative_end;
+    }
+    ((NuVecAdd_fn)((NuVecAdd_fn_91a300)NuVecAdd))(&control_a, start, start_tangent);
+    ((NuVecAdd_fn)((NuVecAdd_fn_91a300)NuVecAdd))(&control_b, end, end_tangent);
+    f32 inverse = 1.0f - amount;
+    f32 start_weight = inverse * inverse * inverse;
+    f32 end_weight = amount * amount * amount;
+    f64 three_amount = static_cast<f64>(amount) * 3.0;
+    f32 control_a_weight = static_cast<f32>(inverse * three_amount * inverse);
+    f32 control_b_weight = static_cast<f32>(amount * three_amount * inverse);
+    result->x = start->x * start_weight + control_a.x * control_a_weight + control_b.x * control_b_weight + end->x * end_weight;
+    result->y = start->y * start_weight + control_a.y * control_a_weight + control_b.y * control_b_weight + end->y * end_weight;
+    result->z = start->z * start_weight + control_a.z * control_a_weight + control_b.z * control_b_weight + end->z * end_weight;
+}
+
 void FUN_0091a910(f32 dt) {
     if (dt != 0.0f) {
         Unk5d7ee0Node *n = g_unk0106196c;
@@ -347,29 +396,3 @@ void FUN_0091ae70(void) {
 }
 
 // from saga-pc legoapi/streaks.cpp
-static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end, NUVEC *start_tangent, NUVEC *end_tangent, i32 negate_start,
-                                     i32 negate_end, f32 amount) {
-    NUVEC negative_start;
-    NUVEC negative_end;
-    NUVEC control_a;
-    NUVEC control_b;
-    if (negate_start != 0) {
-        NuVecScale(&negative_start, start_tangent, -1.0f);
-        start_tangent = &negative_start;
-    }
-    if (negate_end != 0) {
-        NuVecScale(&negative_end, end_tangent, -1.0f);
-        end_tangent = &negative_end;
-    }
-    NuVecAdd(&control_a, start, start_tangent);
-    NuVecAdd(&control_b, end, end_tangent);
-    f32 inverse = 1.0f - amount;
-    f32 start_weight = inverse * inverse * inverse;
-    f32 end_weight = amount * amount * amount;
-    f64 three_amount = static_cast<f64>(amount) * 3.0;
-    f32 control_a_weight = static_cast<f32>(inverse * three_amount * inverse);
-    f32 control_b_weight = static_cast<f32>(amount * three_amount * inverse);
-    result->x = start->x * start_weight + control_a.x * control_a_weight + control_b.x * control_b_weight + end->x * end_weight;
-    result->y = start->y * start_weight + control_a.y * control_a_weight + control_b.y * control_b_weight + end->y * end_weight;
-    result->z = start->z * start_weight + control_a.z * control_a_weight + control_b.z * control_b_weight + end->z * end_weight;
-}

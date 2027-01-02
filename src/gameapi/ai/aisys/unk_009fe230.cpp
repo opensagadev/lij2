@@ -757,6 +757,358 @@ i32 EdClass::FUN_009f8280(void *object, i32 attribute, i32 requested_type, void 
     return ForwardAttributeData(object, attribute, requested_type, data, data_size);
 }
 
+// from saga-pc gamelib/net/Ftp.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+struct FtpFile;
+struct NETMESSAGE;
+struct NetAddress;
+extern "C" void EdFileSwapEndianess16(void *);
+extern "C" void EdFileSwapEndianess32(void *);
+void NetMessagePoolError(void);
+extern "C" void PCByteCopy(void *destination, const void *source, u32 count);
+
+struct NetAddress {
+    NetAddress();
+    u32 address; // 0x0
+};
+
+template <u32 SIZE> struct TData {
+    u8 bytes[SIZE];
+
+    ~TData() {
+    }
+
+    u8 *GetBytes() {
+        return bytes;
+    }
+
+    i32 GetCapacity() const;
+};
+
+template <u32 SIZE> i32 TData<SIZE>::GetCapacity() const {
+    return SIZE;
+}
+
+template <typename T, u32 COUNT> struct TPool {
+    struct CSlot {
+        T item;
+        u32 references;
+
+        CSlot() : references(0) {
+        }
+
+        ~CSlot() {
+        }
+
+        i32 IsAllocated() const {
+            return references > 0;
+        }
+
+        T *GetItem() {
+            return &item;
+        }
+
+        void *GetMemory() {
+            return &item;
+        }
+
+        CSlot *Allocate();
+
+        void Deallocate();
+
+        u32 GetReferences() const {
+            return references;
+        }
+
+        void AddReference() {
+            references++;
+        }
+
+        void DropReference();
+    };
+
+    CSlot slots[COUNT];
+
+    ~TPool();
+
+    void Clear();
+
+    CSlot *Begin() {
+        return slots;
+    }
+
+    CSlot *End() {
+        return slots + COUNT;
+    }
+
+    CSlot *Allocate();
+};
+
+template <typename T, u32 COUNT> typename TPool<T, COUNT>::CSlot *TPool<T, COUNT>::CSlot::Allocate() {
+    references = 1;
+    new (GetMemory()) T;
+    return this;
+}
+
+template <typename T, u32 COUNT> void TPool<T, COUNT>::CSlot::Deallocate() {
+    GetItem()->~T();
+    references = 0;
+}
+
+template <typename T, u32 COUNT> void TPool<T, COUNT>::CSlot::DropReference() {
+    if (references > 1) {
+        references--;
+    } else {
+        Deallocate();
+    }
+}
+
+template <typename T, u32 COUNT> TPool<T, COUNT>::~TPool() {
+    Clear();
+}
+
+template <typename T, u32 COUNT> void TPool<T, COUNT>::Clear() {
+    for (CSlot *slot = Begin(); slot != End(); ++slot) {
+        if (slot->IsAllocated()) {
+            slot->Deallocate();
+        }
+    }
+}
+
+template <typename T, u32 COUNT> typename TPool<T, COUNT>::CSlot *TPool<T, COUNT>::Allocate() {
+    for (CSlot *slot = Begin(); slot != End(); ++slot) {
+        if (!slot->IsAllocated()) {
+            return slot->Allocate();
+        }
+    }
+    return NULL;
+}
+
+struct NETMESSAGE { // size 0x10
+    typedef TPool<TData<1200>, 512> MessagePool;
+
+    static MessagePool sm_poolMessageData;
+    i32 swap_endianness;      // 0x0
+    MessagePool::CSlot *data; // 0x4
+    u32 read_offset;          // 0x8
+    u32 write_offset;         // 0xc
+
+    NETMESSAGE(u32 offset) {
+        data = sm_poolMessageData.Allocate();
+        read_offset = offset;
+        write_offset = offset;
+        swap_endianness = 1;
+    }
+
+    NETMESSAGE(const NETMESSAGE &other) {
+        data = other.data;
+        read_offset = other.read_offset;
+        write_offset = other.write_offset;
+        swap_endianness = other.swap_endianness;
+        if (data != NULL) {
+            data->AddReference();
+        } else {
+            NetMessagePoolError();
+        }
+    }
+
+    /* Drops this message's reference and shares other's buffer; the swap
+     * flag is kept. */
+    NETMESSAGE &operator=(const NETMESSAGE &other);
+
+    /* Push messages come from theMemoryManager's pools. */
+    static void *operator new(size_t size);
+
+    static void operator delete(void *memory);
+
+    ~NETMESSAGE() {
+        if (data != NULL) {
+            data->DropReference();
+        }
+    }
+
+    i32 GetSize() {
+        if (data == NULL) {
+            return 0;
+        }
+        return write_offset - read_offset;
+    }
+
+    void MakeUnique();
+    u32 GetReferenceCount() const;
+    void SkipWrite(u32 size);
+    void SkipRead(u32 size);
+
+    template <class T> void Write(const T &value) {
+        if (data != NULL) {
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, sizeof(T));
+            if (swap_endianness) {
+                if (sizeof(T) == 2) {
+                    EdFileSwapEndianess16(data->GetItem()->GetBytes() + write_offset);
+                } else if (sizeof(T) == 4) {
+                    EdFileSwapEndianess32(data->GetItem()->GetBytes() + write_offset);
+                }
+            }
+            write_offset += sizeof(T);
+        }
+    }
+
+    void Write(const void *value, u32 size) {
+        if (data != NULL) {
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, value, size);
+            write_offset += size;
+        }
+    }
+
+    /* Writes count elements of size bytes, swapping each element's byte order. */
+    void Write(const void *values, i32 size, i32 count) {
+        if (data != NULL) {
+            i32 bytes = size * count;
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, values, bytes);
+            if (swap_endianness && size > 1) {
+                u8 *element = data->GetItem()->GetBytes() + write_offset;
+                for (i32 i = 0; i < count; i++) {
+                    switch (size) {
+                        case 2:
+                            EdFileSwapEndianess16(element);
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(element);
+                            break;
+                    }
+                    element += size;
+                }
+            }
+            write_offset += bytes;
+        }
+    }
+
+    void Read(void *values, i32 size, i32 count) {
+        if (data != NULL) {
+            i32 bytes = size * count;
+            PCByteCopy(values, data->GetItem()->GetBytes() + read_offset, bytes);
+            if (swap_endianness && size > 1) {
+                u8 *element = (u8 *)values;
+                for (i32 i = 0; i < count; i++) {
+                    switch (size) {
+                        case 2:
+                            EdFileSwapEndianess16(element);
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(element);
+                            break;
+                    }
+                    element += size;
+                }
+            }
+            read_offset += bytes;
+        }
+    }
+
+    void Read(void *value, u32 size) {
+        if (data != NULL) {
+            PCByteCopy(value, data->GetItem()->GetBytes() + read_offset, size);
+            read_offset += size;
+        }
+    }
+
+    /* Prepend writes go in front of the unread data (used to add headers). */
+    template <class T> void Prepend(const T &value) {
+        if (data != NULL) {
+            i32 size = sizeof(T);
+            i32 count = 1;
+            i32 bytes = size * count;
+            read_offset -= bytes;
+            PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, bytes);
+            if (swap_endianness && size > 1) {
+                u8 *element = data->GetItem()->GetBytes() + read_offset;
+                for (i32 i = 0; i < count; i++) {
+                    switch (size) {
+                        case 2:
+                            EdFileSwapEndianess16(element);
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(element);
+                            break;
+                    }
+                    element += size;
+                }
+            }
+        }
+    }
+
+    template <class T> void Read(T &value) {
+        if (data != NULL) {
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, sizeof(T));
+            if (swap_endianness) {
+                if (sizeof(T) == 2) {
+                    EdFileSwapEndianess16(&value);
+                } else if (sizeof(T) == 4) {
+                    EdFileSwapEndianess32(&value);
+                }
+            }
+            read_offset += sizeof(T);
+        }
+    }
+
+    template <class T> void ReadCopy(T &value) {
+        if (data != NULL) {
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, sizeof(T));
+            if (swap_endianness) {
+                if (sizeof(T) == 2) {
+                    EdFileSwapEndianess16(&value);
+                } else if (sizeof(T) == 4) {
+                    EdFileSwapEndianess32(&value);
+                }
+            }
+            read_offset += sizeof(T);
+        }
+    }
+
+    void WriteString(char *text);
+    void ReadString(char *text, i32 size);
+    i32 FreeSpace();
+};
+
+struct FtpFile { // size 0xac
+    ~FtpFile();
+    i32 CompareAddress(const NetAddress &other) const;
+    i32 MatchesAddress(const NetAddress &other) const;
+    const u32 *GetAddress() const;
+    i32 GetDirection() const;
+    char *GetFileName();
+    i32 GetBytesLeft() const;
+    void RecvData(struct NETMESSAGE &message);
+    void Init(i32 new_direction, const char *new_name, i32 new_size, const NetAddress &new_address, void *new_buffer, i32 new_capacity);
+    i32 Accept(i32 new_capacity, void *new_buffer);
+    i32 Accept(i32 new_size);
+    i32 Accept();
+    void Term();
+    void Update();
+
+    u32 address;        // 0x00
+    i32 direction;      // 0x04
+    i32 accepted;       // 0x08
+    char name[0x80];    // 0x0c
+    i32 size;           // 0x8c
+    void *buffer;       // 0x90
+    i32 capacity;       // 0x94
+    i32 transferred;    // 0x98
+    NETMESSAGE message; // 0x9c
+};
+
+i32 FtpFile::CompareAddress(const NetAddress &other) const {
+    return memcmp(&other, &address, sizeof(address));
+}
+
 i32 ClassObject::GetAttributeData(i32 attribute, i32 requested_type, void *data, i32 data_size) {
     if (reference != NULL && reference->GetAttributeData(object, attribute, requested_type, data, data_size)) {
         return 1;

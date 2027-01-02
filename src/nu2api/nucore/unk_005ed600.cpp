@@ -205,6 +205,32 @@ __int64 NuDatFilePos(int file) {
     return info->i10 - info->i8;
 }
 
+// from saga-pc nu2api/nucore_includes.c
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <stdlib.h>
+#pragma pack(push, 4)
+#pragma pack(pop)
+extern "C" u32 NuDatFileHash(char *nameTcs);
+
+extern "C" u32 NuDatFileHash(char *nameTcs) {
+    u32 hash = 0x811c9dc5;
+    char *cursor;
+
+    for (cursor = nameTcs; *cursor != '\0'; cursor++) {
+        hash ^= *cursor;
+        hash *= 0x199933;
+    }
+    return hash;
+}
+
 void NuDatFileClose(int file) {
     NuFileUnk0ae3f80 *info;
 

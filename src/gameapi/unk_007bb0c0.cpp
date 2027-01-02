@@ -477,6 +477,135 @@ struct GrappleSelB {
     u16 base; // 0x26
 };
 
+// from saga-pc legoapi/grapples.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct DETONATOR_s;
+struct GIZBUILDIT;
+struct GIZMOBLOWUP;
+struct GIZSPINNER_s;
+struct PART;
+struct SIGNAL_s;
+struct TUBE;
+struct techno_s;
+struct zipup_s;
+typedef i32 NUANG;
+struct gameobject_s;
+struct gizobstacle_s;
+
+typedef struct gizobstacle_s {
+    u8 pad00[0xa0];
+} GIZOBSTACLE;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct GAMEPAD;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0xd4];
+
+    union { // size 0x4
+        void *grapple;
+        struct GRAPPLE_MOTION *grapple_motion;
+        struct GIZBUILDIT *buildit;
+        struct GIZMOBLOWUP *carried_blowup;
+        struct GIZSPINNER_s *pushed_spinner;
+        struct PART *force_throw_part;
+        struct techno_s *techno;
+        struct gizobstacle_s *push_obstacle;
+        struct zipup_s *attached_zipup;
+        struct TUBE *attached_tube;
+        struct GIZMO_LEVER *lever;
+        struct panel_movement_s *panel;
+        struct security_door_record_s *security_door;
+        struct attracto_s *attracto;
+        struct SIGNAL_s *signal;
+        struct TELEPORT_CONFIG *teleport;
+        struct TIGHTROPE_s *tightrope;
+        struct HATMACHINE *hat_machine;
+        struct DETONATOR_s *detonator;
+    }; // 0x0d4
+
+    u8 padd8[0xa];
+    u16 takeover_start_angle; // 0xe2
+    u8 pade4[0x4fc];
+    struct GAMEPAD *pad; // 0x5e0
+    u8 pad5e4[0x1a4];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x5a];
+    u16 movement_facing_angle; // 0x5a
+    u8 pad5c[0xc];
+    NUVEC velocity; // 0x68
+    u8 pad74[0x650];
+    PLAYERPACKET player; // 0x6c4
+    u8 pade4c[0x28c];
+} GAMEOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+
+typedef struct GAMEPAD {
+    u8 pad00[0x28];
+    f32 input_magnitude; // 0x28
+    u8 pad2c[0x2e];
+
+    union { // size 0x2
+        u16 runtime_flags;
+
+        struct {               // size 0x2
+            u16 allocated : 1; // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;           // 0x5a:1
+            u16 waggle : 1;    // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 : 12;          // 0x5a:4
+        };
+    }; // 0x5a
+
+    u8 pad5c[0x4];
+} GAMEPAD;
+
+typedef struct GRAPPLE_MOTION {
+    u8 pad00[0x20];
+    u16 y_rotation; // 0x20
+    u8 pad22[0xd6];
+} GRAPPLE_MOTION;
+
+extern i32 g_unk00ec721c;
+i32 RotDiff(u16 current, u16 target);
+extern "C" GAMEOBJECT *player;
+NUANG FUN_007bb4f0(f32 dx, f32 dy);
+
+static u16 Grapple_QuantizeAngleTcs(GRAPPLE_MOTION *grapple, u16 angle) {
+    i32 difference = RotDiff(angle, (u16)(grapple->y_rotation + 0x4000));
+    if (abs(difference) <= 0x4000) {
+        return grapple->y_rotation + 0x4000;
+    }
+    return grapple->y_rotation - 0x4000;
+}
+
+void Grapple_InitializeSwingAngle(GAMEOBJECT *object) {
+    if (!(object->player.pad->input_magnitude > 0.0f) && (object->velocity.x != 0.0f || object->velocity.z != 0.0f)) {
+        object->player.takeover_start_angle = FUN_007bb4f0(object->velocity.x, object->velocity.z);
+    } else {
+        object->player.takeover_start_angle = object->movement_facing_angle;
+    }
+    if (g_unk00ec721c == 1) {
+        object->player.takeover_start_angle = Grapple_QuantizeAngleTcs(object->player.grapple_motion, object->player.takeover_start_angle);
+    }
+}
+
 u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
     u32 base = obj->b->base;
     GrappleSelA *a = obj->a;

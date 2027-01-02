@@ -1588,6 +1588,307 @@ static __forceinline Unk4bee60Obj *Unk4bee60FindByFlag(u32 mask) {
     return 0;
 }
 
+// from saga-pc legogame/move.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <stdio.h>
+#include <float.h>
+struct gameobject_sTcs;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct GAMEPAD;
+#define APIOBJECT_LOOP_TURN 0x4
+#define CHARACTER_CONTEXT_LAUNCH 44
+#define CHARACTER_CONTEXT_LOOP 54
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKETTcs {
+    u8 pad00[0x84];
+
+    union { // size 0x30
+
+        struct {                           // size 0x30
+            NUVEC external_force;          // 0x084
+            NUVEC launch_origin;           // 0x090
+            NUVEC context_position_offset; // 0x09c
+            f32 context_animation_timer;   // 0x0a8
+            f32 unknown_770;               // 0x0ac
+            u8 unknown_774[0x4];           // 0x0b0
+        };
+
+        struct {           // size 0x30
+            NUVEC entry;   // 0x084
+            NUVEC start;   // 0x090
+            NUVEC swing;   // 0x09c
+            NUVEC landing; // 0x0a8
+        } zipup;           /* the zip-up context: the path from where the player grabbed on to the landing */
+
+        struct {                 // size 0x30
+            NUVEC basis[3];      // 0x084
+            NUVEC drop_position; // 0x0a8
+        } supercarry;            /* the super carry context: the carried blowup's offset basis and where it is put down */
+
+        struct {                // size 0x24
+            u8 pad_84[0x20];    // 0x084
+            f32 obstacle_timer; // 0x0a4
+        } push;                 /* the push context: the time left before the push may restart */
+    }; // 0x084
+
+    u8 padb4[0x3b];
+    u8 context_phase; // 0xef
+    u8 padf0;
+    i8 character_context; // 0xf1
+    u8 padf2[0x6];
+
+    union { // size 0x4
+        u32 context_variant_flags;
+
+        struct {                     // size 0x4
+            u8 context_flags;        // 0x0f8
+            i8 context_variant_bits; // 0x0f9
+            u8 jump_flags;           // 0x0fa
+            u8 unknown_7bf[0x1];     // 0x0fb
+        };
+
+        struct {                          // size 0x4
+            u32 : 8;                      // 0x0f8:0
+            u32 r2q5_zapped : 1;          // 0x0f8:8 (zapped by R2-Q5 rather than another droid)
+            u32 : 1;                      // 0x0f8:9
+            u32 teleport_reverse : 1;     // 0x0f8:10 (APIOBJECT_TELEPORT_REVERSE)
+            u32 : 6;                      // 0x0f8:11
+            u32 context_invulnerable : 1; // 0x0f8:17 (APIOBJECT_CONTEXT_INVULNERABLE)
+            u32 : 14;                     // 0x0f8:18
+        };
+    }; // 0x0f8
+
+    u8 padfc[0x4e4];
+    struct GAMEPAD *pad; // 0x5e0
+    u8 pad5e4[0x178];
+
+    union { // size 0x4
+        u32 flags_e20;
+
+        struct {               // size 0x4
+            u8 ai_state_flags; // 0x75c
+            u8 unknown_e21;    // 0x75d
+            /* bit 0 the weapon is out (weapon_animation) */
+            u8 weapon_flags; // 0x75e
+            /* bit 0 is APIOBJECT_FORCE_BLOCKED, read as a byte */
+            u8 force_flags; // 0x75f
+        };
+
+        struct {                      // size 0x4
+            u32 : 5;                  // 0x75c:0
+            u32 update_skipped : 1;   // 0x75c:5 (APIOBJECT_UPDATE_SKIPPED)
+            u32 : 10;                 // 0x75c:6
+            u32 weapon_animation : 1; // 0x75c:16
+            u32 : 3;                  // 0x75c:17
+            /* set when a jump starts, cleared once the jump button is released (BackFlipCode) */
+            u32 jump_press_held : 1;        // 0x75c:20
+            u32 : 6;                        // 0x75c:21
+            u32 origin_joint_was_ready : 1; // 0x75c:27
+        };
+    }; // 0x75c
+
+    union { // size 0x4
+        u32 flags_e24;
+
+        struct {                                                                            // size 0x4
+            u32 : 3;                                                                        // 0x760:0
+            u32 origin_hold : 1; /* tightrope: hold position taken from the model origin */ // 0x760:3
+            u32 : 12;                                                                       // 0x760:4
+            u32 hit_side : 3; /* 3 = hit from behind, 4 = from the front */                 // 0x760:16
+            u32 : 13;                                                                       // 0x760:19
+        };
+
+        struct {                      // size 0x4
+            u32 : 3;                  // 0x760:0
+            u32 locators_updated : 1; // 0x760:3 (DrawGameObjects: the drawn model's locators are current)
+        };
+    }; // 0x760
+
+    u8 pad764[0x24];
+} PLAYERPACKETTcs;
+
+typedef struct gameobject_sTcs {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    u8 pad20[0x28];
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x14];
+    u16 movement_angle; // 0x64
+    u8 pad66[0x6da];
+    PLAYERPACKETTcs player; // 0x740
+    u8 padec8[0xe2c];
+
+    union { // size 0x4
+        u32 portal_flags;
+
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x0eec:0
+            u32 can_hit_force_objects : 1; // 0x0eec:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x0eec:7
+            u32 respawnable : 1;           // 0x0eec:20
+            u32 respawn_at_origin : 1;     // 0x0eec:21
+            u32 portal : 1;                // 0x0eec:22
+            u32 portal_update_room : 1;    // 0x0eec:23
+            u32 targets_players_only : 1;  // 0x0eec:24
+        };
+
+        struct {              // size 0x4
+            u8 combat_flags;  // 0x0eec
+            u8 combat_flags2; // 0x0eed
+            u8 combat_flags3; // 0x0eee
+            u8 combat_flags4; // 0x0eef
+        };
+    }; // 0x0eec
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+
+    union { // size 0x4
+        u32 flags_ef4;
+        u8 ai_update_flags;
+
+        struct {                                // size 0x4
+            u32 : 8;                            // 0x0ef4:0
+            u32 previous_model_draw_result : 1; // 0x0ef4:8
+            u32 : 7;                            // 0x0ef4:9
+            u32 ignore_wall_impacts : 1;        // 0x0ef4:16 (set by GameAIWallShuffle)
+        };
+    }; // 0x0ef4
+
+    u8 pad1d00[0x23c];
+    NUVEC ai_update_position; // 0x1f3c
+} GAMEOBJECTTcs;
+
+typedef void (*Player_ClearContext_fn)(GAMEOBJECTTcs *, i32);
+void FUN_007afbd0(void *, int);
+typedef void (*FUN_007afbd0_fn_576430)(PLAYERPACKETTcs *);
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKETTcs;
+
+typedef struct GAMEPAD {
+    u8 pad00[0x26];
+    u16 input_angle; // 0x26
+    u8 pad28[0x14];
+    f32 waggle_magnitude; // 0x3c
+    u8 pad40[0x1a];
+
+    union { // size 0x2
+        u16 runtime_flags;
+
+        struct {               // size 0x2
+            u16 allocated : 1; // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;           // 0x5a:1
+            u16 waggle : 1;    // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 : 12;          // 0x5a:4
+        };
+    }; // 0x5a
+
+    u8 pad5c[0x4];
+} GAMEPAD;
+
+void StartLaunch(struct GameObject_s *);
+
+void IsTurnRequested(GAMEOBJECTTcs *object, u16 input_angle, i32 *turn, i32 finish_turn) {
+    if (object == ((struct gameobject_sTcs **)&Player)[0] || object == ((struct gameobject_sTcs **)&Player)[1]) {
+        f32 waggle = object->player.pad->waggle_magnitude;
+        f32 magnitude;
+        *(u32 *)&magnitude = *(u32 *)&waggle & 0x7fffffff;
+        if (magnitude > 0.25f) {
+            return;
+        }
+    }
+    if (abs(RotDiff(object->movement_angle, input_angle)) < 0x71c7) {
+        return;
+    }
+    *turn = 1;
+    if (object->player.character_context == CHARACTER_CONTEXT_LOOP) {
+        if (!finish_turn) {
+            *turn = 0;
+        }
+        object->player.flags_e24 |= APIOBJECT_LOOP_TURN;
+    }
+}
+
+void StartLaunch(struct GameObject_s *object_) {
+    GAMEOBJECTTcs *object = (GAMEOBJECTTcs *)object_;
+    if (object->player.character_context == CHARACTER_CONTEXT_LAUNCH) {
+        return;
+    }
+    ((Player_ClearContext_fn)Player_ClearContext)(object, 1);
+    ((FUN_007afbd0_fn_576430)FUN_007afbd0)(&object->player);
+    object->player.character_context = CHARACTER_CONTEXT_LAUNCH;
+    object->player.context_phase = 0;
+    object->ai_update_position = object->player.launch_origin = object->position;
+}
+
 static i32 Unk_004bf280(GameObject_s *go, GameObject_s *owner) {
     JObj *target = (JObj *)go;
     i8 context;
@@ -6355,6 +6656,209 @@ void MoveUnk4cc9f0Obj::Update() {
     }
 }
 
+// from saga-pc legogame/move.cpp
+#include <new>
+#include <stdio.h>
+#include <float.h>
+struct AIPACKET;
+struct GAMEPAD;
+struct gameobject_s;
+struct CHARACTER_MODEL_LAYERS;
+
+typedef struct animpacket_s {
+    u8 pad00[0x3a];
+    i16 requested_animation; // 0x3a
+    u8 pad3c[0x8];
+} ANIMPACKET;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_s;
+#define CHARACTER_CONTEXT_DOOMED 43
+
+typedef struct CHARACTER_MODEL_LAYERS {
+    u8 pad00[0xc];
+
+    union { // size 0x4
+        void **action_animations;
+        void **model_data_b;
+    }; // 0x0c
+
+    u8 pad10[0x44];
+} CHARACTER_MODEL_LAYERS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0x84];
+
+    union { // size 0x30
+
+        struct {                           // size 0x30
+            NUVEC external_force;          // 0x084
+            NUVEC launch_origin;           // 0x090
+            NUVEC context_position_offset; // 0x09c
+            f32 context_animation_timer;   // 0x0a8
+            f32 unknown_770;               // 0x0ac
+            u8 unknown_774[0x4];           // 0x0b0
+        };
+
+        struct {           // size 0x30
+            NUVEC entry;   // 0x084
+            NUVEC start;   // 0x090
+            NUVEC swing;   // 0x09c
+            NUVEC landing; // 0x0a8
+        } zipup;           /* the zip-up context: the path from where the player grabbed on to the landing */
+
+        struct {                 // size 0x30
+            NUVEC basis[3];      // 0x084
+            NUVEC drop_position; // 0x0a8
+        } supercarry;            /* the super carry context: the carried blowup's offset basis and where it is put down */
+
+        struct {                // size 0x24
+            u8 pad_84[0x20];    // 0x084
+            f32 obstacle_timer; // 0x0a4
+        } push;                 /* the push context: the time left before the push may restart */
+    }; // 0x084
+
+    u8 padb4[0x4];
+    f32 context_timer; // 0xb8
+    u8 padbc[0x2a];
+    i16 context_animation; // 0xe6
+    u8 pade8[0x9];
+    i8 character_context; // 0xf1
+    u8 padf2[0x4ee];
+    struct GAMEPAD *pad; // 0x5e0
+    u8 pad5e4[0x7c];
+    f32 ground_contact_grace_timer; // 0x660
+    u8 pad664[0x14];
+    f32 weapon_scale; // 0x678
+    u8 pad67c[0xc];
+    f32 combo_input_timer; // 0x688
+    u8 pad68c[0x14];
+    f32 jump_variant_timer; // 0x6a0
+    u8 pad6a4[0x38];
+    f32 nearby_floor_distance; // 0x6dc
+    u8 pad6e0[0x8];
+    f32 fall_animation_timer; // 0x6e8
+    u8 pad6ec[0x4];
+    f32 fall_hover_height; // 0x6f0
+    u8 pad6f4[0x7a];
+    u8 jump_variant_state; // 0x76e
+    u8 pad76f[0x19];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x20];
+    NUVEC velocity; // 0x20
+    u8 pad2c[0x20];
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x1d];
+    u8 ground_flags; // 0x6d
+    u8 pad6e[0x1116];
+    PLAYERPACKET player; // 0x1184
+    u8 pad190c[0x5bc];
+    i16 id; // 0x1ec8
+    u8 pad1eca[0xb2];
+
+    // size 0x10d8
+
+    union { // size 0x4c
+
+        struct {                         // size 0x4c
+            struct gameobject_s *objptr; // 0x0000
+            AIPACKET *ai;                // 0x0004
+            ANIMPACKET anim_packet;      // 0x0008
+        };
+
+        struct {                             // size 0x40
+            u8 unknown_0000_animation[0x39]; // 0x0000
+            u8 anim_blending;                // 0x0039
+            u8 unknown_003a[4];              // 0x003a
+            i16 animation_index;             // 0x003e
+        };
+    }; // 0x0000
+
+    u8 pad1fc8[0x4];
+    CHARACTER_MODEL_LAYERS *character_model; // 0x1fcc
+    struct characterdata_s *character_data;  // 0x1fd0
+    u8 pad1fd4[0x1c];
+    NUVEC collision_position; // 0x1ff0
+} GAMEOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x28];
+    f32 hover_height; // 0x28
+    f32 jump_speed;   // 0x2c
+    u8 pad30[0xe6];
+
+    union { // size 0x1
+        u8 hover_fall_mode;
+        i8 variant;
+        u8 use_standard_idle; /* 0: the idle code may pick the character's own idles */
+    }; // 0x116
+
+    u8 pad117[0x9];
+} PLAYERCHARACTERCONFIG;
+
+struct animpacket_s;
+
+typedef struct characterdata_s {
+    u8 pad00[0x10];
+    u32 model_flags; // 0x10
+    u8 pad14[0x1c];
+    PLAYERCHARACTERCONFIG *game_character; // 0x30
+    u8 pad34[0x1c];
+} CHARACTERDATA;
+
+#define ACTION_FALL 5
+bool FUN_007ad700(struct CHARACTERMODEL_s *, int);
+typedef i32 (*FUN_007ad700_fn)(GAMEOBJECT *);
+
+void SetDefaultCharacterAnim(GAMEOBJECT *object) {
+    object->anim_packet.requested_animation = ACTION_FALL;
+    if (object->player.character_context == CHARACTER_CONTEXT_DOOMED) {
+        return;
+    }
+    if (object->ground_flags != 0 || object->player.ground_contact_grace_timer > 0.0f || object->character_model->model_data_b[5] == NULL ||
+        (object->player.fall_animation_timer < (f64)0.2f && object->player.nearby_floor_distance != 2000000.0 &&
+         object->player.nearby_floor_distance < 0.25f && object->velocity.y < 0.0f)) {
+        if (!(object->character_data->game_character->hover_height > 0.0f) || object->ground_flags != 0 ||
+            object->character_model->model_data_b[5] == NULL) {
+            object->anim_packet.requested_animation = (i16)((FUN_007ad700_fn)FUN_007ad700)(object);
+        }
+    }
+}
+
 // saga-pc UpdateFallAnimationTimer
 static void UpdateFallAnimationTimer(MoveObj *object) {
     i16 animation = object->requested_animation;
@@ -7132,6 +7636,44 @@ extern NURAND_s GAMERAND;
 float NuFloatRand(struct NURAND *rand);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 
+// from saga-pc legogame/move.cpp
+struct AIPACKET;
+struct CHARACTER_MODEL_LAYERS;
+struct GAMEPAD;
+struct PLAYERCHARACTERCONFIG;
+struct gameobject_s;
+typedef void (*PlaySfxByIdAndSetVolume_fn_57aef0)(i32, NUVEC *, f32);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct characterdata_s;
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+struct animpacket_s;
+#define CHARACTER_MODEL_BADDIE 0x4
+extern "C" i16 id_IMPERIALGUARD;
+extern "C" i16 id_BODYGUARD;
+extern "C" i32 saga_fn_GetSfxId(char *name);
+
+void AnimationWeaponEffect(GAMEOBJECT *object) {
+    i32 sound;
+    if (object->id == id_IMPERIALGUARD || !(object->player.weapon_scale > 0.0f)) {
+        return;
+    }
+    if (object->id == id_BODYGUARD) {
+        sound = saga_fn_GetSfxId("Grv_GuardWeaponLp");
+    } else if ((object->character_data->model_flags & CHARACTER_MODEL_BADDIE) != 0) {
+        sound = saga_fn_GetSfxId("SaberLoopB");
+    } else {
+        sound = saga_fn_GetSfxId("SaberLoopJ");
+    }
+    ((PlaySfxByIdAndSetVolume_fn_57aef0)PlaySfxByIdAndSetVolume)(sound, &object->collision_position, object->player.weapon_scale);
+}
+
 void FUN_0057af60(Unk4cdef0Obj *obj, void *destination) {
     i32 elapsed = (i32)obj->f98c;
     if (elapsed % 2 == 0) {
@@ -7282,6 +7824,50 @@ struct Unk4cfbb0Res {
 };
 
 i32 RotDiff(u16 current, u16 target);
+
+// from saga-pc legogame/move.cpp
+struct AIPACKET;
+struct CHARACTER_MODEL_LAYERS;
+struct GAMEPAD;
+struct PLAYERCHARACTERCONFIG;
+struct gameobject_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct characterdata_s;
+#define CHARACTER_CONTEXT_NONE (-1)
+#define CHARACTER_CONTEXT_DISORIENTATE 64
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+typedef void (*FUN_0057af60_fn)(struct gameobject_s *, NUVEC *);
+void FUN_007afbd0(void *, int);
+typedef void (*FUN_007afbd0_fn)(struct gameobject_s *);
+struct animpacket_s;
+extern "C" void DisorientateCode(GAMEOBJECT *, NUVEC *, f32);
+
+void DisorientateCode(GAMEOBJECT *object, NUVEC *target, f32 distance) {
+    if (target != NULL) {
+        if (object->player.character_context != CHARACTER_CONTEXT_DISORIENTATE) {
+            object->player.context_timer = 0.0f;
+        }
+        object->player.character_context = CHARACTER_CONTEXT_DISORIENTATE;
+        object->player.external_force = *target;
+    }
+    if (object->player.character_context != CHARACTER_CONTEXT_DISORIENTATE) {
+        return;
+    }
+    ((FUN_0057af60_fn)FUN_0057af60)(object, &object->player.external_force);
+    object->player.context_timer += FRAMETIME;
+    if (NuVecDistSqr(&object->collision_position, &object->player.external_force, NULL) > (f64)distance * 1.5 &&
+        object->player.context_timer > 3.0f) {
+        object->player.character_context = CHARACTER_CONTEXT_NONE;
+        ((FUN_007afbd0_fn)FUN_007afbd0)(object);
+    }
+}
 
 void Cheat_SpecialHits(float damage, nuvec_s *position) {
     char *hits[14] = {"Pow!",    "Smack!", "Bing!", "KaPow!", "Krakt!", "Zowie!", "Clank!",
@@ -8706,53 +9292,6 @@ void BobaRocket_Kill(MovePart *part) {
 void Unk_00579a00(char *part) {
     *(u32 *)(part + 0x11c) = (*(u32 *)(part + 0x11c) & ~0x4000) | 0x80;
     PartRandomizeSeedsUnk(part);
-}
-
-static void SmartBombCode(SmartBombObj *object) {
-    SmartBombObj *self = object;
-    if (!Cheat_IsOn(&g_unk00dfb180[CHEAT_VEHICLESMARTBOMB]) || (object->flags_1fc & 0x80) == 0 ||
-        (object->character_data->model_flags & 0x2000) == 0 || InCollectList_Index(object->id, 0, 0) == -1) {
-        self->combo_input_timer = 0.0f;
-        return;
-    }
-    if (self->combo_input_timer == 0.0f) {
-        if ((object->pad->buttons_pressed & g_unk00ec63c8) != 0) {
-            self->combo_input_timer += FRAMETIME;
-        }
-        return;
-    }
-    if ((object->pad->buttons_held & g_unk00ec63c8) == 0) {
-        return;
-    }
-    i32 old_phase = (i32)((f64)self->combo_input_timer / (f64)0.2f);
-    self->combo_input_timer += FRAMETIME;
-    if (self->combo_input_timer >= 2.0f) {
-        self->combo_input_timer = 0.0f;
-        AddExplosion(&object->collision_position, (f32)((f64)AreaPickupScale * 7.5), 1.0f, 0, -1, 0x4021, -1);
-        NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
-        f32 sign = qrand() < 0x8000 ? -1.0f : 1.0f;
-        GameCam_Judder(GameCam, (f32)((f64)sign * 1.5), 2, 0);
-        GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
-        GameAudio_PlaySfx(0x83, 0, 0, 0);
-    } else {
-        PlaySfxAndSetVolume("JForceUse", 0, (f32)((f64)self->combo_input_timer * 3.0 * 0.5));
-        if ((i32)((f64)self->combo_input_timer / (f64)0.2f) != old_phase) {
-            NewBuzzFrames((nupad_s *)object->pad->bound_pad, 2, 0);
-        }
-    }
-}
-
-static void AnimationWeaponEffect(GameObject_s *object) {
-    if (!(object->weapon_scale > 0.0f)) {
-        return;
-    }
-    i32 sound;
-    if ((object->p54->model_flags & 4) != 0) {
-        sound = g_unk01096610->GetSfxId("SaberLoopB");
-    } else {
-        sound = g_unk01096610->GetSfxId("SaberLoopJ");
-    }
-    PlaySfxByIdAndSetVolume(sound, &object->v80, object->weapon_scale);
 }
 
 void FUN_004cdef0(Unk4cdef0Obj *obj, u32 *pos, f32 range);

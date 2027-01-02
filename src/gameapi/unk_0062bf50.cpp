@@ -627,6 +627,426 @@ void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
 
 struct GameObject_s;
 
+// from saga-pc legoapi/charshadows.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+struct numtx_sTcs;
+struct gameobject_s;
+struct CHARACTER_MODEL_LAYERS;
+
+typedef struct NUVEC4 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    u8 pad0c[0x4];
+} NUVEC4;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+struct NUVEC4;
+
+typedef struct terrain_layer_s {
+    u8 pad00[0x4];
+    u32 flags; // 0x4
+    u8 pad08[0x4];
+} TERRAIN_LAYER;
+
+extern "C" f32 EShadY;
+extern "C" TERRAIN_LAYER TerLayer[17];
+extern "C" void CharShadows_Update(void);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_s;
+#define APIOBJECT_FLAG_IN_USE 0x1
+#define APIOBJECT_FLAG_CHARACTER 0x1000
+
+typedef struct CHARACTER_MODEL_LAYERS {
+    u8 pad00[0x14];
+    void *points_of_interest[16]; // 0x14
+} CHARACTER_MODEL_LAYERS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    // size 0x788
+    CHARACTER_SHADOW_PACKET shadows;
+    u8 pad64[0x8d];
+    i8 character_context; // 0xf1
+    u8 padf2[0x6];
+
+    union { // size 0x4
+        u32 context_variant_flags;
+
+        struct {                     // size 0x4
+            u8 context_flags;        // 0x0f8
+            i8 context_variant_bits; // 0x0f9
+            u8 jump_flags;           // 0x0fa
+            u8 unknown_7bf[0x1];     // 0x0fb
+        };
+
+        struct {                          // size 0x4
+            u32 : 8;                      // 0x0f8:0
+            u32 r2q5_zapped : 1;          // 0x0f8:8 (zapped by R2-Q5 rather than another droid)
+            u32 : 1;                      // 0x0f8:9
+            u32 teleport_reverse : 1;     // 0x0f8:10 (APIOBJECT_TELEPORT_REVERSE)
+            u32 : 6;                      // 0x0f8:11
+            u32 context_invulnerable : 1; // 0x0f8:17 (APIOBJECT_CONTEXT_INVULNERABLE)
+            u32 : 14;                     // 0x0f8:18
+        };
+    }; // 0x0f8
+
+    u8 padfc[0x44];
+    NUMTXTcs locator_matrices[16]; // 0x140
+    u8 pad540[0x21c];
+
+    union { // size 0x4
+        u32 flags_e20;
+
+        struct {               // size 0x4
+            u8 ai_state_flags; // 0x75c
+            u8 unknown_e21;    // 0x75d
+            /* bit 0 the weapon is out (weapon_animation) */
+            u8 weapon_flags; // 0x75e
+            /* bit 0 is APIOBJECT_FORCE_BLOCKED, read as a byte */
+            u8 force_flags; // 0x75f
+        };
+
+        struct {                      // size 0x4
+            u32 : 5;                  // 0x75c:0
+            u32 update_skipped : 1;   // 0x75c:5 (APIOBJECT_UPDATE_SKIPPED)
+            u32 : 10;                 // 0x75c:6
+            u32 weapon_animation : 1; // 0x75c:16
+            u32 : 3;                  // 0x75c:17
+            /* set when a jump starts, cleared once the jump button is released (BackFlipCode) */
+            u32 jump_press_held : 1;        // 0x75c:20
+            u32 : 6;                        // 0x75c:21
+            u32 origin_joint_was_ready : 1; // 0x75c:27
+        };
+    }; // 0x75c
+
+    union { // size 0x4
+        u32 flags_e24;
+
+        struct {                                                                            // size 0x4
+            u32 : 3;                                                                        // 0x760:0
+            u32 origin_hold : 1; /* tightrope: hold position taken from the model origin */ // 0x760:3
+            u32 : 12;                                                                       // 0x760:4
+            u32 hit_side : 3; /* 3 = hit from behind, 4 = from the front */                 // 0x760:16
+            u32 : 13;                                                                       // 0x760:19
+        };
+
+        struct {                      // size 0x4
+            u32 : 3;                  // 0x760:0
+            u32 locators_updated : 1; // 0x760:3 (DrawGameObjects: the drawn model's locators are current)
+        };
+    }; // 0x760
+
+    u8 pad764[0x24];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x50];
+    CHARACTER_MODEL_LAYERS *character_model; // 0x50
+    struct characterdata_s *character_data;  // 0x54
+    u8 pad58[0x4];
+    NUVEC position; // 0x5c
+    u8 pad68[0x44];
+    f32 collision_radius; // 0xac
+    u8 padb0[0x148];
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad200[0x1c];
+    f32 floor_height; // 0x21c
+    u8 pad220[0x68];
+    u8 model_draw_result; // 0x288
+    u8 pad289[0x2];
+    u8 dead; // 0x28b
+    u8 pad28c[0x438];
+    PLAYERPACKET player; // 0x6c4
+    u8 pade4c[0xa0];
+
+    union { // size 0x4
+        u32 portal_flags;
+
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x0eec:0
+            u32 can_hit_force_objects : 1; // 0x0eec:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x0eec:7
+            u32 respawnable : 1;           // 0x0eec:20
+            u32 respawn_at_origin : 1;     // 0x0eec:21
+            u32 portal : 1;                // 0x0eec:22
+            u32 portal_update_room : 1;    // 0x0eec:23
+            u32 targets_players_only : 1;  // 0x0eec:24
+        };
+
+        struct {              // size 0x4
+            u8 combat_flags;  // 0x0eec
+            u8 combat_flags2; // 0x0eed
+            u8 combat_flags3; // 0x0eee
+            u8 combat_flags4; // 0x0eef
+        };
+    }; // 0x0eec
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+
+    union { // size 0x4
+        u32 flags_ef4;
+        u8 ai_update_flags;
+
+        struct {                                // size 0x4
+            u32 : 8;                            // 0x0ef4:0
+            u32 previous_model_draw_result : 1; // 0x0ef4:8
+            u32 : 7;                            // 0x0ef4:9
+            u32 ignore_wall_impacts : 1;        // 0x0ef4:16 (set by GameAIWallShuffle)
+        };
+    }; // 0x0ef4
+
+    u8 padef8[0x128];
+    f32 shadow_opacity; // 0x1020
+    f32 shadow_radius;  // 0x1024
+    u8 pad1028[0x32];
+    u16 shadow_joint_mask; // 0x105a
+    u8 pad105c[0x1d];
+    u8 use_model_origin; // 0x1079
+    u8 pad107a[0x5e];
+} GAMEOBJECT;
+
+typedef struct CHARACTER_CONTEXT_INFO_s {
+    u8 pad00[0x8];
+
+    union { // size 0x8
+        u64 flags;
+
+        struct {                          // size 0x8
+            u64 : 15;                     // 0x8:0
+            u64 cannot_be_targeted : 1;   // 0x8:15
+            u64 : 10;                     // 0x8:16
+            u64 always_invulnerable : 1;  // 0x8:26
+            u64 variant_invulnerable : 1; // 0x8:27
+            u64 : 36;                     // 0x8:28
+        };
+    }; // 0x8
+} CHARACTER_CONTEXT_INFO;
+
+extern struct CHARCONTEXTINFO_s *CInfo;
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x8c];
+    f32 shadow_radius; // 0x8c
+    u8 pad90[0x60];
+    u16 shadow_locators; // 0xf0
+    u8 padf2[0x2e];
+} PLAYERCHARACTERCONFIG;
+
+#define CHARACTER_MODEL_COMPLEX_SHADOW 0x10000
+
+typedef struct characterdata_s {
+    u8 pad00[0x10];
+    u32 model_flags; // 0x10
+    u8 pad14[0x18];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0x4];
+    f32 collision_radius; // 0x34
+    u8 pad38[0xc];
+    u8 flags; // 0x44
+    u8 pad45[0x7];
+} CHARACTERDATA;
+
+float GameShadow(struct GameObject_s *, struct nuvec_s *, float, int);
+typedef f32 (*GameShadow_fn)(GAMEOBJECT *object, NUVEC *position, f32 probe, i32 mask);
+void FindAnglesZX(NUVEC *, u16 *, u16 *);
+extern "C" i32 EShadowInfo(void);
+extern "C" GAMEOBJECT *player;
+extern u16 temp_xrot;
+extern i16 temp_zrot;
+extern NUVEC g_unk01084150;
+
+void CharShadows_Update(void) {
+    GAMEOBJECT *object = (*(GAMEOBJECT **)&Obj);
+    CHARACTER_SHADOW_PACKET *packet;
+    CHARACTER_SHADOW_RESET_SLOT *slot;
+    NUVEC position;
+    NUVEC *locator_position;
+    f32 height;
+    f32 extended_height;
+    i32 index;
+    i32 locator;
+    i32 count;
+    i32 layer;
+    for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
+            object->dead != 0 || (object->character_data->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) != 0 ||
+            object->use_model_origin == 0 || object->character_data->game_character->shadow_locators == 0 ||
+            object->model_draw_result == 0 ||
+            ((*(CHARACTER_CONTEXT_INFO **)&CInfo)[object->player.character_context].flags & 0x20000) != 0 ||
+            object->shadow_opacity <= 0.0f) {
+            continue;
+        }
+        object->shadow_joint_mask = object->character_data->game_character->shadow_locators;
+        if (object->character_data->game_character->shadow_radius < 99.0f) {
+            object->shadow_radius = object->character_data->game_character->shadow_radius;
+        } else {
+            object->shadow_radius = object->character_data->collision_radius;
+        }
+        packet = &object->player.shadows;
+        count = 0;
+        for (locator = 0; locator < 16; ++locator) {
+            if (count >= 5) {
+                break;
+            }
+            if ((object->shadow_joint_mask & (1u << locator)) == 0 || object->character_model->points_of_interest[locator] == NULL) {
+                continue;
+            }
+            slot = &object->player.shadows.shadows[count];
+            locator_position = &object->player.locator_matrices[locator].translation;
+            slot->position.x = locator_position->x;
+            slot->position.z = locator_position->z;
+            if ((object->flags_1fc_word & 0x10) != 0) {
+                slot->position.y = object->floor_height;
+                slot->x_rotation = 0;
+                slot->z_rotation = 0;
+                slot->opacity = 1.0f;
+            } else {
+                position = *locator_position;
+                height = ((GameShadow_fn)GameShadow)(object, &position, 5.0f, -1);
+                slot->position.y = height;
+                if ((f64)height != 2000000.0) {
+                    layer = EShadowInfo();
+                    extended_height = EShadY;
+                    if ((f64)extended_height != 2000000.0 && (u32)layer <= 16 && (TerLayer[layer].flags & 1) != 0) {
+                        if (height < extended_height || (f64)locator_position->y + (f64)0.075f < (f64)height) {
+                            slot->position.y = 2000000.0f;
+                            height = 2000000.0f;
+                        }
+                    }
+                    if ((f64)height != 2000000.0) {
+                        slot->opacity = g_unk01084150.y;
+                        FindAnglesZX(&g_unk01084150, NULL, NULL);
+                        slot->x_rotation = (*(u16 *)&temp_zrot);
+                        slot->z_rotation = temp_xrot;
+                    }
+                }
+            }
+            ++count;
+        }
+        for (; count < 5; ++count) {
+            packet->shadows[count].position.y = 2000000.0f;
+        }
+    }
+}
+
 void Mission_Clear(MISSIONSYS *ms) {
     if (ms == 0) {
         ms = MissionSys;

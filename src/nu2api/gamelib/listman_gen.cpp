@@ -238,6 +238,25 @@ void FUN_005d50c0(NUMTX *matrix) {
 #pragma pack(push, 1)
 #pragma pack(pop)
 
+// from saga-pc nu2api/PCInput.cpp
+#include <WbemIdl.h>
+#include <wchar.h>
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+i32 NuPadGetPort(i32 player);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" i32 PcInputPlayerOnKeyboardMouse(i32 player) {
+    i32 port = NuPadGetPort(player);
+    if (port == 10 || port == 12) {
+        return 1;
+    }
+    return 0;
+}
+
 i32 FUN_005d5dd0(void *f, __int64 offset, i32 whence) {
     if (f == 0) {
         return -1;

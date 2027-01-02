@@ -549,3 +549,157 @@ void SoundStopMusic(void) {
         (*(MUSICPLAYBACKLb1 *)&Music).resume_track = -1;
     }
 }
+
+// from saga-pc gameapi/gameliball.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <stdio.h>
+#include <float.h>
+
+typedef struct music_playback_sTcs {
+    // size 0x24
+    i16 state;
+    i16 requested_track;   // 0x2
+    i16 primary_stream;    // 0x4
+    i16 current_track;     // 0x6
+    i16 transition_frames; // 0x8
+    i16 queued_track;      // 0xa
+    i16 secondary_stream;  // 0xc
+    u8 pad0e[0x2];
+    u8 pause_requested; // 0x10
+    u8 pad11;
+    u8 stream_ready; // 0x12
+    u8 pad13;
+    f32 seek_offset; // 0x14
+    u8 pad18[0x4];
+    u16 update_delay; // 0x1c
+    i16 resume_track; // 0x1e
+    u8 pad20[0x4];
+} MUSICPLAYBACKTcs;
+
+typedef struct sfx_file_info_sTcs {
+    u8 pad00[0x88];
+    i32 index; // 0x88
+} SFX_FILE_INFOTcs;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct sfx_file_info_sTcs;
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef i32 (*FUN_006ad990_fn)(i32 index, i32 volume);
+
+extern "C" void SetMusicVolume(f32 volume) {
+    if (NOSOUND == 0 && NOMUSIC == 0) {
+        MusicVolume = volume;
+        if ((*(MUSICPLAYBACKTcs *)&Music).state == MUSIC_PLAYBACK_PLAYING) {
+            ((FUN_006ad990_fn)FUN_006ad990)(
+                (*(MUSICPLAYBACKTcs *)&Music).primary_stream,
+                (i32)((f32)(*(SFX_FILE_INFOTcs **)&SfxFileTable)[(*(MUSICPLAYBACKTcs *)&Music).current_track].index * volume));
+        }
+    }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+typedef struct music_playback_sTcs_988750 {
+    // size 0x24
+    i16 state;
+    i16 requested_track;   // 0x2
+    i16 primary_stream;    // 0x4
+    i16 current_track;     // 0x6
+    i16 transition_frames; // 0x8
+    i16 queued_track;      // 0xa
+    i16 secondary_stream;  // 0xc
+    u8 pad0e[0x2];
+    u8 pause_requested; // 0x10
+    u8 pad11;
+    u8 stream_ready; // 0x12
+    u8 pad13;
+    f32 seek_offset; // 0x14
+    u8 pad18[0x4];
+    u16 update_delay; // 0x1c
+    i16 resume_track; // 0x1e
+    u8 pad20[0x4];
+} MUSICPLAYBACKTcs_988750;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" i32 PlayingCutMusic(void) {
+    u8 *delay = &(&(*(MUSICPLAYBACKTcs_988750 *)&Music).stream_ready)[1 - (*(MUSICPLAYBACKTcs_988750 *)&Music).primary_stream];
+    if (*delay != 0) {
+        --*delay;
+        return 0;
+    }
+    if (NOSOUND != 0 || NOMUSIC != 0) {
+        return 0;
+    }
+    return NuSoundGetStereoStreamStatus(1 - (*(MUSICPLAYBACKTcs_988750 *)&Music).primary_stream) != 2;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+typedef struct music_playback_sTcs_988ab0 {
+    // size 0x24
+    i16 state;
+    i16 requested_track;   // 0x2
+    i16 primary_stream;    // 0x4
+    i16 current_track;     // 0x6
+    i16 transition_frames; // 0x8
+    i16 queued_track;      // 0xa
+    i16 secondary_stream;  // 0xc
+    u8 pad0e[0x2];
+    u8 pause_requested; // 0x10
+    u8 pad11;
+    u8 stream_ready; // 0x12
+    u8 pad13;
+    f32 seek_offset; // 0x14
+    u8 pad18[0x4];
+    u16 update_delay; // 0x1c
+    i16 resume_track; // 0x1e
+    u8 pad20[0x4];
+} MUSICPLAYBACKTcs_988ab0;
+
+typedef struct sfx_file_info_sTcs_988ab0 {
+    u8 pad00[0x88];
+    i32 index; // 0x88
+} SFX_FILE_INFOTcs_988ab0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct sfx_file_info_sTcs_988ab0;
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef void (*FUN_006ada20_fn)(i32 index);
+
+extern "C" void PlayAltGameMusic(i32 track) {
+    (*(MUSICPLAYBACKTcs_988ab0 *)&Music).update_delay = 1;
+    if ((*(MUSICPLAYBACKTcs_988ab0 *)&Music).requested_track == track && (*(MUSICPLAYBACKTcs_988ab0 *)&Music).pause_requested == 0) {
+        ((FUN_006ada20_fn)FUN_006ada20)(1 - (*(MUSICPLAYBACKTcs_988ab0 *)&Music).primary_stream);
+        ((FUN_006ad990_fn)FUN_006ad990)(1 - (*(MUSICPLAYBACKTcs_988ab0 *)&Music).primary_stream,
+                                        (i32)((f32)(*(SFX_FILE_INFOTcs_988ab0 **)&SfxFileTable)[track].index * MusicVolume));
+        FUN_006f2ef0();
+        (*(MUSICPLAYBACKTcs_988ab0 *)&Music).resume_track = -1;
+    } else {
+        NuSoundPlayStereoV(1 - (*(MUSICPLAYBACKTcs_988ab0 *)&Music).primary_stream, track,
+                           (i32)((f32)(*(SFX_FILE_INFOTcs_988ab0 **)&SfxFileTable)[track].index * MusicVolume), 0);
+    }
+}

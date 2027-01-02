@@ -841,3 +841,249 @@ void HubDrawBonusStats(f32 alpha, i32 area, i32 episode, i32 mode) {
         Hub_DrawImportantBrick(215, 0.0f, HubEpisodeTitleY, alpha, count, total);
     }
 }
+
+// from saga-pc legogame/hub.cpp
+#include <new>
+
+typedef struct ARCADE_MODE_s {
+    // size 0xc
+    i16 *text;
+    i32 target; // 0x4
+    u32 flags;  // 0x8
+} ARCADE_MODE;
+
+typedef struct ARCADE_MENU_ENTRY_s {
+    u8 pad00[0x1f7c];
+    // size 0x8
+    i16 *text;
+    i8 index; // 0x1f80
+    u8 count; // 0x1f81
+    u8 pad1f82[0x2];
+} ARCADE_MENU_ENTRY;
+
+typedef struct ARCADE_ITEM_s {
+    // size 0x28
+
+    union { // size 0x28
+
+        struct {                                  // size 0x28
+            i16 *level_text;                      // 0x00
+            i8 level;                             // 0x04
+            u8 level_count;                       // 0x05
+            u16 unknown_06;                       // 0x06
+            i16 *mode_text;                       // 0x08
+            i8 mode;                              // 0x0c
+            u8 mode_count;                        // 0x0d
+            u16 unknown_0e;                       // 0x0e
+            i16 *play_text;                       // 0x10
+            i8 play;                              // 0x14
+            u8 play_count;                        // 0x15
+            u16 unknown_16;                       // 0x16
+            ARCADE_MENU_ENTRY reset_points_entry; // 0x18
+            ARCADE_MENU_ENTRY launch_entry;       // 0x20
+        };
+
+        ARCADE_MENU_ENTRY entries[5];
+    }; // 0x00
+} ARCADE_ITEM;
+
+typedef struct AREA_SAVE_PICKUP {
+    u8 pad00[0x1f7c];
+
+    // size 0xc
+
+    union { // size 0xc
+
+        struct {                    // size 0xc
+            u8 unknown_0[5];        // 0x0
+            u8 minikit_count;       // 0x5
+            u8 red_brick_collected; // 0x6
+            u8 unknown_07[5];       // 0x7
+        };
+
+        struct {              // size 0xc
+            u8 complete;      // 0x0
+            u8 area_complete; // 0x1
+
+            union { // size 0x5
+                u8 newgame_reserved_02[5];
+
+                struct {                              // size 0x5
+                    u8 true_hero_complete[2];         // 0x2
+                    u8 minikit_complete;              // 0x4
+                    u8 preserved_minikit_count;       // 0x5
+                    u8 preserved_red_brick_collected; // 0x6
+                };
+            }; // 0x2
+
+            u8 challenge_unlocked;    // 0x7
+            f32 challenge_trial_time; // 0x8
+        };
+    }; // 0x0
+} AREA_SAVE_PICKUP;
+
+struct area_data_s;
+
+typedef struct gamesave_s {
+    u8 pad00[0x782c];
+    AREA_SAVE_PICKUP area_save[72]; // 0x782c
+    u8 pad7b8c[0x2c0];
+} GAMESAVE;
+
+extern i32 menu_flash;
+extern char **TTab;
+extern "C" ARCADE_MODE Arcade_Mode[7];
+extern "C" ARCADE_ITEM ArcadeItem;
+extern f32 menu_pulsate;
+extern u8 MENUENTRYR;
+extern u8 MENUENTRYG;
+extern u8 MENUENTRYB;
+extern u8 MENUFLASH0R;
+extern u8 MENUFLASH0G;
+extern u8 MENUFLASH0B;
+extern u8 MENUFLASH1R;
+extern u8 MENUFLASH1G;
+extern u8 MENUFLASH1B;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i32 PCArcadePointGoals[5];
+extern "C" f32 HubArcadeMenuY;
+extern "C" i16 saga_var_008807fc;
+extern i32 g_unk00f0cb7c;
+
+typedef struct area_data_s {
+    u8 pad00[0x1fe8];
+    i16 name_id; // 0x1fe8
+    u16 flags;   // 0x1fea
+    u8 index;    // 0x1fec
+    u8 pad1fed[0xa];
+    i8 area_index; // 0x1ff7
+} AREA_DATA;
+
+typedef void (*SmartTextEx_fn_51f480)(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
+void NuStrCat(char *, char const *);
+typedef void (*NuStrCat_fn)(u32 score, char *text);
+extern "C" i32 Arcade_Score[2];
+extern "C" i16 tOFF;
+extern "C" i16 saga_var_00880864;
+extern "C" i16 saga_var_00880874;
+extern "C" AREA_DATA **ArcadeLevel[12];
+extern "C" void saga_fn_NuStrCat(char *str, const char *ext);
+i32 NuStrCpy(char *dst, const char *src);
+extern "C" AREA_DATA **ArcadeLevel[12];
+extern "C" i32 Arcade_Score[2];
+extern "C" i32 PCArcadePointGoals[5];
+extern "C" f32 HubArcadeMenuY;
+extern "C" i32 PCArcadePointGoals[5] = {5, 10, 25, 50, 0};
+
+void HubDrawArcadeMenu(i32 selected, f32 alpha) {
+    const i32 full_opacity = (i32)(alpha * 128.0);
+    f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
+    for (i32 i = 0; i < 5; ++i, y = (f32)(y - 0.17499999701976776)) {
+        i32 opacity = full_opacity;
+        char text[100];
+        char number[32];
+        if (ArcadeItem.entries[i].text != NULL) {
+            NuStrCpy(text, TTab[*ArcadeItem.entries[i].text]);
+        } else {
+            text[0] = 0;
+        }
+        switch (i) {
+            case 0: {
+                if (text[0] != 0) {
+                    saga_fn_NuStrCat(text, ": ");
+                }
+                AREA_DATA *area = *ArcadeLevel[ArcadeItem.entries[i].index];
+                if (area != NULL && area->name_id != 0 && TTab[area->name_id] != NULL) {
+                    saga_fn_NuStrCat(text, TTab[area->name_id]);
+                } else {
+                    saga_fn_NuStrCat(text, "?");
+                }
+                if ((*(GAMESAVE *)&Game).area_save[area->index].complete == 0) {
+                    opacity /= 3;
+                }
+                break;
+            }
+            case 1: {
+                if (text[0] != 0) {
+                    saga_fn_NuStrCat(text, ": ");
+                }
+                char *mode_name = TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text];
+                if (mode_name != NULL) {
+                    saga_fn_NuStrCat(text, mode_name);
+                } else {
+                    saga_fn_NuStrCat(text, "?");
+                }
+                if ((u32)Arcade_Mode[ArcadeItem.entries[i].index].target > 0) {
+                    saga_fn_NuStrCat(text, " (");
+                    ((NuStrCat_fn)NuStrCat)(Arcade_Mode[ArcadeItem.entries[i].index].target, number);
+                    saga_fn_NuStrCat(text, number);
+                    saga_fn_NuStrCat(text, ")");
+                }
+                break;
+            }
+            case 2: {
+                saga_fn_NuStrCat(text, ": ");
+                const i32 target = PCArcadePointGoals[ArcadeItem.entries[i].index];
+                if (target == 0) {
+                    saga_fn_NuStrCat(text, TTab[tOFF]);
+                } else {
+                    sprintf(number, "%i", target);
+                    saga_fn_NuStrCat(text, number);
+                    if (TTab[saga_var_008807fc] != NULL) {
+                        saga_fn_NuStrCat(text, " ");
+                        saga_fn_NuStrCat(text, TTab[saga_var_008807fc]);
+                    }
+                }
+                break;
+            }
+            case 3:
+                saga_fn_NuStrCat(text, ": ");
+                saga_fn_NuStrCat(text, TTab[ArcadeItem.entries[i].index == 0 ? saga_var_00880874 : saga_var_00880864]);
+                if (Arcade_Score[0] == 0 && Arcade_Score[1] == 0) {
+                    opacity /= 3;
+                }
+                break;
+            case 4: {
+                AREA_DATA *area = *ArcadeLevel[ArcadeItem.level];
+                if (area == NULL || (*(GAMESAVE *)&Game).area_save[area->index].complete == 0) {
+                    opacity /= 3;
+                }
+                break;
+            }
+        }
+        i32 red;
+        i32 green;
+        i32 blue;
+        if (selected != 0 && g_unk00f0cb7c == i) {
+            if (menu_flash != 0) {
+                red = MENUFLASH0R;
+                green = MENUFLASH0G;
+                blue = MENUFLASH0B;
+            } else {
+                red = MENUFLASH1R;
+                green = MENUFLASH1G;
+                blue = MENUFLASH1B;
+            }
+            if (menu_pulsate > 0.0f) {
+                red = (i32)(MENUFLASH0R * menu_pulsate + MENUFLASH1R * (1.0f - menu_pulsate));
+                green = (i32)(MENUFLASH0G * menu_pulsate + MENUFLASH1G * (1.0f - menu_pulsate));
+                blue = (i32)(MENUFLASH0B * menu_pulsate + MENUFLASH1B * (1.0f - menu_pulsate));
+            }
+        } else {
+            red = MENUENTRYR;
+            green = MENUENTRYG;
+            blue = MENUENTRYB;
+        }
+        ((SmartTextEx_fn_51f480)SmartTextEx)(text, 0.0f, y, 1.0f, .7f, .7f, .7f, 0, red, green, blue, 1.7f, 1, NULL, 0, opacity);
+    }
+}
+
+extern "C" i32 Arcade_Score[2] = {0};

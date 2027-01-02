@@ -267,6 +267,68 @@ i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_sLb1 *position, u16
     return 0;
 }
 
+// from saga-pc legoapi/utilities.cpp
+#include <new>
+struct nuhspecial_s;
+struct numtx_s;
+extern "C" void NuMtxMulVU0Tcs(NUMTX *result, NUMTX *left, NUMTX *right);
+void NuMtxSetScale(NUMTX *matrix, NUVEC *scale);
+struct NUVEC4;
+extern "C" f32 PANEL3DMULY;
+void NuMtxMulVU0(struct numtx_s *, struct numtx_s *, struct numtx_s *);
+typedef NUMTX *(*NuMtxMulVU0_fn)(void);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+int NuSpecialDrawAt(struct nuhspecial_s *, struct numtx_s *, int);
+int NuSpecialDrawAtAlpha(struct nuhspecial_s *, struct numtx_s *, float, int);
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+void RotateGameMatrix(NUMTX *matrix, i32 order, u16 x, u16 y, u16 z);
+i32 DrawPanel3DObject(f32, f32, f32, f32, f32, f32, u16, u16, u16, nuhspecial_s *, i32, f32);
+
+i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
+                             nuhspecial_s *special, i32 rotate_order);
+
+extern "C" f32 PANEL3DMULX;
+i32 NuSpecialExistsFn(nuhspecial_s *special);
+void RotateGameMatrix(NUMTX *matrix, i32 order, u16 x, u16 y, u16 z);
+
+i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha) {
+    if (alpha > 0.0f && special != NULL && NuSpecialExistsFn(special) != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
+        NUVEC scale = {scale_x, scale_y, scale_z};
+        NUMTX matrix;
+        NuMtxSetScale(&matrix, &scale);
+        RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
+        matrix.translation.x = x * PANEL3DMULX;
+        matrix.translation.y = y * PANEL3DMULY;
+        matrix.translation.z = z;
+        NuMtxMulVU0Tcs(&matrix, &matrix, ((NuMtxMulVU0_fn)NuMtxMulVU0)());
+        ((NuSpecialDrawAtAlpha_fn)NuSpecialDrawAtAlpha)(special, &matrix, alpha);
+    }
+    return 0;
+}
+
+i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
+                             nuhspecial_s *special, i32 rotate_order) {
+    if (special != NULL && NuSpecialExistsFn(special) != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
+        NUVEC scale = {scale_x, scale_y, scale_z};
+        NUMTX matrix;
+        NuMtxSetScale(&matrix, &scale);
+        RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
+        matrix.translation.x = x * PANEL3DMULX;
+        matrix.translation.y = y * PANEL3DMULY;
+        matrix.translation.z = z;
+        NuMtxMulVU0Tcs(&matrix, &matrix, ((NuMtxMulVU0_fn)NuMtxMulVU0)());
+        ((NuSpecialDrawAt_fn)NuSpecialDrawAt)(special, &matrix);
+    }
+    return 0;
+}
+
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
     if (alpha <= 0.0f) {
         return 0;

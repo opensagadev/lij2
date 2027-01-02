@@ -733,6 +733,178 @@ struct PathPosPacket {
     u8 pad_2a0[0x50];
 };
 
+// from saga-pc legogame/gameai.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <float.h>
+struct AIPACKET;
+typedef struct NUGSCN_s NUGSCN;
+typedef union variptr_uTcs VARIPTRTcs;
+struct nuhspecial_s;
+struct AIACTIONDEF;
+struct AICONDITIONDEF;
+struct AISYS;
+struct APIOBJECT;
+extern "C" void GameAISysSetGame(void);
+extern "C" void GameAISysInit(void);
+typedef i32 (*AI_PARSE_SPEED)(char *, u8 *);
+typedef f32 (*AI_CHARACTER_DISTANCE)(i32);
+typedef u8 (*AI_LEVEL_CHARACTER_TYPE_ID)(char *);
+typedef i32 (*AI_LEVEL_CHARACTER_GLOBAL_ID)(u8);
+typedef char *(*AI_CHARACTER_NAME)(u8);
+typedef char *(*AI_GLOBAL_CHARACTER_NAME)(i32);
+typedef void *(*AI_GLOBAL_CHARACTER_HGOBJ)(i32);
+typedef void (*AI_GLOBAL_CHARACTER_RENDER)(NUVEC *, i16, i32, i32, void *);
+typedef void (*AI_CLEAR_CREATURES)(void);
+typedef struct APIOBJECT *(*AI_GET_NAMED_OBJECT)(void *, char *);
+typedef NUVEC *(*AI_GET_CREATURE_ORIGIN)(struct AISYS *, struct AIPACKET *);
+extern "C" void InitFn_LevelCharacterName(AI_CHARACTER_NAME);
+extern "C" void InitFn_SpecialRouteCharacterName(AI_CHARACTER_NAME);
+extern "C" void InitFn_GlobalCharacterName(AI_GLOBAL_CHARACTER_NAME);
+extern "C" void InitFn_GlobalCharacterRender(AI_GLOBAL_CHARACTER_RENDER);
+extern "C" void InitFn_GlobalCharacterHGobj(AI_GLOBAL_CHARACTER_HGOBJ);
+extern "C" void InitFn_ClearAICreatures(AI_CLEAR_CREATURES);
+void FUN_009787e0(void *);
+typedef void (*FUN_009787e0_fn)(AI_GET_NAMED_OBJECT);
+void FUN_009787f0(void *);
+typedef void (*FUN_009787f0_fn)(AI_GET_CREATURE_ORIGIN);
+extern f32 default_path_heighttol;
+typedef i32 (*AI_BIG_JUMP_TO_DESTINATION)(struct APIOBJECT *, NUVEC *);
+extern "C" struct APIOBJECT *GameAPIOBJECTFromObjID(u8);
+extern "C" f32 GetCharacterGoalSpeed(struct APIOBJECT *);
+typedef i32 (*AI_RESPAWN_ON_PATH)(struct APIOBJECT *);
+extern "C" struct APIOBJECT *FUN_0049a4f0(void *, char *);
+void FUN_00462840(void);
+typedef NUVEC *(*FUN_00462840_fn)(struct AISYS *, struct AIPACKET *);
+typedef struct AISYS AISYS;
+extern "C" u8 AiLoadActivationDifficulty;
+extern "C" i8 AiLoadMinimumRespawnCount;
+extern "C" i8 AiLoadMaximumRespawnCount;
+extern "C" f32 AiLoadMinimumRespawnTime;
+extern "C" f32 AiLoadMaximumRespawnTime;
+
+typedef struct AICONDITIONDEF {
+    u8 pad00[0xc];
+} AICONDITIONDEF;
+
+typedef struct AIACTIONDEF {
+    u8 pad00[0xc];
+} AIACTIONDEF;
+
+typedef struct APIOBJECT *(*APIOBJECT_FROM_ID)(u8);
+
+struct AISYS {
+    u8 pad00[0x1398];
+};
+
+typedef f32 (*AI_CHARACTER_GOAL_SPEED)(struct APIOBJECT *);
+extern "C" void InitFn_APIOBJECTFromObjIDFn(APIOBJECT_FROM_ID);
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_s *special);
+extern "C" AIACTIONDEF lego_aiactiondefs[];
+extern "C" AICONDITIONDEF lego_aiconditiondefs[];
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct APIOBJECT {
+    u8 pad00[0x2b8];
+} APIOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void InitFn_AIActionParseSpeed(AI_PARSE_SPEED);
+extern "C" void InitFn_AIBigJumpToDestination(AI_BIG_JUMP_TO_DESTINATION);
+extern "C" void InitFn_AIRespawnOnPath(AI_RESPAWN_ON_PATH);
+extern "C" void InitFn_FindAlternativeSpecialObjectFn(AIFINDALTERNATIVESPECIALOBJECT *);
+void FUN_00978750(void *);
+typedef void (*FUN_00978750_fn)(void (*)(AISYS *, i32, NUGSCN *, VARIPTRTcs *, VARIPTRTcs *));
+extern "C" void InitFn_GetHearDistance(AI_CHARACTER_DISTANCE);
+void Unk_00978800(int);
+typedef void (*Unk_00978800_fn)(AI_CHARACTER_DISTANCE);
+extern "C" void InitFn_GlobalCharacterTypeID(i32 (*)(char *));
+void FUN_00978730(unsigned char(__cdecl *)(char *));
+typedef void (*FUN_00978730_fn)(AI_CHARACTER_DISTANCE);
+void FUN_00978740(void *);
+typedef void (*FUN_00978740_fn)(AI_CHARACTER_DISTANCE);
+extern "C" void InitFn_LevelCharacterGlobalID(AI_LEVEL_CHARACTER_GLOBAL_ID);
+extern "C" void InitFn_LevelCharacterTypeID(AI_LEVEL_CHARACTER_TYPE_ID);
+extern "C" void InitFn_SpecialRouteCharacterTypeID(AI_LEVEL_CHARACTER_TYPE_ID);
+void RegisterAIScriptActions(struct AIACTIONENTRY_s *);
+typedef void (*RegisterAIScriptActions_fn)(AIACTIONDEF *);
+void FUN_00974c60(struct AICONDITIONENTRY_s *);
+typedef void (*FUN_00974c60_fn)(AICONDITIONDEF *);
+extern "C" void FUN_0049b010(i32);
+#pragma pack(push, 1)
+#pragma pack(pop)
+void FUN_009787c0(void *);
+typedef void (*FUN_009787c0_fn)(AI_CHARACTER_GOAL_SPEED);
+extern "C" void ClearAICreatures(void);
+extern "C" u8 LevelCharacterTypeID(char *name);
+extern "C" u8 SpecialRouteCharacterTypeID(char *name);
+extern "C" char *LevelCharacterName(u8 index);
+extern "C" char *SpecialRouteCharacterName(u8 id);
+extern "C" i32 FUN_0049e810(u8 index);
+extern "C" i32 FUN_0049b1f0(char *name);
+extern "C" char *GlobalCharacterName(i32 id);
+extern "C" void GlobalCharacterRender(NUVEC *position, i16 angle, i32 character, i32 unused, void *creature);
+extern "C" void *GlobalCharacterHGobj(i32 id);
+extern "C" i32 FUN_0049a310(char *name, u8 *speed);
+f32 GetCharacterGoalSpeed(APIOBJECT *object);
+extern "C" f32 GetViewRange(i32 id);
+extern "C" f32 GetHearDistance(i32 id);
+extern "C" f32 GetMaxViewHeight(i32 id);
+extern "C" f32 GetMinViewHeight(i32 id);
+extern "C" void GameAILoad(AISYS *system, i32 version, NUGSCN *unused2, VARIPTRTcs *buffer, VARIPTRTcs *buffer_end);
+extern "C" i32 LevelCharacterGlobalID(APIOBJECT *apiobject);
+extern "C" i32 GlobalCharacterTypeID(APIOBJECT *apiobject, NUVEC *destination);
+char *FUN_0049a4c0(int);
+typedef i32 (*FUN_0049a4c0_fn)(AISYS *system, nuhspecial_s *special);
+APIOBJECT *GameAPIOBJECTFromObjID(u8 object_id);
+void GameAISysSetGame(void);
+
+void GameAISysInit(void) {
+    ((RegisterAIScriptActions_fn)RegisterAIScriptActions)(lego_aiactiondefs);
+    ((FUN_00974c60_fn)FUN_00974c60)(lego_aiconditiondefs);
+    InitFn_LevelCharacterTypeID(LevelCharacterTypeID);
+    InitFn_SpecialRouteCharacterTypeID(SpecialRouteCharacterTypeID);
+    InitFn_LevelCharacterName(LevelCharacterName);
+    InitFn_SpecialRouteCharacterName(SpecialRouteCharacterName);
+    InitFn_LevelCharacterGlobalID(FUN_0049e810);
+    InitFn_GlobalCharacterTypeID(FUN_0049b1f0);
+    InitFn_GlobalCharacterName(GlobalCharacterName);
+    InitFn_GlobalCharacterRender(GlobalCharacterRender);
+    InitFn_GlobalCharacterHGobj(GlobalCharacterHGobj);
+    InitFn_ClearAICreatures(ClearAICreatures);
+    ((FUN_009787c0_fn)FUN_009787c0)(GetCharacterGoalSpeed);
+    ((Unk_00978800_fn)Unk_00978800)(GetViewRange);
+    InitFn_GetHearDistance(GetHearDistance);
+    ((FUN_00978730_fn)FUN_00978730)(GetMaxViewHeight);
+    ((FUN_00978740_fn)FUN_00978740)(GetMinViewHeight);
+    ((FUN_00978750_fn)FUN_00978750)(GameAILoad);
+    InitFn_AIActionParseSpeed(FUN_0049a310);
+    InitFn_AIRespawnOnPath(LevelCharacterGlobalID);
+    InitFn_AIBigJumpToDestination(GlobalCharacterTypeID);
+    InitFn_FindAlternativeSpecialObjectFn(((FUN_0049a4c0_fn)FUN_0049a4c0));
+    InitFn_APIOBJECTFromObjIDFn(GameAPIOBJECTFromObjID);
+    ((FUN_009787e0_fn)FUN_009787e0)(FUN_0049a4f0);
+    ((FUN_009787f0_fn)FUN_009787f0)(((FUN_00462840_fn)FUN_00462840));
+    default_path_heighttol = 0.2f;
+    AiLoadActivationDifficulty = 1;
+    AiLoadMinimumRespawnTime = 0.0f;
+    AiLoadMaximumRespawnTime = 0.0f;
+    AiLoadMinimumRespawnCount = 0;
+    AiLoadMaximumRespawnCount = 0;
+    FUN_0049b010(1);
+    GameAISysSetGame();
+}
+
 void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, AIPATHINFO_s *info, nuvec_s *path_position, AIPATH_s *path, i32 a) {
     void *path_info = (void *)info;
     if (system != NULL && position != NULL && path_info != NULL) {

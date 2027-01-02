@@ -110,6 +110,42 @@ void FUN_0047f270(i32);
 void FUN_0080ec50();
 i32 PcControlUpdate(struct FRAME_PAD *, struct FRAME_PAD *, f32);
 
+// from saga-pc legogame/menu.cpp
+#include <new>
+struct eduiitem_s;
+struct eduimenu_s;
+typedef struct nuvec_sTcs NUVECTcs;
+void GameAudio_PlaySfx(int, struct nuvec_s *, int, int);
+typedef void (*GameAudio_PlaySfx_fn)(i32, NUVECTcs *, i32, i32);
+struct menu_sTcs;
+
+typedef struct menu_sTcs {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0x1e];
+    i32 selected_item; // 0x34
+    u8 pad38[0x2c];
+    i32 confirm_pressed; // 0x64
+    i32 cancel_pressed;  // 0x68
+    u8 pad6c[0x74];
+} MENUTcs;
+
+void PcControlInit(i32, i32, i32, u8);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void MenuEnterSelectControls(MENUTcs *);
+
+extern "C" void MenuEnterSelectControls(MENUTcs *) {
+    ((GameAudio_PlaySfx_fn)GameAudio_PlaySfx)(0x45, NULL, 0, 0);
+    PcControlInit(1, -1, -1, 0);
+}
+
 void FUN_0056fd70(MENULb1 *) {
     if (!PcControlUpdate(Game_NuPad[0], Game_NuPad[1], FRAMETIME)) {
         BackupMenu();
@@ -286,6 +322,65 @@ extern "C" void FUN_0056fe10(MENULb1_56fe10 *menu) {
     if (item == next) {
         ((NewMenuBatte_fn)NewMenuBatte)(6, CanSaveAndExit((WORLDINFO_s *)(*(WORLDINFO **)&g_unk0105b664)) != 0 ? 2 : 1, -1);
     }
+}
+
+// from saga-pc legogame/menu.cpp
+struct eduiitem_s;
+struct eduimenu_s;
+struct WORLDINFO_sTcs_570530;
+typedef i32 (*GameAudio_GetSfxId_fn_570530)(i32);
+extern "C" void NewGameMode(void);
+struct menu_sTcs_570530;
+extern "C" i32 reset_restart;
+extern "C" u32 ResetBits;
+
+typedef struct menu_sTcs_570530 {
+    u8 pad00[0x14];
+    i16 menu; // 0x14
+    u8 pad16[0x1e];
+    i32 selected_item; // 0x34
+    u8 pad38[0x2c];
+    i32 confirm_pressed; // 0x64
+    i32 cancel_pressed;  // 0x68
+    u8 pad6c[0x74];
+} MENUTcs_570530;
+
+void BackupMenu(void);
+extern i32 MenuSFX;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void Players_InitPositions(struct WORLDINFO_sTcs_570530 *);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct WORLDINFO_sTcs_570530 {
+    u8 pad00[0x51ac];
+} WORLDINFOTcs_570530;
+
+extern struct WORLDINFO_s *WORLD;
+extern "C" void MenuUpdatePauseRestart(MENUTcs_570530 *menu);
+extern "C" void Door_Reset(void);
+
+extern "C" void MenuUpdatePauseRestart(MENUTcs_570530 *menu) {
+    if (menu->confirm_pressed != 0) {
+        if (menu->selected_item == 0) {
+            Door_Reset();
+            Players_InitPositions((*(WORLDINFOTcs_570530 **)&WORLD));
+            NewGameMode();
+            ResetBits |= 0x21;
+            reset_restart = 1;
+            MenuSFX = ((GameAudio_GetSfxId_fn_570530)GameAudio_GetSfxId)(0x45);
+            return;
+        }
+    } else if (menu->cancel_pressed == 0) {
+        return;
+    }
+    BackupMenu();
+    MenuSFX = ((GameAudio_GetSfxId_fn_570530)GameAudio_GetSfxId)(0x46);
 }
 
 void MenuDrawPauseRestart(MENU *menu) {

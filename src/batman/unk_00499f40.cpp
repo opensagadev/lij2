@@ -92,6 +92,52 @@ struct CharSysNameViewLb1 {
 
 extern struct APICHARSYS_s *apicharsys;
 
+// from saga-pc legogame/gameai.cpp
+#include <new>
+#include <float.h>
+#include <stdio.h>
+struct PLAYERCHARACTERCONFIG;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct apicharacterdata_s {
+    u8 pad00[0x4];
+    u32 model_flags; // 0x4
+    u8 pad08[0x10];
+    char *name; // 0x18
+    u8 pad1c[0x8];
+    struct PLAYERCHARACTERCONFIG *game_character; // 0x24
+    u8 pad28[0x20];
+} APICHARACTERDATA;
+
+typedef struct apicharsys_s {
+    // size 0x38
+    i32 character_count;
+    u8 pad04[0x1c];
+    APICHARACTERDATA *char_data; // 0x20
+    u8 pad24[0x14];
+} APICHARSYS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern struct APICHARSYS_s *apicharsys;
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct apicharacterdata_s;
+i32 NuStrICmp(const char *a, const char *b);
+
+extern "C" i32 GlobalCharacterTypeID(char *name) {
+    i32 index;
+    for (index = 0; index < (*(APICHARSYS **)&apicharsys)->character_count; ++index) {
+        if (NuStrICmp(name, (*(APICHARSYS **)&apicharsys)->char_data[index].name) == 0) {
+            return index;
+        }
+    }
+    return -1;
+}
+
 char *FUN_0049a4c0(i32 id) {
     if (id != -1 && id < (*(CharSysNameViewLb1 **)&apicharsys)->count) {
         return (*(CharSysNameViewLb1 **)&apicharsys)->chars[id].name;
@@ -615,34 +661,6 @@ struct SuitRouteList {
 
 extern SuitRouteList *g_itemTable;
 
-static char SpecialRouteCharacterTypeID(char *name) {
-    i32 skipped = 0;
-    if (NuStrICmp(name, "Everyone") == 0) {
-        return 0x40;
-    }
-    if (g_itemTable->items != NULL) {
-        for (i32 suit = 0; suit < g_itemTable->count; ++suit) {
-            if (NuStrICmp(name, g_itemTable->items[suit].name) == 0) {
-                return (char)suit;
-            }
-        }
-    }
-    if (CurrentStoryCList != NULL) {
-        i32 route = 0;
-        while (CurrentStoryCList[route + skipped].model_id != -1 && route + skipped < 0x40) {
-            if (IsSpecialRouteCharacterSkipped(((CharSysNameView *)apicharsys)->chars[CurrentStoryCList[route + skipped].model_id].name)) {
-                ++skipped;
-            } else {
-                if (NuStrICmp(name, ((CharSysNameView *)apicharsys)->chars[CurrentStoryCList[route + skipped].model_id].name) == 0) {
-                    return (char)(g_itemTable->count + route);
-                }
-                ++route;
-            }
-        }
-    }
-    return -1;
-}
-
 // from saga-pc legogame/gameai.cpp (LevelCharacterName)
 static char *FUN_0049a2d0(u8 index) {
     if (index != 0xff && CurrentStoryCList != NULL && CurrentStoryCList[index].model_id != -1) {
@@ -717,21 +735,7 @@ struct GoalSpeedObj {
     GoalSpeedCharData *character_data; // 0x54
 };
 
-static f32 GetCharacterGoalSpeed(GoalSpeedObj *object) {
-    if (object == NULL || object->ai == NULL) {
-        return 0.0f;
-    }
-    switch (object->ai->goal_speed_mode) {
-        case 0:
-            return object->character_data->game_character->run_speed * FRAMETIME;
-        case 1:
-            return object->character_data->game_character->walk_speed * FRAMETIME;
-        case 2:
-            return object->character_data->game_character->tiptoe_speed * FRAMETIME;
-        default:
-            return 0.0f;
-    }
-}
+static f32 GetCharacterGoalSpeed(GoalSpeedObj *object);
 
 struct GameObject_s;
 
@@ -1060,6 +1064,169 @@ typedef struct characterdata_s {
 
 extern struct GameObject_s *player;
 
+// from saga-pc legogame/gameai.cpp
+struct SUIT_INITIALIZER_RECORD;
+struct AIPACKETTcs_49a5c0;
+struct APIOBJECTTcs_49a5c0;
+struct gameobject_sTcs_49a5c0;
+extern "C" f32 FUN_0049a5c0(struct APIOBJECTTcs_49a5c0 *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_sTcs_49a5c0;
+typedef struct AIPACKETTcs_49a5c0 AIPACKETTcs_49a5c0;
+
+struct AIPACKETTcs_49a5c0 {
+    u8 pad00[0xd0];
+    struct gameobject_sTcs_49a5c0 *owner; // 0xd0
+    u8 padd4[0x24];
+    NUVEC creature_origin; // 0xf8
+    u8 pad104[0x34];
+
+    union { // size 0x1
+        u8 unknown_138;
+        u8 creature_index;
+    }; // 0x138
+
+    u8 pad139[0x6];
+    u8 goal_speed_mode; // 0x13f
+    u8 pad140[0x9];
+    u8 group_column; // 0x149
+    u8 group_row;    // 0x14a
+    u8 pad14b[0xa1];
+    u32 navigation_flags; // 0x1ec
+    u8 pad1f0[0x1c];
+};
+
+typedef struct APIOBJECTTcs_49a5c0 {
+    u8 pad00[0xc];
+    AIPACKETTcs_49a5c0 *ai; // 0xc
+    u8 pad10[0x4];
+    NUVEC position; // 0x14
+    NUVEC velocity; // 0x20
+    u8 pad2c[0x18];
+    f32 respawn_timer; // 0x44
+    u8 pad48[0x26];
+    u8 dead; // 0x6e
+    u8 pad6f[0x1f0d];
+    // size 0x2b8
+    struct gameobject_sTcs_49a5c0 *owner;
+    u8 pad1f80[0x50];
+    struct characterdata_sTcs_49a5c0 *character_data; // 0x1fd0
+    u8 pad1fd4[0x28];
+    NUVEC start_position; // 0x1ffc
+} APIOBJECTTcs_49a5c0;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKETTcs_49a5c0 {
+    u8 pad00[0xf1];
+    i8 character_context; // 0xf1
+    u8 padf2[0x506];
+    struct SUIT_INITIALIZER_RECORD *suit; // 0x5f8
+    u8 pad5fc[0x10];
+
+    union { // size 0x4
+        struct gameobject_sTcs_49a5c0 *takeover_source;
+        struct gameobject_sTcs_49a5c0 *rider;
+    }; // 0x60c
+
+    u8 pad610[0x178];
+} PLAYERPACKETTcs_49a5c0;
+
+typedef struct gameobject_sTcs_49a5c0 {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    NUVEC velocity; // 0x20
+    u8 pad2c[0x18];
+    f32 respawn_timer; // 0x44
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    u8 pad4c[0x22];
+    u8 dead; // 0x6e
+    u8 pad6f[0x6c5];
+    PLAYERPACKETTcs_49a5c0 player; // 0x734
+    u8 padebc[0x10c0];
+
+    // size 0x10d8
+
+    union { // size 0x4c
+
+        struct {                                   // size 0x4c
+            struct gameobject_sTcs_49a5c0 *objptr; // 0x0000
+            AIPACKETTcs_49a5c0 *ai;                // 0x0004
+            ANIMPACKET anim_packet;                // 0x0008
+        };
+
+        struct {                             // size 0x40
+            u8 unknown_0000_animation[0x39]; // 0x0000
+            u8 anim_blending;                // 0x0039
+            u8 unknown_003a[4];              // 0x003a
+            i16 animation_index;             // 0x003e
+        };
+    }; // 0x0000
+
+    u8 pad1fc8[0x8];
+    struct characterdata_sTcs_49a5c0 *character_data; // 0x1fd0
+    u8 pad1fd4[0x28];
+    NUVEC start_position; // 0x1ffc
+} GAMEOBJECTTcs_49a5c0;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKETTcs_49a5c0;
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x164];
+    f32 tiptoe_speed; // 0x164
+    f32 walk_speed;   // 0x168
+    f32 run_speed;    // 0x16c
+    u8 pad170[0x100];
+} PLAYERCHARACTERCONFIG;
+
+struct animpacket_s;
+
+typedef struct characterdata_sTcs_49a5c0 {
+    u8 pad00[0xc];
+    u32 model_flags; // 0xc
+    u8 pad10[0x4];
+    char *name; // 0x14
+    u8 pad18[0x14];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0x1c];
+} CHARACTERDATATcs_49a5c0;
+
+extern f32 FRAMETIME;
+
+f32 FUN_0049a5c0(APIOBJECTTcs_49a5c0 *object) {
+    if (object == NULL || object->ai == NULL) {
+        return 0.0f;
+    }
+    switch (object->ai->goal_speed_mode) {
+        case 0:
+            return object->character_data->game_character->run_speed * FRAMETIME;
+        case 1:
+            return object->character_data->game_character->walk_speed * FRAMETIME;
+        case 2:
+            return object->character_data->game_character->tiptoe_speed * FRAMETIME;
+        default:
+            return 0.0f;
+    }
+}
+
 APIOBJECT *GetNamedAPIObject(void *system_pointer, char *name) {
     AISYS *system;
     GAMEOBJECT *object;
@@ -1110,6 +1277,171 @@ APIOBJECT *GetNamedAPIObject(void *system_pointer, char *name) {
         return (APIOBJECT *)object;
     }
     return NULL;
+}
+
+// from saga-pc legogame/gameai.cpp
+struct PLAYERCHARACTERCONFIG;
+struct SUIT_INITIALIZER_RECORD;
+struct nuhspecial_s;
+struct AIPACKETTcs;
+struct AISYSTcs;
+struct gameobject_sTcs;
+struct nuvec_s *FUN_0049a8e0(char *, char *);
+typedef struct AISYSTcs AISYSTcs;
+
+typedef struct AICREATURETcs {
+    // size 0xa4
+    char name[16];
+    u8 pad10[0x10];
+    NUVEC position; // 0x20
+    i32 y_rotation; // 0x2c
+    u8 pad30[0x2c];
+    f32 x_spacing; // 0x5c
+    f32 z_spacing; // 0x60
+    u8 pad64[0x40];
+} AICREATURETcs;
+
+struct AISYSTcs {
+    u8 pad00[0x18];
+    AICREATURETcs *creatures; // 0x18
+    u8 pad1c[0x137c];
+};
+
+typedef i32 AIFINDALTERNATIVESPECIALOBJECTTcs(AISYSTcs *systemTcs, struct nuhspecial_s *special);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct characterdata_sTcs;
+typedef struct AIPACKETTcs AIPACKETTcs;
+#define AIPACKET_NAV_ORIGIN_SET 0x8
+
+struct AIPACKETTcs {
+    u8 pad00[0xd0];
+    struct gameobject_sTcs *owner; // 0xd0
+    u8 padd4[0x24];
+    NUVEC creature_origin; // 0xf8
+    u8 pad104[0x34];
+
+    union { // size 0x1
+        u8 unknown_138;
+        u8 creature_index;
+    }; // 0x138
+
+    u8 pad139[0x6];
+    u8 goal_speed_mode; // 0x13f
+    u8 pad140[0x9];
+    u8 group_column; // 0x149
+    u8 group_row;    // 0x14a
+    u8 pad14b[0xa1];
+    u32 navigation_flags; // 0x1ec
+    u8 pad1f0[0x1c];
+};
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKETTcs {
+    u8 pad00[0xf1];
+    i8 character_context; // 0xf1
+    u8 padf2[0x506];
+    struct SUIT_INITIALIZER_RECORD *suit; // 0x5f8
+    u8 pad5fc[0x10];
+
+    union { // size 0x4
+        struct gameobject_sTcs *takeover_source;
+        struct gameobject_sTcs *rider;
+    }; // 0x60c
+
+    u8 pad610[0x178];
+} PLAYERPACKETTcs;
+
+typedef struct gameobject_sTcs {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    NUVEC velocity; // 0x20
+    u8 pad2c[0x18];
+    f32 respawn_timer; // 0x44
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    u8 pad4c[0x22];
+    u8 dead; // 0x6e
+    u8 pad6f[0x6c5];
+    PLAYERPACKETTcs player; // 0x734
+    u8 padebc[0x10c0];
+
+    // size 0x10d8
+
+    union { // size 0x4c
+
+        struct {                            // size 0x4c
+            struct gameobject_sTcs *objptr; // 0x0000
+            AIPACKETTcs *ai;                // 0x0004
+            ANIMPACKET anim_packet;         // 0x0008
+        };
+
+        struct {                             // size 0x40
+            u8 unknown_0000_animation[0x39]; // 0x0000
+            u8 anim_blending;                // 0x0039
+            u8 unknown_003a[4];              // 0x003a
+            i16 animation_index;             // 0x003e
+        };
+    }; // 0x0000
+
+    u8 pad1fc8[0x8];
+    struct characterdata_sTcs *character_data; // 0x1fd0
+    u8 pad1fd4[0x28];
+    NUVEC start_position; // 0x1ffc
+} GAMEOBJECTTcs;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKETTcs;
+struct animpacket_s;
+
+typedef struct characterdata_sTcs {
+    u8 pad00[0xc];
+    u32 model_flags; // 0xc
+    u8 pad10[0x4];
+    char *name; // 0x14
+    u8 pad18[0x14];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0x1c];
+} CHARACTERDATATcs;
+
+struct nuvec_s *FUN_0049a8e0(char *systemTcs_, char *packet_) {
+    AISYSTcs *systemTcs = (AISYSTcs *)systemTcs_;
+    AIPACKETTcs *packet = (AIPACKETTcs *)packet_;
+    AICREATURETcs *creature;
+    NUVEC offset;
+    i32 across;
+    if (systemTcs == NULL || packet == NULL || packet->creature_index == AIPACKET_NO_CREATURE) {
+        return (struct nuvec_s *)(NULL);
+    }
+    if ((packet->navigation_flags & AIPACKET_NAV_ORIGIN_SET) == 0) {
+        creature = &systemTcs->creatures[packet->creature_index];
+        across = (packet->group_column + 1) / 2;
+        offset.x = across * creature->x_spacing;
+        if ((packet->group_column & 1) != 0) {
+            offset.x = -offset.x;
+        }
+        offset.y = 0.0f;
+        offset.z = -creature->z_spacing * packet->group_row;
+        NuVecRotateY(&offset, &offset, creature->y_rotation);
+        NuVecAdd(&packet->creature_origin, &offset, &creature->position);
+        packet->navigation_flags |= AIPACKET_NAV_ORIGIN_SET;
+    }
+    return (struct nuvec_s *)(&packet->creature_origin);
 }
 
 // from saga-pc legogame/gameai.cpp (GameAPIOBJECTFromObjID)

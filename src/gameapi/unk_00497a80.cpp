@@ -772,6 +772,672 @@ static __forceinline u32 AiObjBaddieFlags(Ai445230Obj *obj) {
     return 0;
 }
 
+// from saga-pc legogame/gameai.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <float.h>
+#include <stdio.h>
+struct nuhspecial_s;
+f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *dist);
+struct AIPACKET;
+struct AISYS;
+struct APIOBJECT;
+struct gameobject_s;
+extern NUVEC g_unk009c5fc8;
+extern f32 g_unk009c5ffc;
+extern i32 nbaddies_can_see_players;
+
+extern "C" void GameCreatureOpponentSelection(struct AISYS *, i32, struct APIOBJECT **, i32, struct APIOBJECT **, i32, struct APIOBJECT **,
+                                              u64, f32);
+
+extern struct AiAlertObj *g_alertObjA;
+typedef struct AISYS AISYS;
+
+struct AISYS {
+    u8 pad00[0x1719];
+    u8 goody_idx;    // 0x1719
+    i16 reset_flags; // 0x171a
+};
+
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *systemTcs, struct nuhspecial_s *special);
+struct WORLDINFO_sTcs;
+
+typedef struct animpacket_s {
+    u8 pad00[0x1fac];
+    u8 flags; // 0x1fac
+    u8 pad1fad[0x3];
+} ANIMPACKET;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_s;
+typedef struct AIPACKET AIPACKET;
+
+typedef struct APIOBJECTSYS {
+    u8 pad00[0x4];
+    struct gameobject_s *objects; // 0x4
+    u64 line_of_sight[64];        // 0x8
+    u8 pad208[0x8];
+
+    union { // size 0x8
+
+        struct {                   // size 0x8
+            u8 flags;              // 0x210
+            u8 state_211[3];       // 0x211
+            u8 unknown_214_b[0x4]; // 0x214
+        };
+
+        struct {            // size 0x4
+            u32 flags_word; // 0x210
+        };
+    }; // 0x210
+} APIOBJECTSYS;
+
+#define APIOBJECT_SIDE_BADDIE 0x1
+#define APIOBJECT_SIDE_NEUTRAL 0x4
+#define APIOBJECT_PREFERS_PLAYERS 0x40000000
+#define APIOBJECT_MADE_NOISE 0x800
+#define APIOBJECT_CANNOT_BE_SEEN 0x2
+#define CHARACTER_CONTEXT_STUNNED 90
+#define AIPACKET_OPPONENT_IS_A_THREAT 0x800
+#define AIPACKET_PENDING_OPPONENT_IS_A_THREAT 0x1000
+#define AIPACKET_DRAWS_ATTENTION 0x4000
+#define AIPACKET_NEEDS_LINE_OF_SIGHT 0x20000
+
+struct AIPACKET {
+    u8 pad00[0xd0];
+    struct gameobject_s *owner;                 // 0xd0
+    struct APIOBJECT *nearest_opponent;         // 0xd4
+    f32 nearest_opponent_metric;                // 0xd8
+    struct APIOBJECT *pending_nearest_opponent; // 0xdc
+    f32 pending_nearest_metric;                 // 0xe0
+    struct APIOBJECT *opponent;                 // 0xe4
+    f32 opponent_metric;                        // 0xe8
+    struct APIOBJECT *pending_opponent;         // 0xec
+    f32 pending_opponent_metric;                // 0xf0
+    u8 padf4[0xf4];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                // size 0x4
+            u8 flags_low;       // 0x1e8
+            u8 selection_flags; // 0x1e9
+            u8 route_flags;     // 0x1ea
+            u8 priority_flags;  // 0x1eb
+        };
+
+        struct {                        // size 0x4
+            u32 : 9;                    // 0x1e8:0
+            u32 circle_clockwise : 1;   // 0x1e8:9
+            u32 : 5;                    // 0x1e8:10
+            u32 antinode_clockwise : 1; // 0x1e8:15
+            u32 : 16;                   // 0x1e8:16
+        };
+    }; // 0x1e8
+
+    u8 pad1ec[0x20];
+};
+
+typedef struct APIOBJECT {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    u8 pad20[0x2c];
+
+    union { // size 0x4
+        u32 flags_low;
+
+        struct {                       // size 0x4
+            u32 : 7;                   // 0x1fc:0
+            u32 player_controlled : 1; // 0x1fc:7
+            u32 : 9;                   // 0x1fc:8
+            u32 ignore_antinodes : 1;  // 0x1fc:17
+            u32 : 14;                  // 0x1fc:18
+        };
+    }; // 0x1fc
+
+    u8 pad50[0x1f];
+    u8 object_id; // 0x6f
+    u8 pad70[0x8];
+    u64 awareness; // 0x78
+    u8 pad80[0x1efc];
+    // size 0x2b8
+    struct gameobject_s *owner;
+    AIPACKET *ai; // 0x1f80
+    u8 pad1f84[0x4c];
+    struct characterdata_s *character_data; // 0x1fd0
+    u8 pad1fd4[0x1c];
+    NUVEC collision_position; // 0x1ff0
+    u8 pad1ffc[0x14c];
+    f32 ai_visibility_extension; // 0x2148
+    u8 pad214c[0x30];
+    f32 view_distance;   // 0x217c
+    f32 hear_distance;   // 0x2180
+    f32 max_view_height; // 0x2184
+    f32 min_view_height; // 0x2188
+} APIOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0xf1];
+    i8 character_context; // 0xf1
+    u8 padf2[0x696];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    u8 pad20[0x28];
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x1f];
+    /* slot index in the object systemTcs (APIObjectCreate) */
+    u8 object_id;
+    u8 pad70[0x8];
+    u64 awareness; // 0x78
+    u8 pad80[0x6b4];
+    PLAYERPACKET player; // 0x734
+    u8 padebc[0xdf0];
+    u64 seen_opponents; // 0x1cac
+    u8 pad1cb4[0x4];
+    u64 excluded_opponents;            // 0x1cb8
+    struct gameobject_s *alert_target; // 0x1cc0
+    f32 g_unk009c5ffc;                 // 0x1cc4
+    u8 pad1cc8[0x2c];
+
+    union { // size 0x4
+        u32 portal_flags;
+
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x0eec:0
+            u32 can_hit_force_objects : 1; // 0x0eec:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x0eec:7
+            u32 respawnable : 1;           // 0x0eec:20
+            u32 respawn_at_origin : 1;     // 0x0eec:21
+            u32 portal : 1;                // 0x0eec:22
+            u32 portal_update_room : 1;    // 0x0eec:23
+            u32 targets_players_only : 1;  // 0x0eec:24
+        };
+
+        struct {              // size 0x4
+            u8 combat_flags;  // 0x0eec
+            u8 combat_flags2; // 0x0eed
+            u8 combat_flags3; // 0x0eee
+            u8 combat_flags4; // 0x0eef
+        };
+    }; // 0x0eec
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+
+    u8 pad1cfc[0x1cc];
+    i16 id; // 0x1ec8
+    u8 pad1eca[0x4];
+
+    union { // size 0x2
+        i16 portal_room;
+        u16 reflection_z;
+    }; // 0x106a
+
+    u8 pad1ed0[0x3c];
+    struct gameobject_s *opponent; // 0x1f0c
+    u8 pad1f10[0x6c];
+
+    // size 0x10d8
+
+    union { // size 0x4c
+
+        struct {                         // size 0x4c
+            struct gameobject_s *objptr; // 0x0000
+            AIPACKET *ai;                // 0x0004
+            ANIMPACKET anim_packet;      // 0x0008
+        };
+
+        struct {                             // size 0x40
+            u8 unknown_0000_animation[0x39]; // 0x0000
+            u8 anim_blending;                // 0x0039
+            u8 unknown_003a[4];              // 0x003a
+            i16 animation_index;             // 0x003e
+        };
+    }; // 0x0000
+
+    u8 pad1fc8[0x8];
+    struct characterdata_s *character_data; // 0x1fd0
+    u8 pad1fd4[0x1c];
+    NUVEC collision_position; // 0x1ff0
+    u8 pad1ffc[0x14c];
+    f32 ai_visibility_extension; // 0x2148
+    u8 pad214c[0x30];
+    f32 view_distance;   // 0x217c
+    f32 hear_distance;   // 0x2180
+    f32 max_view_height; // 0x2184
+    f32 min_view_height; // 0x2188
+} GAMEOBJECT;
+
+struct APIOBJECTSYS;
+
+typedef struct WORLDINFO_sTcs {
+    u8 pad00[0x118];
+
+    union { // size 0x8
+        u32 reset_words[2];
+
+        struct {             // size 0x8
+            u32 initialized; // 0x0114
+            i32 reset_flags; // 0x0118
+        };
+    }; // 0x0114
+
+    u8 pad120[0xf8];
+    struct APIOBJECTSYS *object_sys; // 0x218
+    u8 pad21c[0x104];
+    u8 *rooms_visible_ptr; // 0x320
+    u8 pad324[0x4e88];
+} WORLDINFO;
+
+extern struct WORLDINFO_s *WORLD;
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+#define CHARACTER_RUNTIME_GHOST 0x8000
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x204];
+    u32 flags_090; // 0x204
+} PLAYERCHARACTERCONFIG;
+
+extern "C" i32 ZapTarget(struct gameobject_s *);
+struct animpacket_s;
+#define CHARACTER_MODEL_UNTARGETABLE 0x80000
+
+typedef struct characterdata_s {
+    u8 pad00[0xc];
+    u32 model_flags; // 0xc
+    u8 pad10[0x1c];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0x14];
+    u8 flags; // 0x44
+    u8 pad45[0x7];
+} CHARACTERDATA;
+
+extern "C" i16 id_JAWA;
+extern "C" i16 id_ATAT;
+extern "C" i16 id_DRAGBOMB;
+extern "C" i16 id_UGNAUGHT;
+
+extern f32 FRAMETIME;
+extern struct GameObject_s *player;
+extern struct GameObject_s *player2;
+int FUN_00497ac0(struct Unk443cf0Obj *, struct Unk443cf0Obj *, float, u64, float, float);
+typedef i32 (*FUN_00497ac0_fn)(APIOBJECT *observer, APIOBJECT *target, f32 distance, u64 awareness, f32 dx, f32 dz);
+
+void GameCreatureOpponentSelection(AISYS *systemTcs, i32 count, APIOBJECT **objects, i32 goody_count, APIOBJECT **goodies, i32 baddy_count,
+                                   APIOBJECT **baddies, u64 awareness, f32 unused) {
+    static f32 OpponentSelectionHysteresis = 0.5f;
+    i32 i;
+    i32 j;
+    f32 distance;
+    i32 complete;
+    APIOBJECT *object;
+    i32 budget;
+    APIOBJECT *goody;
+    f32 best_distance;
+    APIOBJECT *best_baddy;
+    APIOBJECT *baddy;
+    i32 have_distance;
+    GAMEOBJECT *baddy_object;
+    i16 baddy_id;
+    AIPACKET *packet;
+    f32 metric;
+    u64 bit;
+    u64 goody_knows;
+    u64 baddy_knows;
+    GAMEOBJECT *owner;
+    NUVEC difference = {0.0f, 0.0f, 0.0f};
+    distance = 0.0f;
+    budget = 32;
+    complete = 0;
+    if (systemTcs == NULL || goody_count == 0) {
+        return;
+    }
+    if (baddy_count == 0) {
+        complete = 1;
+    }
+    if ((*(struct gameobject_s **)&g_alertObjA) != NULL && (*(struct gameobject_s **)&g_alertObjA)->character &&
+        ((*(struct gameobject_s **)&g_alertObjA)->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) == 0 &&
+        ((*(struct gameobject_s **)&g_alertObjA)->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) == 0) {
+        for (i = 0; i < baddy_count; ++i) {
+            baddy = baddies[i];
+            if ((baddy->awareness & ((u64)1 << (*(struct gameobject_s **)&g_alertObjA)->object_id)) != 0) {
+                baddy->owner->alert_target = (*(struct gameobject_s **)&g_alertObjA);
+                baddy->owner->g_unk009c5ffc = 5.0f;
+            } else if ((*(WORLDINFO **)&WORLD)->rooms_visible_ptr[baddy->owner->portal_room] != 0) {
+                difference.x = g_unk009c5fc8.x - baddy->collision_position.x;
+                if (difference.x < baddy->hear_distance) {
+                    difference.z = g_unk009c5fc8.z - baddy->collision_position.z;
+                    if (difference.z < baddy->hear_distance) {
+                        difference.y = g_unk009c5fc8.y - baddy->collision_position.y;
+                        if (difference.y < baddy->max_view_height && difference.y > baddy->min_view_height) {
+                            distance = difference.x * difference.x + difference.z * difference.z;
+                            if (!(distance < baddy->hear_distance * baddy->hear_distance)) {
+                                continue;
+                            }
+                            if ((((u64)1 << (*(struct gameobject_s **)&g_alertObjA)->object_id) &
+                                 (*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[baddy->object_id]) != 0 ||
+                                ((*(struct gameobject_s **)&g_alertObjA)->collision_position.x - baddy->collision_position.x) *
+                                            ((*(struct gameobject_s **)&g_alertObjA)->collision_position.x - baddy->collision_position.x) +
+                                        ((*(struct gameobject_s **)&g_alertObjA)->collision_position.z - baddy->collision_position.z) *
+                                            ((*(struct gameobject_s **)&g_alertObjA)->collision_position.z - baddy->collision_position.z) >
+                                    baddy->view_distance * baddy->view_distance) {
+                                baddy->owner->alert_target = (*(struct gameobject_s **)&g_alertObjA);
+                                baddy->awareness |= (u64)1 << (*(struct gameobject_s **)&g_alertObjA)->object_id;
+                                awareness |= baddy->awareness;
+                                baddy->owner->g_unk009c5ffc = 5.0f;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        g_unk009c5ffc -= FRAMETIME;
+        if (g_unk009c5ffc <= 0.0f) {
+            (*(struct gameobject_s **)&g_alertObjA) = NULL;
+        }
+    }
+    if (systemTcs->goody_idx >= goody_count) {
+        systemTcs->goody_idx = 0;
+    }
+    // Pending choices survive budget exhaustion. Publish only after a pass
+    // finishes without changing the baddies' assignments.
+    while (budget > 0 && !complete) {
+        while (systemTcs->goody_idx < goody_count && budget > 0) {
+            best_distance = 1.0e9f;
+            goody = goodies[systemTcs->goody_idx];
+            best_baddy = NULL;
+            i = 0;
+            if (baddy_count > 0) {
+                budget -= baddy_count;
+                do {
+                    baddy = baddies[i];
+                    have_distance = 0;
+                    if (baddy == goody || baddy->ai->pending_opponent == goody) {
+                        continue;
+                    }
+                    if (baddy->owner->flags_ef0 & APIOBJECT_CANNOT_BE_SEEN) {
+                        goody->awareness &= ~((u64)1 << baddy->object_id);
+                    } else if (goody->awareness & ((u64)1 << baddy->object_id)) {
+                        distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        have_distance = 1;
+                        if (distance >= goody->view_distance + baddy->ai_visibility_extension) {
+                            goody->awareness &= ~((u64)1 << baddy->object_id);
+                        }
+                    } else if ((*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[goody->object_id] & ((u64)1 << baddy->object_id)) {
+                        distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        have_distance = 1;
+                        if (((FUN_00497ac0_fn)FUN_00497ac0)(goody, baddy, distance, awareness, difference.x, difference.z)) {
+                            goody->awareness |= (u64)1 << baddy->object_id;
+                            awareness |= goody->awareness;
+                        }
+                    }
+                    if (goody->owner->flags_ef0 & APIOBJECT_CANNOT_BE_SEEN) {
+                        baddy->awareness &= ~((u64)1 << goody->object_id);
+                    } else if ((APIOBJECT *)baddy->owner->alert_target == goody) {
+                        baddy->awareness |= (u64)1 << goody->object_id;
+                        awareness |= baddy->awareness;
+                    } else if (baddy->awareness & ((u64)1 << goody->object_id)) {
+                        if (!have_distance) {
+                            distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        }
+                        have_distance = 1;
+                        if (distance >= baddy->view_distance + goody->ai_visibility_extension) {
+                            baddy->awareness &= ~((u64)1 << goody->object_id);
+                        }
+                    } else if ((*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[baddy->object_id] & ((u64)1 << goody->object_id)) {
+                        if (!have_distance) {
+                            distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        }
+                        have_distance = 1;
+                        if (((FUN_00497ac0_fn)FUN_00497ac0)(baddy, goody, distance, awareness, -difference.x, -difference.z)) {
+                            baddy->awareness |= (u64)1 << goody->object_id;
+                            awareness |= baddy->awareness;
+                        }
+                    }
+                    if (!(goody->awareness & ((u64)1 << baddy->object_id)) && !(baddy->awareness & ((u64)1 << goody->object_id))) {
+                        continue;
+                    }
+                    if (!have_distance) {
+                        distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                    }
+                    baddy_object = baddy->owner;
+                    baddy_id = baddy_object->id;
+                    if (baddy_id == id_JAWA || baddy_id == id_UGNAUGHT) {
+                        if (!ZapTarget(goody->owner)) {
+                            baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
+                        }
+                    } else if ((goody->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) ||
+                               (baddy_object->targets_players_only && goody->owner != (*(GAMEOBJECT **)&player) &&
+                                goody->owner != (*(GAMEOBJECT **)&player2)) ||
+                               (goody->owner->id == id_DRAGBOMB && baddy_id != id_ATAT)) {
+                        baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
+                    }
+                    if (!(baddy->owner->excluded_opponents & ((u64)1 << goody->object_id))) {
+                        if (baddy->ai->pending_nearest_metric > distance) {
+                            baddy->ai->pending_nearest_opponent = goody;
+                            baddy->ai->pending_nearest_metric = distance;
+                        }
+                        if (baddy->ai->opponent == goody) {
+                            metric = distance - OpponentSelectionHysteresis;
+                        } else {
+                            metric = distance;
+                        }
+                        if (baddy->awareness & ((u64)1 << goody->object_id)) {
+                            if (baddy->ai->pending_opponent != NULL) {
+                                if ((goody->flags_low & 0x80) && (baddy->owner->portal_flags & APIOBJECT_PREFERS_PLAYERS)) {
+                                    if (!(baddy->ai->pending_opponent->flags_low & 0x80) || metric < baddy->ai->pending_opponent_metric) {
+                                        best_distance = distance;
+                                        best_baddy = baddy;
+                                    }
+                                }
+                            } else if (!(baddy->ai->flags & AIPACKET_NEEDS_LINE_OF_SIGHT) ||
+                                       ((*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[baddy->object_id] &
+                                        ((u64)1 << goody->object_id)) ||
+                                       (APIOBJECT *)baddy->owner->alert_target == goody) {
+                                if (metric < best_distance) {
+                                    best_distance = distance;
+                                    best_baddy = baddy;
+                                }
+                            }
+                        }
+                    }
+                    if (baddy->owner->id == id_JAWA || baddy->owner->id == id_UGNAUGHT) {
+                        goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
+                    } else if (baddy->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) {
+                        goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
+                    }
+                    if (!(goody->owner->excluded_opponents & ((u64)1 << baddy->object_id))) {
+                        if (goody->ai->pending_nearest_metric > distance) {
+                            goody->ai->pending_nearest_opponent = baddy;
+                            goody->ai->pending_nearest_metric = distance;
+                        }
+                        if (goody->ai->opponent == baddy) {
+                            metric = distance - OpponentSelectionHysteresis;
+                        } else {
+                            metric = distance;
+                        }
+                        if ((goody->awareness & ((u64)1 << baddy->object_id)) &&
+                            (!(goody->ai->flags & AIPACKET_NEEDS_LINE_OF_SIGHT) ||
+                             ((*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[goody->object_id] & ((u64)1 << baddy->object_id)))) {
+                            if (metric < goody->ai->pending_opponent_metric) {
+                                goody->ai->pending_opponent = baddy;
+                                goody->ai->pending_opponent_metric = distance;
+                            } else if (goody->ai->pending_opponent != NULL && goody->ai->pending_opponent->owner != NULL &&
+                                       goody->ai->pending_opponent->owner->player.character_context == CHARACTER_CONTEXT_STUNNED &&
+                                       baddy->owner->player.character_context != CHARACTER_CONTEXT_STUNNED) {
+                                goody->ai->pending_opponent = baddy;
+                                goody->ai->pending_opponent_metric = distance;
+                            }
+                        }
+                    }
+                } while (++i < baddy_count);
+                if (best_baddy != NULL && best_baddy->ai->pending_opponent != goody) {
+                    best_baddy->ai->pending_opponent = goody;
+                    best_baddy->ai->pending_opponent_metric = best_distance;
+                    systemTcs->reset_flags |= 2;
+                    if (!(goody->owner->excluded_opponents & ((u64)1 << best_baddy->object_id)) &&
+                        (goody->awareness & ((u64)1 << best_baddy->object_id))) {
+                        if (!(goody->ai->flags & AIPACKET_PENDING_OPPONENT_IS_A_THREAT) ||
+                            goody->ai->pending_opponent_metric > best_distance) {
+                            goody->ai->pending_opponent = best_baddy;
+                            goody->ai->pending_opponent_metric = best_distance;
+                            goody->ai->flags |= AIPACKET_PENDING_OPPONENT_IS_A_THREAT;
+                        }
+                    }
+                }
+            }
+            ++systemTcs->goody_idx;
+            if (systemTcs->goody_idx >= goody_count) {
+                systemTcs->goody_idx = 0;
+                if (systemTcs->reset_flags & 2) {
+                    systemTcs->reset_flags &= ~2u;
+                    complete = 0;
+                } else {
+                    complete = 1;
+                }
+            }
+        }
+    }
+    if (!complete) {
+        return;
+    }
+    systemTcs->goody_idx = 0;
+    nbaddies_can_see_players = 0;
+    // Losing LOS alone does not erase the seen history; losing awareness does.
+    for (j = 0; j < goody_count; ++j) {
+        object = goodies[j];
+        for (i = 0; i < baddy_count; ++i) {
+            baddy = baddies[i];
+            bit = (u64)1 << baddy->object_id;
+            goody_knows = bit & object->awareness;
+            if (goody_knows != 0 && ((*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[object->object_id] & bit) != 0) {
+                object->owner->seen_opponents |= bit;
+            } else {
+                owner = object->owner;
+                if ((owner->seen_opponents & bit) != 0 && goody_knows == 0) {
+                    owner->seen_opponents &= ~bit;
+                }
+            }
+            bit = (u64)1 << object->object_id;
+            baddy_knows = baddy->awareness & bit;
+            if (baddy_knows != 0 && ((*(WORLDINFO **)&WORLD)->object_sys->line_of_sight[baddy->object_id] & bit) != 0) {
+                baddy->owner->seen_opponents |= bit;
+            } else {
+                owner = baddy->owner;
+                if ((owner->seen_opponents & bit) != 0 && baddy_knows == 0) {
+                    owner->seen_opponents &= ~bit;
+                }
+            }
+        }
+    }
+    for (i = 0; i < count; ++i) {
+        object = objects[i];
+        object->ai->opponent = object->ai->pending_opponent;
+        object->ai->opponent_metric = object->ai->pending_opponent_metric;
+        object->ai->flags = ((object->ai->flags >> 1 ^ object->ai->flags) & 0x800) ^ object->ai->flags;
+        object->ai->nearest_opponent = object->ai->pending_nearest_opponent;
+        object->ai->nearest_opponent_metric = object->ai->pending_nearest_metric;
+        object->ai->pending_nearest_opponent = NULL;
+        object->ai->pending_nearest_metric = 1.0e9f;
+        object->ai->pending_opponent = NULL;
+        object->ai->pending_opponent_metric = 1.0e9f;
+        object->ai->flags &= ~AIPACKET_PENDING_OPPONENT_IS_A_THREAT;
+        if (awareness & ((u64)1 << object->object_id)) {
+            object->ai->flags |= AIPACKET_DRAWS_ATTENTION;
+        } else {
+            object->ai->flags &= ~AIPACKET_DRAWS_ATTENTION;
+        }
+        object->owner->portal_flags &= ~APIOBJECT_MADE_NOISE;
+        object->owner->excluded_opponents = 0;
+        if (((*(GAMEOBJECT **)&player) != NULL && (object->owner->seen_opponents & ((u64)1 << (*(GAMEOBJECT **)&player)->object_id))) ||
+            ((*(GAMEOBJECT **)&player2) != NULL && (object->owner->seen_opponents & ((u64)1 << (*(GAMEOBJECT **)&player2)->object_id)))) {
+            ++nbaddies_can_see_players;
+        }
+        if (object->owner->opponent != NULL) {
+            object->ai->opponent = (APIOBJECT *)object->owner->opponent;
+            object->ai->opponent_metric = NuVecDist(&object->ai->opponent->position, &object->position, &difference);
+            if (object->ai->opponent->ai->opponent == object) {
+                object->ai->flags |= AIPACKET_OPPONENT_IS_A_THREAT;
+            } else {
+                object->ai->flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
+            }
+        }
+    }
+}
+
+extern i32 nbaddies_can_see_players;
+
 void FUN_00498f50(i32 check_hostility) {
     i32 counts[2];
 #define baddie_count counts[0]

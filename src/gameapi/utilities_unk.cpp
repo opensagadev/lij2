@@ -780,6 +780,42 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d, i32 e);
 void NuSpecialUpdate(nuhspecial_s *special);
 
+// from saga-pc legoapi/utilities.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+void *GameBufferAlloc(union variptr_u *, union variptr_u *, int);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+void *GameBufferAlloc(union variptr_u *buf_, union variptr_u *end_, int size_) {
+    VARIPTR *buf = (VARIPTR *)buf_;
+    VARIPTR *end = (VARIPTR *)end_;
+    u32 size = (u32)size_;
+    void *ptr = NULL;
+
+    if (buf != NULL && end != NULL && buf->addr + size < end->addr) {
+        ptr = (void *)((buf->addr + 3) & ~3u);
+        buf->addr = ((buf->addr + 3) & ~3u) + size;
+    }
+    if (ptr != NULL) {
+        memset(ptr, 0, size);
+    }
+    return ptr;
+}
+
 void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix, i32 include_instance_translation) {
     if (special == NULL) {
         return;
@@ -1031,6 +1067,93 @@ extern nugscn_s *things_scene;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
+// from saga-pc legoapi/utilities.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+struct numtl_s;
+struct nudisplay_list_s;
+
+typedef struct nudisplaylist_sTcs {
+    // size 0x44
+    struct nudisplay_list_s *scene;
+    u8 pad04[0x40];
+} NUDISPLAYLIST;
+
+struct nudisplaylist_sTcs;
+
+typedef struct numtlattrib_s {
+    // size 0x8
+
+    union { // size 0x4
+
+        struct {                   // size 0x4
+            u32 alpha_mode : 4;    // 0x0:0
+            u32 filter_mode : 2;   // 0x0:4
+            u32 mip_mode : 2;      // 0x0:6
+            u32 u_address : 2;     // 0x0:8
+            u32 v_address : 2;     // 0x0:10
+            u32 cull_mode : 2;     // 0x0:12
+            u32 z_mode : 2;        // 0x0:14
+            u32 lighting : 2;      // 0x0:16
+            u32 vertex_colour : 1; // 0x0:18
+            u32 alpha_write : 1;   // 0x0:19
+            u32 alpha_test : 3;    // 0x0:20
+            u32 alpha_ref : 8;     // 0x0:23 alpha test reference
+        };
+
+        u32 word;
+    }; // 0x0
+
+    u8 pad04[0x4];
+} NUMTLATTRIB;
+
+typedef struct numtl_s {
+    u8 pad00[0x3c];
+    struct nudisplaylist_sTcs *display_list; // 0x3c
+    NUMTLATTRIB attribs;                     // 0x40
+    u8 pad48[0x27c];
+} NUMTL;
+
+typedef NUMTL *(*NuMtlCreate_fn_7c3bf0)(i32);
+typedef NUMTL *(*NuMtlCreate3D_fn_7c3bf0)(i32);
+typedef void (*NuMtlUpdate_fn_7c3bf0)(NUMTL *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct nudisplay_list_s {
+    u8 pad00[0x90];
+} NUDISPLAY_LIST;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" NUMTL *ZipUpLineMaterial;
+extern "C" void CreateUsefulMaterials(void);
+extern NUMTL *ZipUpLineMaterial;
+
+void CreateUsefulMaterials(void) {
+    (*(NUMTL **)&SolidMtl) = ((NuMtlCreate_fn_7c3bf0)NuMtlCreate)(1);
+    (*(NUMTL **)&SolidMtl)->attribs.word &= 0xffff3fffu;
+    (*(NUMTL **)&SolidMtl)->attribs.word &= 0xfffffff0u;
+    (*(NUMTL **)&SolidMtl)->attribs.word |= 0x40000u;
+    ((NuMtlUpdate_fn_7c3bf0)NuMtlUpdate)((*(NUMTL **)&SolidMtl));
+    ZipUpLineMaterial = ((NuMtlCreate3D_fn_7c3bf0)NuMtlCreate3D)(1);
+    ZipUpLineMaterial->attribs.word &= 0xffff3fffu;
+    ZipUpLineMaterial->attribs.word &= 0xfffffff0u;
+    ZipUpLineMaterial->attribs.word |= 0x40000u;
+    ((NuMtlUpdate_fn_7c3bf0)NuMtlUpdate)(ZipUpLineMaterial);
+}
+
 void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2, f32 cycle) {
     if (name != NULL) {
         NuSpecialFind(things_scene, &FloorTarget.obj[0].special, name, 1);
@@ -1252,6 +1375,14 @@ static f32 UtilitiesFdiv(f32 a, f32 b) {
     return a / b;
 }
 
+// from saga-pc nu2api/nufloat_pc.cpp
+#include <float.h>
+extern "C" f32 FUN_007c43b0(f32 a, f32 b);
+
+f32 FUN_007c43b0(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
 void FUN_007c4ba0(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
     f32 blend;
 
@@ -1262,6 +1393,60 @@ void FUN_007c4ba0(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
     result->x = current->x + (target->x - current->x) * blend;
     result->y = current->y + (target->y - current->y) * blend;
     result->z = current->z + (target->z - current->z) * blend;
+}
+
+// from saga-pc legoapi/utilities.cpp
+#include <new>
+typedef void (*NuVecRotateX_fn_7c4ca0)(NUVEC *out, NUVEC *input, NUANG angle);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+void FindAnglesZX(NUVEC *, u16 *, u16 *);
+extern u16 temp_xrot;
+extern "C" NUANG FUN_007c4700(f32 dx, f32 dy);
+
+void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation) {
+    u16 x_angle = (u16)FUN_007c4700(normal->z, normal->y);
+    NUVEC rotated;
+    u16 z_angle;
+
+    if (x_rotation != NULL) {
+        *x_rotation = x_angle;
+    }
+    temp_xrot = x_angle;
+    ((NuVecRotateX_fn_7c4ca0)NuVecRotateX)(&rotated, normal, 0 - x_angle);
+    z_angle = (u16)FUN_007c4700(rotated.x, rotated.y);
+    if (z_rotation != NULL) {
+        *z_rotation = (u16)-z_angle;
+    }
+    (*(u16 *)&(*(i16 *)&temp_zrot)) = (u16)-z_angle;
+}
+
+// from saga-pc legoapi/utilities.cpp
+typedef void (*NuVecRotateY_fn_7c4e40)(NUVEC *out, NUVEC *input, NUANG angle);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void GetRotationAngles(NUVEC *, u16 *, u16 *);
+extern "C" NUANG FUN_007c4700(f32 dx, f32 dy);
+
+extern "C" void GetRotationAngles(NUVEC *direction, u16 *x_rotation, u16 *y_rotation) {
+    NUVEC rotated;
+    NUVEC copy = *direction;
+    u16 y_angle = (u16)-FUN_007c4700(copy.z, copy.x);
+    ((NuVecRotateY_fn_7c4e40)NuVecRotateY)(&rotated, &copy, -y_angle);
+    *x_rotation = (u16)-FUN_007c4700(rotated.x, rotated.y);
+    *y_rotation = y_angle;
 }
 
 extern "C" void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity, f32 speed, NUVEC *direction, NUVEC *intercept) {
@@ -1393,6 +1578,207 @@ typedef struct nucamera_sLij1_7c5560 {
 } NUCAMERALij1_7c5560;
 
 extern unsigned char *g_unk01059d1c;
+
+// from saga-pc legoapi/utilities.cpp
+#include <new>
+struct WORLDINFO_sTcs;
+struct gameobject_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_s;
+#define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct gameobject_s {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    u8 pad20[0x28];
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x1ca4];
+
+    union { // size 0x4
+        u32 portal_flags;
+
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x0eec:0
+            u32 can_hit_force_objects : 1; // 0x0eec:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x0eec:7
+            u32 respawnable : 1;           // 0x0eec:20
+            u32 respawn_at_origin : 1;     // 0x0eec:21
+            u32 portal : 1;                // 0x0eec:22
+            u32 portal_update_room : 1;    // 0x0eec:23
+            u32 targets_players_only : 1;  // 0x0eec:24
+        };
+
+        struct {              // size 0x4
+            u8 combat_flags;  // 0x0eec
+            u8 combat_flags2; // 0x0eed
+            u8 combat_flags3; // 0x0eee
+            u8 combat_flags4; // 0x0eef
+        };
+    }; // 0x0eec
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+
+    union { // size 0x4
+        u32 flags_ef4;
+        u8 ai_update_flags;
+
+        struct {                                // size 0x4
+            u32 : 8;                            // 0x0ef4:0
+            u32 previous_model_draw_result : 1; // 0x0ef4:8
+            u32 : 7;                            // 0x0ef4:9
+            u32 ignore_wall_impacts : 1;        // 0x0ef4:16 (set by GameAIWallShuffle)
+        };
+    }; // 0x0ef4
+
+    u8 pad1d00[0x1d8];
+    i16 level_object_index; // 0x1ed8
+    u8 pad1eda[0xf6];
+    struct characterdata_s *character_data; // 0x1fd0
+} GAMEOBJECT;
+
+extern i32 VehicleArea;
+typedef struct CHARPLATFORMSYS_sTcs CHARPLATFORMSYS_sTcs;
+typedef struct CHARPLATFORM_sTcs CHARPLATFORM_sTcs;
+
+struct CHARPLATFORM_sTcs {
+    u8 pad00[0x10];
+    struct gameobject_s *object; // 0x10
+    u8 pad14[0x4];
+};
+
+struct CHARPLATFORMSYS_sTcs {
+    u8 pad00[0x4];
+    i32 platform_count; // 0x4
+    u8 pad08[0x4];
+    struct CHARPLATFORM_sTcs platforms[1]; // 0xc
+};
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x28];
+    f32 hover_height; // 0x28
+    u8 pad2c[0xf4];
+} PLAYERCHARACTERCONFIG;
+
+typedef struct characterdata_s {
+    u8 pad00[0x2c];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0x1c];
+} CHARACTERDATA;
+
+typedef struct WORLDINFO_sTcs {
+    u8 pad00[0x2adc];
+    struct CHARPLATFORMSYS_sTcs *shadow_platform_list; // 0x2adc
+    u8 pad2ae0[0x26cc];
+} WORLDINFO;
+
+extern "C" WORLDINFO *WorldInfo_CurrentlyActiveTcs(void);
+float GameShadow(struct GameObject_s *, struct nuvec_s *, float, int);
+extern "C" f32 NewShadowEx(NUVEC *position, f32 unused, f32 height_above, f32 roof_range, i32 mask);
+extern "C" void PlatOnOff(i32 platform_index, i32 enabled);
+extern u32 LAYER_HOVERIGNORE;
+
+f32 GameShadow(struct GameObject_s *object_, struct nuvec_s *position_, f32 probe, i32 mask) {
+    GAMEOBJECT *object = (GAMEOBJECT *)object_;
+    NUVEC *position = (NUVEC *)position_;
+    i32 handles[16];
+    i32 handle_count = 0;
+    i32 i;
+    f32 height;
+
+    if (object != NULL) {
+        WORLDINFO *world = WorldInfo_CurrentlyActiveTcs();
+        if (object->level_object_index != -1) {
+            handles[handle_count++] = object->level_object_index;
+        }
+        if (world != NULL && world->shadow_platform_list != NULL && VehicleArea == 0 &&
+            (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            CHARPLATFORMSYS_sTcs *list = world->shadow_platform_list;
+            for (i = 0; i < list->platform_count; ++i) {
+                if (list->platforms[i].object != NULL) {
+                    handles[handle_count++] = list->platforms[i].object->level_object_index;
+                }
+            }
+        }
+        for (i = 0; i < handle_count; ++i) {
+            PlatOnOff(handles[i], 0);
+        }
+        if (LAYER_HOVERIGNORE != 0xffffffffu && object->character_data->game_character->hover_height == 0.0f) {
+            mask &= (i32)~LAYER_HOVERIGNORE;
+        }
+    }
+
+    height = NewShadowEx(position, 0.0f, probe, probe, mask);
+    if (object != NULL && object->level_object_index != -1) {
+        PlatOnOff(object->level_object_index, 1);
+    }
+    for (i = 0; i < handle_count; ++i) {
+        PlatOnOff(handles[i], 1);
+    }
+    return height;
+}
 
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
     NUVEC delta;
@@ -1568,18 +1954,6 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane, nu
     result->m21 = -result->m21;
     result->m31 = plane - (result->m31 - plane);
     return 1;
-}
-
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
-    void *ptr = 0;
-    if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
-        ptr = (void *)((buf->addr + 15) & ~15);
-        buf->addr = ((buf->addr + 15) & ~15) + size;
-        if (ptr != 0) {
-            memset(ptr, 0, size);
-        }
-    }
-    return ptr;
 }
 
 void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer, variptr_u end) {

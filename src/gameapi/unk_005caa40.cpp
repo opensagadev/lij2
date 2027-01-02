@@ -231,6 +231,259 @@ typedef struct GIZBUILDITLb1 {
     u8 pad101[0x3];
 } GIZBUILDITLb1;
 
+// from saga-pc legoapi/gizbuildit.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+struct GIZFORCEANIMDATA_s;
+struct numtx_sTcs;
+extern NUVEC v000;
+struct nuhspecial_sTcs;
+
+typedef struct NUVEC4 {
+    u8 pad00[0x10];
+} NUVEC4;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+typedef struct nuhspecial_sTcs nuhspecial_sTcs;
+
+struct nuhspecial_sTcs {
+    u8 pad00[0x4];
+    NUMTXTcs *special; // 0x4
+    u8 pad08[0x4];
+};
+
+struct PART;
+typedef void (*PART_ACTION)(struct PART *);
+struct NUVEC4;
+typedef i32 (*PART_DRAW)(struct PART *);
+#define PART_FLAG_KEEP_OFF_SCREEN 0x10
+#define PART_FLAG_ROTATE_RANDOMLY 0x80
+
+typedef struct PART {
+    u8 pad00[0x80];
+    NUVEC velocity; // 0x80
+    u8 pad8c[0x5c];
+    f32 gravity; // 0xe8
+    u8 padec[0xc];
+    f32 time_step; // 0xf8
+    u8 padfc[0x4];
+    f32 time_remaining; // 0x100
+    u8 pad104[0x4];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                       // size 0x4
+            u32 : 3;                   // 0x108:0
+            u32 damage_characters : 1; // 0x108:3 (PART_FLAG_DAMAGE_CHARACTERS)
+            u32 : 28;                  // 0x108:4
+        };
+    }; // 0x108
+
+    u8 pad10c[0x3c];
+    nuhspecial_sTcs special; // 0x148
+    u8 pad154[0x64];
+    PART_ACTION impact_fn; // 0x1b8
+    u8 pad1bc[0xc];
+    PART_ACTION stop_fn; // 0x1c8
+    u8 pad1cc[0x4];
+    PART_DRAW draw_fn; // 0x1d0
+    u8 pad1d4[0x36];
+    u8 flicker_flags; // 0x20a
+    u8 pad20b[0x15];
+} PART;
+
+typedef struct ADDPART {
+    // size 0xc8
+    struct numtx_sTcs *matrix;
+    u8 pad04[0x4];
+    NUVEC *velocity; // 0x8
+    u8 pad0c[0x8];
+    f32 start_radius; // 0x14
+    f32 end_radius;   // 0x18
+    f32 gravity;      // 0x1c
+    u8 pad20[0x4];
+    struct nuhspecial_sTcs *special; // 0x24
+    u8 pad28[0x4];
+    u32 flags; // 0x2c
+    u8 pad30[0xc];
+    PART_ACTION impact_fn; // 0x3c
+    u8 pad40[0xc];
+    PART_ACTION stop_fn; // 0x4c
+    u8 pad50[0x4];
+    PART_DRAW draw_fn; // 0x54
+    u8 pad58[0x34];
+    f32 time_step; // 0x8c
+    u8 pad90[0x34];
+    u8 flicker_flags; // 0xc4
+    u8 padc5[0x3];
+} ADDPART;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct GIZBUILDITANIMDATA_s GIZBUILDITANIMDATA_s;
+
+struct GIZBUILDITANIMDATA_s {
+    u8 pad00[0x4c];
+    NUMTXTcs end_mtx; // 0x4c
+    u8 pad8c[0x48];
+};
+
+typedef struct gameanimobj_s GAMEANIMOBJ;
+
+struct gameanimobj_s {
+    // size 0x28
+    GAMEANIMOBJ *next;
+    nuhspecial_sTcs special; // 0x4
+    u8 pad10[0x10];
+
+    union { // size 0x4
+
+        struct {               // size 0x4
+            u8 flags;          // 0x20
+            u8 reserved_21[3]; // 0x21
+        };
+
+        u32 serialized_flags;
+    }; // 0x20
+
+    /* The owning gizmo type's dataTcs for this object. */
+    union { // size 0x4
+        void *object_data;
+        struct GIZFORCEANIMDATA_s *force_data;
+        struct GIZBUILDITANIMDATA_s *buildit_data;
+        struct TURRET_ANIM_DATA *turret_data;
+    }; // 0x24
+};
+
+struct gameanimset_s {
+    u8 pad00[0xa];
+
+    union { // size 0x2
+        u16 flags;
+
+        struct {                    // size 0x2
+            u16 playing : 1;        // 0x0a:0
+            u16 stopped : 1;        // 0x0a:1
+            u16 in_active_list : 1; // 0x0a:2
+            u16 unused : 13;        // 0x0a:3
+        };
+    }; // 0x0a
+
+    u8 pad0c[0xc];
+    GAMEANIMOBJ *objects; // 0x18
+};
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct GIZBUILDITTcs;
+typedef i32 (*qrand_fn_8d2970)(void);
+struct gameanimobj_s;
+
+struct gameanimset_s;
+
+typedef struct GIZBUILDITTcs {
+    u8 pad00[0xb0];
+    struct gameanimset_s *anim_set; // 0xb0
+    u8 padb4[0x68];
+} GIZBUILDITTcs;
+
+extern "C" void GizBuildIt_KillParts(struct GIZBUILDITTcs *);
+extern "C" void GizBuildIt_KillParts(GIZBUILDITTcs *);
+extern f32 FRAMETIME;
+void PartImpact_Brick(struct PART_s *);
+typedef void (*PartImpact_Brick_fn)(PART *);
+void PartStop_Flickerer(struct PART_s *);
+typedef void (*PartStop_Flickerer_fn)(PART *);
+int PartDraw_Flickerer(struct PART_s *);
+typedef i32 (*PartDraw_Flickerer_fn)(PART *);
+struct PART_s *FUN_00a830b0(struct MagicPartIndy *, int);
+typedef PART *(*FUN_00a830b0_fn)(ADDPART *);
+extern struct MagicPartIndy g_unk00ed5a10;
+
+extern "C" void GizBuildIt_KillParts(GIZBUILDITTcs *buildit) {
+    NUVEC velocity;
+    struct gameanimobj_s *object;
+    if (buildit == NULL) {
+        return;
+    }
+    velocity = v000;
+    if (buildit->anim_set == NULL) {
+        return;
+    }
+    object = buildit->anim_set->objects;
+    while (object != NULL) {
+        struct PART *part;
+        ADDPART params = (*(ADDPART *)&g_unk00ed5a10);
+        NUMTXTcs matrix;
+        GIZBUILDITANIMDATA_s *dataTcs = object->buildit_data;
+        matrix = dataTcs->end_mtx;
+        params.matrix = &matrix;
+        params.velocity = &velocity;
+        params.special = &object->special;
+        params.start_radius = 0.2f;
+        params.end_radius = 0.2f;
+        params.gravity = -4.0f;
+        params.flags = PART_FLAG_KEEP_OFF_SCREEN | PART_FLAG_ROTATE_RANDOMLY;
+        params.flicker_flags = 1;
+        params.stop_fn = ((PartStop_Flickerer_fn)PartStop_Flickerer);
+        params.draw_fn = ((PartDraw_Flickerer_fn)PartDraw_Flickerer);
+        params.impact_fn = ((PartImpact_Brick_fn)PartImpact_Brick);
+        params.time_step = FRAMETIME;
+        part = ((FUN_00a830b0_fn)FUN_00a830b0)(&params);
+        if (part != NULL) {
+            part->time_remaining = ((qrand_fn_8d2970)qrand)() * 1.5259021893143654e-05 * 2.0 + 7.0;
+        }
+        object = object->next;
+    }
+}
+
 extern "C" i32 GizmoBuildit_GetOutput(GIZMOLb1 *gizmo, i32 output_index, i32 force_read) {
     GIZBUILDITLb1 *buildit = gizmo->buildit;
     if (((buildit->availability.visible && buildit->availability.active) || force_read != 0) &&

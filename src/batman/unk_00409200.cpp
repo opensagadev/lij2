@@ -94,6 +94,51 @@ AITriggerSetView00408cc0 *FUN_004132b0(AITriggerSetSys00408cc0 *system, i32 inde
     return 0;
 }
 
+// from saga-pc legogame/move.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <stdio.h>
+#include <float.h>
+#include <stdlib.h>
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define ACTION_FALL 5
+#define ACTION_FALL2 40
+#define ACTION_FALL3 75
+#define ACTION_FALL4 76
+#define ACTION_EXTRA_FALL 116
+
+i32 FUN_004138f0(i32 animation) {
+    if (animation == ACTION_FALL) {
+        return 1;
+    }
+    if (animation == ACTION_FALL2) {
+        return 1;
+    }
+    if (animation == ACTION_FALL3) {
+        return 1;
+    }
+    if (animation == ACTION_FALL4) {
+        return 1;
+    }
+    return animation == ACTION_EXTRA_FALL;
+}
+
 void *FUN_00413920(void *a, void *b) {
     void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x12604);
     FUN_00413230((char *)p);

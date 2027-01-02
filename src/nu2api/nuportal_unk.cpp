@@ -401,6 +401,369 @@ void NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
     }
 }
 
+// from saga-pc nu2api/nu3d_includes.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+struct numtx_sTcs;
+
+typedef struct NUVEC4Tcs {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs;
+
+struct NUVEC4Tcs;
+typedef struct VuVec VuVec;
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+
+struct __declspec(align(16)) VuVec : NUVEC4Tcs { // size 0x10
+
+    VuVec();
+
+    VuVec(f32 x, f32 y, f32 z, f32 w);
+
+    VuVec(const VuVec *v);
+
+    VuVec(const NUVEC4Tcs &v);
+
+    VuVec &SetPoint(const NUVEC &v);
+    VuVec &SetPoint(const NUVEC *v);
+    VuVec &Set(const VuVec &v);
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
+    void NormaliseXYZ();
+    f32 LengthSq() const;
+    void Cross(const VuVec &a, const VuVec &b);
+    f32 Dot(const VuVec &other) const;
+    void Transform(VuVec *out, const struct numtx_sTcs *matrix) const;
+    VuVec &operator=(const VuVec &other);
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &operator[](i32 index);
+    f32 operator[](i32 index) const;
+    VuVec DividedBy(f32 value) const;
+    f32 DotPc(const VuVec &other) const;
+    VuVec &operator*=(f32 scale);
+    VuVec &operator/=(f32 scale);
+    VuVec &operator+=(const VuVec &other);
+    VuVec &operator-=(const VuVec &other);
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator-() const;
+    VuVec operator*(f32 scale) const;
+    VuVec operator*(i32 scale) const;
+};
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+inline VuVec::VuVec(f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(this, x, y, z, w);
+}
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct VuVec;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+inline VuVec::VuVec() {
+}
+
+struct VirtualStackAllocator { // size 0x10
+    u8 owns_memory;            // 0x0
+    u8 *cursor;                // 0x4
+    u8 *end;                   // 0x8
+    u8 *base;                  // 0xc
+    VirtualStackAllocator();
+    VirtualStackAllocator(i32);
+    VirtualStackAllocator(void *, u32);
+    VirtualStackAllocator(VirtualStackAllocator &, u32);
+    ~VirtualStackAllocator();
+    void setExternalMemoryPool(void *, u32);
+    void TakeFrom(VirtualStackAllocator &parent, u32 size);
+    i32 GetUsed2() const;
+
+    void *Alloc(u32 size);
+
+    void Reset();
+};
+
+inline VuVec::VuVec(const VuVec *v) {
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    w = v->w;
+}
+
+inline VuVec::VuVec(const NUVEC4Tcs &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+}
+
+inline VuVec operator*(f32 scale, const VuVec &v) {
+    VuVec result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
+inline void *VirtualStackAllocator::Alloc(u32 size) {
+    u8 *memory = cursor;
+    cursor += size;
+    return memory;
+}
+
+inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
+    return allocator.Alloc(size);
+}
+
+extern "C" f32 NuTimeBarMicrosecondsToLines(u32 microseconds) {
+    return (f32)microseconds * 15734.0 / 1000000.0;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+struct numtx_sTcs_5e3540;
+
+typedef struct NUVEC4Tcs_5e3540 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs_5e3540;
+
+struct NUVEC4Tcs_5e3540;
+typedef struct VuVecTcs_5e3540 VuVecTcs_5e3540;
+
+struct __declspec(align(16)) VuVecTcs_5e3540 : NUVEC4Tcs_5e3540 { // size 0x10
+
+    VuVecTcs_5e3540();
+
+    VuVecTcs_5e3540(f32 x, f32 y, f32 z, f32 w);
+
+    VuVecTcs_5e3540(const VuVecTcs_5e3540 *v);
+
+    VuVecTcs_5e3540(const NUVEC4Tcs_5e3540 &v);
+
+    VuVecTcs_5e3540 &SetPoint(const NUVEC &v);
+    VuVecTcs_5e3540 &SetPoint(const NUVEC *v);
+    VuVecTcs_5e3540 &Set(const VuVecTcs_5e3540 &v);
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
+    void NormaliseXYZ();
+    f32 LengthSq() const;
+    void Cross(const VuVecTcs_5e3540 &a, const VuVecTcs_5e3540 &b);
+    f32 Dot(const VuVecTcs_5e3540 &other) const;
+    void Transform(VuVecTcs_5e3540 *out, const struct numtx_sTcs_5e3540 *matrix) const;
+    VuVecTcs_5e3540 &operator=(const VuVecTcs_5e3540 &other);
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &operator[](i32 index);
+    f32 operator[](i32 index) const;
+    VuVecTcs_5e3540 DividedBy(f32 value) const;
+    f32 DotPc(const VuVecTcs_5e3540 &other) const;
+    VuVecTcs_5e3540 &operator*=(f32 scale);
+    VuVecTcs_5e3540 &operator/=(f32 scale);
+    VuVecTcs_5e3540 &operator+=(const VuVecTcs_5e3540 &other);
+    VuVecTcs_5e3540 &operator-=(const VuVecTcs_5e3540 &other);
+    VuVecTcs_5e3540 operator+(const VuVecTcs_5e3540 &other) const;
+    VuVecTcs_5e3540 operator-(const VuVecTcs_5e3540 &other) const;
+    VuVecTcs_5e3540 operator-() const;
+    VuVecTcs_5e3540 operator*(f32 scale) const;
+    VuVecTcs_5e3540 operator*(i32 scale) const;
+};
+
+typedef struct numtx_sTcs_5e3540 { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs_5e3540 rows[4];
+    }; // 0x00
+} NUMTXTcs_5e3540;
+
+static void VuVecSet(VuVecTcs_5e3540 *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+inline VuVecTcs_5e3540::VuVecTcs_5e3540(f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(this, x, y, z, w);
+}
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct VuVecTcs_5e3540;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+inline VuVecTcs_5e3540::VuVecTcs_5e3540() {
+}
+
+struct VirtualStackAllocatorTcs_5e3540 { // size 0x10
+    u8 owns_memory;                      // 0x0
+    u8 *cursor;                          // 0x4
+    u8 *end;                             // 0x8
+    u8 *base;                            // 0xc
+    VirtualStackAllocatorTcs_5e3540();
+    VirtualStackAllocatorTcs_5e3540(i32);
+    VirtualStackAllocatorTcs_5e3540(void *, u32);
+    VirtualStackAllocatorTcs_5e3540(VirtualStackAllocatorTcs_5e3540 &, u32);
+    ~VirtualStackAllocatorTcs_5e3540();
+    void setExternalMemoryPool(void *, u32);
+    void TakeFrom(VirtualStackAllocatorTcs_5e3540 &parent, u32 size);
+    i32 GetUsed2() const;
+
+    void *AllocTcs_5e3540(u32 size);
+
+    void Reset();
+};
+
+inline VuVecTcs_5e3540::VuVecTcs_5e3540(const VuVecTcs_5e3540 *v) {
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    w = v->w;
+}
+
+inline VuVecTcs_5e3540::VuVecTcs_5e3540(const NUVEC4Tcs_5e3540 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+}
+
+inline VuVecTcs_5e3540 operator*(f32 scale, const VuVecTcs_5e3540 &v) {
+    VuVecTcs_5e3540 result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
+inline void *VirtualStackAllocatorTcs_5e3540::AllocTcs_5e3540(u32 size) {
+    u8 *memory = cursor;
+    cursor += size;
+    return memory;
+}
+
+inline void *operator new(u32 size, VirtualStackAllocatorTcs_5e3540 &allocator) {
+    return allocator.AllocTcs_5e3540(size);
+}
+
+extern "C" f32 NuTimeBarMicrosecondsToFrames(u32 microseconds) {
+    return (f32)microseconds * 60.0 / 1000000.0;
+}
+
 i32 FUN_005e35d0(i32 bar, i32 slot) {
     NUTIMEBARLb1 *b;
     if (g_nuTimeBarEnabled == 0) {
@@ -842,126 +1205,9 @@ static f32 NuPlaneRadius718ba0(const Unk718ba0Plane *p, const f32 *v) {
     return Fabs718ba0(p->a) * u->x + Fabs718ba0(p->b) * u->y + Fabs718ba0(p->c) * u->z;
 }
 
-// from saga-pc nu2api/nu3d_includes.cpp
-static void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum) {
-    NUPLANE *planes = frustum->planes;
-    frustum->transposed_planes[3] = NuPortalCameraPlane.a;
-    frustum->transposed_planes[7] = NuPortalCameraPlane.b;
-    frustum->transposed_planes[11] = NuPortalCameraPlane.c;
-    frustum->transposed_planes[15] = NuPortalCameraPlane.d;
-    frustum->transposed_planes[16] = NuPortalCameraPlane.a;
-    frustum->transposed_planes[20] = NuPortalCameraPlane.b;
-    frustum->transposed_planes[24] = NuPortalCameraPlane.c;
-    frustum->transposed_planes[28] = NuPortalCameraPlane.d;
-    frustum->transposed_planes[17] = NuPortalCameraPlane.a;
-    frustum->transposed_planes[21] = NuPortalCameraPlane.b;
-    frustum->transposed_planes[25] = NuPortalCameraPlane.c;
-    frustum->transposed_planes[29] = NuPortalCameraPlane.d;
-    frustum->transposed_planes[18] = NuPortalCameraPlane.a;
-    frustum->transposed_planes[22] = NuPortalCameraPlane.b;
-    frustum->transposed_planes[26] = NuPortalCameraPlane.c;
-    frustum->transposed_planes[30] = NuPortalCameraPlane.d;
-    frustum->transposed_planes[19] = NuPortalCameraPlane.a;
-    frustum->transposed_planes[23] = NuPortalCameraPlane.b;
-    frustum->transposed_planes[27] = NuPortalCameraPlane.c;
-    frustum->transposed_planes[31] = NuPortalCameraPlane.d;
-
-    frustum->transposed_planes[0] = planes[0].a;
-    frustum->transposed_planes[4] = planes[0].b;
-    frustum->transposed_planes[8] = planes[0].c;
-    frustum->transposed_planes[12] = planes[0].d;
-    frustum->transposed_planes[1] = planes[1].a;
-    frustum->transposed_planes[5] = planes[1].b;
-    frustum->transposed_planes[9] = planes[1].c;
-    frustum->transposed_planes[13] = planes[1].d;
-    frustum->transposed_planes[2] = planes[2].a;
-    frustum->transposed_planes[6] = planes[2].b;
-    frustum->transposed_planes[10] = planes[2].c;
-    frustum->transposed_planes[14] = planes[2].d;
-    if (frustum->plane_count < 4) {
-        return;
-    }
-    frustum->transposed_planes[3] = planes[3].a;
-    frustum->transposed_planes[7] = planes[3].b;
-    frustum->transposed_planes[11] = planes[3].c;
-    frustum->transposed_planes[15] = planes[3].d;
-    if (frustum->plane_count < 5) {
-        return;
-    }
-    frustum->transposed_planes[16] = planes[4].a;
-    frustum->transposed_planes[20] = planes[4].b;
-    frustum->transposed_planes[24] = planes[4].c;
-    frustum->transposed_planes[28] = planes[4].d;
-    if (frustum->plane_count < 6) {
-        return;
-    }
-    frustum->transposed_planes[17] = planes[5].a;
-    frustum->transposed_planes[21] = planes[5].b;
-    frustum->transposed_planes[25] = planes[5].c;
-    frustum->transposed_planes[29] = planes[5].d;
-    if (frustum->plane_count < 7) {
-        return;
-    }
-    frustum->transposed_planes[18] = planes[6].a;
-    frustum->transposed_planes[22] = planes[6].b;
-    frustum->transposed_planes[26] = planes[6].c;
-    frustum->transposed_planes[30] = planes[6].d;
-    if (frustum->plane_count < 8) {
-        return;
-    }
-    frustum->transposed_planes[19] = planes[7].a;
-    frustum->transposed_planes[23] = planes[7].b;
-    frustum->transposed_planes[27] = planes[7].c;
-    frustum->transposed_planes[31] = planes[7].d;
-}
-
-struct NuPortalLocalViewPos {
-    f32 pad[12];
-    f32 m30, m31, m32;
-};
-
 extern NUMTX NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
-
-// from saga-pc nu2api/nu3d_includes.cpp
-static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id, NUPORTAL *portal, NUPORTAL_FRUSTUM *frustum, i16 next_room) {
-    i32 total_inside;
-    i32 plane_index;
-    if (scene->rooms[room_id].priority < scene->rooms[next_room].priority) {
-        f32 distance = portal->plane.a * NuPortalWorldCamera.x + portal->plane.b * NuPortalWorldCamera.y +
-                       portal->plane.c * NuPortalWorldCamera.z + portal->plane.d;
-        if (portal->back_room == (u16)room_id && distance < 0.0f) {
-            return 0;
-        }
-        if (portal->front_room == (u16)room_id && distance > 0.0f) {
-            return 0;
-        }
-    }
-    total_inside = 0;
-    for (plane_index = 0; plane_index < frustum->plane_count; ++plane_index) {
-        i32 outside = 0;
-        i32 vertex_index;
-        for (vertex_index = 0; vertex_index < portal->vertex_count; ++vertex_index) {
-            f32 distance = portal->vertices[vertex_index].x * frustum->planes[plane_index].a +
-                           portal->vertices[vertex_index].y * frustum->planes[plane_index].b +
-                           frustum->planes[plane_index].c * portal->vertices[vertex_index].z + frustum->planes[plane_index].d;
-            if (distance >= 0.0f) {
-                ++total_inside;
-            } else {
-                ++outside;
-            }
-        }
-        if (outside == portal->vertex_count) {
-            return 0;
-        }
-    }
-    return total_inside == frustum->plane_count * portal->vertex_count ? 1 : 2;
-}
-
-static void Nu3dIncludesVecMin(NUVEC *result, NUVEC *a, NUVEC *b) {
-    NuVecMin(result, a, b);
-}
 
 static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
     NuVecMax(result, a, b);

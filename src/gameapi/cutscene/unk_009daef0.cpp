@@ -1204,6 +1204,521 @@ void CutSceneLocatorFixUp(struct cut_scene_load_s *scene_, i32 page) {
 
 void CutSceneLocatorFixUp(struct cut_scene_load_s *, int);
 
+// from saga-pc nu2api/cutscene_include.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <stdio.h>
+typedef struct cut_load_camera_system_sTcs CUT_LOAD_CAMERA_SYSTEMTcs;
+typedef struct cut_load_locator_system_sTcs CUT_LOAD_LOCATOR_SYSTEMTcs;
+typedef struct cut_load_rigid_system_sTcs CUT_LOAD_RIGID_SYSTEMTcs;
+typedef struct cut_load_trigger_system_sTcs CUT_LOAD_TRIGGER_SYSTEMTcs;
+struct NUANIM_TIME2;
+struct NUHGOBJ_JOINT_OVERRIDE;
+typedef struct cut_load_focus_target_sTcs CUT_LOAD_FOCUS_TARGETTcs;
+typedef struct cut_load_sound_state_sTcs CUT_LOAD_SOUND_STATETcs;
+struct numtx_sTcs;
+typedef f32 (*NuVecNorm_fn_9dbe60)(NUVEC *out, NUVEC *input);
+
+typedef struct NUVEC4Tcs {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs;
+
+typedef void (*NuVec4MtxRotateVU0_fn_9dbe60)(struct nuvec4_s *, struct nuvec4_s *, struct numtx_s *);
+void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
+typedef void (*NuVec4MtxRotateVU0_fn)(NUVEC4Tcs *, NUVEC4Tcs *, struct numtx_sTcs *);
+struct numtl_s;
+struct NUGSCN_s;
+struct NUVEC4Tcs;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+typedef void (*NuMtxMulVU0_fn_9dbe60)(struct numtx_s *, struct numtx_s *, struct numtx_s *);
+typedef void (*NuMtxMulVU0_fn)(NUMTXTcs *result, NUMTXTcs *left, NUMTXTcs *right);
+typedef void (*NuMtxMul_fn_9dbe60)(struct numtx_s *, struct numtx_s *, struct numtx_s *);
+typedef void (*NuMtxMul_fn)(NUMTXTcs *matrix, NUMTXTcs *left, NUMTXTcs *right);
+typedef void (*NuMtxPreTranslate_fn_9dbe60)(struct numtx_s *, struct nuvec_s *);
+typedef void (*NuMtxPreTranslate_fn)(NUMTXTcs *matrix, NUVEC *translation);
+typedef void (*NuMtxTranspose_fn_9dbe60)(struct numtx_s *, struct numtx_s *);
+typedef void (*NuMtxTranspose_fn)(NUMTXTcs *out, NUMTXTcs *source);
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct NUANIMDATA2Tcs {
+    // size 0x14
+    DWA_FRAME_HEADER header;
+    u8 pad04[0x10];
+} NUANIMDATA2Tcs;
+
+struct ANI3_HEADERTcs;
+struct CUT_LOOKAT_STATETcs;
+struct NUANIMDATA2_SKELETALTcs;
+struct NUHGOBJ_EVALTcs;
+struct cut_load_locator_instance_sTcs;
+struct instnugcutscene_sTcs;
+typedef struct cut_scene_load_sTcs CUT_SCENE_LOADTcs;
+typedef struct cut_load_character_sTcs CUT_LOAD_CHARACTERTcs;
+typedef struct cut_load_character_instance_sTcs CUT_LOAD_CHARACTER_INSTANCETcs;
+typedef struct cut_load_locator_sTcs CUT_LOAD_LOCATORTcs;
+typedef void (*instGetLookAtLocatorInfo_fn_9dbe60)(struct LkInstance *, struct LkState *);
+void instGetLookAtLocatorInfo(LkInstance *instance, LkState *state);
+typedef void (*instGetLookAtLocatorInfo_fn)(struct instnugcutscene_sTcs *, struct CUT_LOOKAT_STATETcs *);
+typedef void (*CutGetJointOverrideMatrix_fn_9dbe60)(struct HgObjView *, int, struct numtx_s *);
+void CutGetJointOverrideMatrix(HgObjView *hierarchy, i32 index, NUMTX *matrix);
+typedef void (*CutGetJointOverrideMatrix_fn)(struct NUHGOBJ_EVALTcs *, i32, NUMTXTcs *);
+#define CUTLOC_PIVOTTcs 0x4
+
+typedef struct cut_load_locator_sTcs {
+    u8 pad00[0x40];
+    NUVEC pivot; // 0x40
+    u8 pad4c[0x4];
+    struct NUANIMDATA2_SKELETALTcs *animation; // 0x50
+    u8 pad54[0x4];
+    u8 flags; // 0x58
+    u8 pad59[0xb];
+} CUT_LOAD_LOCATORTcs;
+
+struct cut_load_character_sTcs {
+    u8 pad00[0x44];
+    struct NUANIMDATA2_SKELETALTcs *animation; // 0x44
+    struct ANI3_HEADERTcs *face_animation;     // 0x48
+    struct NUANIMDATA2Tcs *extra_animation;    // 0x4c
+    u8 pad50[0x4];
+
+    union { // size 0x4
+        i32 index;
+        CUT_LOAD_LOCATORTcs *pointer;
+    } locator; // 0x54
+
+    f32 animation_rate; // 0x58
+    u8 flags;           // 0x5c
+    u8 animation_index; // 0x5d
+    u8 pad5e[0x6];
+};
+
+struct cut_load_character_instance_sTcs {
+    u8 pad00[0x1f88];
+    f32 frame_a; // 0x1f88
+    u8 pad1f8c[0x4];
+    u8 flags; // 0x1f90
+    u8 pad1f91[0x3];
+};
+
+typedef struct cut_load_character_system_sTcs {
+    CUT_LOAD_CHARACTERTcs *characters; // 0x0
+    u16 count;                         // 0x4
+    u8 pad06[0x2];
+} CUT_LOAD_CHARACTER_SYSTEMTcs;
+
+struct cut_scene_load_sTcs {
+    // size 0x5c
+    i32 version;
+    u8 pad04[0x4];
+    f32 duration; // 0x8
+    u8 pad0c[0x4];
+    CUT_LOAD_CAMERA_SYSTEMTcs *camera_system;       // 0x10
+    CUT_LOAD_RIGID_SYSTEMTcs *rigid_system;         // 0x14
+    CUT_LOAD_CHARACTER_SYSTEMTcs *character_system; // 0x18
+    CUT_LOAD_LOCATOR_SYSTEMTcs *locator_system;     // 0x1c
+    u8 pad20[0x4];
+    CUT_LOAD_TRIGGER_SYSTEMTcs *trigger_system; // 0x24
+    u8 pad28[0x4];
+    char *filename; // 0x2c
+    u8 pad30[0x4];
+    void *stream_buffer_1;   // 0x34
+    u32 streamed : 1;        // 0x38
+    u32 double_buffered : 1; // 0x38
+    u32 has_sfx : 1;         // 0x38
+    u32 stream_pending : 1;  // 0x38
+    i32 stream_buffer_size;  // 0x3c
+    u8 pad40[0x4];
+    struct NUGSCN_s *scene; // 0x44
+    u8 pad48[0x14];
+};
+
+typedef struct cut_load_character_instance_system_sTcs {
+    CUT_LOAD_CHARACTER_INSTANCETcs *characters;
+} CUT_LOAD_CHARACTER_INSTANCE_SYSTEMTcs;
+
+typedef struct cut_load_locator_instance_sTcs {
+    // size 0x8
+    f32 frame;
+
+    union { // size 0x4
+        i32 index;
+        CUT_LOAD_FOCUS_TARGETTcs *focus;
+        CUT_LOAD_SOUND_STATETcs *sound;
+    } effect; // 0x4
+} CUT_LOAD_LOCATOR_INSTANCETcs;
+
+struct nutexdim_s;
+
+typedef struct NUGSCN_s {
+    u8 pad00[0x8];
+    struct nutexdim_s **textures; // 0x8
+    struct numtl_s **materials;   // 0xc
+    u8 pad10[0x1fc];
+} NUGSCNTcs;
+
+typedef struct numtl_s {
+    // size 0x2c4
+
+    union { // size 0x2
+        u16 flags;
+
+        struct {                // size 0x2
+            i16 in_use : 1;     // 0x000:0 pool slot taken
+            i16 flag_02 : 1;    // 0x000:1
+            i16 flag_04 : 1;    // 0x000:2
+            i16 flag_08 : 1;    // 0x000:3
+            i16 sort_layer : 8; // 0x000:4 major display sort key
+        };
+    }; // 0x000
+
+    u8 pad02[0x72];
+    i16 texture_id; // 0x74
+    u8 pad76[0xa];
+    f32 delta_u; // 0x80
+    f32 delta_v; // 0x84
+    u8 pad88[0x238];
+    u16 version; // 0x2c0
+    u8 pad2c2[0x2];
+} NUMTLTcs;
+
+typedef void (*NuMtlUpdate_fn_9dbe60)(NUMTLTcs *);
+void NuMtlUpdate(numtl_s *mtl);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct ANI3_HEADERTcs {
+    // size 0x3c
+    i32 magic;
+    u8 pad04[0x6];
+    u16 frame_count; // 0xa
+    u8 pad0c[0x30];
+} ANI3_HEADERTcs;
+
+typedef struct nutexdim_s {
+    u8 pad00[0x28];
+} NUTEXDIM;
+
+typedef struct NUANIMDATA2_SKELETALTcs {
+    // size 0x18
+    NUANIMDATA2Tcs prefix;
+    u8 pad14[0x4];
+} NUANIMDATA2_SKELETALTcs;
+
+typedef struct NUHGOBJ_TEXTURE_ANIMTcs {
+    u8 pad00[0x8];
+    i16 *frames;     // 0x8
+    i16 frame_count; // 0xc
+    u8 pad0e[0x2];
+    struct numtl_s *material; // 0x10
+    u8 pad14[0xc];
+} NUHGOBJ_TEXTURE_ANIMTcs;
+
+typedef struct NUHGOBJ_EVALTcs {
+    u8 pad00[0x14];
+    struct numtl_s **materials; // 0x14
+    u8 pad18[0x54];
+    NUHGOBJ_TEXTURE_ANIMTcs *textures; // 0x6c
+    u8 pad70[0x154];
+} NUHGOBJ_EVALTcs;
+
+typedef struct instnugcutscene_sTcs {
+    u8 pad00[0x5c];
+    CUT_SCENE_LOADTcs *scene; // 0x5c
+    u8 pad60[0x2c];
+    i32 advancing : 1;            // 0x8c
+    i32 playing : 1;              // 0x8c
+    i32 paused : 1;               // 0x8c
+    i32 loop : 1;                 // 0x8c
+    i32 ping_pong : 1;            // 0x8c
+    i32 hold_first_frame : 1;     // 0x8c
+    i32 auto_start : 1;           // 0x8c
+    i32 own_matrix : 1;           // 0x8c
+    i32 clip_bounds : 1;          // 0x8c
+    i32 clip_radius : 1;          // 0x8c
+    i32 visible : 1;              // 0x8c
+    i32 suspended : 1;            // 0x8c
+    i32 ended : 1;                // 0x8c
+    i32 repeat_count : 5;         // 0x8c
+    i32 reversed : 1;             // 0x8c
+    i32 synchro : 8;              // 0x8c
+    i32 next_stream_ready : 1;    // 0x8c
+    i32 active_stream_buffer : 1; // 0x8c
+    i32 streamed : 1;             // 0x8c
+    i32 skipping : 1;             // 0x8c
+    i32 skip_frames : 4;          // 0x90
+    i32 skippable : 1;            // 0x90
+    i32 sfx_fixup : 1;            // 0x90
+    i32 hold_last_frame : 1;      // 0x90
+    i32 stream_loading : 1;       // 0x90
+    i32 disable_loading : 1;      // 0x90
+    i32 lock_player : 1;          // 0x90
+    i32 stream_skip : 1;          // 0x90
+    i32 release_sound : 1;        // 0x90
+    i32 camera_changed : 1;       // 0x90
+    u8 pad94[0x1c];
+    CUT_LOAD_CHARACTER_INSTANCE_SYSTEMTcs *character_instance; // 0xb0
+    u8 padb4[0x14];
+
+    union { // size 0x8
+
+        struct {                   // size 0x8
+            void *stream_buffer_0; // 0xbc
+            void *stream_buffer_1; // 0xc0
+        };
+
+        void *stream_buffers[2];
+    }; // 0xbc
+
+    u8 padd0[0xc];
+    f32 elapsed; // 0xdc
+    u8 pade0[0xb];
+    u8 stream_index; // 0xeb
+    u8 padec[0xc];
+    volatile VARIPTR load_buffer; // 0xf8
+} INSTNUGCUTSCENETcs;
+
+typedef float *(*NuGCutLocatorCalcMtx_fn_9dbe60)(struct cut_load_locator_s *, float, struct numtx_s *, struct NUANIM_TIME2 *);
+f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix, NUANIM_TIME2 *time);
+typedef f32 *(*NuGCutLocatorCalcMtx_fn)(struct cut_load_locator_sTcs *, f32, NUMTXTcs *, struct NUANIM_TIME2 *);
+void NuGCutCharAnimProcess(struct cut_load_character_s *, float, struct numtx_s *, int *, unsigned int *, float *, float *, float *, int *);
+typedef void (*NuGCutCharAnimProcess_fn)(struct cut_load_character_sTcs *, f32, NUMTXTcs *, i32 *, u32 *, f32 *, f32 *, f32 *, i32 *);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+#define NU_FABS_STORE(destination, source)                                                                                                 \
+    do {                                                                                                                                   \
+        union {                                                                                                                            \
+            f32 value;                                                                                                                     \
+            u32 bits;                                                                                                                      \
+        } storage;                                                                                                                         \
+        u32 bits;                                                                                                                          \
+        storage.value = (source);                                                                                                          \
+        bits = storage.bits;                                                                                                               \
+        bits &= 0x7fffffff;                                                                                                                \
+        storage.bits = bits;                                                                                                               \
+        (destination) = storage.value;                                                                                                     \
+    } while (0)
+
+struct NUANIMDATA2Tcs;
+void NuHGobjEvalAnim2(struct NUHGOBJ_EVAL *, struct ANI3_HEADER *, float, int, struct NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *);
+typedef void (*NuHGobjEvalAnim2_fn)(NUHGOBJ_EVALTcs *, ANI3_HEADERTcs *, f32, i32, NUHGOBJ_JOINT_OVERRIDE *, struct numtx_sTcs *);
+extern "C" f32 NuTrigTable[32768];
+
+typedef struct CUT_LOOKAT_LOCATOR_INFO {
+    u8 pad00[0x5c];
+    u8 joint;              // 0x5c
+    u8 material;           // 0x5d
+    u8 secondary_material; // 0x5e
+    u8 pad5f;
+} CUT_LOOKAT_LOCATOR_INFO;
+
+typedef struct CUT_LOOKAT_STATETcs {
+    // size 0x18
+    NUHGOBJ_EVALTcs *hierarchy;
+    f32 blend;              // 0x4
+    u16 character;          // 0x8
+    u16 material;           // 0xa
+    u16 texture;            // 0xc
+    u16 secondary_material; // 0xe
+    u8 pad10[0x2];
+    u16 joint;                        // 0x12
+    CUT_LOOKAT_LOCATOR_INFO *locator; // 0x14
+} CUT_LOOKAT_STATETcs;
+
+extern "C" void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCETcs *instance, CUT_LOAD_LOCATORTcs *locator, f32 frame,
+                                            NUMTXTcs *parent, INSTNUGCUTSCENETcs *owner) {
+    CUT_LOOKAT_STATETcs *state;
+    NUHGOBJ_EVALTcs *hierarchy;
+    NUMTLTcs *eye_material;
+    CUT_LOAD_CHARACTERTcs *character;
+    CUT_LOAD_CHARACTER_INSTANCETcs *character_instance;
+    NUMTLTcs *material;
+    NUMTXTcs character_matrix;
+    NUMTXTcs joint_offset;
+    NUMTXTcs joint_world;
+    NUMTXTcs inverse;
+    NUMTXTcs matrices[256];
+    NUVEC4Tcs direction;
+    NUVEC4Tcs local_direction;
+    f32 *values;
+    NUVEC4Tcs position;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
+    f32 amount;
+    f32 limit;
+    f32 dx;
+    f32 dy;
+    i32 visible;
+    i32 first;
+    i32 second;
+    i32 minimum_frame = 0;
+    i32 selected_frame;
+    u32 animation_index;
+    f32 animation_rate;
+    f32 blend;
+    f32 start;
+    i32 layers;
+    if (locator->animation->prefix.header.magic < 0x414e4934 || locator->animation->prefix.header.magic > 0x414e4935) {
+        return;
+    }
+    state = (CUT_LOOKAT_STATETcs *)instance->effect.index;
+    ((instGetLookAtLocatorInfo_fn)((instGetLookAtLocatorInfo_fn_9dbe60)instGetLookAtLocatorInfo))(owner, state);
+    if (state->character == 0 || state->hierarchy == NULL) {
+        return;
+    }
+    hierarchy = state->hierarchy;
+    values = ((NuGCutLocatorCalcMtx_fn)((NuGCutLocatorCalcMtx_fn_9dbe60)NuGCutLocatorCalcMtx))(locator, frame, matrices, NULL);
+    if ((locator->flags & CUTLOC_PIVOTTcs) != 0) {
+        ((NuMtxPreTranslate_fn)((NuMtxPreTranslate_fn_9dbe60)NuMtxPreTranslate))(matrices, &locator->pivot);
+    }
+    if (parent != NULL) {
+        ((NuMtxMul_fn)((NuMtxMul_fn_9dbe60)NuMtxMul))(matrices, matrices, parent);
+    }
+    position.x = matrices[0].m30;
+    position.y = matrices[0].m31;
+    position.z = matrices[0].m32;
+    // rounds half away from zero.
+    first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
+    // rounds half away from zero.
+    second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
+    if (state->secondary_material != 0) {
+        if (first != 0) {
+            character = &owner->scene->character_system->characters[state->character - 1];
+            character_instance = &owner->character_instance->characters[state->character - 1];
+            ((NuGCutCharAnimProcess_fn)NuGCutCharAnimProcess)(character, character_instance->frame_a, &character_matrix, &visible,
+                                                              &animation_index, &animation_rate, &blend, &start, &layers);
+            if (visible == 0) {
+                return;
+            }
+            ((NuHGobjEvalAnim2_fn)NuHGobjEvalAnim2)(hierarchy, character->face_animation, character_instance->frame_a, 0, NULL, matrices);
+            ((CutGetJointOverrideMatrix_fn)((CutGetJointOverrideMatrix_fn_9dbe60)CutGetJointOverrideMatrix))(hierarchy, state->joint - 1,
+                                                                                                             &joint_offset);
+            ((NuMtxMulVU0_fn)((NuMtxMulVU0_fn_9dbe60)NuMtxMulVU0))(&joint_world, &joint_offset, &matrices[state->joint - 1]);
+            ((NuMtxMulVU0_fn)((NuMtxMulVU0_fn_9dbe60)NuMtxMulVU0))(&joint_world, &joint_world, &character_matrix);
+            direction.x = joint_world.m30 - position.x;
+            direction.y = joint_world.m31 - position.y;
+            direction.z = joint_world.m32 - position.z;
+            direction.w = 0.0f;
+            ((NuMtxTranspose_fn)((NuMtxTranspose_fn_9dbe60)NuMtxTranspose))(&inverse, &joint_world);
+            ((NuVec4MtxRotateVU0_fn)((NuVec4MtxRotateVU0_fn_9dbe60)NuVec4MtxRotateVU0))(&local_direction, &direction, &inverse);
+            ((NuVecNorm_fn_9dbe60)NuVecNorm)(&local_direction.xyz, &local_direction.xyz);
+            if ((f64)local_direction.z > 0.10000000149011612) {
+                x = local_direction.x * 0.5;
+                y = local_direction.y * 0.5;
+            } else {
+                y = 0.0f;
+                x = 0.0f;
+            }
+        }
+        eye_material = hierarchy->materials[state->secondary_material - 1];
+        if ((f64)x > 0.23999999463558197) {
+            x = 0.24f;
+        }
+        if ((f64)x < -0.23999999463558197) {
+            x = -0.24f;
+        }
+        NU_FABS_STORE(amount, x);
+        selected_frame = (i32)(((f64)amount / -0.23999999463558197) * 8192.0);
+        limit = (f32)(((f64)NuTrigTable[((0x4000 - selected_frame) >> 1) & 0x7fff] - 0.699999988079071) * 0.18000000715255737 /
+                      0.30000001192092896);
+        if (y > limit) {
+            y = limit;
+        }
+        if (y < -limit) {
+            y = -limit;
+        }
+        dx = (f32)(((f64)x - eye_material->delta_u) * 0.125);
+        eye_material->delta_u += dx;
+        dy = (f32)((-(f64)y - eye_material->delta_v) * 0.125);
+        eye_material->delta_v += dy;
+        if (eye_material->delta_v < -0.15f) {
+            minimum_frame = 1;
+        }
+    }
+    if (state->texture == 0) {
+        return;
+    }
+    if (second != 0) {
+        state->blend = owner->elapsed * 30.0 + state->blend;
+        if (state->blend > 3.0f) {
+            state->blend = 3.0f;
+        }
+    } else {
+        state->blend = state->blend - owner->elapsed * 10.0;
+        if (state->blend < 0.0f) {
+            state->blend = 0.0f;
+        }
+    }
+    // rounds the blend to the nearest frame.
+    selected_frame = (i32)((f64)state->blend + 0.5);
+    if (selected_frame < minimum_frame) {
+        selected_frame = minimum_frame;
+    }
+    material = hierarchy->materials[state->material - 1];
+    if (selected_frame < hierarchy->textures[state->texture - 1].frame_count) {
+        material->texture_id = hierarchy->textures[state->texture - 1].frames[selected_frame];
+        ((NuMtlUpdate_fn_9dbe60)NuMtlUpdate)(material);
+    }
+}
+
 CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {
     CUT_SCENE_LOAD *scene;
     i32 delta;
@@ -1764,151 +2279,7 @@ void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
 void NuMtlUpdate(numtl_s *mtl);
 
 static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent,
-                                        INSTNUGCUTSCENE *owner) {
-    CUT_LOOKAT_STATE *state;
-    NUHGOBJ_EVAL *hierarchy;
-    NUMTL *eye_material;
-    CUT_LOAD_CHARACTER *character;
-    CUT_LOAD_CHARACTER_INSTANCE *character_instance;
-    NUMTL *material;
-    NUMTX character_matrix;
-    NUMTX joint_offset;
-    NUMTX joint_world;
-    NUMTX inverse;
-    NUMTX matrices[256];
-    NUVEC4 direction;
-    NUVEC4 local_direction;
-    f32 *values;
-    NUVEC4 position;
-    f32 x = 0.0f;
-    f32 y = 0.0f;
-    f32 amount;
-    f32 limit;
-    f32 dx;
-    f32 dy;
-    i32 visible;
-    i32 first;
-    i32 second;
-    i32 minimum_frame = 0;
-    i32 selected_frame;
-    u32 animation_index;
-    f32 animation_rate;
-    f32 blend;
-    f32 start;
-    i32 layers;
-    if ((locator->animation->prefix.header.magic & 0xffffff00) != 0x414e4900) {
-        return;
-    }
-    state = (CUT_LOOKAT_STATE *)instance->effect.index;
-    instGetLookAtLocatorInfo((LkInstance *)owner, (LkState *)state);
-    if (state->character == 0 || state->hierarchy == NULL) {
-        return;
-    }
-    hierarchy = state->hierarchy;
-    values = NuGCutLocatorCalcMtx(locator, frame, matrices, NULL);
-    if ((locator->flags & CUTLOC_PIVOT) != 0) {
-        NuMtxPreTranslate(matrices, &locator->pivot);
-    }
-    if (parent != NULL) {
-        NuMtxMul(matrices, matrices, parent);
-    }
-    position.x = matrices[0].m30;
-    position.y = matrices[0].m31;
-    position.z = matrices[0].m32;
-    // rounds half away from zero.
-    first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
-    // rounds half away from zero.
-    second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
-    if (state->secondary_material != 0) {
-        if (first != 0) {
-            character = &owner->scene->character_system->characters[state->character - 1];
-            character_instance = &owner->character_instance->characters[state->character - 1];
-            NuGCutCharAnimProcess(character, character_instance->frame_a, &character_matrix, &visible, &animation_index, &animation_rate,
-                                  &blend, &start, &layers);
-            if (visible == 0) {
-                return;
-            }
-            NuHGobjEvalAnim2(hierarchy, character->face_animation, character_instance->frame_a, 0, NULL, matrices);
-            CutGetJointOverrideMatrix((HgObjView *)hierarchy, state->joint - 1, &joint_offset);
-            NuMtxMulVU0(&joint_world, &joint_offset, &matrices[state->joint - 1]);
-            NuMtxMulVU0(&joint_world, &joint_world, &character_matrix);
-            direction.x = joint_world.m30 - position.x;
-            direction.y = joint_world.m31 - position.y;
-            direction.z = joint_world.m32 - position.z;
-            direction.w = 0.0f;
-            NuMtxTranspose(&inverse, &joint_world);
-            NuVec4MtxRotateVU0(&local_direction, &direction, &inverse);
-            NuVecNorm((NUVEC *)&local_direction, (NUVEC *)&local_direction);
-            if ((f64)local_direction.z > 0.10000000149011612) {
-                x = local_direction.x * 0.5;
-                y = local_direction.y * 0.5;
-            } else {
-                y = 0.0f;
-                x = 0.0f;
-            }
-        }
-        eye_material = hierarchy->materials[state->secondary_material - 1];
-        if ((f64)x > 0.23999999463558197) {
-            x = 0.24f;
-        }
-        if ((f64)x < -0.23999999463558197) {
-            x = -0.24f;
-        }
-        {
-            union {
-                f32 value;
-                u32 bits;
-            } storage;
-
-            u32 bits;
-            storage.value = x;
-            bits = storage.bits;
-            bits &= 0x7fffffff;
-            storage.bits = bits;
-            amount = storage.value;
-        }
-        selected_frame = (i32)(((f64)amount / -0.23999999463558197) * 8192.0);
-        limit = (f32)(((f64)NuCosApprox(-selected_frame) - 0.699999988079071) * 0.18000000715255737 / 0.30000001192092896);
-        if (y > limit) {
-            y = limit;
-        }
-        if (y < -limit) {
-            y = -limit;
-        }
-        dx = (f32)(((f64)x - eye_material->delta_u) * 0.125);
-        eye_material->delta_u += dx;
-        dy = (f32)((-(f64)y - eye_material->delta_v) * 0.125);
-        eye_material->delta_v += dy;
-        if (eye_material->delta_v < -0.15f) {
-            minimum_frame = 1;
-        }
-    }
-    if (state->texture == 0) {
-        return;
-    }
-    if (second != 0) {
-        state->blend = owner->elapsed * 30.0 + state->blend;
-        if (state->blend > 3.0f) {
-            state->blend = 3.0f;
-        }
-    } else {
-        state->blend = state->blend - owner->elapsed * 10.0;
-        if (state->blend < 0.0f) {
-            state->blend = 0.0f;
-        }
-    }
-    // rounds the blend to the
-    // nearest frame.
-    selected_frame = (i32)((f64)state->blend + 0.5);
-    if (selected_frame < minimum_frame) {
-        selected_frame = minimum_frame;
-    }
-    material = hierarchy->materials[state->material - 1];
-    if (selected_frame < hierarchy->textures[state->texture - 1].frame_count) {
-        material->texture_id = hierarchy->textures[state->texture - 1].frames[selected_frame];
-        NuMtlUpdate((numtl_s *)material);
-    }
-}
+                                        INSTNUGCUTSCENE *owner);
 
 i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t);
 

@@ -822,6 +822,396 @@ void NuGCutSceneFixUpExtra(void *asset, nugscn_s *gscene);
 struct instnugcutscene_s *FUN_006ceef0(void *scene, i32 a, i32 b, char *name, VARIPTR *buf, i32 c, i32 d);
 
 // from saga-pc legoapi/cutscenes.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <stdio.h>
+struct CUT_LOAD_SUBTITLE;
+typedef struct cut_player_state_s CUT_PLAYER_STATE;
+struct NUGSCN_s;
+struct nufpar_sTcs;
+extern "C" i32 debris_render_group;
+
+typedef struct nufpar_sTcs {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs;
+
+typedef struct CUT_LOAD_SFX {
+    // size 0x14
+    i16 id;
+    u8 flags; // 0x2
+    u8 pad03;
+    f32 frame; // 0x4
+    u8 pad08[0xc];
+} CUT_LOAD_SFX;
+
+typedef struct CUT_LOAD_TEXANIM {
+    // size 0x8
+    f32 frame;
+    i32 index; // 0x4
+} CUT_LOAD_TEXANIM;
+
+typedef struct CUT_LOAD_FADE_FOG {
+    // size 0x10
+    f32 frame;
+    f32 near_distance; // 0x4
+    f32 far_distance;  // 0x8
+    f32 value;         // 0xc
+} CUT_LOAD_FADE_FOG;
+
+typedef struct NUGSCN_s {
+    u8 pad00[0x64];
+    struct SCENE_INGEST_TEXTURE_ANIMATION *texture_animations; // 0x64
+    u8 pad68[0x16c];
+
+    struct {            // size 0xc
+        u8 *data;       // 0x1d4
+        u32 size;       // 0x1d8
+        u32 unknown_08; // 0x1dc
+    } ingest;           // 0x1d4
+
+    u8 pad1e0[0x2c];
+} NUGSCN;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_NO_FOG 0x4
+typedef struct cut_scene_load_s CUT_SCENE_LOAD;
+
+struct cut_scene_load_s {
+    u8 pad00[0x44];
+    struct NUGSCN_s *scene; // 0x44
+    u8 pad48[0x14];
+};
+
+extern "C" void CS_no_fog(NUFPARTcs *) {
+    CS_CutInfo->flags |= CUTINFO_NO_FOG;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_8443c0;
+
+typedef struct nufpar_sTcs_8443c0 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_8443c0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_SNAP_OUT 0x10
+
+extern "C" void CS_snap_out(NUFPARTcs_8443c0 *) {
+    CS_CutInfo->flags |= CUTINFO_SNAP_OUT;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844450;
+
+typedef struct nufpar_sTcs_844450 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844450;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_CAM_ONLY 0x20
+
+extern "C" void CS_cam_only(NUFPARTcs_844450 *) {
+    CS_CutInfo->flags |= CUTINFO_CAM_ONLY;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844460;
+
+typedef struct nufpar_sTcs_844460 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844460;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_WIPE_OUT 0x100
+
+extern "C" void CS_wipe_out(NUFPARTcs_844460 *) {
+    CS_CutInfo->flags |= CUTINFO_WIPE_OUT;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844470;
+
+typedef struct nufpar_sTcs_844470 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844470;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_NEW_MODE 0x400
+
+extern "C" void CS_new_mode(NUFPARTcs_844470 *) {
+    CS_CutInfo->flags |= CUTINFO_NEW_MODE;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844480;
+
+typedef struct nufpar_sTcs_844480 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844480;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_REPLACE_PLAYERS 0x40
+
+extern "C" void CS_replace_players(NUFPARTcs_844480 *) {
+    CS_CutInfo->flags |= CUTINFO_REPLACE_PLAYERS;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_8444a0;
+
+typedef struct nufpar_sTcs_8444a0 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_8444a0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_START_CAM 0x2000
+
+extern "C" void CS_start_cam(NUFPARTcs_8444a0 *) {
+    CS_CutInfo->flags |= CUTINFO_START_CAM;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_8444b0;
+
+typedef struct nufpar_sTcs_8444b0 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_8444b0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_SUPER_WIDESCREEN 0x4000
+
+extern "C" void CS_super_widescreen(NUFPARTcs_8444b0 *) {
+    CS_CutInfo->flags |= CUTINFO_SUPER_WIDESCREEN;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844990;
+
+typedef struct nufpar_sTcs_844990 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844990;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#define CUTINFO_LEVEL_INTRO 0x1000
+
+extern "C" void CS_level_intro(NUFPARTcs_844990 *) {
+    CS_CutInfo->flags |= CUTINFO_LEVEL_INTRO;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844a00;
+
+typedef struct nufpar_sTcs_844a00 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844a00;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" void CS_hold_audio(NUFPARTcs_844a00 *) {
+    CS_CutInfo->linked_audio = 1;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844ba0;
+
+typedef struct nufpar_sTcs_844ba0 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844ba0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" void CS_playonce(NUFPARTcs_844ba0 *) {
+    CS_CutInfo->end_flags |= 1;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+struct nufpar_sTcs_844bb0;
+
+typedef struct nufpar_sTcs_844bb0 {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs_844bb0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+extern "C" void CS_nextcutscene_inplayablelevel(NUFPARTcs_844bb0 *) {
+    CS_CutInfo->end_flags |= 2;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
 void *CutScene_FindInst(CUTSYS *system, char *name) {
     if (system == NULL) {
         return NULL;
@@ -926,17 +1316,6 @@ void CutSceneRebindPlayerCharactersPrivate(CutRbSys *system) {
     }
 }
 
-static void CutSceneUpdateTextureAnimationsPrivate(CUTINFO *cut) {
-    for (i32 i = 0; i < 4; ++i) {
-        i32 index = cut->texture_animations[i].index;
-        if (index != -1) {
-            if ((texanimbits & (1U << index)) == 0 && cut->instance->current_frame >= cut->texture_animations[i].frame) {
-                texanimbits |= (1U << index);
-            }
-        }
-    }
-}
-
 typedef struct cut_load_character_s CUT_LOAD_CHARACTER;
 
 struct cut_load_character_s {
@@ -961,6 +1340,157 @@ struct CutEvalObject {
 void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index, f32 *animation_rate,
                            f32 *blend_time, f32 *start_frame, i32 *layer_mask);
 void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+extern "C" i32 debris_render_group;
+struct cutinfo_sTcs_8464f0;
+
+typedef struct cutinfo_sTcs_8464f0 {
+    // size 0x190
+    void *scene;
+    struct instnugcutscene_sTcs_8464f0 *instance; // 0x4
+    char name[64];                                // 0x8
+    CUT_PLAYER_STATE *player_states;              // 0x48
+    u8 player_state_count;                        // 0x4c
+    u8 pad4d[0x3];
+    u32 flags; // 0x50
+    u8 pad54[0x4];
+    f32 current_frame;                      // 0x58
+    f32 frames_per_second;                  // 0x5c
+    f32 burnout_threshold;                  // 0x60
+    f32 burnout_intensity;                  // 0x64
+    f32 burnout_flare;                      // 0x68
+    f32 camera_near_clip;                   // 0x6c
+    CUT_LOAD_SFX sfx[6];                    // 0x70
+    u16 camera_far_clip;                    // 0xe8
+    i16 legacy_music_index;                 // 0xea
+    i16 skip_level;                         // 0xec
+    u8 linked_audio;                        // 0xee
+    u8 blob_shadow_alpha;                   // 0xef
+    u8 blob_shadow_fade_near;               // 0xf0
+    u8 blob_shadow_fade_far;                // 0xf1
+    u8 reflection_range;                    // 0xf2
+    i8 debris_render_group;                 // 0xf3
+    char door_name[16];                     // 0xf4
+    char next_cutscene[64];                 // 0x104
+    CUT_LOAD_TEXANIM texture_animations[4]; // 0x144
+    CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
+    CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
+    u16 subtitle_count;                     // 0x188
+    i8 end_flags;                           // 0x18a
+    u8 subtitle_shown;                      // 0x18b
+    i32 music_handle;                       // 0x18c
+} CUTINFOTcs_8464f0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct instnugcutscene_sTcs_8464f0;
+
+typedef struct instnugcutscene_sTcs_8464f0 {
+    u8 pad00[0x8];
+    char name[16]; // 0x8
+    u8 pad18[0x40];
+    CUT_SCENE_LOAD *scene; // 0x58
+    u8 pad5c[0x34];
+    f32 current_frame; // 0x90
+    u8 pad94[0x4];
+    f32 rate; // 0x98
+    u8 pad9c[0x5c];
+} INSTNUGCUTSCENETcs_8464f0;
+
+extern "C" void CutSceneResetTextureAnimationsPrivate(CUTINFOTcs_8464f0 *cut) {
+    for (i32 i = 0; i < 4; ++i) {
+        i32 index = cut->texture_animations[i].index;
+        if (index != -1) {
+            (*(u32 *)&(*(int *)&texanimbits)) &= ~(1U << index);
+        }
+    }
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+struct NUGSCN_s;
+extern "C" i32 debris_render_group;
+struct cutinfo_sTcs_846560;
+
+typedef struct cutinfo_sTcs_846560 {
+    // size 0x190
+    void *scene;
+    struct instnugcutscene_sTcs_846560 *instance; // 0x4
+    char name[64];                                // 0x8
+    CUT_PLAYER_STATE *player_states;              // 0x48
+    u8 player_state_count;                        // 0x4c
+    u8 pad4d[0x3];
+    u32 flags; // 0x50
+    u8 pad54[0x4];
+    f32 current_frame;                      // 0x58
+    f32 frames_per_second;                  // 0x5c
+    f32 burnout_threshold;                  // 0x60
+    f32 burnout_intensity;                  // 0x64
+    f32 burnout_flare;                      // 0x68
+    f32 camera_near_clip;                   // 0x6c
+    CUT_LOAD_SFX sfx[6];                    // 0x70
+    u16 camera_far_clip;                    // 0xe8
+    i16 legacy_music_index;                 // 0xea
+    i16 skip_level;                         // 0xec
+    u8 linked_audio;                        // 0xee
+    u8 blob_shadow_alpha;                   // 0xef
+    u8 blob_shadow_fade_near;               // 0xf0
+    u8 blob_shadow_fade_far;                // 0xf1
+    u8 reflection_range;                    // 0xf2
+    i8 debris_render_group;                 // 0xf3
+    char door_name[16];                     // 0xf4
+    char next_cutscene[64];                 // 0x104
+    CUT_LOAD_TEXANIM texture_animations[4]; // 0x144
+    CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
+    CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
+    u16 subtitle_count;                     // 0x188
+    i8 end_flags;                           // 0x18a
+    u8 subtitle_shown;                      // 0x18b
+    i32 music_handle;                       // 0x18c
+} CUTINFOTcs_846560;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct instnugcutscene_sTcs_846560;
+
+typedef struct instnugcutscene_sTcs_846560 {
+    u8 pad00[0x8];
+    char name[16]; // 0x8
+    u8 pad18[0x40];
+    CUT_SCENE_LOAD *scene; // 0x58
+    u8 pad5c[0x34];
+    f32 current_frame; // 0x90
+    u8 pad94[0x4];
+    f32 rate; // 0x98
+    u8 pad9c[0x5c];
+} INSTNUGCUTSCENETcs_846560;
+
+extern "C" void CutSceneUpdateTextureAnimationsPrivate(CUTINFOTcs_846560 *cut) {
+    for (i32 i = 0; i < 4; ++i) {
+        i32 index = cut->texture_animations[i].index;
+        if (index != -1) {
+            if (((*(u32 *)&(*(int *)&texanimbits)) & (1U << index)) == 0 &&
+                cut->instance->current_frame >= cut->texture_animations[i].frame) {
+                (*(u32 *)&(*(int *)&texanimbits)) |= (1U << index);
+            }
+        }
+    }
+}
 
 void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load, CutEvalCharacterInstance *instance, CUT_LOAD_CHARACTER *character,
                             f32 frame) {
@@ -987,8 +1517,117 @@ void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character, CutEvalChar
     }
 }
 
-static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
-    CUTSYS *system = world->cutscene_sys;
+// from saga-pc legoapi/cutscenes.cpp
+struct AISYS;
+struct CUT_LOAD_SUBTITLE;
+struct nuhspecial_s;
+struct WORLDINFO_s;
+struct NUGSCN_s;
+extern "C" i32 debris_render_group;
+struct area_data_s;
+struct cutinfo_sTcs_846700;
+struct level_progress_s;
+typedef struct cutsys_sTcs_846700 CUTSYSTcs_846700;
+
+typedef struct cutinfo_sTcs_846700 {
+    // size 0x190
+    void *scene;
+    struct instnugcutscene_sTcs_846700 *instance; // 0x4
+    char name[64];                                // 0x8
+    CUT_PLAYER_STATE *player_states;              // 0x48
+    u8 player_state_count;                        // 0x4c
+    u8 pad4d[0x3];
+    u32 flags; // 0x50
+    u8 pad54[0x4];
+    f32 current_frame;                      // 0x58
+    f32 frames_per_second;                  // 0x5c
+    f32 burnout_threshold;                  // 0x60
+    f32 burnout_intensity;                  // 0x64
+    f32 burnout_flare;                      // 0x68
+    f32 camera_near_clip;                   // 0x6c
+    CUT_LOAD_SFX sfx[6];                    // 0x70
+    u16 camera_far_clip;                    // 0xe8
+    i16 legacy_music_index;                 // 0xea
+    i16 skip_level;                         // 0xec
+    u8 linked_audio;                        // 0xee
+    u8 blob_shadow_alpha;                   // 0xef
+    u8 blob_shadow_fade_near;               // 0xf0
+    u8 blob_shadow_fade_far;                // 0xf1
+    u8 reflection_range;                    // 0xf2
+    i8 debris_render_group;                 // 0xf3
+    char door_name[16];                     // 0xf4
+    char next_cutscene[64];                 // 0x104
+    CUT_LOAD_TEXANIM texture_animations[4]; // 0x144
+    CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
+    CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
+    u16 subtitle_count;                     // 0x188
+    i8 end_flags;                           // 0x18a
+    u8 subtitle_shown;                      // 0x18b
+    i32 music_handle;                       // 0x18c
+} CUTINFOTcs_846700;
+
+struct cutsys_sTcs_846700 {
+    // size 0xc
+    CUTINFOTcs_846700 **records;
+    i32 count;           // 0x4
+    u32 *character_bits; // 0x8
+};
+
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_s *special);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct area_data_s {
+    u8 pad00[0x7a];
+    u16 flags; // 0x7a
+    u8 index;  // 0x7c
+    u8 pad7d[0x1f];
+} AREA_DATA;
+
+struct cutsys_sTcs_846700;
+
+typedef struct WORLDINFO_s {
+    // size 0x51ac
+    char name[0x80];
+    u8 pad80[0xac];
+    struct area_data_s *area;                // 0x12c
+    struct level_progress_s *level_progress; // 0x130
+    u8 pad134[0x297c];
+    struct cutsys_sTcs_846700 *cutscene_sys; // 0x2ab0
+    u8 pad2ab4[0x26f8];
+} WORLDINFO;
+
+struct instnugcutscene_sTcs_846700;
+
+typedef struct level_progress_s {
+    /* bit 0 the level is complete */
+    u32 flags;
+    u8 pad04[0x18];
+    u32 progress_state; // 0x1c
+    u8 pad20[0x2e08];
+} LEVEL_PROGRESS;
+
+typedef struct instnugcutscene_sTcs_846700 {
+    u8 pad00[0x8];
+    char name[16]; // 0x8
+    u8 pad18[0x40];
+    CUT_SCENE_LOAD *scene; // 0x58
+    u8 pad5c[0x34];
+    f32 current_frame; // 0x90
+    u8 pad94[0x4];
+    f32 rate; // 0x98
+    u8 pad9c[0x5c];
+} INSTNUGCUTSCENETcs_846700;
+
+extern "C" i32 CutScenePlayOncePrivate(WORLDINFO *world, CUTINFOTcs_846700 *cut) {
+    CUTSYSTcs_846700 *system = world->cutscene_sys;
     i16 index = -1;
     if (system != NULL) {
         for (i32 i = 0; i < system->count; ++i) {
@@ -1074,6 +1713,92 @@ struct Unk0061b460World {
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 void FUN_006d1200(struct CutEndInst_s *inst);
+
+// from saga-pc legoapi/cutscenes.cpp
+struct CUT_LOAD_SUBTITLE;
+extern "C" f32 LevelNameMul;
+struct NUGSCN_s;
+extern "C" i32 debris_render_group;
+struct cutinfo_sTcs_846820;
+extern struct CutStopInfo_unk *g_unk0105c230;
+extern i32 CUTSTOPGAME;
+extern "C" void FUN_0062aae0(i32 group);
+
+typedef struct cutinfo_sTcs_846820 {
+    // size 0x190
+    void *scene;
+    struct instnugcutscene_sTcs_846820 *instance; // 0x4
+    char name[64];                                // 0x8
+    CUT_PLAYER_STATE *player_states;              // 0x48
+    u8 player_state_count;                        // 0x4c
+    u8 pad4d[0x3];
+    u32 flags; // 0x50
+    u8 pad54[0x4];
+    f32 current_frame;                      // 0x58
+    f32 frames_per_second;                  // 0x5c
+    f32 burnout_threshold;                  // 0x60
+    f32 burnout_intensity;                  // 0x64
+    f32 burnout_flare;                      // 0x68
+    f32 camera_near_clip;                   // 0x6c
+    CUT_LOAD_SFX sfx[6];                    // 0x70
+    u16 camera_far_clip;                    // 0xe8
+    i16 legacy_music_index;                 // 0xea
+    i16 skip_level;                         // 0xec
+    u8 linked_audio;                        // 0xee
+    u8 blob_shadow_alpha;                   // 0xef
+    u8 blob_shadow_fade_near;               // 0xf0
+    u8 blob_shadow_fade_far;                // 0xf1
+    u8 reflection_range;                    // 0xf2
+    i8 debris_render_group;                 // 0xf3
+    char door_name[16];                     // 0xf4
+    char next_cutscene[64];                 // 0x104
+    CUT_LOAD_TEXANIM texture_animations[4]; // 0x144
+    CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
+    CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
+    u16 subtitle_count;                     // 0x188
+    i8 end_flags;                           // 0x18a
+    u8 subtitle_shown;                      // 0x18b
+    i32 music_handle;                       // 0x18c
+} CUTINFOTcs_846820;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" f32 LevelNameTime;
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i32 CUTNOFOG;
+extern "C" i32 CUTDRAWWORLD;
+#define CUTINFO_DRAW_WORLD 0x2
+struct instnugcutscene_sTcs_846820;
+
+typedef struct instnugcutscene_sTcs_846820 {
+    u8 pad00[0x8];
+    char name[16]; // 0x8
+    u8 pad18[0x40];
+    CUT_SCENE_LOAD *scene; // 0x58
+    u8 pad5c[0x34];
+    f32 current_frame; // 0x90
+    u8 pad94[0x4];
+    f32 rate; // 0x98
+    u8 pad9c[0x5c];
+} INSTNUGCUTSCENETcs_846820;
+
+extern "C" void PCFrameSetLoadingYieldEnabled(i32 enabled);
+
+extern "C" void SetStopCutFlags(CUTINFOTcs_846820 *cut) {
+    CUTSTOPGAME = 1;
+    (*(struct cutinfo_sTcs_846820 **)&g_unk0105c230) = cut;
+    CUTDRAWWORLD = cut->flags & CUTINFO_DRAW_WORLD;
+    CUTNOFOG = cut->flags & CUTINFO_NO_FOG;
+    FUN_0062aae0(cut->debris_render_group);
+    LevelNameMul = 0.0f;
+    LevelNameTime = 0.0f;
+    PCFrameSetLoadingYieldEnabled(1);
+}
 
 void Unk_008468f0(void) {
 }
@@ -2115,15 +2840,6 @@ void CS_cutsceneplayerobj(NUFPAR *fp) {
         }
     }
     CS_CutInfo->state_count++;
-}
-
-static void CutSceneResetTextureAnimationsPrivate(CUTINFO *cut) {
-    for (i32 i = 0; i < 4; ++i) {
-        i32 index = cut->texture_animations[i].index;
-        if (index != -1) {
-            texanimbits &= ~(1U << index);
-        }
-    }
 }
 
 void FUN_00849de0(CutsceneHolder_unk *h) {

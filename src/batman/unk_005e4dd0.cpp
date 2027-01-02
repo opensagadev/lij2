@@ -1372,6 +1372,660 @@ struct HeadObjLb1 {
 
 extern f32 FRAMETIME;
 
+// from saga-pc legoapi/animation.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct AIPACKET;
+struct CHARACTER_ANIMATION_LOCATOR;
+struct numtx_sTcs;
+typedef void (*NuVecInvMtxTransform_fn_7f1cd0)(struct nuvec_s *, struct nuvec_s *, struct numtx_s *);
+typedef void (*NuVecInvMtxTransform_fn)(NUVEC *dst, NUVEC *src, struct numtx_sTcs *matrix);
+struct gameobject_s;
+
+typedef struct NUVEC4 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    u8 pad0c[0x4];
+} NUVEC4;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+struct CHARACTER_MODEL_LAYERS;
+
+typedef struct animpacket_s {
+    u8 pad00[0x30];
+    u8 flags;                   // 0x30
+    u8 blending;                // 0x31
+    i16 blend_source_animation; // 0x32
+    i16 blend_target_animation; // 0x34
+    i16 animation_index;        // 0x36
+    u8 pad38[0xc];
+} ANIMPACKET;
+
+struct NUVEC4;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct NUHGOBJ_JOINT_OVERRIDETcs {
+    // size 0x34
+    NUVEC rotation;
+    u8 pad0c[0x18];
+    i16 rotation_max[3]; // 0x24
+    i16 rotation_min[3]; // 0x2a
+    u8 joint_index;      // 0x30
+    u8 flags;            // 0x31
+    u8 pad32[0x2];
+} NUHGOBJ_JOINT_OVERRIDETcs;
+
+#define NUJOINT_OVERRIDE_ROTATE 0x1
+#define NUJOINT_OVERRIDE_LIMIT_X 0x8
+#define NUJOINT_OVERRIDE_LIMIT_Y 0x10
+#define NUJOINT_OVERRIDE_LIMIT_Z 0x20
+struct PLAYERCHARACTERCONFIG;
+struct characterdata_s;
+#define CHARANIM_NO_HEADTURN 0x40
+
+typedef struct CHARACTERANIM_CONFIG {
+    u8 pad00[0x8];
+    u32 flags; // 0x8
+    u8 pad0c[0x44];
+} CHARACTERANIM_CONFIG;
+
+typedef struct CHARACTER_MODEL_LAYERS {
+    u8 pad00[0x8];
+
+    union { // size 0x4
+        struct CHARACTER_ANIMATION_LOCATOR **animations;
+        CHARACTERANIM_CONFIG **animation_configs;
+    }; // 0x08
+
+    union { // size 0x4
+        void **action_animations;
+        void **model_data_b;
+    }; // 0x0c
+
+    u8 pad10[0x44];
+} CHARACTER_MODEL_LAYERS;
+
+typedef struct apicharsys_s {
+    u8 pad00[0x8];
+    i32 model_id_capacity; // 0x8
+    u8 pad0c[0x2c];
+} APICHARSYS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0xf1];
+    i8 character_context; // 0xf1
+    u8 padf2[0x4e];
+    NUMTXTcs locator_matrices[16]; // 0x140
+    u8 pad540[0x248];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x734];
+    PLAYERPACKET player; // 0x734
+    u8 padebc[0xe3c];
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+
+    u8 pad1cfc[0x78];
+    NUHGOBJ_JOINT_OVERRIDETcs joint_overrides[3]; // 0x1d74
+    NUVEC *head_target;                           // 0x1e10
+    NUVEC head_target_position;                   // 0x1e14
+    f32 head_target_timer;                        // 0x1e20
+    f32 head_target_delay;                        // 0x1e24
+    u8 pad1e28[0x7d];
+    i8 head_target_priority; // 0x1ea5
+    u8 pad1ea6[0x3f];
+    u8 joint_override_count; // 0x1ee5
+    u8 pad1ee6[0x96];
+
+    // size 0x10d8
+
+    union { // size 0x4c
+
+        struct {                         // size 0x4c
+            struct gameobject_s *objptr; // 0x0000
+            AIPACKET *ai;                // 0x0004
+            ANIMPACKET anim_packet;      // 0x0008
+        };
+
+        struct {                             // size 0x40
+            u8 unknown_0000_animation[0x39]; // 0x0000
+            u8 anim_blending;                // 0x0039
+            u8 unknown_003a[4];              // 0x003a
+            i16 animation_index;             // 0x003e
+        };
+    }; // 0x0000
+
+    u8 pad1fc8[0x4];
+    CHARACTER_MODEL_LAYERS *character_model; // 0x1fcc
+    struct characterdata_s *character_data;  // 0x1fd0
+} GAMEOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void HeadMovement(struct gameobject_s *);
+extern struct APICHARSYS_s *apicharsys;
+
+typedef struct CHARACTER_CONTEXT_INFO_s {
+    u8 pad00[0x8];
+
+    union { // size 0x8
+        u64 flags;
+
+        struct {                          // size 0x8
+            u64 : 15;                     // 0x8:0
+            u64 cannot_be_targeted : 1;   // 0x8:15
+            u64 : 10;                     // 0x8:16
+            u64 always_invulnerable : 1;  // 0x8:26
+            u64 variant_invulnerable : 1; // 0x8:27
+            u64 : 36;                     // 0x8:28
+        };
+    }; // 0x8
+} CHARACTER_CONTEXT_INFO;
+
+extern struct CHARCONTEXTINFO_s *CInfo;
+struct PLAYERPACKET;
+#define CHARACTER_OPTION_ATATHEADMOVEMENT 0x40000000
+
+typedef struct PLAYERCHARACTERCONFIG {
+    u8 pad00[0x1a4];
+    f32 head_yaw_limit;   // 0x1a4
+    f32 head_pitch_limit; // 0x1a8
+    f32 head_turn_rate;   // 0x1ac
+    u8 pad1b0[0x38];
+
+    union { // size 0x4
+        u32 flags_094;
+
+        struct {                                    // size 0x4
+            u32 minikit_with_scene : 1;             // 0x094:0
+            u32 dont_turn : 1;                      // 0x094:1
+            u32 no_jump : 1;                        // 0x094:2
+            u32 no_shoot : 1;                       // 0x094:3
+            u32 fixed_layers : 1;                   // 0x094:4
+            u32 lift_hover : 1;                     // 0x094:5
+            u32 glide_anytime : 1;                  // 0x094:6
+            u32 can_communicate : 1;                // 0x094:7
+            u32 immune_to_magnets : 1;              // 0x094:8
+            u32 immune_to_forcepush : 1;            // 0x094:9
+            u32 minikit_noscenewhenplayable : 1;    // 0x094:10
+            u32 cannot_kill : 1;                    // 0x094:11
+            u32 wait_for_weapon_in_out : 1;         // 0x094:12
+            u32 double_jump_hover : 1;              // 0x094:13
+            u32 no_category : 1;                    // 0x094:14
+            u32 no_force : 1;                       // 0x094:15
+            u32 white_lightning : 1;                // 0x094:16
+            u32 buck_rider : 1;                     // 0x094:17
+            u32 die_usecurrentlayers : 1;           // 0x094:18
+            u32 combat_roll_can_get_up : 1;         // 0x094:19
+            u32 combat_roll_can_direct_land : 1;    // 0x094:20
+            u32 no_weapon_draw : 1;                 // 0x094:21
+            u32 no_jump_fire : 1;                   // 0x094:22
+            u32 hover_over_mud : 1;                 // 0x094:23
+            u32 toggle_if_not_in_collection : 1;    // 0x094:24
+            u32 toggle_if_in_minikit_bonus : 1;     // 0x094:25
+            u32 deflect_bolts_in_minikit_bonus : 1; // 0x094:26
+            u32 has_grapple : 1;                    // 0x094:27
+            u32 hover_wings : 1;                    // 0x094:28
+            u32 has_whip : 1;                       // 0x094:29
+            u32 atatheadmovement : 1;               // 0x094:30
+            u32 can_poo : 1;                        // 0x094:31
+        };
+    }; // 0x094
+
+    u8 pad1ec[0x76];
+
+    union { // size 0x1
+        i8 head_locator;
+        u8 unknown_010e;
+    }; // 0x10e
+
+    u8 pad263[0x9];
+    i8 head_joint; // 0x26c
+    u8 pad26d[0x7];
+} PLAYERCHARACTERCONFIG;
+
+struct NUHGOBJ_JOINT_OVERRIDETcs;
+struct animpacket_s;
+#define CHARACTER_MODEL_OLD_HEAD_MOVEMENT 0x20000
+
+typedef struct characterdata_s {
+    u8 pad00[0xc];
+    u32 model_flags; // 0xc
+    u8 pad10[0x1c];
+    PLAYERCHARACTERCONFIG *game_character; // 0x2c
+    u8 pad30[0x14];
+    u8 flags; // 0x44
+    u8 pad45[0x7];
+} CHARACTERDATA;
+
+extern f32 FRAMETIME;
+typedef f32 (*NuFsqrt_fn_7f1cd0)(f32 f);
+extern "C" f32 FUN_007f1b90(f32, f32);
+extern f32 HeadMovementThreshold;
+
+static void HeadMovementLegacy(GAMEOBJECT *object) {
+    f32 first;
+    f32 second;
+    f32 blend;
+    f32 angle;
+    i32 allowed;
+    i16 animation;
+
+    NUVEC direction;
+
+    allowed = 1;
+
+    if (object->joint_override_count >= 3 || object->character_data->game_character->head_joint == -1) {
+        return;
+    }
+
+    first = 0.0f;
+    second = 0.0f;
+    if (object->anim_packet.blending) {
+        animation = object->anim_packet.blend_target_animation;
+        if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+            object->character_model->model_data_b[animation] != NULL &&
+            (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+            allowed = 0;
+        } else {
+            animation = object->anim_packet.blend_source_animation;
+            if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                object->character_model->model_data_b[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                allowed = 0;
+            }
+        }
+    } else {
+        animation = object->anim_packet.animation_index;
+        if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+            object->character_model->model_data_b[animation] != NULL &&
+            (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+            allowed = 0;
+        }
+    }
+    if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
+        object->character_data->game_character->head_locator != -1 && allowed) {
+        ((NuVecInvMtxTransform_fn)((NuVecInvMtxTransform_fn_7f1cd0)NuVecInvMtxTransform))(
+            &direction, &object->head_target_position,
+            &object->player.locator_matrices[object->character_data->game_character->head_locator]);
+        if (direction.z < 0.0f) {
+            f32 yaw = FUN_007f1b90(-direction.x, -direction.z);
+            first = object->joint_overrides[object->joint_override_count].rotation.x - yaw;
+            if (first >= object->character_data->game_character->head_yaw_limit) {
+                first = object->character_data->game_character->head_yaw_limit;
+            } else if (first <= -object->character_data->game_character->head_yaw_limit) {
+                first = -object->character_data->game_character->head_yaw_limit;
+            }
+            angle = FUN_007f1b90(-direction.y, -direction.z);
+            second = object->joint_overrides[object->joint_override_count].rotation.y - angle;
+            if (second >= object->character_data->game_character->head_pitch_limit) {
+                second = object->character_data->game_character->head_pitch_limit;
+            } else if (second <= -object->character_data->game_character->head_pitch_limit) {
+                second = -object->character_data->game_character->head_pitch_limit;
+            }
+        }
+    }
+    object->joint_overrides[object->joint_override_count].joint_index = object->character_data->game_character->head_joint;
+    object->joint_overrides[object->joint_override_count].flags = 0;
+    blend = object->character_data->game_character->head_turn_rate * FRAMETIME;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    }
+    object->joint_overrides[object->joint_override_count].rotation.x =
+        first * blend + object->joint_overrides[object->joint_override_count].rotation.x * (1.0f - blend);
+    object->joint_overrides[object->joint_override_count].rotation_max[0] =
+        (i32)(object->character_data->game_character->head_yaw_limit * 10430.3779296875);
+    object->joint_overrides[object->joint_override_count].rotation_min[0] =
+        (i32)(object->character_data->game_character->head_yaw_limit * -10430.3779296875);
+    object->joint_overrides[object->joint_override_count].rotation.y =
+        second * blend + object->joint_overrides[object->joint_override_count].rotation.y * (1.0f - blend);
+    object->joint_overrides[object->joint_override_count].rotation_max[1] =
+        (i32)(object->character_data->game_character->head_pitch_limit * 10430.3779296875);
+    object->joint_overrides[object->joint_override_count].rotation_min[1] =
+        (i32)(object->character_data->game_character->head_pitch_limit * -10430.3779296875);
+    object->joint_overrides[object->joint_override_count].rotation.z = 0.0f;
+    if (object->joint_overrides[object->joint_override_count].rotation.x > HeadMovementThreshold ||
+        object->joint_overrides[object->joint_override_count].rotation.x < -HeadMovementThreshold ||
+        object->joint_overrides[object->joint_override_count].rotation.y > HeadMovementThreshold ||
+        object->joint_overrides[object->joint_override_count].rotation.y < -HeadMovementThreshold) {
+        object->joint_overrides[object->joint_override_count].flags = NUJOINT_OVERRIDE_ROTATE;
+        if (allowed) {
+            if (object->joint_overrides[object->joint_override_count].rotation.x != 0.0f) {
+                object->joint_overrides[object->joint_override_count].flags |= NUJOINT_OVERRIDE_LIMIT_X;
+            }
+            if (object->joint_overrides[object->joint_override_count].rotation.y != 0.0f) {
+                object->joint_overrides[object->joint_override_count].flags |= NUJOINT_OVERRIDE_LIMIT_Y;
+            }
+        }
+    }
+    if (object->head_target != NULL) {
+        object->head_target_timer -= FRAMETIME;
+        if (object->head_target_timer < 0.0f) {
+            object->head_target_timer = 0.0f;
+            object->head_target_delay = 0.0f;
+            object->head_target = NULL;
+            object->head_target_priority = 0;
+        }
+    }
+    object->joint_override_count = object->joint_override_count + 1;
+}
+
+static void HeadMovementAlternate(GAMEOBJECT *object) {
+    f32 first;
+    f32 second;
+    f32 blend;
+    f32 angle;
+    i32 allowed;
+    i16 animation;
+
+    NUVEC direction;
+
+    allowed = 1;
+    if (object->joint_override_count < 3 && object->character_data->game_character->head_joint != -1) {
+        object->flags_ef0 &= ~0x10000u;
+
+        first = 0.0f;
+        second = 0.0f;
+        if (object->anim_packet.blending) {
+            animation = object->anim_packet.blend_target_animation;
+            if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                object->character_model->model_data_b[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                allowed = 0;
+            } else {
+                animation = object->anim_packet.blend_source_animation;
+                if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                    object->character_model->model_data_b[animation] != NULL &&
+                    (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                    allowed = 0;
+                }
+            }
+        } else {
+            animation = object->anim_packet.animation_index;
+            if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                object->character_model->model_data_b[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                allowed = 0;
+            }
+        }
+
+        if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
+            object->character_data->game_character->head_locator != -1 && allowed) {
+            object->flags_ef0 |= 0x10000u;
+
+            ((NuVecInvMtxTransform_fn)((NuVecInvMtxTransform_fn_7f1cd0)NuVecInvMtxTransform))(
+                &direction, &object->head_target_position,
+                &object->player.locator_matrices[object->character_data->game_character->head_locator]);
+            if (direction.z < 0.0f) {
+                f32 pitch = FUN_007f1b90(-direction.y, ((NuFsqrt_fn_7f1cd0)NuFsqrt)(direction.x * direction.x + direction.z * direction.z));
+                first = pitch - object->joint_overrides[object->joint_override_count].rotation.y;
+                if (first >= object->character_data->game_character->head_pitch_limit) {
+                    first = object->character_data->game_character->head_pitch_limit;
+                } else if (first <= -object->character_data->game_character->head_pitch_limit) {
+                    first = -object->character_data->game_character->head_pitch_limit;
+                }
+                angle = -FUN_007f1b90(-direction.x, -direction.z);
+                second = angle - object->joint_overrides[object->joint_override_count].rotation.z;
+                if (second >= object->character_data->game_character->head_yaw_limit) {
+                    second = object->character_data->game_character->head_yaw_limit;
+                } else if (second <= -object->character_data->game_character->head_yaw_limit) {
+                    second = -object->character_data->game_character->head_yaw_limit;
+                } else {
+                    object->flags_ef0 &= ~0x10000u;
+                }
+            }
+        }
+        object->joint_overrides[object->joint_override_count].joint_index = object->character_data->game_character->head_joint;
+        object->joint_overrides[object->joint_override_count].flags = 0;
+        blend = object->character_data->game_character->head_turn_rate * FRAMETIME;
+        if (blend > 1.0f) {
+            blend = 1.0f;
+        }
+        object->joint_overrides[object->joint_override_count].rotation.x = 0.0f;
+        object->joint_overrides[object->joint_override_count].rotation.y =
+            first * blend + object->joint_overrides[object->joint_override_count].rotation.y * (1.0f - blend);
+        object->joint_overrides[object->joint_override_count].rotation_max[1] =
+            (i32)(object->character_data->game_character->head_pitch_limit * 10430.3779296875);
+        object->joint_overrides[object->joint_override_count].rotation_min[1] =
+            (i32)(object->character_data->game_character->head_pitch_limit * -10430.3779296875);
+        object->joint_overrides[object->joint_override_count].rotation.z =
+            second * blend + object->joint_overrides[object->joint_override_count].rotation.z * (1.0f - blend);
+        object->joint_overrides[object->joint_override_count].rotation_max[2] =
+            (i32)(object->character_data->game_character->head_yaw_limit * 10430.3779296875);
+        object->joint_overrides[object->joint_override_count].rotation_min[2] =
+            (i32)(object->character_data->game_character->head_yaw_limit * -10430.3779296875);
+        if (object->joint_overrides[object->joint_override_count].rotation.y > HeadMovementThreshold ||
+            object->joint_overrides[object->joint_override_count].rotation.y < -HeadMovementThreshold ||
+            object->joint_overrides[object->joint_override_count].rotation.z > HeadMovementThreshold ||
+            object->joint_overrides[object->joint_override_count].rotation.z < -HeadMovementThreshold) {
+            object->joint_overrides[object->joint_override_count].flags = NUJOINT_OVERRIDE_ROTATE;
+            if (allowed) {
+                if (object->joint_overrides[object->joint_override_count].rotation.y != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINT_OVERRIDE_LIMIT_Y;
+                }
+                if (object->joint_overrides[object->joint_override_count].rotation.z != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINT_OVERRIDE_LIMIT_Z;
+                }
+            }
+        }
+        if (object->head_target != NULL) {
+            object->head_target_timer -= FRAMETIME;
+            if (object->head_target_timer < 0.0f) {
+                object->head_target_timer = 0.0f;
+                object->head_target_delay = 0.0f;
+                object->head_target = NULL;
+                object->head_target_priority = 0;
+            }
+        }
+        object->joint_override_count = object->joint_override_count + 1;
+    }
+}
+
+static void HeadMovementOrdinary(GAMEOBJECT *object) {
+    f32 first;
+    f32 second;
+    f32 blend;
+    f32 angle;
+    i32 allowed;
+    i16 animation;
+
+    NUVEC direction;
+
+    allowed = 1;
+    if (object->joint_override_count < 3 && object->character_data->game_character->head_joint != -1) {
+        object->flags_ef0 &= ~0x10000u;
+
+        first = 0.0f;
+        second = 0.0f;
+        if (object->anim_packet.blending) {
+            animation = object->anim_packet.blend_target_animation;
+            if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                object->character_model->model_data_b[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                allowed = 0;
+            } else {
+                animation = object->anim_packet.blend_source_animation;
+                if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                    object->character_model->model_data_b[animation] != NULL &&
+                    (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                    allowed = 0;
+                }
+            }
+        } else {
+            animation = object->anim_packet.animation_index;
+            if (animation >= 0 && animation < (*(APICHARSYS **)&apicharsys)->model_id_capacity &&
+                object->character_model->model_data_b[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & CHARANIM_NO_HEADTURN) != 0) {
+                allowed = 0;
+            }
+        }
+
+        if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
+            object->character_data->game_character->head_locator != -1 && allowed) {
+            object->flags_ef0 |= 0x10000u;
+
+            ((NuVecInvMtxTransform_fn)((NuVecInvMtxTransform_fn_7f1cd0)NuVecInvMtxTransform))(
+                &direction, &object->head_target_position,
+                &object->player.locator_matrices[object->character_data->game_character->head_locator]);
+            if (direction.z < 0.0f) {
+                f32 pitch = FUN_007f1b90(-direction.y, ((NuFsqrt_fn_7f1cd0)NuFsqrt)(direction.x * direction.x + direction.z * direction.z));
+                first = object->joint_overrides[object->joint_override_count].rotation.y - pitch;
+                if (first >= object->character_data->game_character->head_pitch_limit) {
+                    first = object->character_data->game_character->head_pitch_limit;
+                } else if (first <= -object->character_data->game_character->head_pitch_limit) {
+                    first = -object->character_data->game_character->head_pitch_limit;
+                }
+                angle = -FUN_007f1b90(-direction.x, -direction.z);
+                second = object->joint_overrides[object->joint_override_count].rotation.z - angle;
+                if (second >= object->character_data->game_character->head_yaw_limit) {
+                    second = object->character_data->game_character->head_yaw_limit;
+                } else if (second <= -object->character_data->game_character->head_yaw_limit) {
+                    second = -object->character_data->game_character->head_yaw_limit;
+                } else {
+                    object->flags_ef0 &= ~0x10000u;
+                }
+            }
+        }
+        object->joint_overrides[object->joint_override_count].joint_index = object->character_data->game_character->head_joint;
+        object->joint_overrides[object->joint_override_count].flags = 0;
+        blend = object->character_data->game_character->head_turn_rate * FRAMETIME;
+        if (blend > 1.0f) {
+            blend = 1.0f;
+        }
+        object->joint_overrides[object->joint_override_count].rotation.x = 0.0f;
+        object->joint_overrides[object->joint_override_count].rotation.y =
+            first * blend + object->joint_overrides[object->joint_override_count].rotation.y * (1.0f - blend);
+        object->joint_overrides[object->joint_override_count].rotation_max[1] =
+            (i32)(object->character_data->game_character->head_pitch_limit * 10430.3779296875);
+        object->joint_overrides[object->joint_override_count].rotation_min[1] =
+            (i32)(object->character_data->game_character->head_pitch_limit * -10430.3779296875);
+        object->joint_overrides[object->joint_override_count].rotation.z =
+            second * blend + object->joint_overrides[object->joint_override_count].rotation.z * (1.0f - blend);
+        object->joint_overrides[object->joint_override_count].rotation_max[2] =
+            (i32)(object->character_data->game_character->head_yaw_limit * 10430.3779296875);
+        object->joint_overrides[object->joint_override_count].rotation_min[2] =
+            (i32)(object->character_data->game_character->head_yaw_limit * -10430.3779296875);
+        if (object->joint_overrides[object->joint_override_count].rotation.y > HeadMovementThreshold ||
+            object->joint_overrides[object->joint_override_count].rotation.y < -HeadMovementThreshold ||
+            object->joint_overrides[object->joint_override_count].rotation.z > HeadMovementThreshold ||
+            object->joint_overrides[object->joint_override_count].rotation.z < -HeadMovementThreshold) {
+            object->joint_overrides[object->joint_override_count].flags = NUJOINT_OVERRIDE_ROTATE;
+            if (allowed) {
+                if (object->joint_overrides[object->joint_override_count].rotation.y != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINT_OVERRIDE_LIMIT_Y;
+                }
+                if (object->joint_overrides[object->joint_override_count].rotation.z != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINT_OVERRIDE_LIMIT_Z;
+                }
+            }
+        }
+        if (object->head_target != NULL) {
+            object->head_target_timer -= FRAMETIME;
+            if (object->head_target_timer < 0.0f) {
+                object->head_target_timer = 0.0f;
+                object->head_target_delay = 0.0f;
+                object->head_target = NULL;
+                object->head_target_priority = 0;
+            }
+        }
+        object->joint_override_count = object->joint_override_count + 1;
+    }
+}
+
+void HeadMovement(GAMEOBJECT *object) {
+    if (((*(CHARACTER_CONTEXT_INFO **)&CInfo)[object->player.character_context].flags & 0x200000) != 0) {
+        return;
+    }
+    if ((object->character_data->game_character->flags_094 & CHARACTER_OPTION_ATATHEADMOVEMENT) != 0) {
+        HeadMovementAlternate(object);
+    } else if ((object->character_data->model_flags & CHARACTER_MODEL_OLD_HEAD_MOVEMENT) != 0) {
+        HeadMovementLegacy(object);
+    } else {
+        HeadMovementOrdinary(object);
+    }
+}
+
 void CloakMovement(GameObject_sLb1 *object_) {
     HeadObjLb1 *object = (HeadObjLb1 *)object_;
     f32 phase;

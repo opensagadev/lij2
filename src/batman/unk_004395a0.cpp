@@ -438,32 +438,6 @@ void NuMtlDestroy(struct MtlFlags *material);
 
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-void InitRippleMtl(char *name, MtlView439e00 **out, variptr_u *buf, void **tex) {
-    i32 *cursor = (i32 *)buf;
-    char path[0x40] = "stuff\\";
-    if (name != NULL) {
-        *out = (MtlView439e00 *)NuMtlCreateEx3D(1, 1);
-        (*out)->f40 &= 0xfffffcff;
-        (*out)->f40 &= 0xfffff3ff;
-        (*out)->f70 = 1.0f;
-        (*out)->f40 = ((*out)->f40 & 0xffff7fff) | 0x4000;
-        (*out)->f40 = ((*out)->f40 & 0xfffffff2) | 2;
-        (*out)->f40 = ((*out)->f40 & 0xffffffdf) | 0x10;
-        (*out)->f40 = ((*out)->f40 & 0xfffeffff) | 0x20000;
-        NuStrCat(path, name);
-        *cursor = (*cursor + 0xf) & 0xfffffff0;
-        (*out)->s74 = (u16)NuTexRead(path, (struct Unk6e6060Tex **)cursor, *tex);
-        if ((*out)->s74 == 0) {
-            NuMtlDestroy((struct MtlFlags *)(*out));
-            *out = NULL;
-        } else {
-            NuMtlUpdate((numtl_s *)(*out));
-        }
-        return;
-    }
-    *out = NULL;
-}
-
 void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16, u16) {
     FindAnglesXY(normal, NULL, NULL);
     NuMtxSetRotationX(matrix, temp_xrot);

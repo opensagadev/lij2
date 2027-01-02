@@ -1075,32 +1075,6 @@ char *DefinedLocator_GetName(i16 i) {
 }
 
 // from saga legoapi/characters/core/charconfig.cpp
-static i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char_id) {
-    i32 result = 0;
-    NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
-    if (parser != 0) {
-        while (NuFParGetLine(parser) != 0) {
-            if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0) {
-                continue;
-            }
-            if (NuFParGetWord(parser) == 0) {
-                continue;
-            }
-            if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
-                if (result == 0 && NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < name_size) {
-                    NuStrCpy(filename, parser->word_buf);
-                    result = 1;
-                    *char_id = CharIDFromName(filename);
-                }
-            } else if (result != 0) {
-                NuFParDestroy(parser);
-                return 2;
-            }
-        }
-        NuFParDestroy(parser);
-    }
-    return result;
-}
 
 i32 NuFParGetInt(NUFPAR *parser);
 

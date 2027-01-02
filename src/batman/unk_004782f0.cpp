@@ -550,6 +550,475 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x);
 
 i32 AddToCollection(i32 id, i32 unk, i32 unk2);
 
+// from saga-pc legoapi/status_alternate.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <stdio.h>
+
+typedef struct TIMER_sTcs {
+    u8 pad00[0xc];
+    u32 update_count; // 0xc
+} TIMERTcs;
+
+typedef struct AREA_SAVE_PICKUP {
+    // size 0xc
+
+    union { // size 0xc
+
+        struct {                    // size 0xc
+            u8 unknown_0[5];        // 0x0
+            u8 minikit_count;       // 0x5
+            u8 red_brick_collected; // 0x6
+            u8 unknown_07[5];       // 0x7
+        };
+
+        struct {              // size 0xc
+            u8 complete;      // 0x0
+            u8 area_complete; // 0x1
+
+            union { // size 0x5
+                u8 newgame_reserved_02[5];
+
+                struct {                              // size 0x5
+                    u8 true_hero_complete[2];         // 0x2
+                    u8 minikit_complete;              // 0x4
+                    u8 preserved_minikit_count;       // 0x5
+                    u8 preserved_red_brick_collected; // 0x6
+                };
+            }; // 0x2
+
+            u8 challenge_unlocked;    // 0x7
+            f32 challenge_trial_time; // 0x8
+        };
+    }; // 0x0
+} AREA_SAVE_PICKUP;
+
+typedef struct STATUSCOLLECT_s STATUSCOLLECT_s;
+
+struct STATUSCOLLECT_s {
+    u8 pad00[0x2];
+    u8 gold_bricks; // 0x2
+    u8 pad03;
+};
+
+struct area_data_s;
+
+typedef struct gamesave_s {
+    u8 pad00[0x782c];
+    AREA_SAVE_PICKUP area_save[72]; // 0x782c
+    u8 pad7b8c[0x8c];
+
+    union {                         // size 0x4
+        STATUSCOLLECT_s completion; /* CustomiserCompletionSave points here */
+
+        struct {                        // size 0x4
+            u16 completion_points;      // 0x7c18
+            u8 gold_bricks;             // 0x7c1a
+            u8 customizer_weirdo_flags; // 0x7c1b
+        };
+    }; // 0x7c18
+
+    u8 pad7c1c[0x230];
+} GAMESAVE;
+
+extern "C" GAMESAVE Game;
+struct STATUSCOLLECT_s;
+extern "C" f32 g_unk00c85d50;
+extern struct TIMER_s GameTimer;
+typedef struct STATUSPACKET_sTcs STATUSPACKET_sTcs;
+typedef struct STATUS_STAGE_sTcs STATUS_STAGE_sTcs;
+#define STATUS_STEP_START 0
+#define GOLDBRICK_ALT_STEP_DELAY 1
+#define GOLDBRICK_ALT_STEP_TITLE_IN 2
+#define GOLDBRICK_ALT_STEP_TITLE 3
+#define GOLDBRICK_ALT_STEP_COUNT_IN 4
+#define GOLDBRICK_ALT_STEP_COUNT 5
+#define GOLDBRICK_ALT_STEP_AWARD 6
+#define GOLDBRICK_ALT_STEP_HOLD 7
+#define GOLDBRICK_ALT_STEP_OUT 8
+#define MINIKIT_ALT_STEP_IN 1
+#define MINIKIT_ALT_STEP_NEXT_KIT 2
+#define MINIKIT_ALT_STEP_KIT_IN 3
+#define MINIKIT_ALT_STEP_HOLD 4
+#define MINIKIT_ALT_STEP_COMPLETE 5
+
+struct STATUSPACKET_sTcs {
+    u8 pad00[0x20];
+    struct area_data_s *area; // 0x20
+    u8 pad24[0x4];
+    u32 *score; // 0x28
+    u8 pad2c[0x9a];
+    i32 new_minikits; // 0xc6
+    u8 padca[0x1c];
+
+    union { // size 0x4
+        u32 flags_word;
+
+        struct { // size 0x4
+
+            union { // size 0x1
+                u8 result_flags;
+
+                struct {                         // size 0x1
+                    u8 : 2;                      // 0x0b0:0
+                    u8 true_hero_complete : 1;   // 0x0b0:2
+                    u8 next_area_unlocked : 1;   // 0x0b0:3
+                    u8 new_minikit_complete : 1; // 0x0b0:4
+                    u8 bonus_winner : 1;         // 0x0b0:5
+                    u8 free_play : 1;            // 0x0b0:6
+                    u8 vehicle_area : 1;         // 0x0b0:7
+                };
+            }; // 0x0b0
+
+            union { // size 0x1
+                u8 mode_flags;
+
+                struct {                     // size 0x1
+                    u8 bonus_mode : 1;       // 0x0b1:0
+                    u8 super_bonus_mode : 1; // 0x0b1:1
+                    u8 super_story_mode : 1; // 0x0b1:2
+                    u8 saved_and_exited : 1; // 0x0b1:3
+                    u8 continue_story : 1;   // 0x0b1:4
+                    u8 : 3;                  // 0x0b1:5
+                };
+            }; // 0x0b1
+
+            u8 reserved_flags_b2[2]; // 0x0b2
+        };
+    }; // 0x0b0
+
+    u8 padea;
+    u8 minikit_count; // 0xeb
+    u8 padec[0x8];
+    u8 displayed_gold_bricks; // 0xf4
+    u8 padf5[0x65];
+    struct STATUS_STAGE_sTcs *stage; // 0x15a
+    u8 pad15e[0x4];
+    i16 gold_brick_messages[16]; // 0x162
+    u8 pad182[0x2];
+};
+
+#define STATUSPACKET_NEW_MINIKIT_COMPLETE 0x10
+#define STATUSPACKET_FREE_PLAY 0x40
+
+struct STATUS_STAGE_sTcs {
+    u8 pad00[0x20];
+    i32 step;          // 0x20
+    f32 step_time;     // 0x24
+    f32 step_duration; // 0x28
+};
+
+extern "C" void PlaySfxTcs(char *, NUVEC *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i16 saga_var_008808a4;
+extern "C" i16 saga_var_008808a8;
+
+typedef struct area_data_s {
+    u8 pad00[0xc8];
+    u8 index; // 0xc8
+    u8 padc9[0x1f];
+} AREA_DATA;
+
+struct STATUSPACKET_sTcs;
+struct STATUS_STAGE_sTcs;
+extern "C" i32 StatusNewMinikitCount;
+extern i32 g_unk01060c30;
+extern "C" f32 slideseek;
+int AllMiniKitsDone(char *, unsigned int);
+typedef void (*AllMiniKitsDone_fn)(void);
+extern f32 g_unk00ed1104;
+extern f32 g_unk01060c04;
+void NewStatusRumbleBuzz(i32, f32, f32, i32);
+void NextStatusStage(struct StatusPacket64 *);
+typedef void (*NextStatusStage_fn_4ebad0)(struct STATUSPACKET_sTcs *);
+int FUN_008ef790(int, float *);
+typedef i32 (*FUN_008ef790_fn)(struct STATUSPACKET_sTcs *, struct STATUS_STAGE_sTcs *);
+char *SetDrawGoldBrick(struct STATUSPACKET_s *, int);
+typedef void (*SetDrawGoldBrick_fn)(struct STATUSPACKET_sTcs *, i32);
+typedef struct game_message_s GAME_MESSAGE;
+#define GAMEMSG_DRAW_SCALE 0x20
+#define GAMEMSG_FADE 0x4000
+
+struct game_message_s {
+    // size 0x114
+    const char *text;
+    u8 pad04[0x90];
+    NUVEC position; // 0x94
+    u8 pada0[0x1c];
+    f32 elapsed; // 0xbc
+    u8 padc0[0x1c];
+    u32 score; // 0xdc
+    u8 pade0[0x34];
+};
+
+void *AddGameMessage(char *, struct nuvec_s *, float, struct nuvec_s *, float, unsigned char, unsigned char, unsigned char, unsigned int,
+                     float);
+typedef GAME_MESSAGE *(*AddGameMessage_fn)(char *, NUVEC *, f32, NUVEC *, f32, u8, u8, u8, u32, f32);
+struct game_message_s;
+void AddFancyMessage(char *text, f32 x, f32 y, f32 scale, f32 duration, i32 message_id, i32 colour_type);
+int FindGameMsgs(int, int, int, int, struct GAMEMESSAGE_s *, struct GAMEMESSAGE_s **, int);
+typedef i32 (*FindGameMsgs_fn)(i32, i32, i32, struct game_message_s *);
+extern "C" void Text_MakeScore(u32 score, char *text);
+void IncreaseScore(u32 *score, u64 amount, i32 apply_multiplier);
+extern "C" i16 saga_var_00880818;
+void NuStrCat(char *str, const char *ext);
+i32 NuStrCpy(char *dst, const char *src);
+extern "C" f32 saga_var_StatusAltStepDuration;
+extern "C" f32 StatusAltMiniKitStepDuration;
+extern "C" void MiniKit_Alt_Update(STATUS_STAGE_sTcs *, STATUSPACKET_sTcs *, f32);
+extern "C" void GoldBrick_Alt_Update(STATUS_STAGE_sTcs *, STATUSPACKET_sTcs *, f32);
+
+extern "C" void MiniKit_Alt_Update(STATUS_STAGE_sTcs *stage, STATUSPACKET_sTcs *packet, f32 elapsed) {
+    static f32 dat_00876df4 = 0;
+    if (g_unk01060c04 > 0.0f) {
+        g_unk01060c04 -= elapsed;
+    }
+    switch (stage->step) {
+        case STATUS_STEP_START:
+            StatusNewMinikitCount = packet->new_minikits;
+            if (StatusNewMinikitCount <= 0) {
+                g_unk01060c30 = Game.area_save[packet->area->index].minikit_count;
+            } else {
+                g_unk01060c30 = Game.area_save[packet->area->index].minikit_count - StatusNewMinikitCount;
+            }
+            stage->step_time = 0.0f;
+            stage->step = MINIKIT_ALT_STEP_IN;
+            stage->step_duration = 1.0f;
+            g_unk009c61fc = 0;
+            break;
+        case MINIKIT_ALT_STEP_IN: {
+            f32 accumulated;
+            g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+            accumulated = elapsed + stage->step_time;
+            stage->step_time = accumulated;
+            if (stage->step_duration <= accumulated) {
+                stage->step_time = 0.0f;
+                if (StatusNewMinikitCount == 0 && Game.area_save[packet->area->index].minikit_complete == 0) {
+                    PlaySfxTcs("TrueJedi_NOT", NULL);
+                    stage->step_duration = 1.0f;
+                    stage->step = MINIKIT_ALT_STEP_HOLD;
+                    dat_00876df4 = 0.0f;
+                } else {
+                    stage->step = MINIKIT_ALT_STEP_NEXT_KIT;
+                    stage->step_duration = 0.5f;
+                    slideseek = 1.0f;
+                }
+            }
+            break;
+        }
+        case MINIKIT_ALT_STEP_NEXT_KIT: {
+            f32 accumulated = elapsed + stage->step_time;
+            g_unk009c61fc = 0;
+            stage->step_time = accumulated;
+            if (stage->step_duration <= accumulated) {
+                stage->step_time = 0.0f;
+                stage->step_duration = StatusAltMiniKitStepDuration;
+                stage->step = MINIKIT_ALT_STEP_KIT_IN;
+                PlaySfxTcs("Jump", NULL);
+            }
+            break;
+        }
+        case MINIKIT_ALT_STEP_KIT_IN:
+            if (StatusNewMinikitCount > 0) {
+                f32 previous = stage->step_time;
+                f32 accumulated = elapsed + stage->step_time;
+                f32 sound_start;
+                stage->step_time = accumulated;
+                sound_start = stage->step_duration - g_unk00ed1104;
+                if (previous < sound_start && accumulated >= sound_start) {
+                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                    PlaySfxTcs("MK-Panel", NULL);
+                }
+                if (((FUN_008ef790_fn)FUN_008ef790)(packet, stage) == 1) {
+                    if (g_unk01060c30 >= packet->minikit_count + packet->new_minikits) {
+                        stage->step_duration = 1.0f;
+                        stage->step_time = 0.0f;
+                        dat_00876df4 = 0.0f;
+                        stage->step = MINIKIT_ALT_STEP_HOLD;
+                    } else {
+                        stage->step = MINIKIT_ALT_STEP_NEXT_KIT;
+                        stage->step_duration = 0.5f;
+                        stage->step_time = 0.0f;
+                    }
+                }
+            } else {
+                stage->step_time = 0.0f;
+                stage->step_duration = 3.0f;
+                dat_00876df4 = 0.0f;
+                stage->step = MINIKIT_ALT_STEP_HOLD;
+            }
+            if (stage->step == MINIKIT_ALT_STEP_HOLD) {
+                if ((packet->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0) {
+                    stage->step_duration = 1.0f;
+                    stage->step = MINIKIT_ALT_STEP_COMPLETE;
+                } else {
+                    PlaySfxTcs("TrueJedi_NOT", NULL);
+                }
+            }
+            break;
+        case MINIKIT_ALT_STEP_HOLD: {
+            f32 accumulated;
+            g_unk009c61fc = 0;
+            accumulated = elapsed + stage->step_time;
+            stage->step_time = accumulated;
+            if (stage->step_duration <= accumulated) {
+                ((NextStatusStage_fn_4ebad0)NextStatusStage)(packet);
+            }
+            break;
+        }
+        case MINIKIT_ALT_STEP_COMPLETE: {
+            f32 previous;
+            f32 accumulated;
+            ((SetDrawGoldBrick_fn)SetDrawGoldBrick)(packet, 5);
+            previous = stage->step_time;
+            accumulated = stage->step_time + elapsed;
+            stage->step_time = accumulated;
+            if (stage->step_duration <= accumulated) {
+                if (previous < stage->step_duration) {
+                    ((AllMiniKitsDone_fn)AllMiniKitsDone)();
+                    NewStatusRumbleBuzz(-1, 1.0f, 0.1f, 0);
+                    PlaySfxTcs("Explode1", NULL);
+                } else if (((FindGameMsgs_fn)FindGameMsgs)(1, 0, -1, NULL) == 0) {
+                    PlaySfxTcs("Shop_BuyCheat", NULL);
+                    ((NextStatusStage_fn_4ebad0)NextStatusStage)(packet);
+                }
+            } else {
+                u32 frame = (*(TIMERTcs *)&GameTimer).update_count;
+                if (frame % 6u < 3u && (frame - 1u) % 6u >= 3u) {
+                    NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
+                }
+            }
+            break;
+        }
+    }
+}
+
+extern "C" void GoldBrick_Alt_Update(STATUS_STAGE_sTcs *stage, STATUSPACKET_sTcs *packet, f32 elapsed) {
+    f32 previous = stage->step_time;
+    char text[256];
+    NUVEC position;
+    f32 accumulated = elapsed + stage->step_time;
+    stage->step_time = accumulated;
+    switch (stage->step) {
+        case STATUS_STEP_START:
+            g_unk009c61fc = 0;
+            stage->step_time = g_unk01060c04 = 0.0f;
+            stage->step = GOLDBRICK_ALT_STEP_DELAY;
+            stage->step_duration = saga_var_StatusAltStepDuration;
+            break;
+        case GOLDBRICK_ALT_STEP_DELAY:
+            g_unk009c61fc = 0;
+            if (stage->step_duration <= accumulated) {
+                stage->step_time = 0.0f;
+                stage->step = GOLDBRICK_ALT_STEP_TITLE_IN;
+                stage->step_duration = saga_var_StatusAltStepDuration;
+            }
+            break;
+        case GOLDBRICK_ALT_STEP_TITLE_IN:
+            g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+            if (stage->step_duration <= accumulated) {
+                PlaySfxTcs("TrueJedi_100pc", NULL);
+                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                stage->step_time = 0.0f;
+                stage->step_duration = g_unk00c85c50;
+                stage->step = GOLDBRICK_ALT_STEP_TITLE;
+            }
+            break;
+        case GOLDBRICK_ALT_STEP_TITLE:
+            g_unk009c61fc = 0;
+            if (stage->step_duration <= accumulated) {
+                stage->step_time = 0.0f;
+                stage->step = GOLDBRICK_ALT_STEP_COUNT_IN;
+                stage->step_duration = saga_var_StatusAltStepDuration;
+            }
+            break;
+        case GOLDBRICK_ALT_STEP_COUNT_IN:
+            g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+            if (stage->step_duration <= accumulated) {
+                stage->step_time = 0.0f;
+                stage->step = GOLDBRICK_ALT_STEP_COUNT;
+                stage->step_duration = g_unk00c85c50;
+            }
+            break;
+        case GOLDBRICK_ALT_STEP_COUNT:
+            g_unk009c61fc = 0;
+            if (stage->step_duration <= accumulated) {
+                stage->step_time = 0.0f;
+                stage->step = GOLDBRICK_ALT_STEP_AWARD;
+                stage->step_duration = 2.5f;
+            }
+            break;
+        case GOLDBRICK_ALT_STEP_AWARD:
+            g_unk009c61fc = 0;
+            if (stage->step_duration <= accumulated) {
+                if (packet->displayed_gold_bricks < Game.gold_bricks) {
+                    stage->step_time = 0.0f;
+                    stage->step_duration = 2.5f;
+                    stage->step = GOLDBRICK_ALT_STEP_AWARD;
+                } else {
+                    stage->step_time = 0.0f;
+                    stage->step_duration = g_unk00c85c50;
+                    stage->step = GOLDBRICK_ALT_STEP_HOLD;
+                }
+            } else if (previous == 0.0f) {
+                i16 message_id;
+                char *message;
+                PlaySfxTcs("TrueJedi_100pc", NULL);
+                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                packet->displayed_gold_bricks++;
+                position.x = 0.0f;
+                position.y = 0.0375f;
+                position.z = 1.0f;
+                message_id = packet->gold_brick_messages[packet->displayed_gold_bricks];
+                if (message_id == saga_var_00880818) {
+                    NuStrCpy(text, TTab[message_id]);
+                    NuStrCat(text, " - ");
+                    NuStrCat(text, TTab[(packet->result_flags & STATUSPACKET_FREE_PLAY) != 0 ? saga_var_008808a8 : saga_var_008808a4]);
+                    message = text;
+                } else {
+                    message = TTab[message_id];
+                }
+                ((AddGameMessage_fn)AddGameMessage)(message, &position, 0.7f, &position, 0.7f, 255, 0, 127,
+                                                    GAMEMSG_DRAW_SCALE | GAMEMSG_FADE, 2.0f);
+                if (packet->displayed_gold_bricks > 60) {
+                    IncreaseScore(packet->score, 100000, 0);
+                    CoinTotalScale = 1.5f;
+                    PlaySfxTcs("Shop_BuyCheat", NULL);
+                    Text_MakeScore(100000, text);
+                    AddFancyMessage(text, 0.0f, -g_unk00c85d50, 0.5f, 1.25f, 0, 0);
+                }
+            }
+            break;
+        case GOLDBRICK_ALT_STEP_HOLD:
+            g_unk009c61fc = 0;
+            if (stage->step_duration <= accumulated) {
+                stage->step = GOLDBRICK_ALT_STEP_OUT;
+                stage->step_time = 0.0f;
+                stage->step_duration = saga_var_StatusAltStepDuration;
+            }
+        case GOLDBRICK_ALT_STEP_OUT:
+            g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+            if (stage->step_time >= stage->step_duration) {
+                ((NextStatusStage_fn_4ebad0)NextStatusStage)(packet);
+            }
+            break;
+    }
+}
+
 void FUN_004ec1e0(i32 unused, StatusPacket64 *packet) {
     AddToCollection(-1, -1, 0);
     NextStatusStage(packet);
@@ -963,6 +1432,57 @@ void FUN_004ed0a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
 void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 
 void FUN_0047ff80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet);
+
+// from saga-pc legogame/gamestatus.cpp
+#define MISSION_STATE_COMPLETE 2
+#define CHALLENGE_WON 2
+typedef struct STATUSPACKET_sTcs_4ed2e0 STATUSPACKET_sTcs_4ed2e0;
+typedef struct STATUS_STAGE_sTcs_4ed2e0 STATUS_STAGE_sTcs_4ed2e0;
+
+struct STATUSPACKET_sTcs_4ed2e0 {
+    u8 pad00[0x28];
+    u32 *score; // 0x28
+    u8 pad2c[0x68];
+    u32 reward_score; // 0x94
+    u8 pad98[0x58];
+    u8 challenge_state; // 0xf0
+    u8 mission_state;   // 0xf1
+    u8 padf2[0x7c];
+    struct STATUS_STAGE_sTcs_4ed2e0 *stage; // 0x16e
+    u8 pad172[0x2];
+};
+
+#define STATUS_STAGE_CHALLENGE 23
+#define STATUS_STAGE_MISSION 26
+
+struct STATUS_STAGE_sTcs_4ed2e0 {
+    u8 pad00[0xc];
+    i32 type; // 0xc
+    u8 pad10[0x10];
+};
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct STATUSPACKET_sTcs_4ed2e0;
+struct STATUS_STAGE_sTcs_4ed2e0;
+typedef void (*NextStatusStage_fn_4ed2e0)(struct STATUSPACKET_sTcs_4ed2e0 *);
+extern "C" void LevelComplete_LSW_Skip(STATUS_STAGE_sTcs_4ed2e0 *, STATUSPACKET_sTcs_4ed2e0 *);
+
+void LevelComplete_LSW_Skip(STATUS_STAGE_sTcs_4ed2e0 *stage, STATUSPACKET_sTcs_4ed2e0 *packet) {
+    if (stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
+        *packet->score = packet->reward_score;
+    }
+    if (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON) {
+        *packet->score = packet->reward_score;
+    }
+    ((NextStatusStage_fn_4ed2e0)NextStatusStage)(packet);
+}
 
 void FUN_004ed350(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     switch (stage->state) {
