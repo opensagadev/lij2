@@ -392,6 +392,39 @@ struct TbViewLb1_5e34b0 {
     u8 pad28[0x4];
 };
 
+// from lsw2 nu2api/nu3d/nutimebar.c
+typedef struct nutime_sLsw2 NUTIMELsw2;
+
+static void NuErrorLsw2(const char *fmt, ...) {
+}
+
+typedef int NUCOLOUR32;
+
+typedef struct nutimebarset_s {
+    int bufferalloc;
+    int maxslots;
+    unsigned int *time[2];
+    NUTIMELsw2 *start;
+    unsigned int *peak;
+    unsigned int *tmppeak;
+    NUCOLOUR32 *colours;
+    int *buf;
+    char **txt;
+    int renderreset;
+} NUTIMEBARSET;
+
+extern "C" int TimeBarAddSet(NUTIMEBARSET *timebar) {
+    int index;
+    for (index = 0; index < 24; ++index) {
+        if (((NUTIMEBARSET **)&g_timeBarTable)[index] == NULL) {
+            ((NUTIMEBARSET **)&g_timeBarTable)[index] = timebar;
+            return index - 1;
+        }
+    }
+    NuErrorLsw2("out of time bar set handles\n");
+    return 0;
+}
+
 void NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
     NUTIMEBARLb1_5e34b0 *b;
     if (g_nuTimeBarEnabled != 0) {
@@ -962,6 +995,65 @@ static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
     return frustum;
 }
 
+// from lsw2 nu2api/nu3d/nuportal_gen.c
+static void NuError(const char *fmt, ...) {
+}
+
+typedef struct nuvec_sLsw2 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2;
+
+typedef struct nuvec4_sLsw2 {
+    float x;
+    float y;
+    float z;
+    float w;
+} NUVEC4Lsw2;
+
+typedef struct numtx_sLsw2 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2;
+
+typedef struct nufrustrum_s {
+    NUMTXLsw2 clip_planes[2]; /* the planes transposed, four per matrix */
+    NUVEC4Lsw2 *planes;
+    NUVECLsw2 min;
+    NUVECLsw2 max;
+    i16 nplanes;
+    i16 roomid;
+} NUFRUSTRUM;
+
+extern "C" NUMTXLsw2 clip_planes;
+extern "C" VARIPTR fstack_top;
+extern "C" VARIPTR fstack_limit;
+extern "C" int *nfrustra;
+extern "C" NUFRUSTRUM **frustra;
+
+extern "C" NUFRUSTRUM *NuFrustrumAllocate(int nplanes) {
+    NUFRUSTRUM *f = (NUFRUSTRUM *)fstack_top.void_ptr;
+
+    fstack_top.addr = ((fstack_top.addr + 15) & ~15) + sizeof(NUFRUSTRUM);
+    if (fstack_top.addr > fstack_limit.addr) {
+        NuError("Portal frustrum stack overflow.");
+    }
+    f->planes = (NUVEC4Lsw2 *)fstack_top.void_ptr;
+    fstack_top.addr += nplanes * sizeof(NUVEC4Lsw2);
+    if (fstack_top.addr > fstack_limit.addr) {
+        NuError("Portal frustrum stack overflow.");
+    }
+    f->nplanes = nplanes;
+    if (*nfrustra >= 16) {
+        NuError("Portal max frustra exceeded.");
+    }
+    frustra[(*nfrustra)++] = f;
+    return f;
+}
+
 NUPORTAL_FRUSTUM *copyFrustrum(NUPORTAL_FRUSTUM *source) {
     NUPORTAL_FRUSTUM *copy = allocateFrustrum(source->plane_count);
     i32 i;
@@ -1216,6 +1308,566 @@ static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
 // from lij1 nu2api/nu3d/unk_0070acb0.cpp
 #include <stdarg.h>
 struct nuvec_s;
+
+// from lsw2 nu2api/nu3d/nuportal_gen.c
+typedef struct nuvec_sLsw2_5e3dc0 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2_5e3dc0;
+
+typedef struct nuvec4_sLsw2_5e3dc0 {
+    float x;
+    float y;
+    float z;
+    float w;
+} NUVEC4Lsw2_5e3dc0;
+
+typedef struct numtx_sLsw2_5e3dc0 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2_5e3dc0;
+
+typedef struct nufrustrum_sLsw2_5e3dc0 {
+    NUMTXLsw2_5e3dc0 clip_planes[2]; /* the planes transposed, four per matrix */
+    NUVEC4Lsw2_5e3dc0 *planes;
+    NUVECLsw2_5e3dc0 min;
+    NUVECLsw2_5e3dc0 max;
+    i16 nplanes;
+    i16 roomid;
+} NUFRUSTRUMLsw2_5e3dc0;
+
+extern "C" void transposeClipPlanes(NUFRUSTRUMLsw2_5e3dc0 *f) {
+    f->clip_planes[0]._03 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).x;
+    f->clip_planes[0]._13 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).y;
+    f->clip_planes[0]._23 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).z;
+    f->clip_planes[0]._33 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).w;
+    f->clip_planes[1]._00 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).x;
+    f->clip_planes[1]._10 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).y;
+    f->clip_planes[1]._20 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).z;
+    f->clip_planes[1]._30 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).w;
+    f->clip_planes[1]._01 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).x;
+    f->clip_planes[1]._11 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).y;
+    f->clip_planes[1]._21 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).z;
+    f->clip_planes[1]._31 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).w;
+    f->clip_planes[1]._02 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).x;
+    f->clip_planes[1]._12 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).y;
+    f->clip_planes[1]._22 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).z;
+    f->clip_planes[1]._32 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).w;
+    f->clip_planes[1]._03 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).x;
+    f->clip_planes[1]._13 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).y;
+    f->clip_planes[1]._23 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).z;
+    f->clip_planes[1]._33 = (*(NUVEC4Lsw2_5e3dc0 *)&(*(struct nuplane_s *)&NuPortalCameraPlane)).w;
+    f->clip_planes[0]._00 = f->planes[0].x;
+    f->clip_planes[0]._10 = f->planes[0].y;
+    f->clip_planes[0]._20 = f->planes[0].z;
+    f->clip_planes[0]._30 = f->planes[0].w;
+    f->clip_planes[0]._01 = f->planes[1].x;
+    f->clip_planes[0]._11 = f->planes[1].y;
+    f->clip_planes[0]._21 = f->planes[1].z;
+    f->clip_planes[0]._31 = f->planes[1].w;
+    f->clip_planes[0]._02 = f->planes[2].x;
+    f->clip_planes[0]._12 = f->planes[2].y;
+    f->clip_planes[0]._22 = f->planes[2].z;
+    f->clip_planes[0]._32 = f->planes[2].w;
+    if (f->nplanes < 4) {
+        return;
+    }
+    f->clip_planes[0]._03 = f->planes[3].x;
+    f->clip_planes[0]._13 = f->planes[3].y;
+    f->clip_planes[0]._23 = f->planes[3].z;
+    f->clip_planes[0]._33 = f->planes[3].w;
+    if (f->nplanes < 5) {
+        return;
+    }
+    f->clip_planes[1]._00 = f->planes[4].x;
+    f->clip_planes[1]._10 = f->planes[4].y;
+    f->clip_planes[1]._20 = f->planes[4].z;
+    f->clip_planes[1]._30 = f->planes[4].w;
+    if (f->nplanes < 6) {
+        return;
+    }
+    f->clip_planes[1]._01 = f->planes[5].x;
+    f->clip_planes[1]._11 = f->planes[5].y;
+    f->clip_planes[1]._21 = f->planes[5].z;
+    f->clip_planes[1]._31 = f->planes[5].w;
+    if (f->nplanes < 7) {
+        return;
+    }
+    f->clip_planes[1]._02 = f->planes[6].x;
+    f->clip_planes[1]._12 = f->planes[6].y;
+    f->clip_planes[1]._22 = f->planes[6].z;
+    f->clip_planes[1]._32 = f->planes[6].w;
+    if (f->nplanes < 8) {
+        return;
+    }
+    f->clip_planes[1]._03 = f->planes[7].x;
+    f->clip_planes[1]._13 = f->planes[7].y;
+    f->clip_planes[1]._23 = f->planes[7].z;
+    f->clip_planes[1]._33 = f->planes[7].w;
+}
+
+// from lsw2 nu2api/nu3d/nuportal_gen.c
+typedef struct nudisplaylistitem_s NUDISPLAYLISTITEM;
+typedef struct nuclipobject_sLsw2_5e3f70 NUCLIPOBJECT;
+typedef struct nudisplaylist_sLsw2_5e3f70 NUDISPLAYLIST;
+typedef struct nugobj_s NUGOBJ;
+typedef struct nugspline_sLsw2_5e3f70 NUGSPLINELsw2_5e3f70;
+typedef struct nuinstance_sLsw2_5e3f70 NUINSTANCE;
+typedef struct nuinstanim_sLsw2_5e3f70 NUINSTANIM;
+typedef struct numtlgeomref_s NUMTLGEOMREF;
+typedef struct nuprelight_s NUPRELIGHT;
+typedef struct nurndritem_s NURNDRITEM;
+typedef struct nusortpri_s NUSORTPRI;
+typedef struct nuspecial_sLsw2_5e3f70 NUSPECIAL;
+typedef struct nuspecialobject_s NUSPECIALOBJECT;
+
+typedef struct nuvec_sLsw2_5e3f70 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2_5e3f70;
+
+typedef struct nuvec4_sLsw2_5e3f70 {
+    float x;
+    float y;
+    float z;
+    float w;
+} NUVEC4Lsw2_5e3f70;
+
+typedef struct numtx_sLsw2_5e3f70 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2_5e3f70;
+
+typedef struct numtl_s NUMTL;
+typedef struct nugscn_sLsw2_5e3f70 NUGSCNLsw2_5e3f70;
+typedef struct nudisplayscene_s NUDISPLAYSCENE;
+typedef struct nuglobalrndrstate_s NUGLOBALRNDRSTATE;
+
+typedef struct nucolour3_s {
+    float r;
+    float g;
+    float b;
+} NUCOLOUR3;
+
+typedef struct nurndrstate_s {
+    int gs_bot;
+    int gs_top;
+    NUMTL *mtl;
+    u16 unused;
+    unsigned char *mpg;
+    int tid;
+    int gs_ptr;
+    u16 texture_slots;
+    i16 konst_id;
+    int global_id;
+    i16 lights_id;
+    i16 lights_type;
+    i16 lights_specular_id;
+    i16 lights_fx_id;
+    i16 camera_id;
+    i16 fog_id;
+    i16 vertexgroups_id;
+    i16 reflection_id;
+} NURNDRSTATE;
+
+struct nuglobalrndrstate_s {
+    NURNDRSTATE state;
+    void *light_state;
+    NUCOLOUR3 ambient_intensity;
+    NUVECLsw2_5e3f70 light_direction[3];
+    NUCOLOUR3 light_intensity[3];
+    float global_specular;
+    NUMTXLsw2_5e3f70 specular_mtx;
+    NUVECLsw2_5e3f70 specular_intensity;
+    void *lights_state_diffuse;
+    void *lights_state_specular;
+    void *lights_state_fx;
+    unsigned int const_alpha_enabled;
+    float const_alpha;
+    NUMTL *const_alpha_mtl;
+    unsigned int const_tint_enabled;
+    NUCOLOUR3 const_tint;
+    void *camera_state;
+    NUMTXLsw2_5e3f70 view;
+    float proj_00;
+    float proj_11;
+    float proj_22;
+    float proj_23;
+    float proj_32;
+    void *fog_state;
+    int fog_enabled;
+    float fog_near;
+    float fog_far;
+    unsigned int fog_rgba;
+    float fog_density;
+    void *konst_state;
+    float vpx;
+    float vpy;
+    float vpw;
+    float vph;
+    int reflection;
+    void *reflection_state;
+    int pad[2];
+};
+
+typedef struct nubounds_s {
+    int nspheres;
+    int nbounds;
+    NUVEC4Lsw2_5e3f70 *spheres;
+    NUVEC4Lsw2_5e3f70 *boxes;
+} NUBOUNDS;
+
+struct nudisplayscene_s {
+    char *name;
+    int nitems;
+    NUDISPLAYLISTITEM *items;
+    int CRC;
+    int nclip_objects;
+    NUCLIPOBJECT *clip_objects;
+    u16 *nclip_items;
+    u16 *cliptags;
+    int *tagoffset;
+    unsigned int *mtl_clip;
+    float *clip_range;
+    float *farclip;
+    unsigned char *clip_used[2];
+    NUBOUNDS bounds; /* boxes: a min/max (or centre/extents) pair per special */
+    char *visibility_flags;
+    unsigned int nmtls;
+    NUMTL **mtls;
+    NUDISPLAYLIST **dlist_mtls;
+    unsigned char *mtl_used[2];
+    int nsort_pris;
+    NUSORTPRI *sort_pris;
+    unsigned int nstaticinstances;
+    int nspecials;
+    NUSPECIALOBJECT *specials;
+    unsigned int used_this_frame : 1;
+    unsigned int dynamic_used_this_frame : 1;
+    unsigned int scene_used_this_frame : 1;
+    unsigned int sorted_this_frame : 1;
+    unsigned int scene_supports_instancing : 1;
+    unsigned int mtl_layer_mask : 8;
+    unsigned int is_a_clone : 1;
+    unsigned int bounds_version : 1;
+    unsigned int buffer : 1;
+    unsigned int scene_specials : 1;
+    unsigned int pad : 15;
+    NUGSCNLsw2_5e3f70 *gscene;
+    void *ps;
+    NUGLOBALRNDRSTATE *local_state;
+    unsigned int NumInstances;
+    unsigned char *SpecialFlags;
+    struct numtlanimset_s *mtl_anims;
+};
+
+typedef struct nuroom_s {
+    i16 *instances;
+    NUVEC4Lsw2_5e3f70 *plane_eqns;
+    i16 *portals;
+    i16 ninstances;
+    unsigned char nplanes;
+    unsigned char nportals;
+    unsigned int contains_room : 1;
+    unsigned int is_nested : 1;
+    unsigned int is_visible : 1;
+    unsigned int padbits : 29;
+    unsigned char depth;
+    unsigned char pad[3];
+} NUROOM;
+
+typedef struct nuportal_s {
+    NUVEC4Lsw2_5e3f70 plane_eqn;
+    NUVECLsw2_5e3f70 *points;
+    i16 npoints;
+    i16 left_room;
+    i16 right_room;
+    char id;
+    char pad;
+    unsigned int flags;
+} NUPORTALLsw2_5e3f70;
+
+typedef struct nufrustrum_sLsw2_5e3f70 {
+    NUMTXLsw2_5e3f70 clip_planes[2]; /* the planes transposed, four per matrix */
+    NUVEC4Lsw2_5e3f70 *planes;
+    NUVECLsw2_5e3f70 min;
+    NUVECLsw2_5e3f70 max;
+    i16 nplanes;
+    i16 roomid;
+} NUFRUSTRUMLsw2_5e3f70;
+
+typedef struct nuportalinfo_s {
+    int nportals;
+    NUPORTALLsw2_5e3f70 *portals;
+    int nrooms;
+    NUROOM *rooms;
+    int ninstances;
+    i16 *instances;
+    int nplanes;
+    NUVEC4Lsw2_5e3f70 *planes;
+    int npoints;
+    NUVECLsw2_5e3f70 *points;
+    int nportal_index;
+    i16 *portal_index;
+    NUFRUSTRUMLsw2_5e3f70 *frustra[16];
+    int nfrustra;
+    int camera_roomid;
+    int max_depth;
+    int version;
+} NUPORTALINFOLsw2_5e3f70;
+
+typedef struct nuprelightinfo_s {
+    int ngobjs;
+    int nfgeoms;
+    int ngeoms;
+    int nvtx;
+    i16 *geommtl;
+    i16 *gobjgeom;
+    i16 *fgeommtl;
+    i16 *fgobjgeom;
+    unsigned int *gobjvtxindex;
+    void *vtx; /* NUVTX_PRELIGHT, 0x20 bytes each */
+    int nface;
+    i16 *findex;
+    void *face;
+    struct nucolourref_s *indices;
+    int nlights[4];
+    NUPRELIGHT *lights[4];
+    int nmtls;
+    void *mtls; /* NUPRELIGHTMTL, 0x70 bytes each */
+    unsigned int nlight_sets;
+    float gamma;
+    float brightness;
+    float ambient;
+    int pad;
+} NUPRELIGHTINFO;
+
+typedef struct nuvisibility_s {
+    int nobjects;
+    void *octree;
+    void *boxtree;
+    void *occlusion;
+    void *shadows;
+    void *InstTree;
+    NUPORTALINFOLsw2_5e3f70 *portalsys;
+    unsigned char *PortalVisiFlags; /* one bit per instance */
+    unsigned char *visibuff;
+    unsigned char *visiflags;
+    unsigned int clipping_done : 1;
+    unsigned int shadows_done : 1;
+    unsigned int octree_done : 1;
+    unsigned int boxtree_done : 1;
+    unsigned int InstTree_done : 1;
+    unsigned int portals_done : 1;
+    unsigned int pad : 26;
+} NUVISIBILITY;
+
+typedef struct nucolourref_s {
+    unsigned int *addr;
+    int count;
+    unsigned int cols;
+} NUCOLOURREF;
+
+struct nugscn_sLsw2_5e3f70 {
+    int *tids;
+    int numtid;
+    NUMTL **mtls;
+    int nummtl;
+    int numgobj;
+    NUGOBJ **gobjs;
+    int numinstance;
+    NUINSTANCE *instances;
+    int numspecial;
+    NUSPECIAL *specials;
+    int numsplines;
+    NUGSPLINELsw2_5e3f70 *splines;
+    char *nametable;
+    char unknown_034[0x40 - 0x34];
+    int multirender_current; /* cleared each frame */
+    NUINSTANIM *instanimblock;
+    NUMTXLsw2_5e3f70 *prev_eval_mtx; /* one per instance animation */
+    struct nuanimdata_s **instanimdata;
+    i16 ninstanims;
+    i16 ninstanimdata;
+    int numinstanceixs;
+    i16 *instanceixs;
+    int unknown_5c;
+    void **unknown_60;
+    int unknown_64;
+    void **unknown_68;
+    i16 crossfade;
+    i16 crossfaderate;
+    int crossfadegobj;
+    int crossfadefirst;
+    NUCOLOURREF *crossfadecref;
+    int do_crossfade;
+    int use_crossfade_alpha;
+    int crossfade_alpha;
+    int crossfade_darken;
+    int numtexanims;
+    struct nutexanim_s *texanims;
+    i16 *texanim_tids;
+    int unknown_98;
+    NUPORTALINFOLsw2_5e3f70 portalinfo;
+    NUPRELIGHTINFO prelight_info;
+    void *appvisi;
+    NUBOUNDS bounds;
+    char unknown_1a4[0x1b4 - 0x1a4];
+    NUDISPLAYSCENE *display_list;
+    int nbinary;
+    char **binary_names;
+    void **binary_blocks;
+
+    int ntextures;
+    void **textures; /* Direct3D textures, laid over the file's texture descriptions */
+    int nvbs;
+    void **vbs; /* vertex buffers, by the id in a NUGEOM */
+    int nibs;
+    void **ibs; /* index buffers */
+    int owns_gobjs;
+    NUVISIBILITY visibility; /* placed by PortalVisiFlags at 0x1fc */
+    void *KdTerrainBlock;
+    void *TerrainKd;
+    void *DynoBlock;
+    struct DynoSetData *DynoBlock2; /* gameapi/DynoSDK/Engine/DynoSetData.h */
+};
+
+extern "C" unsigned char PortalVisiFlags[625];
+
+typedef struct numtlattrib_s {
+    unsigned int alpha : 4;
+    unsigned int filter : 2;
+    unsigned int fx : 2;
+    unsigned int utc : 2;
+    unsigned int vtc : 2;
+    unsigned int cull : 2;
+    unsigned int zmode : 2;
+    unsigned int lighting : 2;
+    unsigned int colour : 1;
+    unsigned int fill : 1;
+    unsigned int atst : 3;
+    unsigned int aref : 8;
+    unsigned int afail : 2;
+    unsigned int uvmode : 1;
+    unsigned int ot : 1;
+    unsigned int shade : 1;
+    unsigned int date : 1;
+    unsigned int datm : 1;
+    unsigned int trackskin : 1;
+    unsigned int only2d : 1;
+    unsigned int fastblend : 1;
+    unsigned int sortpri : 1;
+    unsigned int stencil_shadows : 2;
+    unsigned int sticky : 1;
+    unsigned int mtl_layers : 8;
+    unsigned int unknown_54 : 1;
+    unsigned int pad : 9;
+} NUMTLATTRIB;
+
+struct numtl_s {
+    i16 used : 1;
+    i16 fromblock : 1;
+    i16 intalloc : 1;
+    i16 zupd : 1;
+    i16 renderplane : 8;
+    i16 pad : 4;
+    i16 unknown_02;
+    NURNDRITEM *rs;
+    NUMTLGEOMREF *unknown_08;
+    NUMTLGEOMREF *unknown_0c;
+    NUMTLGEOMREF *unknown_10; /* a list of them */
+    int unknown_14[(0x24 - 0x14) / 4];
+    unsigned char unknown_24; /* copied to render items (NuMtlAddRndrItemEx) */
+    unsigned char unknown_25;
+    i16 unknown_26;
+    struct numtl_s *snext;
+    struct numtl_s *slast;
+    struct numtl_s *next; /* the next pass of a multi-pass material */
+    int unknown_34[2];
+    NUDISPLAYLIST *dlist_mtl; /* the material's list in a dynamic scene */
+    NUMTLATTRIB attrib;
+    NUCOLOUR3 ambient;
+    NUCOLOUR3 diffuse;
+    float power;
+
+    union {
+        int unknown_64;
+        float unknown_64f;
+    };
+
+    float unknown_68; /* scaled for "misc/things.nup" (NuGScnLoadFix) */
+    float unknown_6c;
+    void **anim_textures;
+    float alpha;
+    i16 tid;
+    i16 sort_pri;
+    i16 K;
+    unsigned char L;
+    unsigned char uanmmode;
+    unsigned char vanmmode;
+    unsigned char unknown_81[3];
+    float du;
+    float dv;
+    float su;
+    float sv;
+    int unknown_94[(0x9c - 0x94) / 4];
+    char context;
+    unsigned char fxid;       /* the shader effect: 0x81 and 0x85 are specular */
+    unsigned char special_id; /* index into nurndr_forced_mtl_table */
+    unsigned char unknown_9f;
+    unsigned int fb_mask;
+    int unknown_a4[(0xac - 0xa4) / 4];
+    float uoffset;
+    float voffset;
+};
+
+extern "C" NUVECLsw2_5e3f70 world_campos;
+extern "C" i16 camera_roomid;
+extern "C" int *nfrustra;
+
+extern "C" int checkPortalVisibility(NUPORTALLsw2_5e3f70 *portal, NUFRUSTRUMLsw2_5e3f70 *frust, NUGSCNLsw2_5e3f70 *gsc, i16 roomid,
+                                     i16 next_room) {
+    int i;
+    int j;
+    int inside;
+    int outside;
+    float dot;
+    float test_sgn;
+
+    if (gsc->portalinfo.rooms[roomid].depth < gsc->portalinfo.rooms[next_room].depth) {
+        test_sgn = portal->plane_eqn.x * world_campos.x + portal->plane_eqn.y * world_campos.y + portal->plane_eqn.z * world_campos.z +
+                   portal->plane_eqn.w;
+        if (portal->right_room == roomid && test_sgn < 0.0f) {
+            return 0;
+        }
+        if (portal->left_room == roomid && test_sgn > 0.0f) {
+            return 0;
+        }
+    }
+    inside = 0;
+    for (i = 0; i < frust->nplanes; i++) {
+        outside = 0;
+        for (j = 0; j < portal->npoints; j++) {
+            dot = frust->planes[i].x * portal->points[j].x + frust->planes[i].y * portal->points[j].y +
+                  frust->planes[i].z * portal->points[j].z + frust->planes[i].w;
+            if (dot >= 0.0f) {
+                inside++;
+            } else {
+                outside++;
+            }
+        }
+        if (outside == portal->npoints) {
+            return 0;
+        }
+    }
+    return inside == frust->nplanes * portal->npoints ? 1 : 2;
+}
 
 i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,
                            NUVEC *second_maximum) {

@@ -369,6 +369,23 @@ static __forceinline i32 SpellCaster(GizmoSpellIt *gizmo) {
     return i;
 }
 
+// from lsw2 nu2api/nu3d/nudlist.c
+#include <stddef.h>
+#include <math.h>
+#include <stdio.h>
+#include <float.h>
+#include <string.h>
+
+typedef struct nuvec_sLsw2 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2;
+
+extern "C" float VuVecMagSqr(NUVECLsw2 *v) {
+    return v->x * v->x + v->y * v->y + v->z * v->z;
+}
+
 // The nearest spell in reach.
 GizmoSpellIt *GizmoSpellItManager::FUN_00884bc0(GameObject_s *object, i32 which) {
     if (object == NULL) {

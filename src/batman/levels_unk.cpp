@@ -778,6 +778,37 @@ struct Unk60f100MissionLb1_80e750 {
 
 extern "C" i32 g_unk00ecbf98;
 
+// from lsw2 legogame/gizforce.cpp
+struct GameObject_sLsw2;
+
+typedef struct player_force_los_slot_s {
+    float times[384];
+} FORCELOSSLOT;
+
+typedef struct PLAYERPACKETLsw2 {
+    u8 pad00[0x6c];
+    struct player_force_los_slot_s *gizforce_los_info; /* 0x06c */                       // 0x6c
+    int *gizforce_blocked; /* 0x070, a bit for each force object that is out of sight */ // 0x70
+    u8 pad74[0x638];
+} PLAYERPACKETLsw2;
+
+typedef struct GameObject_sLsw2 {
+    u8 pad00[0xc4];
+    PLAYERPACKETLsw2 player; /* 0x6dc */ // 0xc4
+    u8 pad770[0x1e0];
+} GAMEOBJECTLsw2;
+
+struct PLAYERPACKETLsw2;
+
+extern "C" void ResetForceLineOfSight(GAMEOBJECTLsw2 *object) {
+    if (object->player.gizforce_los_info != NULL) {
+        memset(object->player.gizforce_los_info, 0, 0x600);
+    }
+    if (object->player.gizforce_blocked != NULL) {
+        memset(object->player.gizforce_blocked, -1, 0x30);
+    }
+}
+
 void FUN_0060f100(struct LEVELDATA_s *cur_, i32 b, i32 c, i32 d) {
     LEVELDATALb1_80e750 *cur = (LEVELDATALb1_80e750 *)cur_;
     if (g_unk010597dc != NULL) {

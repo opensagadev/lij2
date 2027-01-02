@@ -1705,6 +1705,299 @@ struct QFntLoadResult *FUN_006faa70(char *name, u32 *cursor, u32 limit);
 i32 FUN_006c81e0(char *path, u32 *cursor, u32 limit);
 void NuTexDestroy(int);
 
+// from lsw2 nu2api/nu3d/nuqfnt.c
+typedef struct nudisplaylist_sLsw2 NUDISPLAYLIST;
+typedef struct numtlgeomref_s NUMTLGEOMREF;
+typedef struct nurndritem_s NURNDRITEM;
+
+typedef struct numtx_sLsw2 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2;
+
+typedef u16 NUWCHAR;
+typedef struct numtl_sLsw2 NUMTLLsw2;
+
+typedef struct nucolour3_s {
+    float r;
+    float g;
+    float b;
+} NUCOLOUR3;
+
+typedef struct vuchar_s {
+    float u;
+    float v;
+    float w;
+} VUCHAR;
+
+typedef struct nufntchar_s {
+    float x1;
+    float y1;
+    float x2;
+    float y2;
+    unsigned char w;
+    unsigned char h;
+} NUFNTCHAR;
+
+typedef struct nufnt_s {
+    struct nufnt_s *next;
+    struct nufnt_s *last;
+    float h;
+    i16 hi;
+    char version;
+    char nualloced;
+    float b;
+    i16 bi;
+    i16 icgap;
+    NUMTLLsw2 *mtl;
+    int nchars;
+    unsigned char chrix[256];
+    NUFNTCHAR chars[1];
+} NUFNT;
+
+typedef struct vucharidx_sLsw2 {
+    NUWCHAR unicode;
+    NUWCHAR index;
+} VUCHARIDXLsw2;
+
+typedef struct vufnt_sLsw2 {
+    int version;
+    i16 type;
+    i16 flags;
+    int size;
+    int numchars;
+    int unicodetablesize;
+    float height;
+    float baseline;
+    float spacewidth;
+    int sendid;
+    float icgap;
+    NUFNT *fnt;
+    float *scale_x;
+    float *scale_y;
+    VUCHAR *chars;
+
+    union {
+        unsigned char *a;
+        VUCHARIDXLsw2 *w;
+    } index_table;
+
+    VARIPTR header;
+    NUMTLLsw2 *mtl;
+    unsigned int *abgr;
+    struct vufnt_pc_s *psdata;
+} VUFNTLsw2;
+
+typedef struct vufnt_pc_s {
+    unsigned int abgr;
+    float x;
+    float y;
+    float z;
+    NUMTXLsw2 mtxLsw2;
+    float scale_x;
+    float scale_y;
+} VUFNT_PC;
+
+#define NUQFNT_OPAQUE 0x2
+#define NUQFNT_3D 0x8
+#define NUQFNT_Z_READ_ONLY 0x20
+#define NUQFNT_Z_BUFFERED 0x40
+extern "C" VUFNTLsw2 *NuQFntCreate(NUFNT *font, int flags, int options, VARIPTR *buffer, VARIPTR end);
+typedef struct rndrstream_s RNDRSTREAM;
+
+typedef struct numtlattrib_sLsw2 {
+    unsigned int alpha : 4;
+    unsigned int filter : 2;
+    unsigned int fx : 2;
+    unsigned int utc : 2;
+    unsigned int vtc : 2;
+    unsigned int cull : 2;
+    unsigned int zmode : 2;
+    unsigned int lighting : 2;
+    unsigned int colour : 1;
+    unsigned int fill : 1;
+    unsigned int atst : 3;
+    unsigned int aref : 8;
+    unsigned int afail : 2;
+    unsigned int uvmode : 1;
+    unsigned int ot : 1;
+    unsigned int shade : 1;
+    unsigned int date : 1;
+    unsigned int datm : 1;
+    unsigned int trackskin : 1;
+    unsigned int only2d : 1;
+    unsigned int fastblend : 1;
+    unsigned int sortpri : 1;
+    unsigned int stencil_shadows : 2;
+    unsigned int sticky : 1;
+    unsigned int mtl_layers : 8;
+    unsigned int unknown_54 : 1;
+    unsigned int pad : 9;
+} NUMTLATTRIBLsw2;
+
+struct numtl_sLsw2 {
+    i16 used : 1;
+    i16 fromblock : 1;
+    i16 intalloc : 1;
+    i16 zupd : 1;
+    i16 renderplane : 8;
+    i16 pad : 4;
+    i16 unknown_02;
+    NURNDRITEM *rs;
+    NUMTLGEOMREF *unknown_08;
+    NUMTLGEOMREF *unknown_0c;
+    NUMTLGEOMREF *unknown_10; /* a list of them */
+    int unknown_14[(0x24 - 0x14) / 4];
+    unsigned char unknown_24; /* copied to render items (NuMtlAddRndrItemEx) */
+    unsigned char unknown_25;
+    i16 unknown_26;
+    struct numtl_sLsw2 *snext;
+    struct numtl_sLsw2 *slast;
+    struct numtl_sLsw2 *next; /* the next pass of a multi-pass material */
+    int unknown_34[2];
+    NUDISPLAYLIST *dlist_mtl; /* the material's list in a dynamic scene */
+    NUMTLATTRIBLsw2 attrib;
+    NUCOLOUR3 ambient;
+    NUCOLOUR3 diffuse;
+    float power;
+
+    union {
+        int unknown_64;
+        float unknown_64f;
+    };
+
+    float unknown_68; /* scaled for "misc/things.nup" (NuGScnLoadFix) */
+    float unknown_6c;
+    void **anim_textures;
+    float alpha;
+    i16 tid;
+    i16 sort_pri;
+    i16 K;
+    unsigned char L;
+    unsigned char uanmmode;
+    unsigned char vanmmode;
+    unsigned char unknown_81[3];
+    float du;
+    float dv;
+    float su;
+    float sv;
+    int unknown_94[(0x9c - 0x94) / 4];
+    char context;
+    unsigned char fxid;       /* the shader effect: 0x81 and 0x85 are specular */
+    unsigned char special_id; /* index into nurndr_forced_mtl_table */
+    unsigned char unknown_9f;
+    unsigned int fb_mask;
+    int unknown_a4[(0xac - 0xa4) / 4];
+    float uoffset;
+    float voffset;
+};
+
+typedef void (*NuMtlUpdate_fn_6fae10)(struct numtl_s *);
+typedef void (*NuMtlUpdate_fn)(NUMTLLsw2 *mtl);
+extern "C" void NuMtlAddEx(NUMTLLsw2 *mtl, int renderplane);
+typedef void nurndrburst_fn(RNDRSTREAM *rs, NUMTXLsw2 *mtxLsw2, int outcode);
+extern "C" int NuTexWidth(int tid);
+extern "C" int NuTexHeight(int tid);
+
+extern "C" VUFNTLsw2 *NuQFntCreate(NUFNT *font, int flags, int options, VARIPTR *buffer, VARIPTR end) {
+    int sort_priority = options >> 16;
+    float width;
+    float height;
+    VUFNTLsw2 *result;
+    int i;
+    int index;
+    options &= 0xffff;
+    width = (float)NuTexWidth(font->mtl->tid);
+    height = (float)NuTexHeight(font->mtl->tid);
+    result = (VUFNTLsw2 *)((buffer->addr + 15) & ~15U);
+    buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(*result) + sizeof(VUFNT_PC);
+    memset(result, 0, sizeof(*result) + sizeof(VUFNT_PC));
+    result->psdata = (VUFNT_PC *)(result + 1);
+    result->numchars = font->nchars;
+    result->fnt = font;
+    result->height = font->hi;
+    result->baseline = font->bi;
+    result->icgap = font->icgap;
+    result->spacewidth = font->chars[0].x2 * width - font->chars[0].x1 * width;
+    result->header.void_ptr = buffer->void_ptr;
+    *buffer->f32_ptr = result->icgap;
+    buffer->addr += 4;
+    *buffer->f32_ptr = result->height;
+    buffer->addr += 4;
+    *buffer->f32_ptr = 1.0f / width;
+    buffer->addr += 4;
+    *buffer->f32_ptr = 1.0f / height;
+    buffer->addr += 4;
+    /* The zero words are stored as integers. */
+    *buffer->i32_ptr = 0;
+    buffer->addr += 4;
+    *buffer->i32_ptr = 0;
+    buffer->addr += 4;
+    *buffer->f32_ptr = result->spacewidth;
+    buffer->addr += 4;
+    *buffer->i32_ptr = 0;
+    buffer->addr += 4;
+    result->scale_x = buffer->f32_ptr;
+    *buffer->f32_ptr = 1.0f;
+    buffer->addr += 4;
+    result->scale_y = buffer->f32_ptr;
+    *buffer->f32_ptr = 0.5f;
+    buffer->addr += 4;
+    result->chars = (VUCHAR *)buffer->void_ptr;
+    for (i = 0; i < (font->nchars < 256 ? font->nchars : 256); ++i) {
+        float x = font->chars[i].x1 * width;
+        *buffer->f32_ptr = x;
+        buffer->addr += 4;
+        *buffer->f32_ptr = font->chars[i].y1 * height;
+        buffer->addr += 4;
+        *buffer->f32_ptr = font->chars[i].x2 * width - font->chars[i].x1 * width;
+        buffer->addr += 4;
+    }
+    result->index_table.w = (VUCHARIDXLsw2 *)buffer->void_ptr;
+    for (i = 0; i < 256; ++i) {
+        index = font->chrix[i];
+        if (index == 255) {
+            index = 0;
+        }
+        *buffer->char_ptr++ = (char)(i == 32 ? font->nchars : index);
+    }
+    result->mtl = (NUMTLLsw2 *)((buffer->addr + 15) & ~15U);
+    buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(NUMTLLsw2);
+    memcpy(result->mtl, font->mtl, sizeof(NUMTLLsw2));
+    NuMtlAddEx(result->mtl, options);
+    if (flags & NUQFNT_3D) {
+        result->mtl->attrib.uvmode = 0;
+    } else {
+        result->mtl->attrib.uvmode = 1;
+    }
+    result->mtl->attrib.lighting = 2;
+    if (flags & NUQFNT_OPAQUE) {
+        result->mtl->attrib.alpha = 0;
+    } else {
+        result->mtl->attrib.alpha = 1;
+    }
+    if (flags & NUQFNT_Z_BUFFERED) {
+        result->mtl->attrib.zmode = 0;
+    } else if (flags & NUQFNT_Z_READ_ONLY) {
+        result->mtl->attrib.zmode = 1;
+    } else {
+        result->mtl->attrib.zmode = 3;
+    }
+    if (flags & 4) {
+        result->mtl->attrib.filter = 1;
+    } else if (flags & 0x10) {
+        result->mtl->attrib.filter = 2;
+    } else {
+        result->mtl->attrib.filter = 0;
+    }
+    result->mtl->sort_pri = (i16)sort_priority;
+    ((NuMtlUpdate_fn)((NuMtlUpdate_fn_6fae10)NuMtlUpdate))(result->mtl);
+    result->psdata->x = result->psdata->y = result->psdata->z = 0.0f;
+    return result;
+}
+
 struct vufnt_s *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane, union variptr_u *buffer_, union variptr_u *end_) {
     VARIPTR *buffer = (VARIPTR *)buffer_;
     VARIPTR *end = (VARIPTR *)end_;

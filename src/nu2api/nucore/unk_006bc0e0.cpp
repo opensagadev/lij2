@@ -1355,6 +1355,46 @@ typedef struct nutexbmp_s {
 extern "C" i32 NuTexLoadBmp(const char *path, i32 mips, NUTEXBMP *bitmap);
 extern "C" NUTEXBMP *NuTexCreateBmp(const char *path);
 
+int FUN_006c81e0(char *, unsigned int *, unsigned int);
+typedef int (*FUN_006c81e0_fn)(char *fname);
+extern "C" int NuTexRead(char *fname, VARIPTR *buff, VARIPTR buffend);
+
+typedef int (*NuStrFixExtPlatform_fn_6c87a0)(char *, char *, char *, int, char *);
+typedef void (*NuStrFixExtPlatform_fn)(char *dst, char *src, char *ext, int dst_size);
+struct nufile_device_s;
+typedef int nufiledevFormatName(struct nufile_device_s *dev, char *fullname, char *fname, int buffsize);
+typedef int nufiledevInterrogate(struct nufile_device_s *dev);
+
+typedef struct nufile_device_s {
+    int id;
+    int unitid;
+    int attr;
+    int status;
+    char dirsep;
+    int maxNameSize;
+    int maxExtSize;
+    int maxDirEntries;
+    int freeSpace;
+    int params[4];
+    char name[16];
+    int matchlen;
+    int namelen;
+    char root[32];
+    char desc[64];
+    char curdir[128];
+    char sysdir[128];
+    char dlldir[128];
+    nufiledevFormatName *FormatName;
+    nufiledevInterrogate *Interrogate;
+} NUFILE_DEVICE;
+
+extern "C" int NuTexRead(char *fname, VARIPTR *buff, VARIPTR buffend) {
+    char filename[1024];
+
+    ((NuStrFixExtPlatform_fn)((NuStrFixExtPlatform_fn_6c87a0)NuStrFixExtPlatform))(filename, fname, "dds", sizeof(filename));
+    return ((FUN_006c81e0_fn)FUN_006c81e0)(filename);
+}
+
 extern "C" NUTEXBMP *NuTexCreateBmp(const char *path) {
     NUTEXBMP *bitmap = (NUTEXBMP *)((NuAllocUntracked_fn_6c8c40)NuAllocUntracked)(
         sizeof(NUTEXBMP), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nutex_pc.cpp", 0x1e1);

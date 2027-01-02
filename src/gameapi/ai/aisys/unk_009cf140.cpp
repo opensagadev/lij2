@@ -580,6 +580,1209 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" u8 EdFileReadUnsignedChar(void);
 extern "C" void EdFileMovePointer(i32 length);
 
+// from lsw2 gameapi/ai/aisys/aisys.c
+#include <math.h>
+typedef struct AIANTINODE_s AIANTINODELsw2;
+typedef struct AIAREA_sLsw2 AIAREA;
+typedef struct AICREATURE_sLsw2 AICREATURE;
+typedef struct AILOCATOR_sLsw2 AILOCATOR;
+typedef struct AIPATHSYS_sLsw2 AIPATHSYS;
+typedef struct AIROUTE_s AIROUTE;
+typedef struct AISTATE_sLsw2 AISTATELsw2;
+typedef struct nuclipobject_sLsw2 NUCLIPOBJECT;
+typedef struct nudisplaylist_sLsw2 NUDISPLAYLIST;
+typedef struct nufrustrum_s NUFRUSTRUM;
+typedef struct nugobj_s NUGOBJ;
+typedef struct nugspline_sLsw2 NUGSPLINELsw2;
+typedef struct nuinstance_sLsw2 NUINSTANCE;
+typedef struct nuinstanim_sLsw2 NUINSTANIM;
+typedef struct numtlgeomref_s NUMTLGEOMREF;
+typedef struct nuportal_s NUPORTAL;
+typedef struct nuprelight_s NUPRELIGHT;
+typedef struct nurndritem_s NURNDRITEM;
+typedef struct nuroom_s NUROOM;
+typedef struct nusortpri_s NUSORTPRI;
+typedef struct nuspecial_sLsw2 NUSPECIAL;
+typedef struct nuspecialobject_s NUSPECIALOBJECT;
+typedef struct nuvec4_s NUVEC4;
+typedef int NUANGLsw2;
+
+typedef struct nuvec_sLsw2 {
+    float x;
+    float y;
+    float z;
+} NUVECLsw2;
+
+typedef struct numtx_sLsw2 {
+    float _00, _01, _02, _03;
+    float _10, _11, _12, _13;
+    float _20, _21, _22, _23;
+    float _30, _31, _32, _33;
+} NUMTXLsw2;
+
+typedef struct numtl_s NUMTL;
+typedef struct nugscn_sLsw2 NUGSCN;
+typedef struct nudisplayscene_s NUDISPLAYSCENE;
+typedef struct nuglobalrndrstate_s NUGLOBALRNDRSTATE;
+
+typedef struct nucolour3_s {
+    float r;
+    float g;
+    float b;
+} NUCOLOUR3;
+
+typedef struct nurndrstate_s {
+    int gs_bot;
+    int gs_top;
+    NUMTL *mtl;
+    u16 unused;
+    unsigned char *mpg;
+    int tid;
+    int gs_ptr;
+    u16 texture_slots;
+    i16 konst_id;
+    int global_id;
+    i16 lights_id;
+    i16 lights_type;
+    i16 lights_specular_id;
+    i16 lights_fx_id;
+    i16 camera_id;
+    i16 fog_id;
+    i16 vertexgroups_id;
+    i16 reflection_id;
+} NURNDRSTATE;
+
+struct nuglobalrndrstate_s {
+    NURNDRSTATE state;
+    void *light_state;
+    NUCOLOUR3 ambient_intensity;
+    NUVECLsw2 light_direction[3];
+    NUCOLOUR3 light_intensity[3];
+    float global_specular;
+    NUMTXLsw2 specular_mtx;
+    NUVECLsw2 specular_intensity;
+    void *lights_state_diffuse;
+    void *lights_state_specular;
+    void *lights_state_fx;
+    unsigned int const_alpha_enabled;
+    float const_alpha;
+    NUMTL *const_alpha_mtl;
+    unsigned int const_tint_enabled;
+    NUCOLOUR3 const_tint;
+    void *camera_state;
+    NUMTXLsw2 view;
+    float proj_00;
+    float proj_11;
+    float proj_22;
+    float proj_23;
+    float proj_32;
+    void *fog_state;
+    int fog_enabled;
+    float fog_near;
+    float fog_far;
+    unsigned int fog_rgba;
+    float fog_density;
+    void *konst_state;
+    float vpx;
+    float vpy;
+    float vpw;
+    float vph;
+    int reflection;
+    void *reflection_state;
+    int pad[2];
+};
+
+typedef struct nudisplaylistitem_s {
+    unsigned char type;
+    unsigned char id;
+    u16 size;
+    void *next;
+    unsigned int p[2];
+} NUDISPLAYLISTITEM;
+
+typedef struct nubounds_s {
+    int nspheres;
+    int nbounds;
+    NUVEC4 *spheres;
+    NUVEC4 *boxes;
+} NUBOUNDS;
+
+struct nudisplayscene_s {
+    char *name;
+    int nitems;
+    NUDISPLAYLISTITEM *items;
+    int CRC;
+    int nclip_objects;
+    NUCLIPOBJECT *clip_objects;
+    u16 *nclip_items;
+    u16 *cliptags;
+    int *tagoffset;
+    unsigned int *mtl_clip;
+    float *clip_range;
+    float *farclip;
+    unsigned char *clip_used[2];
+    NUBOUNDS bounds; /* boxes: a min/max (or centre/extents) pair per special */
+    char *visibility_flags;
+    unsigned int nmtls;
+    NUMTL **mtls;
+    NUDISPLAYLIST **dlist_mtls;
+    unsigned char *mtl_used[2];
+    int nsort_pris;
+    NUSORTPRI *sort_pris;
+    unsigned int nstaticinstances;
+    int nspecials;
+    NUSPECIALOBJECT *specials;
+    unsigned int used_this_frame : 1;
+    unsigned int dynamic_used_this_frame : 1;
+    unsigned int scene_used_this_frame : 1;
+    unsigned int sorted_this_frame : 1;
+    unsigned int scene_supports_instancing : 1;
+    unsigned int mtl_layer_mask : 8;
+    unsigned int is_a_clone : 1;
+    unsigned int bounds_version : 1;
+    unsigned int buffer : 1;
+    unsigned int scene_specials : 1;
+    unsigned int pad : 15;
+    NUGSCN *gscene;
+    void *ps;
+    NUGLOBALRNDRSTATE *local_state;
+    unsigned int NumInstances;
+    unsigned char *SpecialFlags;
+    struct numtlanimset_s *mtl_anims;
+};
+
+typedef struct nuportalinfo_s {
+    int nportals;
+    NUPORTAL *portals;
+    int nrooms;
+    NUROOM *rooms;
+    int ninstances;
+    i16 *instances;
+    int nplanes;
+    NUVEC4 *planes;
+    int npoints;
+    NUVECLsw2 *points;
+    int nportal_index;
+    i16 *portal_index;
+    NUFRUSTRUM *frustra[16];
+    int nfrustra;
+    int camera_roomid;
+    int max_depth;
+    int version;
+} NUPORTALINFO;
+
+typedef struct nuprelightinfo_s {
+    int ngobjs;
+    int nfgeoms;
+    int ngeoms;
+    int nvtx;
+    i16 *geommtl;
+    i16 *gobjgeom;
+    i16 *fgeommtl;
+    i16 *fgobjgeom;
+    unsigned int *gobjvtxindex;
+    void *vtx; /* NUVTX_PRELIGHT, 0x20 bytes each */
+    int nface;
+    i16 *findex;
+    void *face;
+    struct nucolourref_s *indices;
+    int nlights[4];
+    NUPRELIGHT *lights[4];
+    int nmtls;
+    void *mtls; /* NUPRELIGHTMTL, 0x70 bytes each */
+    unsigned int nlight_sets;
+    float gamma;
+    float brightness;
+    float ambient;
+    int pad;
+} NUPRELIGHTINFO;
+
+typedef struct nuvisibility_s {
+    int nobjects;
+    void *octree;
+    void *boxtree;
+    void *occlusion;
+    void *shadows;
+    void *InstTree;
+    NUPORTALINFO *portalsys;
+    unsigned char *PortalVisiFlags; /* one bit per instance */
+    unsigned char *visibuff;
+    unsigned char *visiflags;
+    unsigned int clipping_done : 1;
+    unsigned int shadows_done : 1;
+    unsigned int octree_done : 1;
+    unsigned int boxtree_done : 1;
+    unsigned int InstTree_done : 1;
+    unsigned int portals_done : 1;
+    unsigned int pad : 26;
+} NUVISIBILITY;
+
+typedef struct nucolourref_s {
+    unsigned int *addr;
+    int count;
+    unsigned int cols;
+} NUCOLOURREF;
+
+struct nugscn_sLsw2 {
+    int *tids;
+    int numtid;
+    NUMTL **mtls;
+    int nummtl;
+    int numgobj;
+    NUGOBJ **gobjs;
+    int numinstance;
+    NUINSTANCE *instances;
+    int numspecial;
+    NUSPECIAL *specials;
+    int numsplines;
+    NUGSPLINELsw2 *splines;
+    char *nametable;
+    char unknown_034[0x40 - 0x34];
+    int multirender_current; /* cleared each frame */
+    NUINSTANIM *instanimblock;
+    NUMTXLsw2 *prev_eval_mtx; /* one per instance animation */
+    struct nuanimdata_s **instanimdata;
+    i16 ninstanims;
+    i16 ninstanimdata;
+    int numinstanceixs;
+    i16 *instanceixs;
+    int unknown_5c;
+    void **unknown_60;
+    int unknown_64;
+    void **unknown_68;
+    i16 crossfade;
+    i16 crossfaderate;
+    int crossfadegobj;
+    int crossfadefirst;
+    NUCOLOURREF *crossfadecref;
+    int do_crossfade;
+    int use_crossfade_alpha;
+    int crossfade_alpha;
+    int crossfade_darken;
+    int numtexanims;
+    struct nutexanim_s *texanims;
+    i16 *texanim_tids;
+    int unknown_98;
+    NUPORTALINFO portalinfo;
+    NUPRELIGHTINFO prelight_info;
+    void *appvisi;
+    NUBOUNDS bounds;
+    char unknown_1a4[0x1b4 - 0x1a4];
+    NUDISPLAYSCENE *display_list;
+    int nbinary;
+    char **binary_names;
+    void **binary_blocks;
+
+    int ntextures;
+    void **textures; /* Direct3D textures, laid over the file's texture descriptions */
+    int nvbs;
+    void **vbs; /* vertex buffers, by the id in a NUGEOM */
+    int nibs;
+    void **ibs; /* index buffers */
+    int owns_gobjs;
+    NUVISIBILITY visibility; /* placed by PortalVisiFlags at 0x1fc */
+    void *KdTerrainBlock;
+    void *TerrainKd;
+    void *DynoBlock;
+    struct DynoSetData *DynoBlock2; /* gameapi/DynoSDK/Engine/DynoSetData.h */
+};
+
+typedef struct nuhspecial_sLsw2 {
+    NUGSCN *scene;
+    NUSPECIAL *special;
+    NUSPECIALOBJECT *special_obj;
+} NUHSPECIALLsw2;
+
+typedef void (*NuVecRotateY_fn_9d1a70)(NUVECLsw2 *v, NUVECLsw2 *v0, NUANGLsw2 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+typedef float (*NuVecXZDistSqr_fn_9d1a70)(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+typedef float (*NuVecXZDistSqr_fn)(NUVECLsw2 *v0, NUVECLsw2 *v1, NUVECLsw2 *d);
+typedef float (*NuVecXZDist_fn_9d1a70)(struct nuvec_s *, struct nuvec_s *, struct nuvec_s *);
+f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+typedef float (*NuVecXZDist_fn)(NUVECLsw2 *v0, NUVECLsw2 *v1, NUVECLsw2 *d);
+typedef struct AISCRIPT_sLsw2 AISCRIPTLsw2;
+typedef struct AIREFSCRIPT_sLsw2 AIREFSCRIPTLsw2;
+typedef struct APIOBJECT_sLsw2 APIOBJECT;
+typedef struct AIPACKET_sLsw2 AIPACKET;
+
+typedef struct AIPATHCNX_sLsw2 {
+    unsigned int flags[2];
+    unsigned int orig_flags[2];
+    unsigned char ix[2];
+    i16 roty;
+    u16 routes;
+    char open;
+    unsigned char last_checksum;
+    float dist;
+    float xzdist;
+    float max_xzdist;
+} AIPATHCNX;
+
+typedef struct AIPATHNODE_sLsw2 {
+    char *name;
+    NUVECLsw2 p;
+    float r;
+    float r2;
+    float miny;
+    float dminy;
+    float maxy;
+    float dmaxy;
+    unsigned char ncnx;
+    unsigned char appflags;
+    unsigned char on_platform;
+    unsigned char flags;
+    u16 levelcnx;
+    unsigned char distance_ixs[2];
+    AIPATHCNX **cnxs;
+    float distances[2];
+    NUHSPECIALLsw2 platform;
+    NUVECLsw2 spos;
+    u16 routes;
+    u16 routeaccess;
+} AIPATHNODE;
+
+typedef struct AIPATH_sLsw2 {
+    char name[16];
+    unsigned char nnodes;
+    unsigned char flags;
+    u16 ncnxs;
+    unsigned char nspecialroutes;
+    unsigned char pad[3];
+    unsigned char updatedpos[32];
+    unsigned char occupied[32];
+    unsigned char current_occupied[32];
+    unsigned char search_checksum;
+    unsigned char search_resetnode;
+    unsigned char pad1;
+    unsigned char pad2;
+    AIPATHNODE *nodes;
+    AIPATHCNX *cnxs;
+    unsigned char **routes;
+    AIROUTE *specialroutes;
+} AIPATH;
+
+typedef struct AIPATHINFO_sLsw2 {
+    AIPATH *path;
+    AIPATHCNX *cnx;
+    unsigned char dir;
+    unsigned char pad;
+    u16 gameflags;
+    u16 nextcheck;
+    u16 onpath : 1;
+    u16 onpathlast : 1;
+    u16 checkedroute : 1;
+    u16 narrow_path : 1;
+    float dist;
+    float width;
+} AIPATHINFOLsw2;
+
+typedef struct AISCRIPTPROCESSSTACK_sLsw2 {
+    float complexparams[4];
+    unsigned char firsttimestate;
+    unsigned char forcecomplexeval;
+} AISCRIPTPROCESSSTACKLsw2;
+
+typedef struct AISCRIPTPROCESS_sLsw2 {
+    AISCRIPTLsw2 *base_aiscript;
+    AISCRIPTLsw2 *aiscript;
+    AISTATELsw2 *aistate;
+    NULISTLNK *aiactionlnk;
+    AISTATELsw2 *new_aistate;
+    float scriptparams[4];
+    float script_timer;
+    AISCRIPTPROCESSSTACKLsw2 paramstack[2];
+    unsigned int firsttimeaction : 1;
+    AIREFSCRIPTLsw2 *active_refscripts[4];
+    int nactive_refscripts;
+    unsigned char action_data1;
+    unsigned char action_data2;
+    u16 action_data6;
+    void *action_data3;
+    float action_data4;
+    float action_data5;
+    NUVECLsw2 action_pos;
+    AIPATHINFOLsw2 action_pathinfo;
+    float action_timer;
+    unsigned char interrupt_priority;
+    unsigned char interrupt_id;
+    u16 action_data7;
+    float interrupt_timer;
+    AISTATELsw2 *interrupt_state;
+} AISCRIPTPROCESSLsw2;
+
+struct AIREFSCRIPT_sLsw2 {
+    NULISTLNK lnk;
+    char *name;
+    AISCRIPTLsw2 *script;
+    char *returnstatename;
+    AISTATELsw2 *returnstate;
+    unsigned int checkglobalscripts : 1;
+    unsigned int checklevelscripts : 1;
+    NULISTHDR conditions;
+};
+
+typedef struct AISCRIPTPARAMS_sLsw2 {
+    char *name;
+    float default_value;
+} AISCRIPTPARAMSLsw2;
+
+struct AISCRIPT_sLsw2 {
+    NULISTLNK lnk;
+    char *name;
+    char *derived_from;
+    NULISTHDR states;
+    AISCRIPTPARAMSLsw2 scriptparams[4];
+    AISTATELsw2 *base;
+    unsigned int levelscript : 1;
+    unsigned int needs_deriving : 1;
+    unsigned int derived_from_level_script : 1;
+    NULISTHDR refscripts;
+};
+
+typedef struct AIROW_sLsw2 {
+    AIPATHINFOLsw2 pathinfo;
+    NUVECLsw2 p;
+    NUANGLsw2 roty;
+    AIPATHCNX *nextcnx;
+    unsigned char nextdir;
+    unsigned char alive;
+    char pad[2];
+    unsigned int clockwise : 1;
+    unsigned int turning : 1;
+} AIROW;
+
+typedef struct AIGROUP_sLsw2 {
+    APIOBJECT *leader;
+    i16 rotspeed;
+    unsigned char nrows;
+    unsigned char nmembers;
+    unsigned char nacross;
+    unsigned char pad[3];
+    APIOBJECT *members[16];
+    int alive;
+    unsigned int used : 1;
+    unsigned int can_respawn : 1;
+    unsigned int reversed : 1;
+    unsigned int in_formation : 1;
+    unsigned int row_turning : 1;
+    AIROW rows[4];
+    float r;
+    float xspacing;
+    float zspacing;
+    float maxspeed;
+} AIGROUP;
+
+typedef struct AISYS_sLsw2 {
+    VARIPTR buff;
+    VARIPTR endbuff;
+    int buffsize;
+    AIPATHSYS *aipathsys;
+    int ncreatures;
+    AICREATURE *creatures;
+    NULISTHDR aiscripts;
+    int nlocators;
+    AILOCATOR *locators;
+    int nareas;
+    AIAREA *areas;
+    AIGROUP groups[16];
+    int nantinodes;
+    AIANTINODELsw2 *antinodes;
+    unsigned char nextareacheck;
+    unsigned char goody_ix;
+    i16 done_reset : 1;
+    i16 set_some_baddy_working_opponents : 1;
+    void *gameaisys;
+    APIOBJECT *player;
+    APIOBJECT *player2;
+    NUGSCN *scene;
+} AISYS;
+
+struct AIPACKET_sLsw2 {
+    AISCRIPTPROCESSLsw2 processor;        /* 0x000 script_processor */
+    APIOBJECT *apiobj;                    /* 0x0ac owner */
+    APIOBJECT *nearest_opponent;          /* 0x0b0 */
+    float nearest_opponent_range;         /* 0x0b4 nearest_opponent_metric */
+    APIOBJECT *working_nearest_opponent;  /* 0x0b8 pending_nearest_opponent */
+    float working_nearest_opponent_range; /* 0x0bc pending_nearest_metric */
+    APIOBJECT *opponent;                  /* 0x0c0 */
+    float opponent_rng;                   /* 0x0c4 opponent_metric */
+    APIOBJECT *working_opponent;          /* 0x0c8 pending_opponent */
+    float working_opponent_rng;           /* 0x0cc pending_opponent_metric */
+    u64 knows_about;                      /* 0x0d0 */
+    NUVECLsw2 goalp;                      /* 0x0d8 movement_destination */
+    float goalr;                          /* 0x0e4 movement_stopping_distance */
+    NUVECLsw2 movep;                      /* 0x0e8 movement_position */
+    float mover;                          /* 0x0f4 mover_height */
+    i16 insidenodeix;                     /* 0x0f8 inside_path_node */
+    i16 anim_override[2];                 /* 0x0fa animation_override_from, animation_override_to */
+    u64 typemask;                         /* 0x100 route_mask_low, route_mask_high */
+    unsigned char creatdataix;            /* 0x108 creature_index */
+    unsigned char jumpmode;               /* 0x109 path_connection_state */
+    u16 routesavailable;                  /* 0x10a available_routes */
+    unsigned char current_route;          /* 0x10c */
+    unsigned char next_route;             /* 0x10d */
+    unsigned char state;                  /* 0x10e reset_mode */
+    unsigned char speed;                  /* 0x10f goal_speed_mode */
+    unsigned char control_system;         /* 0x110 movement_stopped */
+    unsigned char pad1;
+    unsigned char pad2;
+    unsigned char pad3;
+    u64 dont_avoid_mask;          /* 0x118 */
+    AIGROUP *groupLsw2;           /* 0x120 */
+    unsigned char groupix;        /* 0x124 group_member_index */
+    unsigned char column;         /* 0x125 group_column */
+    unsigned char rowLsw2;        /* 0x126 group_row */
+    unsigned char nextdir;        /* 0x127 movement_target_direction */
+    AIAREA *area;                 /* 0x128 */
+    AILOCATOR *locator;           /* 0x12c */
+    NUVECLsw2 aipos;              /* 0x130 terrain_origin */
+    AIPATHINFOLsw2 pathinfo;      /* 0x13c path_info */
+    NUVECLsw2 pathpos;            /* 0x154 last_path_position */
+    AIPATHNODE *goalnode;         /* 0x160 goal_path_node */
+    float goalrange;              /* 0x164 movement_instruction_parameter */
+    AIPATHNODE *jumptonode;       /* 0x168 path_target, special_move_node */
+    AIPATHCNX *nextcnx;           /* 0x16c movement_target */
+    float antinode_timer;         /* 0x170 */
+    AIPATHCNX *icnx_from;         /* 0x174 intersection_connection */
+    AIPATHCNX *icnx_to;           /* 0x178 intersection_target_connection */
+    NUVECLsw2 intersection_left;  /* 0x17c right_diversion */
+    NUVECLsw2 intersection_right; /* 0x188 left_diversion */
+    AILOCATOR *respawn_locator;   /* 0x194 */
+    NUVECLsw2 dest_pos;           /* 0x198 fallback_destination */
+    float dest_radius;            /* 0x1a4 fallback_stopping_distance */
+    float dest_goalrange;         /* 0x1a8 movement_parameter */
+    AIPATHINFOLsw2 dest_pathinfo; /* 0x1ac fallback_path_info */
+    NUVECLsw2 *facepos;           /* 0x1c4 movement_look_target */
+
+    union { /* 0x1c8 */
+        unsigned int flags;
+
+        struct {
+            unsigned int movemode : 3;
+            unsigned int ignore_speed : 1;
+            unsigned int intersection_clockwise : 1;
+            unsigned int intersection_left_valid : 1;
+            unsigned int intersection_right_valid : 1;
+            unsigned int ignore_wallsplines : 1;
+            unsigned int check_wallsplines : 1;
+            unsigned int clockwise : 1;
+            unsigned int circling : 1;
+            unsigned int opponent_is_threat : 1;
+            unsigned int working_opponent_is_threat : 1;
+            unsigned int can_be_opponent : 1;
+            unsigned int been_spotted : 1;
+            unsigned int antinode_clockwise : 1;
+            unsigned int started_processing : 1;
+            unsigned int requires_los : 1;
+            unsigned int zero_acceleration : 1;
+            unsigned int no_min_speed : 1;
+            unsigned int special_route_cannot_reach_destination : 1;
+            unsigned int stuck_not_got_capability : 1;
+            unsigned int stuck_path_cnx_blocked : 1;
+            unsigned int stuck_dont_jump_now : 1;
+            unsigned int commander : 1;
+            unsigned int dont_do_path_check : 1;
+            unsigned int move_range_type : 2;
+            unsigned int move_range_returning : 1;
+            unsigned int can_teleport : 1;
+            unsigned int pre_special_move : 1;
+            unsigned int mid_special_move : 1;
+        };
+    };
+
+    union { /* 0x1cc */
+        unsigned int navigation_flags;
+        unsigned int going_to_special_move_cnx : 1;
+    };
+
+    float move_range;             /* 0x1d0 movement_target_radius */
+    unsigned int capabilities;    /* 0x1d4 */
+    unsigned int stuck_cnx_flags; /* 0x1d8 frame_state */
+    unsigned int n_times_spawned; /* 0x1dc respawn_count */
+    float spawn_timer;            /* 0x1e0 spawn_delay */
+    float speed_override;         /* 0x1e4 */
+    float time_off_path;          /* 0x1e8 */
+};
+
+struct APIOBJECT_sLsw2 {
+    void *objptr;                                   // 0x000
+    AIPACKET *ai;                                   // 0x004
+    unsigned char pad_008[0x58];                    // 0x008
+    struct CHARACTER_MODEL_LAYERS *character_model; // 0x060
+    struct characterdata_s *character_data;         // 0x064
+    u16 yrot;                                       // 0x068
+    u16 move_yrot;                                  // 0x06a
+    NUVECLsw2 pos;                                  // 0x06c
+    NUVECLsw2 vel;                                  // 0x078
+    NUVECLsw2 old_vel;                              // 0x084
+    unsigned char pad_090[0x2c];                    // 0x090
+    float RADIUS;                                   // 0x0bc
+    unsigned char pad_0c0[0xc8];                    // 0x0c0
+    NUVECLsw2 min;                                  // 0x188
+    NUVECLsw2 max;                                  // 0x194
+    unsigned char pad_1a0[0x24];                    // 0x1a0
+    NUVECLsw2 last_safe_pos;                        // 0x1c4
+    NUVECLsw2 previous_pos;                         // 0x1d0
+    NUVECLsw2 respawn_pos;                          // 0x1dc
+    float stuck_time;                               // 0x1e8
+    float bounds_radius;                            // 0x1ec
+    float bounds_half_height;                       // 0x1f0
+    unsigned char pad_1f4[4];                       // 0x1f4
+    u64 collision_identity_mask;                    // 0x1f8
+    u64 collision_contact_mask;                     // 0x200
+    unsigned int flags;                             // 0x208
+    unsigned int used : 1;
+    unsigned int dontpush : 1;
+    unsigned int stopped : 1;
+    unsigned int shadow_terrain : 1;
+    unsigned int flat_terrain : 1;
+    unsigned int no_terrain : 1;
+    unsigned int dont_use_shadow_terrain : 1;
+    unsigned int player_control : 1;
+    unsigned int ai_override_control : 1;
+    unsigned int dont_range_check_los : 1;
+    unsigned int dont_check_los : 1;
+    unsigned int can_see_behind : 1;
+    unsigned int on : 1;
+    unsigned int got_lastsafepathpos : 1;
+    unsigned int is_jumping : 1;
+    unsigned int forceflag : 1;
+    unsigned int terrupdatemom : 1;
+    unsigned int ignore_antinodes : 1;
+    unsigned int interacting_with_antinode : 1;
+    unsigned int full_path_search_off : 1;
+    unsigned char pad_210[0xc];                // 0x210
+    NUHSPECIALLsw2 ignore_platforms_antinodes; // 0x21c
+    unsigned char pad_228[0x10];               // 0x228
+    float vel_mag;                             // 0x238
+    float xz_vel;                              // 0x23c
+    float viewdistance;                        // 0x240
+    float heardistance;                        // 0x244
+    float maxviewheight;                       // 0x248
+    float minviewheight;                       // 0x24c
+    float visibility_extension;                // 0x250
+    unsigned char pad_254[0x36];               // 0x254
+    u16 unk_28a;                               // 0x28a yrot in saga-pc
+    unsigned char pad_28c[2];                  // 0x28c
+    i16 platform;                              // 0x28e
+    signed char player_id;                     // 0x290
+    signed char ground;                        // 0x291
+    unsigned char pad_292[6];                  // 0x292
+    unsigned char drawn;                       // 0x298
+    unsigned char pad_299[2];                  // 0x299
+    signed char dead;                          // 0x29b
+    unsigned char pad_29c;                     // 0x29c
+    unsigned char objid;                       // 0x29d
+    unsigned char pad_29e[4];                  // 0x29e
+    u16 push_priority;                         // 0x2a2
+    u16 priority_pushed_by;                    // 0x2a4
+    APIOBJECT *no_collision_obj;               // 0x2a8
+    u64 no_collision_mask;                     // 0x2b0
+};
+
+typedef struct AIMESSAGE_s {
+    NULISTLNK lnk;
+    char name[32];
+    float val;
+} AIMESSAGE;
+
+typedef struct AIMESSAGESYS_s {
+    int nmessages;
+    AIMESSAGE *message_array;
+    NULISTHDR free_messages;
+    NULISTHDR used_messages;
+} AIMESSAGESYS;
+
+typedef void CHECKANTINODEFN(APIOBJECT *apiobj, AIANTINODELsw2 *antinode, NUVECLsw2 *dp, float min_dist_apart);
+typedef void GLOBALCHARACTERRENDER(NUVECLsw2 *position, i16 angle, int character, int unused, struct EDCREATURE_s *creature);
+typedef int FINDALTERNATIVESPECIALOBJECT(struct AISYS_sLsw2 *aisys, NUHSPECIALLsw2 *special);
+typedef void SCRIPTPROCESSFIRSTTIMEACTION(struct AISYS_sLsw2 *aisys, AIPACKET *ai, AISCRIPTPROCESSLsw2 *processor);
+typedef int AIBIGJUMPTODESTINATION(APIOBJECT *apiobj, NUVECLsw2 *dest);
+typedef void GAMEAILOAD(struct AISYS_sLsw2 *aisys, int version, NUGSCN *scene, VARIPTR *buff, VARIPTR *endbuff);
+typedef int PREPARINGFORSPECIALMOVE(AIPACKET *ai, APIOBJECT *apiobj, int ground);
+typedef int MIDSPECIALMOVE(struct AISYS_sLsw2 *aisys, AIPACKET *ai, APIOBJECT *apiobj);
+typedef APIOBJECT *GETNAMEDAPIOBJECT(struct AISYS_sLsw2 *aisys, char *name);
+extern "C" void *AISysBufferAllocLsw2(VARIPTR *buff, VARIPTR *endbuff, int size);
+typedef void (*AIPathNodeUpdatePos_fn_9d1a70)(struct AISYS_s *, struct AIPATH_s *, struct AIPATHNODE_s *);
+void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node);
+typedef void (*AIPathNodeUpdatePos_fn)(AISYS *aisys, AIPATH *path, AIPATHNODE *node1);
+typedef void (*AISysCharacterSetPathCnx_fn_9d1a70)(struct AIPACKET_s *, struct nuvec_s *, struct AIPATHCNX_s *, int);
+void AISysCharacterSetPathCnx(AIPACKET_s *packet, NUVEC *position, AIPATHCNX_s *connection, i32 direction);
+typedef void (*AISysCharacterSetPathCnx_fn)(AIPACKET *ai, NUVECLsw2 *pos, AIPATHCNX *cnx, int dir);
+extern "C" AIMESSAGESYS *CreateAIMessageSys(VARIPTR *buff, VARIPTR *endbuff, int nmessages);
+void FUN_00980800(struct Unk00980800 *);
+typedef void (*FUN_00980800_fn)(AIMESSAGESYS *sys);
+typedef float (*NuFdiv_fn_9d1a70)(float Numerator, float Denominator);
+typedef float AICONDITIONFN(AISYS *aisys, AISCRIPTPROCESSLsw2 *processor, AIPACKET *ai, char *arg, void *varg);
+typedef void *AICONDITIONINITFN(AISYS *aisys, char *arg);
+typedef int AIACTIONFN(AISYS *aisys, AISCRIPTPROCESSLsw2 *processor, AIPACKET *ai, char **params, int nparams, int init, float dt);
+
+typedef struct numtlattrib_s {
+    unsigned int alpha : 4;
+    unsigned int filter : 2;
+    unsigned int fx : 2;
+    unsigned int utc : 2;
+    unsigned int vtc : 2;
+    unsigned int cull : 2;
+    unsigned int zmode : 2;
+    unsigned int lighting : 2;
+    unsigned int colour : 1;
+    unsigned int fill : 1;
+    unsigned int atst : 3;
+    unsigned int aref : 8;
+    unsigned int afail : 2;
+    unsigned int uvmode : 1;
+    unsigned int ot : 1;
+    unsigned int shade : 1;
+    unsigned int date : 1;
+    unsigned int datm : 1;
+    unsigned int trackskin : 1;
+    unsigned int only2d : 1;
+    unsigned int fastblend : 1;
+    unsigned int sortpri : 1;
+    unsigned int stencil_shadows : 2;
+    unsigned int sticky : 1;
+    unsigned int mtl_layers : 8;
+    unsigned int unknown_54 : 1;
+    unsigned int pad : 9;
+} NUMTLATTRIB;
+
+struct numtl_s {
+    i16 used : 1;
+    i16 fromblock : 1;
+    i16 intalloc : 1;
+    i16 zupd : 1;
+    i16 renderplane : 8;
+    i16 pad : 4;
+    i16 unknown_02;
+    NURNDRITEM *rs;
+    NUMTLGEOMREF *unknown_08;
+    NUMTLGEOMREF *unknown_0c;
+    NUMTLGEOMREF *unknown_10; /* a list of them */
+    int unknown_14[(0x24 - 0x14) / 4];
+    unsigned char unknown_24; /* copied to render items (NuMtlAddRndrItemEx) */
+    unsigned char unknown_25;
+    i16 unknown_26;
+    struct numtl_s *snext;
+    struct numtl_s *slast;
+    struct numtl_s *next; /* the next pass of a multi-pass material */
+    int unknown_34[2];
+    NUDISPLAYLIST *dlist_mtl; /* the material's list in a dynamic scene */
+    NUMTLATTRIB attrib;
+    NUCOLOUR3 ambient;
+    NUCOLOUR3 diffuse;
+    float power;
+
+    union {
+        int unknown_64;
+        float unknown_64f;
+    };
+
+    float unknown_68; /* scaled for "misc/things.nup" (NuGScnLoadFix) */
+    float unknown_6c;
+    void **anim_textures;
+    float alpha;
+    i16 tid;
+    i16 sort_pri;
+    i16 K;
+    unsigned char L;
+    unsigned char uanmmode;
+    unsigned char vanmmode;
+    unsigned char unknown_81[3];
+    float du;
+    float dv;
+    float su;
+    float sv;
+    int unknown_94[(0x9c - 0x94) / 4];
+    char context;
+    unsigned char fxid;       /* the shader effect: 0x81 and 0x85 are specular */
+    unsigned char special_id; /* index into nurndr_forced_mtl_table */
+    unsigned char unknown_9f;
+    unsigned int fb_mask;
+    int unknown_a4[(0xac - 0xa4) / 4];
+    float uoffset;
+    float voffset;
+};
+
+extern "C" float NuTrigTable[32768];
+#define NU_COS_LUT(a) NuTrigTable[(((a) + 0x4000) >> 1) & 0x7fff]
+typedef i16 (*NuASin_fn_9d1a70)(float Sin);
+
+extern "C" __inline void *AISysBufferAllocLsw2(VARIPTR *buff, VARIPTR *endbuff, int size) {
+    void *ret = NULL;
+
+    if (buff != NULL && endbuff != NULL) {
+        if (buff->addr + size < endbuff->addr) {
+            ret = (void *)((buff->addr + 0xf) & ~0xf);
+            buff->addr = ((buff->addr + 0xf) & ~0xf) + size;
+        }
+    }
+    return ret;
+}
+
+static __inline float AIFabs(float f) {
+    float result;
+
+    *(int *)&result = *(int *)&f & 0x7fffffff;
+    return result;
+}
+
+extern f32 AIPathConnectionMargin;
+typedef int AIFORMATIONMOVEFN(AIGROUP *groupLsw2, AIROW *rowLsw2, AIROW *leadrow, APIOBJECT *leader);
+
+extern "C" int AISysCharacterTestPathCnx(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, AIPATHCNX *cnx, int dir, float *nearest) {
+    float dist;
+    AIPATHNODE *node2;
+    float t;
+    float omt;
+    int ix;
+    AIPATHNODE *node1;
+    AIPATH *path;
+    AIPATHCNX *cur;
+    unsigned char shared;
+    unsigned int flags;
+    NUVECLsw2 vec;
+    NUVECLsw2 rotdp;
+    NUVECLsw2 dp;
+    NUVECLsw2 rotdp2;
+    NUANGLsw2 theta;
+    float r2;
+    float r1;
+    float dh;
+    float d;
+    float rng;
+
+    float cosd;
+    float miny;
+    float height;
+    float maxy;
+    int narrow_path;
+
+    path = ai->pathinfo.path;
+    if (cnx->last_checksum == path->search_checksum) {
+        return 0;
+    }
+    if (path->nodes != NULL) {
+        cnx->last_checksum = path->search_checksum;
+        if (apiobj->character_data != NULL && (cnx->flags[0] | cnx->flags[1]) != 0) {
+            if (dir == -1) {
+                if (!(ai->capabilities & (cnx->flags[0] | cnx->flags[1]))) {
+                    return 0;
+                }
+                if ((cnx->flags[0] | cnx->flags[1]) & 0x98000000) {
+                    return 0;
+                }
+            } else if (cnx->flags[dir] != 0) {
+                if (!(ai->capabilities & cnx->flags[dir])) {
+                    return 0;
+                }
+                if (cnx->flags[dir] & 0x98000000) {
+                    return 0;
+                }
+            }
+        }
+        if (!apiobj->player_control && ai->current_route != 255 && !(cnx->routes & (1LL << ai->current_route))) {
+            cur = ai->pathinfo.cnx;
+            if (cur == NULL) {
+                return 0;
+            }
+            if (cur == cnx) {
+                return 0;
+            }
+            if (cur->ix[0] == cnx->ix[0]) {
+                node1 = &path->nodes[cur->ix[0]];
+            } else if (cur->ix[0] == cnx->ix[1]) {
+                node1 = &path->nodes[cur->ix[0]];
+            } else if (cur->ix[1] == cnx->ix[0]) {
+                node1 = &path->nodes[cur->ix[1]];
+            } else if (cur->ix[1] == cnx->ix[1]) {
+                node1 = &path->nodes[cur->ix[1]];
+            } else {
+                return 0;
+            }
+            if (node1 == NULL) {
+                return 0;
+            }
+            if (!(node1->routeaccess & (1LL << ai->current_route))) {
+                return 0;
+            }
+        }
+        if (dir == -1) {
+            dir = 0;
+        }
+        node1 = &path->nodes[cnx->ix[0]];
+        node2 = &path->nodes[cnx->ix[1]];
+        narrow_path = 0;
+        if (node1->r > (*(float *)&AIPathConnectionMargin) + apiobj->RADIUS) {
+            r1 = node1->r - apiobj->RADIUS;
+        } else {
+            narrow_path = 1;
+            r1 = node1->r;
+        }
+        if (node2->r > (*(float *)&AIPathConnectionMargin) + apiobj->RADIUS) {
+            r2 = node2->r - apiobj->RADIUS;
+        } else {
+            narrow_path = 1;
+            r2 = node2->r;
+        }
+        if (node1->on_platform && !(path->updatedpos[cnx->ix[0] / 8] & (1 << (cnx->ix[0] % 8)))) {
+            ((AIPathNodeUpdatePos_fn)((AIPathNodeUpdatePos_fn_9d1a70)AIPathNodeUpdatePos))(aisys, path, node1);
+        }
+        if (node2->on_platform && !(path->updatedpos[cnx->ix[1] / 8] & (1 << (cnx->ix[1] % 8)))) {
+            ((AIPathNodeUpdatePos_fn)((AIPathNodeUpdatePos_fn_9d1a70)AIPathNodeUpdatePos))(aisys, path, node2);
+        }
+        vec.x = apiobj->pos.x - node1->p.x;
+        vec.z = apiobj->pos.z - node1->p.z;
+        ((NuVecRotateY_fn_9d1a70)NuVecRotateY)(&rotdp, &vec, -cnx->roty);
+        rng = r2 - r1;
+        if (cnx->xzdist < AIFabs(rng)) {
+            if (r2 > r1) {
+                r1 = r2;
+                node1 = node2;
+            }
+            dh = AIFabs(node1->p.y - ai->aipos.y);
+            dist = ((NuVecXZDist_fn)((NuVecXZDist_fn_9d1a70)NuVecXZDist))(&apiobj->pos, &node1->p, &dp);
+            if (ai->aipos.y < node1->miny || ai->aipos.y > node1->maxy) {
+                d = dist - r1;
+                if (dh > d) {
+                    d = dh;
+                }
+            } else {
+                if (dist <= r1) {
+                    ai->pathinfo.narrow_path = narrow_path;
+                    ai->pathinfo.onpath = 1;
+                    ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx,
+                                                                                                                  dir);
+                    ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+                    ai->pathinfo.width = rotdp.x;
+                    ai->pathpos = apiobj->pos;
+                    ix = (int)(node1 - path->nodes);
+                    path->current_occupied[ix / 8] |= 1 << (ix % 8);
+                    ai->insidenodeix = ix;
+                    dist = ((NuVecXZDistSqr_fn)((NuVecXZDistSqr_fn_9d1a70)NuVecXZDistSqr))(&apiobj->pos, &node2->p, &dp);
+                    if (r2 * r2 >= dist) {
+                        ix = (int)(node2 - path->nodes);
+                        path->current_occupied[ix / 8] |= 1 << (ix % 8);
+                        ai->insidenodeix = ix;
+                    }
+                    return 1;
+                }
+                d = dist - r1;
+            }
+            if (!(d < *nearest)) {
+                return 0;
+            }
+            *nearest = d;
+            ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx, dir);
+            ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+            ai->pathinfo.width = rotdp.x;
+            if (dist <= r1) {
+                ai->pathpos.x = apiobj->pos.x;
+                ai->pathpos.z = apiobj->pos.z;
+            } else {
+                ai->pathpos.x = dp.x * r1 / dist;
+                ai->pathpos.x = ai->pathpos.x + node1->p.x;
+                ai->pathpos.z = dp.z * r1 / dist;
+                ai->pathpos.z = ai->pathpos.z + node1->p.z;
+            }
+            ai->pathpos.y = node1->p.y;
+            ai->insidenodeix = -1;
+            return 0;
+        }
+        theta = ((NuASin_fn_9d1a70)NuASin)(rng / cnx->xzdist);
+        rotdp2 = rotdp;
+        if (rotdp2.x < 0.0f) {
+            rotdp2.x = -rotdp2.x;
+        }
+        ((NuVecRotateY_fn_9d1a70)NuVecRotateY)(&rotdp2, &rotdp2, -theta);
+        cosd = NU_COS_LUT(theta) * cnx->xzdist;
+        if (rotdp2.z < 0.0f) {
+            dh = AIFabs(node1->p.y - ai->aipos.y);
+            dist = ((NuVecXZDist_fn)((NuVecXZDist_fn_9d1a70)NuVecXZDist))(&apiobj->pos, &node1->p, &dp);
+            if (ai->aipos.y < node1->miny || ai->aipos.y > node1->maxy) {
+                d = dist - r1;
+                if (dh > d) {
+                    d = dh;
+                }
+            } else {
+                if (dist <= r1) {
+                    ai->pathinfo.narrow_path = narrow_path;
+                    ai->pathinfo.onpath = 1;
+                    ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx,
+                                                                                                                  dir);
+                    ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+                    ai->pathinfo.width = rotdp.x;
+                    ai->pathpos = apiobj->pos;
+                    path->current_occupied[cnx->ix[0] / 8] |= 1 << (cnx->ix[0] % 8);
+                    ai->insidenodeix = cnx->ix[0];
+                    return 1;
+                }
+                d = dist - r1;
+            }
+            if (d < *nearest) {
+                *nearest = d;
+                ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx, dir);
+                ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+                ai->pathinfo.width = rotdp.x;
+                if (dist <= r1) {
+                    ai->pathpos.x = apiobj->pos.x;
+                    ai->pathpos.z = apiobj->pos.z;
+                } else {
+                    ai->pathpos.x = r1 * dp.x / dist;
+                    ai->pathpos.x = ai->pathpos.x + node1->p.x;
+                    ai->pathpos.z = dp.z * r1 / dist;
+                    ai->pathpos.z = ai->pathpos.z + node1->p.z;
+                }
+                ai->pathpos.y = node1->p.y;
+                ai->insidenodeix = -1;
+            }
+            if (!(rotdp2.z > cosd)) {
+                return 0;
+            }
+        }
+        if (rotdp2.z > cosd) {
+            dh = AIFabs(node2->p.y - ai->aipos.y);
+            dist = ((NuVecXZDist_fn)((NuVecXZDist_fn_9d1a70)NuVecXZDist))(&apiobj->pos, &node2->p, &dp);
+            if (ai->aipos.y < node2->miny || ai->aipos.y > node2->maxy) {
+                d = dist - r2;
+                if (dh > d) {
+                    d = dh;
+                }
+            } else {
+                if (dist <= r2) {
+                    ai->pathinfo.narrow_path = narrow_path;
+                    ai->pathinfo.onpath = 1;
+                    ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx,
+                                                                                                                  dir);
+                    ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+                    ai->pathinfo.width = rotdp.x;
+                    ai->pathpos = apiobj->pos;
+                    path->current_occupied[cnx->ix[1] / 8] |= 1 << (cnx->ix[1] % 8);
+                    ai->insidenodeix = cnx->ix[1];
+                    return 1;
+                }
+                d = dist - r2;
+            }
+            if (!(d < *nearest)) {
+                return 0;
+            }
+            *nearest = d;
+            ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx, dir);
+            ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+            ai->pathinfo.width = rotdp.x;
+            /* pathpos x, z, then y, then insidenodeix, as for node1
+             *. */
+            if (dist <= r2) {
+                ai->pathpos.x = apiobj->pos.x;
+                ai->pathpos.z = apiobj->pos.z;
+            } else {
+                ai->pathpos.x = dp.x * r2 / dist;
+                ai->pathpos.x = ai->pathpos.x + node2->p.x;
+                ai->pathpos.z = dp.z * r2 / dist;
+                ai->pathpos.z = ai->pathpos.z + node2->p.z;
+            }
+            ai->pathpos.y = node2->p.y;
+            ai->insidenodeix = -1;
+            return 0;
+        }
+        if (rotdp.z < r1) {
+            height = node1->p.y;
+            miny = node1->miny;
+            maxy = node1->maxy;
+            if (cnx->xzdist - r2 < rotdp.z) {
+                if (node2->miny < miny) {
+                    miny = node2->miny;
+                }
+                if (node2->maxy > maxy) {
+                    maxy = node2->maxy;
+                }
+            }
+        } else {
+            if (cnx->xzdist - r2 < rotdp.z) {
+                height = node2->p.y;
+                miny = node2->miny;
+                maxy = node2->maxy;
+            } else {
+                t = ((NuFdiv_fn_9d1a70)NuFdiv)(rotdp.z - r1, cnx->xzdist - (r2 + r1));
+                omt = 1.0f - t;
+                height = (node1->p.y * omt) + (t * node2->p.y);
+                miny = (omt * node1->miny) + (t * node2->miny);
+                maxy = (node2->maxy * t) + (omt * node1->maxy);
+            }
+        }
+        dh = AIFabs(height - ai->aipos.y);
+        if (!(dh > 0.0f && (ai->aipos.y < miny || ai->aipos.y > maxy))) {
+            if (rotdp2.x < r1) {
+                ai->pathinfo.narrow_path = narrow_path;
+                ai->pathinfo.onpath = 1;
+                ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx, dir);
+                ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+                ai->pathinfo.width = rotdp.x;
+                ai->pathpos = apiobj->pos;
+                ai->insidenodeix = -1;
+                if (rotdp.z < r1) {
+                    dist = ((NuVecXZDistSqr_fn)((NuVecXZDistSqr_fn_9d1a70)NuVecXZDistSqr))(&apiobj->pos, &node1->p, &dp);
+                    if (r1 * r1 >= dist) {
+                        path->current_occupied[cnx->ix[0] / 8] |= 1 << (cnx->ix[0] % 8);
+                        ai->insidenodeix = cnx->ix[0];
+                    }
+                } else if (cosd - r2 < rotdp.z) {
+                    dist = ((NuVecXZDistSqr_fn)((NuVecXZDistSqr_fn_9d1a70)NuVecXZDistSqr))(&apiobj->pos, &node2->p, &dp);
+                    if (r2 * r2 >= dist) {
+                        path->current_occupied[cnx->ix[1] / 8] |= 1 << (cnx->ix[1] % 8);
+                        ai->insidenodeix = cnx->ix[1];
+                    }
+                }
+                return 1;
+            }
+            d = rotdp2.x - r1;
+        } else {
+            d = rotdp2.x - r1;
+            if (dh > d) {
+                d = dh;
+            }
+        }
+        if (d < *nearest) {
+            *nearest = d;
+            ((AISysCharacterSetPathCnx_fn)((AISysCharacterSetPathCnx_fn_9d1a70)AISysCharacterSetPathCnx))(ai, &apiobj->pos, cnx, dir);
+            ai->pathinfo.dist = rotdp.z / cnx->xzdist;
+            ai->pathinfo.width = rotdp.x;
+            if (rotdp2.x < r1) {
+                ai->pathpos.x = apiobj->pos.x;
+                ai->pathpos.z = apiobj->pos.z;
+            } else {
+                rotdp2.x = r1;
+                ((NuVecRotateY_fn_9d1a70)NuVecRotateY)(&rotdp2, &rotdp2, theta);
+                if (rotdp.x < 0.0f) {
+                    rotdp2.x = -rotdp2.x;
+                }
+                ((NuVecRotateY_fn_9d1a70)NuVecRotateY)(&rotdp2, &rotdp2, cnx->roty);
+                ai->pathpos.x = rotdp2.x + node1->p.x;
+                ai->pathpos.z = rotdp2.z + node1->p.z;
+            }
+            ai->pathpos.y = node1->p.y;
+            ai->insidenodeix = -1;
+        }
+    }
+    return 0;
+}
+
+extern "C" AIMESSAGESYS *CreateAIMessageSys(VARIPTR *buff, VARIPTR *endbuff, int nmessages) {
+    AIMESSAGESYS *sys;
+
+    sys = (AIMESSAGESYS *)(AISysBufferAllocLsw2(buff, endbuff, sizeof(AIMESSAGESYS)));
+    if (sys != NULL) {
+        memset(sys, 0, sizeof(AIMESSAGESYS));
+        sys->message_array = (AIMESSAGE *)(AISysBufferAllocLsw2(buff, endbuff, nmessages * sizeof(AIMESSAGE)));
+        if (sys->message_array != NULL) {
+            sys->nmessages = nmessages;
+            ((FUN_00980800_fn)FUN_00980800)(sys);
+        }
+    }
+    return sys;
+}
+
 void FUN_009d2db0(AISYS_s *system, NUVEC *position, AIPATHINFO *info, AIPATH_s *path, i32 checks) {
     AISysGetPathPosEx(system, position, info, path, checks, 0, 0);
 }

@@ -136,6 +136,24 @@ struct Unk029f3eecHook {
 
 extern Unk029f3eecHook g_unk029f3eec;
 
+// from lsw2 nu2api/nucore/nufile.c
+#include <stddef.h>
+#include <stdarg.h>
+
+extern "C" void FUN_005dec80(void *data) {
+    unsigned char *src;
+    unsigned int swapped;
+    unsigned char *dst;
+
+    src = (unsigned char *)data;
+    dst = (unsigned char *)&swapped;
+    dst[0] = src[3];
+    dst[1] = src[2];
+    dst[2] = src[1];
+    dst[3] = src[0];
+    *(unsigned int *)data = swapped;
+}
+
 void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data, i32 *joints) {
     g_unk029f3eec.callback = callback;
     g_unk029f3eec.data = data;

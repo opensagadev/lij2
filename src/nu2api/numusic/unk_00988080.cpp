@@ -106,6 +106,127 @@ void ResetPreSeek(void) {
 
 void MusicPreSeek(i32 track);
 
+// from lsw2 gameapi/gamelib/audio.c
+typedef struct instNUGCUTSCENE_s instNUGCUTSCENE;
+
+typedef enum {
+    NUSOUNDPLAYTOK_NULL = 0,
+    NUSOUNDPLAYTOK_END = 1,
+    NUSOUNDPLAYTOK_STEREOSTREAM = 2,
+    NUSOUNDPLAYTOK_SAMPLE = 3,
+    NUSOUNDPLAYTOK_SAMPLEL = 4,
+    NUSOUNDPLAYTOK_SAMPLER = 5,
+    NUSOUNDPLAYTOK_VOL = 6,
+    NUSOUNDPLAYTOK_VOLL = 7,
+    NUSOUNDPLAYTOK_VOLR = 8,
+    NUSOUNDPLAYTOK_PITCH = 9,
+    NUSOUNDPLAYTOK_STARTOFFSET = 10,
+    NUSOUNDPLAYTOK_LOOPTYPE = 11,
+    NUSOUNDPLAYTOK_PAUSED = 12,
+    NUSOUNDPLAYTOK_CNT = 13
+} NUSOUNDPLAYTOK;
+
+extern "C" void NuSoundStopStereoStream(int stereostream);
+typedef void (*NuSoundPlayStereoV_fn_9882a0)(NUSOUNDPLAYTOK tok, ...);
+extern "C" i32 NuSoundPlayStereoV(i32 token, ...);
+extern "C" void NuSoundUpdate(void);
+
+enum {
+    MUSIC_NONE = 0,
+    MUSIC_INSTANT = 1,
+    MUSIC_FADE = 2,
+    MUSIC_QUICKFADE = 3,
+    MUSIC_ACTIVE = 4,
+    MUSIC_SWAPFADE = 5,
+    MUSIC_SWAPQUICKFADE = 6,
+    MUSIC_ACTIVEFADE = 7,
+    MUSIC_ACTIVEFADEWAIT = 8,
+    MUSIC_ACTIVEQUICKFADE = 9,
+    MUSIC_ACTIVEQUICKFADEWAIT = 10,
+    MUSIC_CUT = 11,
+    MUSIC_CUTNONE = 12,
+    MUSIC_CUTHOLDSOUND = 13
+};
+
+typedef struct {
+    i16 CurMode;
+    i16 CurPreSeek;
+    i16 CurStream;
+    i16 CurSfx;
+    i16 CurPlayCnt;
+    i16 OppSfx;
+    i16 CurSeekChan;
+    i16 CutSceneWaitCnt;
+    unsigned char SeekNotDone;
+    unsigned char UnpaseMusic;
+    unsigned char CutSound[2];
+    float PreSeekStartPoint;
+    float CurVol;
+    i16 AltActive;
+    i16 AltSfx;
+    instNUGCUTSCENE *CutInst;
+} AUDIOMUSIC;
+
+extern "C" i32 NOSOUND;
+extern i32 NOMUSIC;
+void MusicPreSeek(int Sfx);
+
+static void PlayAMusicOffset(int stereostream, int sfx, int vol, int paused, float offset) {
+    if ((*(int *)&NOSOUND) == 0 && (*(int *)&NOMUSIC) == 0) {
+        NuSoundStopStereoStream(stereostream);
+        ((NuSoundPlayStereoV_fn_9882a0)NuSoundPlayStereoV)(NUSOUNDPLAYTOK_STEREOSTREAM, stereostream, NUSOUNDPLAYTOK_SAMPLE, sfx,
+                                                           NUSOUNDPLAYTOK_VOL, vol, NUSOUNDPLAYTOK_STARTOFFSET, offset,
+                                                           paused ? NUSOUNDPLAYTOK_PAUSED : NUSOUNDPLAYTOK_NULL, NUSOUNDPLAYTOK_END);
+        NuSoundUpdate();
+        (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurSeekChan = stereostream;
+        (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPlayCnt = 0;
+    }
+}
+
+void MusicPreSeek(int Sfx) {
+    if ((*(int *)&NOSOUND) == 0 && (*(int *)&NOMUSIC) == 0 && Sfx >= 0) {
+        if (Sfx <= (*(int *)&SfxFileCount) - 1 && (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurMode == MUSIC_ACTIVE &&
+            ((*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPreSeek != Sfx ||
+             (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).SeekNotDone != 0)) {
+            (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPreSeek =
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).OppSfx =
+                    (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).AltSfx = Sfx;
+            (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music))
+                .CutSound[(*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurStream] = 0;
+            if ((*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPlayCnt >= 0x40) {
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).SeekNotDone = 0;
+                PlayAMusicOffset(1 - (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurStream, Sfx, 0, 1,
+                                 (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).PreSeekStartPoint);
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).PreSeekStartPoint = 0.0f;
+            } else {
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).SeekNotDone = 1;
+            }
+        }
+        if (Sfx <= (*(int *)&SfxFileCount) - 1 &&
+            ((*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurMode == MUSIC_CUT ||
+             (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurMode == MUSIC_CUTNONE ||
+             (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurMode == MUSIC_CUTHOLDSOUND) &&
+            ((*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurSfx != Sfx ||
+             (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).SeekNotDone != 0)) {
+            (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPreSeek =
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).OppSfx =
+                    (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurSfx = Sfx;
+            (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurMode = MUSIC_CUT;
+            (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music))
+                .CutSound[(*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurStream] = 0;
+            if ((*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPlayCnt >= 0x40) {
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).SeekNotDone = 0;
+                PlayAMusicOffset((*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurStream, Sfx, 0, 1,
+                                 (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).PreSeekStartPoint);
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).CurPlayCnt = 0;
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).PreSeekStartPoint = 0.0f;
+            } else {
+                (*(AUDIOMUSIC *)&(*(struct music_playback_s *)&Music)).SeekNotDone = 1;
+            }
+        }
+    }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 void ClearLinkedCutSceneMusic(void *context) {
