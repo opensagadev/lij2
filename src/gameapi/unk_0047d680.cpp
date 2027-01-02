@@ -2134,6 +2134,235 @@ void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, nuvec_s *source)
 void FUN_00578700(char *p);
 i32 getMaxTorpedos(Unk004fc450Obj *obj);
 
+// from saga-pc legogame/game.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+struct WORLDINFO_sTcs;
+struct gameobject_s;
+struct level_data_s;
+struct area_data_s;
+extern "C" void InitGameMode(void);
+
+typedef struct GIZMO_PICKUP_TYPE {
+    u8 pad00[0x15];
+    u8 random_model_count; // 0x15
+    u8 pad16[0x1f74];
+    u8 flags; // 0x1f8a
+    u8 pad1f8b;
+    i16 first_model_id; // 0x1f8c
+    u8 pad1f8e[0x2];
+} GIZMO_PICKUP_TYPE;
+
+extern i32 NewMode;
+void MenuReset(void);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#define APIOBJECT_FLAG_IN_USE 0x1
+#define APIOBJECT_FLAG_CHARACTER 0x1000
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0x138];
+    struct player_coin_packet_s *coin_packet; // 0x138
+    u8 pad13c[0x64c];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x4c];
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x874];
+    PLAYERPACKET player; // 0x8c4
+    u8 pad104c[0xcac];
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+} GAMEOBJECT;
+
+typedef struct WORLDINFO_sTcs {
+    u8 pad00[0x128];
+    struct level_data_s *current_level; // 0x128
+    struct area_data_s *area;           // 0x12c
+    u8 pad130[0x507c];
+} WORLDINFO;
+
+extern int g_unk0105d0a4;
+
+typedef struct player_coin_packet_s {
+    u8 pad00[0xc];
+    i16 last_coin; // 0xc
+    u8 pad0e[0x6];
+} PLAYER_COIN_PACKET;
+
+extern struct GameObject_s *g_unk01056a98[];
+void SetPlayer(void);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct area_data_s {
+    u8 pad00[0x7a];
+    u16 flags; // 0x7a
+    u8 pad7c[0x20];
+} AREA_DATA;
+
+struct PLAYERPACKET;
+extern "C" f32 VehicleAreaRememberSpeed;
+extern "C" void AveragePlayerCurrentSpeedMul(void);
+extern "C" f32 GetVehicleAreaRememberSpeed(void);
+
+enum LEVEL_FLAGS {
+    LEVEL_CONFIG_LOADED = 0x1,                   /* set once the level's config file has been read */
+    LEVEL_GAMEPLAY = 0x2,                        /* a playable level: AI and gizmos load (status_level clears it) */
+    LEVEL_TERRAIN = 0x8,                         /* the level has terrain (status_level clears it) */
+    LEVEL_FLAT_TERRAIN = 0x10,                   /* flat_terrain */
+    LEVEL_INTRO = 0x20,                          /* intro_level */
+    LEVEL_MIDTRO = 0x40,                         /* midtro_level, cutscene_level */
+    LEVEL_OUTRO = 0x80,                          /* outro_level */
+    LEVEL_FIX_STROBING_ANIMS = 0x100,            /* fix_strobing_anims */
+    LEVEL_TEST = 0x200,                          /* test_level */
+    LEVEL_STATUS = 0x400,                        /* status_level */
+    LEVEL_DOUBLE_SCORE = 0x800,                  /* double_score */
+    LEVEL_METAL = 0x1000,                        /* metal */
+    LEVEL_SHOW_COIN_TOTAL = 0x2000,              /* story levels of an episode: Super Story draws the coin total */
+    LEVEL_CAMERA_RAIN = 0x4000,                  /* camera_rain */
+    LEVEL_TERRAIN_RAIN = 0x8000,                 /* terrain_rain */
+    LEVEL_NEWGAME = 0x10000,                     /* newgame_level */
+    LEVEL_LOADGAME = 0x20000,                    /* loadgame_level */
+    LEVEL_IN_SPACE = 0x40000,                    /* in_space */
+    LEVEL_PICKUPS_TO_PANEL = 0x80000,            /* pickups_to_panel */
+    LEVEL_FORGET_TAKEOVERS = 0x100000,           /* forget_takeovers */
+    LEVEL_NARROW_SOCKS = 0x200000,               /* narrow_socks */
+    LEVEL_OVERRIDE_NO_PICKUP_GRAVITY = 0x400000, /* override_nopickupgravity */
+    LEVEL_HIDE_ICONS = 0x800000                  /* hidden_icons off */
+};
+
+typedef struct level_data_s {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0xc8];
+} LEVELDATA;
+
+extern struct LEVELDATA_s *NewLData;
+void ConfigureComplexShadow(struct UnkShadowObj *);
+typedef void (*ConfigureComplexShadow_fn)(GAMEOBJECT *object);
+void ResetPlayer(char *, int, struct nuvec_s *, int);
+typedef void (*ResetPlayer_fn)(struct gameobject_s *arg0, i32 arg1, struct nuvec_s *arg2, i32 arg3);
+struct GIZMO_PICKUP_TYPE;
+struct player_coin_packet_s;
+extern "C" GIZMO_PICKUP_TYPE GizmoPickupType[10];
+extern "C" i32 GetRandomCoinType(void);
+extern "C" void GameFog_Reset(void);
+struct nuvec_s;
+
+typedef struct area_globals_s {
+    u8 pad00[0xc];
+    i32 area_phase; // 0xc
+    u8 pad10[0x4];
+    i32 progress_flags; // 0x14
+    u8 pad18[0x4];
+    i32 challenge_minikits;       // 0x1c
+    i32 challenge_minikits_shown; // 0x20
+    u8 pad24[0x10];
+} AREA_GLOBALS;
+
+extern "C" AREA_GLOBALS g_unk0105d07c;
+extern "C" GAMEOBJECT *player;
+
+extern "C" void InitGameMode(void) {
+    i32 i;
+    GIZMO_PICKUP_TYPE *type;
+    f32 speed;
+    GAMEOBJECT *object;
+    GAMEOBJECT **players = (GAMEOBJECT **)((struct gameobject_s **)&g_unk01056a98);
+    if (((*(WORLDINFO **)&g_unk0105d0a4)->current_level->flags & LEVEL_GAMEPLAY) != 0) {
+        MenuReset();
+    }
+    for (i = 0; i < 8; ++i) {
+        if (players[i] != NULL && (players[i]->flags_ef3 & 1) == 0) {
+            ((ResetPlayer_fn)ResetPlayer)(players[i], 1, NULL, 1);
+        }
+    }
+    speed = GetVehicleAreaRememberSpeed();
+    if (speed > VehicleAreaRememberSpeed) {
+        VehicleAreaRememberSpeed = speed;
+    }
+    AveragePlayerCurrentSpeedMul();
+    SetPlayer();
+    g_unk0105d07c.progress_flags = (*(WORLDINFO **)&g_unk0105d0a4)->area != NULL ? g_unk0105d07c.area_phase : 0;
+    g_unk0105d07c.challenge_minikits_shown = g_unk0105d07c.challenge_minikits;
+    (*(LEVELDATA **)&NewLData) = NULL;
+    NewMode = 0;
+    for (i = 0; i < 2; ++i) {
+        if (players[i] != NULL && players[i]->player.coin_packet != NULL) {
+            type = &GizmoPickupType[GetRandomCoinType()];
+            players[i]->player.coin_packet->last_coin = type->first_model_id;
+            if (type->random_model_count > 0) {
+                players[i]->player.coin_packet->last_coin += (i16)(qrand() / (0xffff / type->random_model_count + 1));
+            }
+        }
+    }
+    object = (*(GAMEOBJECT **)&Obj);
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
+            object->flags_ef0 |= 0x80;
+        }
+    }
+    GameFog_Reset();
+    ((ConfigureComplexShadow_fn)ConfigureComplexShadow)(NULL);
+}
+
 void DeflectPart(PART_s *part, GameObject_s *object, f32 speed, f32 gravity, i32 deflect, i32 debris) {
     NUMTX matrix = part->transform;
     u32 flags = part->flags10c;

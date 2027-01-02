@@ -1315,6 +1315,268 @@ extern SuitRouteList *g_itemTable;
 extern i16 id_BATMAN;
 extern i16 id_ROBIN;
 
+// from saga-pc legogame/gamestatus.cpp
+#include <new>
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct gameobject_s;
+void GameAudio_PlaySfx(i32, NUVEC *, i32, i32);
+
+typedef struct AREA_SAVE_PICKUP {
+    u8 pad00[0x1f7c];
+
+    // size 0xc
+
+    union { // size 0xc
+
+        struct {                    // size 0xc
+            u8 unknown_0[5];        // 0x0
+            u8 minikit_count;       // 0x5
+            u8 red_brick_collected; // 0x6
+            u8 unknown_07[5];       // 0x7
+        };
+
+        struct {              // size 0xc
+            u8 complete;      // 0x0
+            u8 area_complete; // 0x1
+
+            union { // size 0x5
+                u8 newgame_reserved_02[5];
+
+                struct {                              // size 0x5
+                    u8 true_hero_complete[2];         // 0x2
+                    u8 minikit_complete;              // 0x4
+                    u8 preserved_minikit_count;       // 0x5
+                    u8 preserved_red_brick_collected; // 0x6
+                };
+            }; // 0x2
+
+            u8 challenge_unlocked;    // 0x7
+            f32 challenge_trial_time; // 0x8
+        };
+    }; // 0x0
+} AREA_SAVE_PICKUP;
+
+#define MISSION_STATE_NONE 0
+struct area_data_s;
+
+typedef struct gamesave_s {
+    u8 pad00[0x782c];
+    AREA_SAVE_PICKUP area_save[72]; // 0x782c
+    u8 pad7b8c[0x2c0];
+} GAMESAVE;
+
+extern "C" GAMESAVE Game;
+#define CHALLENGE_OFF 0
+typedef struct STATUSPACKET_sTcs STATUSPACKET_sTcs;
+typedef struct STATUS_STAGE_sTcs STATUS_STAGE_sTcs;
+#define PROMPT_STEP_CHOOSE 0
+#define PROMPT_STEP_CHOSEN 1
+
+struct STATUSPACKET_sTcs {
+    u8 pad00[0x20];
+    struct area_data_s *area; // 0x20
+    u8 pad24[0xba];
+
+    union { // size 0x2
+        u8 player_active[2];
+
+        struct {               // size 0x2
+            u8 player0_active; // 0x0a4
+            u8 player1_active; // 0x0a5
+        };
+    }; // 0x0a4
+
+    u8 challenge_state; // 0xe0
+    u8 mission_state;   // 0xe1
+    u8 pade2[0x8];
+
+    union { // size 0x4
+        u32 flags_word;
+
+        struct { // size 0x4
+
+            union { // size 0x1
+                u8 result_flags;
+
+                struct {                         // size 0x1
+                    u8 : 2;                      // 0x0b0:0
+                    u8 true_hero_complete : 1;   // 0x0b0:2
+                    u8 next_area_unlocked : 1;   // 0x0b0:3
+                    u8 new_minikit_complete : 1; // 0x0b0:4
+                    u8 bonus_winner : 1;         // 0x0b0:5
+                    u8 free_play : 1;            // 0x0b0:6
+                    u8 vehicle_area : 1;         // 0x0b0:7
+                };
+            }; // 0x0b0
+
+            union { // size 0x1
+                u8 mode_flags;
+
+                struct {                     // size 0x1
+                    u8 bonus_mode : 1;       // 0x0b1:0
+                    u8 super_bonus_mode : 1; // 0x0b1:1
+                    u8 super_story_mode : 1; // 0x0b1:2
+                    u8 saved_and_exited : 1; // 0x0b1:3
+                    u8 continue_story : 1;   // 0x0b1:4
+                    u8 : 3;                  // 0x0b1:5
+                };
+            }; // 0x0b1
+
+            u8 reserved_flags_b2[2]; // 0x0b2
+        };
+    }; // 0x0b0
+
+    u8 padee[0x6];
+    u8 prompt_choice; // 0xf4
+    u8 padf5[0x5d];
+    i16 next_area; // 0x152
+    u8 pad154[0xa];
+    struct STATUS_STAGE_sTcs *stage; // 0x15e
+    u8 pad162[0x2];
+};
+
+#define STATUSPACKET_NEXT_AREA_UNLOCKED 0x8
+#define STATUSPACKET_FREE_PLAY 0x40
+#define STATUSPACKET_BONUS_MODE 0x100
+
+struct STATUS_STAGE_sTcs {
+    u8 pad00[0x14];
+    i32 step;          // 0x14
+    f32 step_time;     // 0x18
+    f32 step_duration; // 0x1c
+};
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct GAMEPAD;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0x5e0];
+    struct GAMEPAD *pad; // 0x5e0
+    u8 pad5e4[0x1a4];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x6c4];
+    PLAYERPACKET player; // 0x6c4
+    u8 pade4c[0x28c];
+} GAMEOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+enum AREA_FLAGS {
+    AREAFLAG_VEHICLE_AREA = 0x1,                                            /* vehicle_area */
+    AREAFLAG_ENDING_AREA = 0x2,                                             /* ending_area */
+    AREAFLAG_BONUS_AREA = 0x4,                                              /* bonus_area */
+    AREAFLAG_SINGLE_BUFFER = 0x8,                                           /* single_buffer */
+    AREAFLAG_MINIKIT = 0x10,                                                /* minikit */
+    AREAFLAG_TEST_AREA = 0x20,                                              /* test_area */
+    AREAFLAG_HUB_AREA = 0x40,                                               /* hub_area */
+    AREAFLAG_NO_CHARACTER_COLLISION = 0x80,                                 /* nocharactercollision(s), no_character_collision(s) */
+    AREAFLAG_SUPER_BONUS = 0x100,                                           /* the bit super_bonus_area adds to AREAFLAG_BONUS_AREA */
+    AREAFLAG_SUPER_BONUS_AREA = AREAFLAG_SUPER_BONUS | AREAFLAG_BONUS_AREA, /* super_bonus_area */
+    AREAFLAG_NOPICKUPGRAVITY = 0x200,                                       /* nopickupgravity */
+    AREAFLAG_OVERRIDE_THINGS_SCENE = 0x400,                                 /* override_things_scene */
+    AREAFLAG_NO_GOLD_BRICK = 0x800,                                         /* no_gold_brick */
+    AREAFLAG_NO_FREEPLAY = 0x1000,                                          /* no_freeplay */
+    AREAFLAG_NO_COMPLETION_POINTS = 0x2000                                  /* no_completion_points */
+};
+
+typedef struct area_data_s {
+    u8 pad00[0x7a];
+    u16 flags; // 0x7a
+    u8 pad7c[0x20];
+} AREA_DATA;
+
+struct STATUSPACKET_sTcs;
+struct STATUS_STAGE_sTcs;
+void NextStatusStage(struct StatusPacket64 *);
+typedef void (*NextStatusStage_fn)(struct STATUSPACKET_sTcs *);
+struct PLAYERPACKET;
+
+typedef struct GAMEPAD {
+    u8 pad00[0x8];
+    u32 buttons_pressed; // 0x8
+    u8 pad0c[0x4];
+    u32 left_pressed; // 0x10
+    u8 pad14[0x4c];
+} GAMEPAD;
+
+extern "C" GAMEPAD GamePadStorage[64];
+extern u32 g_unk00ec63d8;
+extern "C" u32 GAMEPAD_DDOWN;
+extern "C" u32 GAMEPAD_MENUSELECT;
+extern "C" i32 status_prompt;
+extern "C" GAMEOBJECT *player;
+
+extern "C" void Prompt_LSW_Update(STATUS_STAGE_sTcs *stage, STATUSPACKET_sTcs *packet, f32 elapsed) {
+    i32 selected = 0;
+    i32 moved_up = 0;
+    i32 moved_down = 0;
+    if (stage->step == PROMPT_STEP_CHOOSE) {
+        f32 accumulated = (f64)elapsed + (f64)stage->step_time;
+        stage->step_time = accumulated;
+        if (stage->step_time >= 0.5f) {
+            i32 player;
+            for (player = 0; player < 2 && selected == 0 && moved_up == 0 && moved_down == 0; ++player) {
+                GAMEPAD *pad = &GamePadStorage[player];
+                if (packet->player_active[player] != 0) {
+                    if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                        selected = 1;
+                    } else if (((packet->flags_word & STATUSPACKET_FREE_PLAY) == 0 &&
+                                (packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 &&
+                                (packet->next_area == -1 || (packet->area->flags & AREAFLAG_ENDING_AREA) != 0 ||
+                                 Game.area_save[packet->next_area].complete != 0)) ||
+                               (packet->flags_word & STATUSPACKET_BONUS_MODE) != 0 || packet->challenge_state != CHALLENGE_OFF ||
+                               packet->mission_state != MISSION_STATE_NONE) {
+                        if (status_prompt > 0 &&
+                            ((pad->left_pressed & g_unk00ec63d8) != 0 || (pad->buttons_pressed & g_unk00ec63d8) != 0)) {
+                            GameAudio_PlaySfx(0x44, NULL, 0, 0);
+                            status_prompt--;
+                            moved_up = 1;
+                        } else if (status_prompt < 1 &&
+                                   ((pad->left_pressed & GAMEPAD_DDOWN) != 0 || (pad->buttons_pressed & GAMEPAD_DDOWN) != 0)) {
+                            GameAudio_PlaySfx(0x44, NULL, 0, 0);
+                            status_prompt++;
+                            moved_down = 1;
+                        }
+                    }
+                }
+            }
+            if (selected != 0) {
+                if ((packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 && packet->next_area != -1 &&
+                    (packet->area->flags & AREAFLAG_ENDING_AREA) == 0 && Game.area_save[packet->next_area].complete == 0) {
+                    packet->prompt_choice = 1;
+                } else {
+                    packet->prompt_choice = (u8)status_prompt;
+                }
+                GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                stage->step_time = 0.0f;
+                stage->step = PROMPT_STEP_CHOSEN;
+                stage->step_duration = 0.5f;
+            }
+        }
+    } else if (stage->step == PROMPT_STEP_CHOSEN) {
+        f32 accumulated = (f64)elapsed + (f64)stage->step_time;
+        stage->step_time = accumulated;
+        if (stage->step_time > stage->step_duration) {
+            ((NextStatusStage_fn)NextStatusStage)(packet);
+        }
+    }
+}
+
 void FUN_004f2340(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
     f32 x;
     f32 y;

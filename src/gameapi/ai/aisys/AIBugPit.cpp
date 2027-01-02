@@ -686,44 +686,97 @@ static void AIDebugUnk006a10b0(...) {
 static void AIDebugUnk006a10c0(...) {
 }
 
-static AICONDITIONENTRY *AIConditionFind(char *name) {
-    AICONDITIONENTRY *c;
+// from saga-pc gameapi/aisysall.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct AICONDITIONDEFTcs_974b50;
 
-    c = ai_script_conditions;
-    if (c != NULL && c->name != NULL) {
-        do {
-            if (NuStrICmp(name, c->name) == 0) {
-                return c;
-            }
-            c++;
-        } while (c->name != NULL);
-    }
-    for (c = ai_builtin_conditions; c->name != NULL; c++) {
-        if (NuStrICmp(name, c->name) == 0) {
-            return c;
+typedef struct AICONDITIONDEFTcs_974b50 {
+    // size 0xc
+    const char *nameTcs_974b50;
+    u8 pad04[0x8];
+} AICONDITIONDEFTcs_974b50;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+i32 NuStrICmp(const char *a, const char *b);
+extern AICONDITIONDEFTcs_974b50 api_aiconditiondefs[];
+
+AICONDITIONDEFTcs_974b50 *AIConditionFind(char *nameTcs_974b50) {
+    AICONDITIONDEFTcs_974b50 *definition;
+
+    if ((*(AICONDITIONDEFTcs_974b50 **)&(*(struct AICONDITIONENTRY_s **)&ai_script_conditions)) != NULL) {
+        definition = (*(AICONDITIONDEFTcs_974b50 **)&(*(struct AICONDITIONENTRY_s **)&ai_script_conditions));
+        // MATCH-EXCEPTION: guarded do-while instead of the for loop used by AIActionFind; the original tests
+        // the first name in memory before loading it for the compare, which only this loop shape gives.
+        if (definition->nameTcs_974b50 != NULL) {
+            do {
+                if (NuStrICmp(nameTcs_974b50, definition->nameTcs_974b50) == 0) {
+                    return definition;
+                }
+                definition++;
+            } while (definition->nameTcs_974b50 != NULL);
         }
     }
+
+    for (definition = api_aiconditiondefs; definition->nameTcs_974b50 != NULL; definition++) {
+        if (NuStrICmp(nameTcs_974b50, definition->nameTcs_974b50) == 0) {
+            return definition;
+        }
+    }
+
     return NULL;
 }
 
-static AIACTIONENTRY *AIActionFind(char *name) {
-    AIACTIONENTRY *a;
+extern AICONDITIONDEFTcs_974b50 api_aiconditiondefs[50];
 
-    a = g_unk010940e4;
-    if (a != NULL) {
-        char *n;
-        while ((n = a->name) != NULL) {
-            if (NuStrICmp(name, n) == 0) {
-                return a;
+// from saga-pc gameapi/aisysall.cpp
+struct AIACTIONDEFTcs_974bb0;
+
+typedef struct AIACTIONDEFTcs_974bb0 {
+    // size 0xc
+    const char *nameTcs_974bb0;
+    u8 pad04[0x8];
+} AIACTIONDEFTcs_974bb0;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+AIACTIONDEFTcs_974bb0 *AIActionFind(char *nameTcs_974bb0) {
+    AIACTIONDEFTcs_974bb0 *definition;
+
+    if ((*(AIACTIONDEFTcs_974bb0 **)&g_unk010940e4) != NULL) {
+        for (definition = (*(AIACTIONDEFTcs_974bb0 **)&g_unk010940e4); definition->nameTcs_974bb0 != NULL; definition++) {
+            if (NuStrICmp(nameTcs_974bb0, definition->nameTcs_974bb0) == 0) {
+                return definition;
             }
-            a++;
         }
     }
-    for (a = ai_builtin_actions; a->name != NULL; a++) {
-        if (NuStrICmp(name, a->name) == 0) {
-            return a;
+
+    for (definition = ((AIACTIONDEFTcs_974bb0 *)&ai_builtin_actions); definition->nameTcs_974bb0 != NULL; definition++) {
+        if (NuStrICmp(nameTcs_974bb0, definition->nameTcs_974bb0) == 0) {
+            return definition;
         }
     }
+
     return NULL;
 }
 
@@ -1028,6 +1081,179 @@ static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff, AI
     g_unk010940e8 = NULL;
 }
 
+// from saga-pc gameapi/aisysall.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+extern "C" i32 AIActionDiagnosticMode;
+struct nufpar_sTcs;
+typedef i32 NUFILE;
+NUFILE NuMemFileOpen(void *buffer, i32 buffer_size, i32 modeTcs);
+
+typedef struct nufpar_sTcs {
+    u8 pad00[0x584];
+} NUFPARTcs;
+
+extern "C" NUFPARTcs *NuFParOpenTcs(NUFILE file_handle);
+struct nufpar_s *NuFParCreate(char *);
+typedef NUFPARTcs *(*NuFParCreate_fn)(char *file_name);
+struct nuvec_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+struct nufpar_s *NuFParOpen(int);
+typedef void (*NuFParOpen_fn_975410)(...);
+extern "C" void AIScriptMissingStateDiagnosticAlternate(...);
+extern "C" void AIScriptMissingConditionDiagnostic(...);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+char *NuStrIStr(char *text, char *substring);
+i32 NuStrCpy(char *dst, const char *src);
+i32 NuFilePakGetItem(void *pak, char *nameTcs);
+i32 NuFilePakGetItemInfo(void *pak, i32 index, void **dataTcs, i32 *size);
+extern i32 ai_onlyusepackfile;
+void AIScriptMissingStateDiagnosticAlternate(...);
+void AIScriptMissingConditionDiagnostic(...);
+extern i32 AIActionDiagnosticMode;
+
+NUFPARTcs *AIScriptOpenParser(void *pak, char *filename, char *path, VARIPTR *buffer, VARIPTR *end) {
+    char script_name[64];
+    char filepath[128];
+    char *extension;
+    i32 item;
+    i32 size;
+    void *dataTcs;
+    NUFILE file = 0;
+    NUFPARTcs *parser = NULL;
+    NuStrCpy(script_name, filename);
+    extension = NuStrIStr(script_name, ".scp");
+    if (extension != NULL) {
+        *extension = '\0';
+        sprintf(filepath, "%s\\%s", path, filename);
+        if (pak != NULL) {
+            item = NuFilePakGetItem(pak, filename);
+            if (item != 0) {
+                NuFilePakGetItemInfo(pak, item, &dataTcs, &size);
+                file = NuMemFileOpen(dataTcs, size, 0);
+                if (file == 0) {
+                    AIScriptMissingConditionDiagnostic(filename);
+                }
+            } else if (AIActionDiagnosticMode == 1) {
+                AIScriptMissingConditionDiagnostic(filename);
+            } else {
+                ((NuFParOpen_fn_975410)NuFParOpen)(filename);
+            }
+            if (file == 0 && ai_onlyusepackfile != 0) {
+                if (AIActionDiagnosticMode == 1) {
+                    AIScriptMissingStateDiagnosticAlternate(filename);
+                } else {
+                    ((NuFParOpen_fn_975410)NuFParOpen)(filename);
+                }
+            }
+        }
+        if (file != 0) {
+            parser = NuFParOpenTcs(file);
+        } else {
+            parser = ((NuFParCreate_fn)NuFParCreate)(filepath);
+        }
+    }
+    return parser;
+}
+
+// from saga-pc gameapi/aisysall.cpp
+typedef struct nulistlnk_sTcs_975710 {
+    u8 pad00[0x8];
+} NULISTLNKTcs_975710;
+
+typedef struct nulisthdr_sTcs_975710 {
+    u8 pad00[0x8];
+} NULISTHDRTcs_975710;
+
+typedef struct AISCRIPTTcs_975710 AISCRIPTTcs_975710;
+
+typedef struct AISCRIPTPARAM {
+    u8 pad00[0x1f7c];
+    // size 0x8
+    char *name;
+} AISCRIPTPARAM;
+
+struct AISCRIPTTcs_975710 {
+    // size 0x58
+    NULISTLNKTcs_975710 link;
+    char *name; // 0x8
+    u8 pad0c[0xc];
+    AISCRIPTPARAM params[4]; // 0x18
+    u8 pad38[0x8];
+    NULISTHDRTcs_975710 reference_scripts; // 0x40
+    u8 pad48[0x10];
+};
+
+struct AISCRIPTTcs_975710;
+extern "C" NULISTHDRTcs_975710 *aiscript_load_refs;
+extern struct AISCRIPT_s *load_aiscript;
+struct nufpar_sTcs_975710;
+struct nufpcomjmp_sTcs_975710;
+
+typedef struct nufpar_sTcs_975710 {
+    u8 pad00[0x584];
+} NUFPARTcs_975710;
+
+typedef struct nufpcomjmp_sTcs_975710 {
+    u8 pad00[0x8];
+} NUFPCOMJMPTcs_975710;
+
+int NuFParGetLine(struct nufpar_s *);
+typedef i32 (*NuFParGetLine_fn_975710)(NUFPARTcs_975710 *parser);
+int NuFParGetWord(struct nufpar_s *);
+typedef i32 (*NuFParGetWord_fn_975710)(NUFPARTcs_975710 *parser);
+int NuFParPushCom(struct nufpar_s *, void *);
+typedef i32 (*NuFParPushCom_fn)(NUFPARTcs_975710 *parser, NUFPCOMJMPTcs_975710 *commands);
+int NuFParInterpretWord(struct nufpar_s *);
+typedef i32 (*NuFParInterpretWord_fn)(NUFPARTcs_975710 *parser);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern VARIPTR *load_buff;
+extern VARIPTR *load_endbuff;
+extern NULISTHDRTcs_975710 *aiscript_load_refs;
+extern i32 AIScriptConstCursor;
+extern NUFPCOMJMPTcs_975710 AIScriptCommands[9];
+
+void AIScriptParseCommands(NUFPARTcs_975710 *parser, VARIPTR *buffer, VARIPTR *end, AISCRIPTTcs_975710 *script) {
+    if (script == NULL) {
+        return;
+    }
+    load_buff = buffer;
+    load_endbuff = end;
+    (*(struct AISCRIPTTcs_975710 **)&load_aiscript) = script;
+    AIScriptConstCursor = 0;
+    ((NuFParPushCom_fn)NuFParPushCom)(parser, AIScriptCommands);
+    while (((NuFParGetLine_fn_975710)NuFParGetLine)(parser) != 0) {
+        ((NuFParGetWord_fn_975710)NuFParGetWord)(parser);
+        aiscript_load_refs = &script->reference_scripts;
+        ((NuFParInterpretWord_fn)NuFParInterpretWord)(parser);
+    }
+    load_buff = NULL;
+    load_endbuff = NULL;
+    (*(struct AISCRIPTTcs_975710 **)&load_aiscript) = NULL;
+    aiscript_load_refs = NULL;
+}
+
 // keyword "DERIVEFROMSCRIPT" in table 0x00ed2628
 void xDeriveFromScript(NUFPAR *parser) {
     i32 is_done;
@@ -1060,22 +1286,7 @@ void xDeriveFromScript(NUFPAR *parser) {
     }
 }
 
-static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end) {
-    AICONDITION *src_cond;
-    src_cond = (AICONDITION *)NuListGetHead(src);
-    while (src_cond != 0) {
-        AICONDITION *dst_cond = (AICONDITION *)AIScriptBufferAlloc(buf, buf_end, sizeof(AICONDITION));
-        if (dst_cond != 0) {
-            memset(dst_cond, 0, sizeof(AICONDITION));
-            NuMemCpy((unsigned char *)dst_cond, (unsigned char *)src_cond, sizeof(AICONDITION));
-            memset(&dst_cond->list_node, 0, sizeof(NULISTLNK));
-            dst_cond->arg = AIScriptCopyString(src_cond->arg, buf, buf_end);
-            dst_cond->next_state_name = AIScriptCopyString(src_cond->next_state_name, buf, buf_end);
-            NuListAppend(dst, &dst_cond->list_node);
-        }
-        src_cond = (AICONDITION *)NuListGetNext(src, &src_cond->list_node);
-    }
-}
+static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end);
 
 struct AIScriptBDView {
     NULISTLNK list_node;
@@ -1242,6 +1453,211 @@ static void AIScriptFindRefScripts(AISYS_s *sys, AISCRIPT *script) {
         }
 
         state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+    }
+}
+
+// from saga-pc gameapi/aisysall.cpp
+typedef struct nulistlnk_sTcs {
+    u8 pad00[0x8];
+} NULISTLNKTcs;
+
+typedef struct nulisthdr_sTcs {
+    u8 pad00[0x8];
+} NULISTHDRTcs;
+
+typedef void (*NuListAppend_fn_975a90)(NULISTHDRTcs *list, NULISTLNKTcs *node);
+typedef NULISTLNKTcs *(*NuListGetHead_fn_975a90)(NULISTHDRTcs *list);
+typedef NULISTLNKTcs *(*NuListGetNext_fn_975a90)(NULISTHDRTcs *list, NULISTLNKTcs *node);
+struct AIACTIONDEFTcs;
+typedef struct AIACTIONTcs AIACTIONTcs;
+
+struct AIACTIONTcs {
+    // size 0x14
+    NULISTLNKTcs link;
+    char **params;                     // 0x8
+    i32 param_count;                   // 0xc
+    struct AIACTIONDEFTcs *definition; // 0x10
+};
+
+typedef struct AIACTIONDEFTcs {
+    // size 0xc
+    const char *name;
+    u8 pad04[0x8];
+} AIACTIONDEFTcs;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void AIScriptCopyActions(NULISTHDRTcs *, NULISTHDRTcs *, VARIPTR *, VARIPTR *);
+extern "C" void AIScriptMissingStateDiagnostic(...);
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef i32 (*NuStrLen_fn_975a90)(const char *text);
+i32 NuStrCpy(char *dst, const char *src);
+void AIScriptMissingStateDiagnostic(...);
+static char *AIScriptCopyStringTcs(char *text, VARIPTR *buffer, VARIPTR *end);
+static void *AIScriptBufferAllocTcs(VARIPTR *buf, VARIPTR *buf_end, u32 size);
+
+static void *AIScriptBufferAllocTcs(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
+    void *ret = NULL;
+    u32 address;
+
+    if (buf != NULL && buf_end != NULL) {
+        address = buf->addr;
+        if (address + size < buf_end->addr) {
+            ret = (void *)((address + 15) & ~15u);
+            buf->addr = ((address + 15) & ~15u) + size;
+            memset(ret, 0, size);
+        } else {
+            AIScriptMissingStateDiagnostic();
+        }
+    } else {
+        AIScriptMissingStateDiagnostic();
+    }
+    return ret;
+}
+
+static char *AIScriptCopyStringTcs(char *text, VARIPTR *buffer, VARIPTR *end) {
+    char *copy = NULL;
+    u32 length;
+    if (text != NULL) {
+        length = ((NuStrLen_fn_975a90)NuStrLen)(text);
+        if (length != 0) {
+            copy = (char *)AIScriptBufferAllocTcs(buffer, end, length + 1);
+            /* Copies even after a failed allocation; the NULL destination hazard is kept. */
+            NuStrCpy(copy, text);
+        }
+    }
+    return copy;
+}
+
+// from saga-pc gameapi/aisysall.cpp
+struct AICONDITIONDEF;
+
+typedef struct nulistlnk_sTcs_975900 {
+    u8 pad00[0x8];
+} NULISTLNKTcs_975900;
+
+typedef struct nulisthdr_sTcs_975900 {
+    u8 pad00[0x8];
+} NULISTHDRTcs_975900;
+
+typedef void (*NuListGetNext_fn_975900)(NULISTHDRTcs_975900 *list, NULISTLNKTcs_975900 *node);
+typedef NULISTLNKTcs_975900 *(*NuListGetHead_fn_975900)(NULISTHDRTcs_975900 *list);
+extern "C" NULISTLNKTcs_975900 *NuLinkedListGetNext(NULISTHDRTcs_975900 *list, NULISTLNKTcs_975900 *node);
+typedef struct AICONDITIONTcs_975900 AICONDITIONTcs_975900;
+
+struct AICONDITIONTcs_975900 {
+    // size 0x2c
+    NULISTLNKTcs_975900 link;
+    u8 pad08[0xc];
+    char *argument; // 0x14
+    u8 pad18[0x4];
+    struct AICONDITIONDEF *definition; // 0x1c
+    char *next_state_name;             // 0x20
+    u8 pad24[0x8];
+};
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void AIScriptCopyConditions(NULISTHDRTcs_975900 *, NULISTHDRTcs_975900 *, VARIPTR *, VARIPTR *);
+extern "C" void AIScriptMissingStateDiagnostic(...);
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void saga_fn_PCByteCopy(void *destination, const void *source, u32 count);
+typedef i32 (*NuStrLen_fn_975900)(const char *text);
+i32 NuStrCpy(char *dst, const char *src);
+void AIScriptMissingStateDiagnostic(...);
+static char *AIScriptCopyStringTcs_975900(char *text, VARIPTR *buffer, VARIPTR *end);
+static void *AIScriptBufferAllocTcs_975900(VARIPTR *buf, VARIPTR *buf_end, u32 size);
+
+static void *AIScriptBufferAllocTcs_975900(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
+    void *ret = NULL;
+    u32 address;
+
+    if (buf != NULL && buf_end != NULL) {
+        address = buf->addr;
+        if (address + size < buf_end->addr) {
+            ret = (void *)((address + 15) & ~15u);
+            buf->addr = ((address + 15) & ~15u) + size;
+            memset(ret, 0, size);
+        } else {
+            AIScriptMissingStateDiagnostic();
+        }
+    } else {
+        AIScriptMissingStateDiagnostic();
+    }
+    return ret;
+}
+
+static char *AIScriptCopyStringTcs_975900(char *text, VARIPTR *buffer, VARIPTR *end) {
+    char *copy = NULL;
+    u32 length;
+    if (text != NULL) {
+        length = ((NuStrLen_fn_975900)NuStrLen)(text);
+        if (length != 0) {
+            copy = (char *)AIScriptBufferAllocTcs_975900(buffer, end, length + 1);
+            /* Copies even after a failed allocation; the NULL destination hazard is kept. */
+            NuStrCpy(copy, text);
+        }
+    }
+    return copy;
+}
+
+void AIScriptCopyConditions(NULISTHDRTcs_975900 *src, NULISTHDRTcs_975900 *dst, VARIPTR *buf, VARIPTR *buf_end) {
+    AICONDITIONTcs_975900 *src_cond;
+
+    src_cond = (AICONDITIONTcs_975900 *)((NuListGetHead_fn_975900)NuListGetHead)(src);
+    while (src_cond != NULL) {
+        AICONDITIONTcs_975900 *dst_cond;
+
+        dst_cond = (AICONDITIONTcs_975900 *)AIScriptBufferAllocTcs_975900(buf, buf_end, sizeof(AICONDITIONTcs_975900));
+        if (dst_cond != NULL) {
+            memset(dst_cond, 0, sizeof(AICONDITIONTcs_975900));
+            saga_fn_PCByteCopy(dst_cond, src_cond, sizeof(AICONDITIONTcs_975900));
+
+            memset(&dst_cond->link, 0, sizeof(dst_cond->link));
+
+            dst_cond->argument = AIScriptCopyStringTcs_975900(src_cond->argument, buf, buf_end);
+            dst_cond->next_state_name = AIScriptCopyStringTcs_975900(src_cond->next_state_name, buf, buf_end);
+
+            ((NuListGetNext_fn_975900)NuListGetNext)(dst, &dst_cond->link);
+        }
+
+        src_cond = (AICONDITIONTcs_975900 *)NuLinkedListGetNext(src, &src_cond->link);
+    }
+}
+
+void AIScriptCopyActions(NULISTHDRTcs *src, NULISTHDRTcs *dst, VARIPTR *buf, VARIPTR *buf_end) {
+    AIACTIONTcs *src_action;
+
+    src_action = (AIACTIONTcs *)((NuListGetHead_fn_975a90)NuListGetHead)(src);
+    while (src_action != NULL) {
+        AIACTIONTcs *dst_action;
+        i32 i;
+
+        dst_action = (AIACTIONTcs *)AIScriptBufferAllocTcs(buf, buf_end, sizeof(AIACTIONTcs));
+        if (dst_action != NULL) {
+            dst_action->params = (char **)AIScriptBufferAllocTcs(buf, buf_end, src_action->param_count * sizeof(char *));
+            dst_action->param_count = src_action->param_count;
+
+            for (i = 0; i < dst_action->param_count; i++) {
+                dst_action->params[i] = AIScriptCopyStringTcs(src_action->params[i], buf, buf_end);
+            }
+
+            dst_action->definition = src_action->definition;
+
+            ((NuListAppend_fn_975a90)NuListAppend)(dst, &dst_action->link);
+        }
+
+        src_action = (AIACTIONTcs *)((NuListGetNext_fn_975a90)NuListGetNext)(src, &src_action->link);
     }
 }
 
@@ -2037,6 +2453,29 @@ i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *pa
 }
 
 extern "C" void NuVecNorm(nuvec_s *dst, nuvec_s *src);
+
+// from saga-pc gameapi/aisysall.cpp
+void NuVecSub(NUVEC *dst, NUVEC *a, NUVEC *b);
+struct nuvec_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+float NuAtan2(float, float);
+typedef NUANG (*NuAtan2_fn)(f32 dx, f32 dy);
+
+i32 AIPointWithinFacingAngle(NUVEC *target, NUVEC *origin, i32 facing, i32 degrees) {
+    NUVEC direction;
+    i32 half_angle = (degrees << 15) / 360;
+    i32 difference;
+    NuVecSub(&direction, target, origin);
+    difference = AiAngDiff(((NuAtan2_fn)NuAtan2)(direction.x, direction.z), facing);
+    return abs(difference) < half_angle;
+}
 
 i32 Action_FaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                         f32 elapsed) {
@@ -5236,6 +5675,343 @@ static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
     }
 }
 
+// from saga-pc gameapi/aisysall.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct AIGROUP;
+struct AIPATHCNX;
+struct AIPATHROUTE;
+struct AIPATHSYS;
+struct nuhspecial_s;
+f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
+
+typedef struct AIPATHINFOTcs {
+    // size 0x18
+    struct AIPATH *path;
+    struct AIPATHCNX *connection; // 0x4
+    u8 direction;                 // 0x8
+    u8 pad09[0x5];
+
+    union { // size 0x2
+
+        struct {        // size 0x2
+            u8 flags;   // 0x0e
+            u8 padding; // 0x0f
+        };
+
+        struct {                   // size 0x2
+            u16 on_path : 1;       // 0x0e:0
+            u16 was_on_path : 1;   // 0x0e:1
+            u16 route_checked : 1; // 0x0e:2
+            u16 narrow_path : 1;   // 0x0e:3
+        };
+
+        u16 flags_word;
+    }; // 0x0e
+
+    f32 distance; // 0x10
+    u8 pad14[0x4];
+} AIPATHINFOTcs;
+
+struct AIPATH;
+struct AIPACKETTcs;
+struct AISYS;
+struct gameobject_s;
+typedef struct AIPATHNODE AIPATHNODE;
+
+typedef struct AIPATHNODELINK {
+    // size 0x4
+    u8 node_index;
+    u8 pad01;
+    i16 special_route_index; // 0x2
+} AIPATHNODELINK;
+
+typedef struct AISYS AISYS;
+
+struct AIPATHNODE {
+    u8 pad00[0x4];
+    NUVEC position;     // 0x4
+    f32 radius;         // 0x10
+    f32 radius_squared; // 0x14
+    u8 pad18[0x10];
+    u8 connection_count; // 0x28
+    u8 flags;            // 0x29
+    u8 pad2a[0x6];
+    u8 special_route_index; // 0x30
+    u8 pad31[0x3];
+    AIPATHCNX **connections; // 0x34
+    u8 pad38[0x20];
+    u16 route_membership_mask; // 0x58
+    u16 route_boundary_mask;   // 0x5a
+};
+
+typedef struct AIPATH {
+    u8 pad00[0x10];
+    u8 node_count;        // 0x10
+    u8 flags;             // 0x11
+    u16 connection_count; // 0x12
+    u8 pad14;
+    u8 index; // 0x15
+    u8 pad16[0x64];
+    u8 special_route_count; // 0x7a
+    u8 pad7b;
+    AIPATHNODE *nodes;      // 0x7c
+    AIPATHCNX *connections; // 0x80
+    u8 pad84[0x4];
+    AIPATHROUTE *routes;            // 0x88
+    AIPATHNODELINK *special_routes; // 0x8c
+    u8 pad90[0x18];
+} AIPATH;
+
+struct AISYS {
+    u8 pad00[0x10];
+    AIPATHSYS *path_sys; // 0x10
+    u8 pad14[0x1384];
+};
+
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *systemTcs, struct nuhspecial_s *special);
+struct nuvec_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct AIPATHNODE;
+typedef struct AIPACKETTcs AIPACKETTcs;
+#define AIPACKET_NAV_SPECIAL_ROUTES 0x4
+
+struct AIPACKETTcs {
+    u8 pad00[0xd0];
+    struct gameobject_s *owner; // 0xd0
+    u8 padd4[0x30];
+    NUVEC movement_destination;     // 0x104
+    f32 movement_stopping_distance; // 0x110
+    u8 pad114[0x28];
+    u8 current_route; // 0x13c
+    u8 pad13d[0x5];
+    u8 divert_search_index; // 0x142
+    u8 divert_node_index;   // 0x143
+    struct AIGROUP *group;  // 0x144
+    u8 pad148[0x3];
+    u8 movement_target_direction; // 0x14b
+    NUVEC terrain_origin;         // 0x14c
+    AIPATHINFOTcs path_info;      // 0x158
+    u8 pad170[0xc];
+
+    union { // size 0x4
+        void *current_path_node;
+        struct AIPATHNODE *goal_path_node;
+    }; // 0x17c
+
+    u8 pad180[0x8];
+    struct AIPATHCNX *movement_target; // 0x188
+    u8 pad18c[0x4];
+    struct AIPATHCNX *intersection_connection;        // 0x190
+    struct AIPATHCNX *intersection_target_connection; // 0x194
+    NUVEC right_diversion;                            // 0x198
+    NUVEC left_diversion;                             // 0x1a4
+    u8 pad1b0[0x4];
+    NUVEC fallback_destination;     // 0x1b4
+    f32 fallback_stopping_distance; // 0x1c0
+    f32 movement_parameter;         // 0x1c4
+    u8 pad1c8[0x4];
+    AIPATHINFOTcs fallback_path_info; // 0x1cc
+    u8 pad1e4[0x4];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                // size 0x4
+            u8 flags_low;       // 0x1e8
+            u8 selection_flags; // 0x1e9
+            u8 route_flags;     // 0x1ea
+            u8 priority_flags;  // 0x1eb
+        };
+
+        struct {                        // size 0x4
+            u32 : 9;                    // 0x1e8:0
+            u32 circle_clockwise : 1;   // 0x1e8:9
+            u32 : 5;                    // 0x1e8:10
+            u32 antinode_clockwise : 1; // 0x1e8:15
+            u32 : 16;                   // 0x1e8:16
+        };
+    }; // 0x1e8
+
+    u32 navigation_flags; // 0x1ec
+    u8 pad1f0[0x1c];
+};
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct gameobject_s {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    u8 pad20[0x28];
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
+        };
+    }; // 0x01f8
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x1f];
+    /* slot index in the object systemTcs (APIObjectCreate) */
+    u8 object_id;
+    u8 pad70[0x1c84];
+
+    union { // size 0x4
+        u32 portal_flags;
+
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x0eec:0
+            u32 can_hit_force_objects : 1; // 0x0eec:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x0eec:7
+            u32 respawnable : 1;           // 0x0eec:20
+            u32 respawn_at_origin : 1;     // 0x0eec:21
+            u32 portal : 1;                // 0x0eec:22
+            u32 portal_update_room : 1;    // 0x0eec:23
+            u32 targets_players_only : 1;  // 0x0eec:24
+        };
+
+        struct {              // size 0x4
+            u8 combat_flags;  // 0x0eec
+            u8 combat_flags2; // 0x0eed
+            u8 combat_flags3; // 0x0eee
+            u8 combat_flags4; // 0x0eef
+        };
+    }; // 0x0eec
+
+    union { // size 0x4
+        u32 flags_ef0;
+
+        struct {              // size 0x4
+            u8 bolt_flags;    // 0x0ef0
+            u8 unknown_ef1;   // 0x0ef1
+            u8 turning_flags; // 0x0ef2
+            u8 flags_ef3;     // 0x0ef3
+        };
+
+        struct {                               // size 0x4
+            u32 : 9;                           // 0x0ef0:0
+            u32 alternate_variant : 1;         // 0x0ef0:9 (a coin toss at spawn: bob, geonosian look)
+            u32 : 1;                           // 0x0ef0:10
+            u32 doomed_escape_take_damage : 1; // 0x0ef0:11
+            u32 still_take_hit : 1;            // 0x0ef0:12
+            u32 : 8;                           // 0x0ef0:13
+            u32 character_toggled : 1;         // 0x0ef0:21
+            u32 invulnerable : 1;              // 0x0ef0:22
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+        };
+    }; // 0x0ef0
+
+    union { // size 0x4
+        u32 flags_ef4;
+        u8 ai_update_flags;
+
+        struct {                                // size 0x4
+            u32 : 8;                            // 0x0ef4:0
+            u32 previous_model_draw_result : 1; // 0x0ef4:8
+            u32 : 7;                            // 0x0ef4:9
+            u32 ignore_wall_impacts : 1;        // 0x0ef4:16 (set by GameAIWallShuffle)
+        };
+    }; // 0x0ef4
+
+    u8 pad1d00[0x31c];
+    f32 collision_radius; // 0x201c
+} GAMEOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+void AIMoveFindDivertNode(AISYS *systemTcs, AIPATH *path, AIPACKETTcs *packet, NUVEC *destination) {
+    AIPATHNODELINK *links;
+    f32 nearest = FLT_MAX;
+    i32 count = 4;
+    i32 initial_index;
+    f32 distance;
+
+    if (path->special_route_count > 0 && (packet->navigation_flags & AIPACKET_NAV_SPECIAL_ROUTES) != 0) {
+        links = path->special_routes;
+        if (packet->divert_node_index >= path->node_count) {
+            packet->divert_node_index = 0xff;
+        }
+        if (packet->divert_search_index >= path->special_route_count) {
+            packet->divert_search_index = 0;
+        }
+        if (packet->divert_node_index < path->node_count) {
+            nearest = NuVecDistSqr(&path->nodes[packet->divert_node_index].position, destination, NULL);
+        }
+        initial_index = packet->divert_search_index;
+        do {
+            if (packet->divert_node_index != packet->divert_search_index) {
+                distance = NuVecDistSqr(&path->nodes[links[packet->divert_search_index].node_index].position, destination, NULL);
+                if (distance < nearest) {
+                    nearest = distance;
+                    packet->divert_node_index = links[packet->divert_search_index].node_index;
+                }
+            }
+            ++packet->divert_search_index;
+            if (packet->divert_search_index > path->special_route_count) {
+                packet->divert_search_index = 0;
+            }
+        } while (--count > 0 && packet->divert_search_index != initial_index);
+    } else {
+        if (packet->divert_node_index >= path->node_count) {
+            packet->divert_node_index = 0xff;
+        }
+        if (packet->divert_search_index >= path->node_count) {
+            packet->divert_search_index = 0;
+        }
+        if (packet->divert_node_index < path->node_count) {
+            nearest = NuVecDistSqr(&path->nodes[packet->divert_node_index].position, destination, NULL);
+        }
+        do {
+            distance = NuVecDistSqr(&path->nodes[packet->divert_search_index].position, destination, NULL);
+            if (distance < nearest) {
+                nearest = distance;
+                packet->divert_node_index = packet->divert_search_index;
+            }
+            ++packet->divert_search_index;
+            if (packet->divert_search_index > path->node_count) {
+                packet->divert_search_index = 0;
+            }
+        } while (--count > 0);
+    }
+}
+
 i32 Unk6ac4a0::Init() {
     Unk6ac4a0Entry *e = &ctx->entries[b143];
     if (e->count != 0) {
@@ -5336,49 +6112,6 @@ struct BugRouteObj6ac580 {
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH_s *path);
 
-static i32 AIMoveChooseExitNodePath(BugRouteCtx6ac580 *system, BugRouteObj6ac580 *packet) {
-    BugRouteNode6ac580 *first;
-    BugRouteNode6ac580 *second;
-    f32 first_distance;
-    f32 second_distance;
-    BugRouteNode6ac580 *node;
-    BugRouteLink6ac580 *route;
-    i32 index;
-    f32 nearest;
-    i32 *selected = 0;
-    i32 nearest_node;
-
-    first = &packet->graph->nodes[packet->pair->node_indices[0]];
-    second = &packet->graph->nodes[packet->pair->node_indices[1]];
-    first_distance = NuVecDistSqr(&packet->inner->pos, &first->position, 0) - first->radius_squared;
-    second_distance = NuVecDistSqr(&packet->inner->pos, &second->position, 0) - second->radius_squared;
-    node = first_distance < second_distance ? first : second;
-
-    if (node->special_route_index >= packet->graph->special_route_count) {
-        return 0;
-    }
-    route = &system->map->links[packet->graph->special_routes[node->special_route_index].special_route_index];
-    for (index = 0; index < route->path_count; ++index) {
-        if (route->paths[index] == packet->i1d0) {
-            AISysCharacterSetPath((AIPACKET_s *)packet, (AIPATH_s *)packet->i1d0);
-            return 1;
-        }
-    }
-    nearest = FLT_MAX;
-    for (index = 0; index < route->path_count; ++index) {
-        AIMoveFindNearestSpecialRouteNode((AIRoutePath_c1a0 *)route->paths[index], (nuvec_s *)packet->b1b8, &nearest_node, &first_distance);
-        if (first_distance < nearest) {
-            nearest = first_distance;
-            selected = route->paths[index];
-        }
-    }
-    if (selected != 0) {
-        AISysCharacterSetPath((AIPACKET_s *)packet, (AIPATH_s *)selected);
-        return 1;
-    }
-    return 0;
-}
-
 static i32 FUN_0097dea0(Unk6ac700 *o) {
     if (o->ctx == o->i1d0 && o->i1d4 != 0) {
         return 0;
@@ -5424,6 +6157,430 @@ struct Unk6ac760Ent {
 };
 
 extern "C++" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+// from saga-pc gameapi/aisysall.cpp
+struct AIGROUP;
+struct AIPATHROUTE;
+struct AIPATHSYS;
+struct nuhspecial_s;
+extern "C" f32 saga_fn_97dea0(NUVEC *v0, NUVEC *v1, NUVEC *delta);
+
+typedef struct AIPATHINFOTcs_97dea0 {
+    // size 0x18
+    struct AIPATH *path;
+    struct AIPATHCNX *connection; // 0x4
+    u8 direction;                 // 0x8
+    u8 pad09[0x5];
+
+    union { // size 0x2
+
+        struct {        // size 0x2
+            u8 flags;   // 0x0e
+            u8 padding; // 0x0f
+        };
+
+        struct {                   // size 0x2
+            u16 on_path : 1;       // 0x0e:0
+            u16 was_on_path : 1;   // 0x0e:1
+            u16 route_checked : 1; // 0x0e:2
+            u16 narrow_path : 1;   // 0x0e:3
+        };
+
+        u16 flags_word;
+    }; // 0x0e
+
+    f32 distance; // 0x10
+    u8 pad14[0x4];
+} AIPATHINFOTcs_97dea0;
+
+struct AIPATH;
+struct AIPACKETTcs_97dea0;
+struct AISYS;
+struct gameobject_s;
+
+typedef struct AIPATHCNX {
+    // size 0x24
+    u32 traversal_flags[2];
+    u8 pad08[0x8];
+    u8 node_indices[2]; // 0x10
+    i16 rotation;       // 0x12
+    u16 route_mask;     // 0x14
+    u8 pad16[0x2];
+    f32 distance;            // 0x18
+    f32 horizontal_distance; // 0x1c
+    u8 pad20[0x4];
+} AIPATHCNX;
+
+typedef i32 AIFINDALTERNATIVESPECIALOBJECTTcs_97dea0(AISYS *systemTcs_97dea0, struct nuhspecial_s *special);
+struct nuvec_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct AIPATHCNX;
+struct AIPATHNODE;
+typedef struct AIPACKETTcs_97dea0 AIPACKETTcs_97dea0;
+
+struct AIPACKETTcs_97dea0 {
+    u8 pad00[0xd0];
+    struct gameobject_s *owner; // 0xd0
+    u8 padd4[0x30];
+    NUVEC movement_destination;     // 0x104
+    f32 movement_stopping_distance; // 0x110
+    u8 pad114[0x28];
+    u8 current_route; // 0x13c
+    u8 pad13d[0x5];
+    u8 divert_search_index; // 0x142
+    u8 divert_node_index;   // 0x143
+    struct AIGROUP *group;  // 0x144
+    u8 pad148[0x3];
+    u8 movement_target_direction;   // 0x14b
+    NUVEC terrain_origin;           // 0x14c
+    AIPATHINFOTcs_97dea0 path_info; // 0x158
+    u8 pad170[0xc];
+
+    union { // size 0x4
+        void *current_path_node;
+        struct AIPATHNODE *goal_path_node;
+    }; // 0x17c
+
+    u8 pad180[0x8];
+    struct AIPATHCNX *movement_target; // 0x188
+    u8 pad18c[0x4];
+    struct AIPATHCNX *intersection_connection;        // 0x190
+    struct AIPATHCNX *intersection_target_connection; // 0x194
+    NUVEC right_diversion;                            // 0x198
+    NUVEC left_diversion;                             // 0x1a4
+    u8 pad1b0[0x4];
+    NUVEC fallback_destination;     // 0x1b4
+    f32 fallback_stopping_distance; // 0x1c0
+    f32 movement_parameter;         // 0x1c4
+    u8 pad1c8[0x4];
+    AIPATHINFOTcs_97dea0 fallback_path_info; // 0x1cc
+    u8 pad1e4[0x4];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                // size 0x4
+            u8 flags_low;       // 0x1e8
+            u8 selection_flags; // 0x1e9
+            u8 route_flags;     // 0x1ea
+            u8 priority_flags;  // 0x1eb
+        };
+
+        struct {                        // size 0x4
+            u32 : 9;                    // 0x1e8:0
+            u32 circle_clockwise : 1;   // 0x1e8:9
+            u32 : 5;                    // 0x1e8:10
+            u32 antinode_clockwise : 1; // 0x1e8:15
+            u32 : 16;                   // 0x1e8:16
+        };
+    }; // 0x1e8
+
+    u32 navigation_flags; // 0x1ec
+    u8 pad1f0[0x1c];
+};
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+static void saga_fn_AIMoveFindDivertNodeTcs_97dea0(AISYS *systemTcs_97dea0, AIPATH *path, AIPACKETTcs_97dea0 *packet, NUVEC *destination) {
+    AIPATHNODELINK *links;
+    f32 nearest = FLT_MAX;
+    i32 count = 4;
+    i32 initial_index;
+    f32 distance;
+
+    if (path->special_route_count > 0 && (packet->navigation_flags & AIPACKET_NAV_SPECIAL_ROUTES) != 0) {
+        links = path->special_routes;
+        if (packet->divert_node_index >= path->node_count) {
+            packet->divert_node_index = 0xff;
+        }
+        if (packet->divert_search_index >= path->special_route_count) {
+            packet->divert_search_index = 0;
+        }
+        if (packet->divert_node_index < path->node_count) {
+            nearest = saga_fn_97dea0(&path->nodes[packet->divert_node_index].position, destination, NULL);
+        }
+        initial_index = packet->divert_search_index;
+        do {
+            if (packet->divert_node_index != packet->divert_search_index) {
+                distance = saga_fn_97dea0(&path->nodes[links[packet->divert_search_index].node_index].position, destination, NULL);
+                if (distance < nearest) {
+                    nearest = distance;
+                    packet->divert_node_index = links[packet->divert_search_index].node_index;
+                }
+            }
+            ++packet->divert_search_index;
+            if (packet->divert_search_index > path->special_route_count) {
+                packet->divert_search_index = 0;
+            }
+        } while (--count > 0 && packet->divert_search_index != initial_index);
+    } else {
+        if (packet->divert_node_index >= path->node_count) {
+            packet->divert_node_index = 0xff;
+        }
+        if (packet->divert_search_index >= path->node_count) {
+            packet->divert_search_index = 0;
+        }
+        if (packet->divert_node_index < path->node_count) {
+            nearest = saga_fn_97dea0(&path->nodes[packet->divert_node_index].position, destination, NULL);
+        }
+        do {
+            distance = saga_fn_97dea0(&path->nodes[packet->divert_search_index].position, destination, NULL);
+            if (distance < nearest) {
+                nearest = distance;
+                packet->divert_node_index = packet->divert_search_index;
+            }
+            ++packet->divert_search_index;
+            if (packet->divert_search_index > path->node_count) {
+                packet->divert_search_index = 0;
+            }
+        } while (--count > 0);
+    }
+}
+
+static i32 saga_fn_AIMoveApplyDivertNode(AIPACKETTcs_97dea0 *packet) {
+    AIPATHNODE *node;
+
+    node = &packet->path_info.path->nodes[packet->divert_node_index];
+
+    if (node->connection_count != 0) {
+        packet->fallback_destination = node->position;
+        packet->fallback_stopping_distance = 0.0f;
+        packet->movement_parameter = node->radius - 1.0f > 1.0f ? node->radius - 1.0f : 1.0f;
+        memset(&packet->fallback_path_info, 0, sizeof(packet->fallback_path_info));
+        packet->fallback_path_info.path = packet->path_info.path;
+        packet->fallback_path_info.connection = node->connections[0];
+        packet->fallback_path_info.direction = node->connections[0]->node_indices[0] == packet->divert_node_index;
+        packet->fallback_path_info.distance = node->connections[0]->node_indices[0] == packet->divert_node_index ? 0.0f : 1.0f;
+        return 1;
+    }
+    return 0;
+}
+
+// from saga-pc gameapi/aisysall.cpp
+struct AIGROUP;
+struct nuhspecial_s;
+typedef f32 (*NuVecDistSqr_fn_97dd20)(NUVEC *v0, NUVEC *v1, NUVEC *delta);
+
+typedef struct AIPATHINFOTcs_97dd20 {
+    // size 0x18
+    struct AIPATH *path;
+    struct AIPATHCNX *connection; // 0x4
+    u8 direction;                 // 0x8
+    u8 pad09[0x5];
+
+    union { // size 0x2
+
+        struct {        // size 0x2
+            u8 flags;   // 0x0e
+            u8 padding; // 0x0f
+        };
+
+        struct {                   // size 0x2
+            u16 on_path : 1;       // 0x0e:0
+            u16 was_on_path : 1;   // 0x0e:1
+            u16 route_checked : 1; // 0x0e:2
+            u16 narrow_path : 1;   // 0x0e:3
+        };
+
+        u16 flags_word;
+    }; // 0x0e
+
+    f32 distance; // 0x10
+    u8 pad14[0x4];
+} AIPATHINFOTcs_97dd20;
+
+struct AIPATH;
+struct AIPACKETTcs_97dd20;
+struct AISYS;
+struct gameobject_s;
+typedef struct AIPATHROUTE AIPATHROUTE;
+
+struct AIPATHROUTE {
+    u8 pad00[0x28];
+};
+
+typedef struct AIPATHSPECIALROUTE {
+    u8 pad00[0x1f7c];
+    // size 0x8
+    u8 path_count;
+    u8 pad1f7d[0x3];
+    AIPATH **paths; // 0x1f80
+} AIPATHSPECIALROUTE;
+
+typedef struct AIPATHSYS {
+    // size 0x10
+    u8 path_count;
+    u8 pad01;
+    u16 special_route_count; // 0x2
+    AIPATH **paths;          // 0x4
+    u8 pad08[0x4];
+    AIPATHSPECIALROUTE *special_routes; // 0xc
+} AIPATHSYS;
+
+typedef void (*AISysCharacterSetPath_fn_97dd20)(struct AIPACKET_s *, struct AIPATH_s *);
+typedef void (*AISysCharacterSetPath_fn)(struct AIPACKETTcs_97dd20 *, AIPATH *);
+typedef i32 AIFINDALTERNATIVESPECIALOBJECTTcs_97dd20(AISYS *systemTcs_97dd20, struct nuhspecial_s *special);
+struct nuvec_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct AIPATHCNX;
+struct AIPATHNODE;
+typedef struct AIPACKETTcs_97dd20 AIPACKETTcs_97dd20;
+
+struct AIPACKETTcs_97dd20 {
+    u8 pad00[0xd0];
+    struct gameobject_s *owner; // 0xd0
+    u8 padd4[0x30];
+    NUVEC movement_destination;     // 0x104
+    f32 movement_stopping_distance; // 0x110
+    u8 pad114[0x28];
+    u8 current_route; // 0x13c
+    u8 pad13d[0x5];
+    u8 divert_search_index; // 0x142
+    u8 divert_node_index;   // 0x143
+    struct AIGROUP *group;  // 0x144
+    u8 pad148[0x3];
+    u8 movement_target_direction;   // 0x14b
+    NUVEC terrain_origin;           // 0x14c
+    AIPATHINFOTcs_97dd20 path_info; // 0x158
+    u8 pad170[0xc];
+
+    union { // size 0x4
+        void *current_path_node;
+        struct AIPATHNODE *goal_path_node;
+    }; // 0x17c
+
+    u8 pad180[0x8];
+    struct AIPATHCNX *movement_target; // 0x188
+    u8 pad18c[0x4];
+    struct AIPATHCNX *intersection_connection;        // 0x190
+    struct AIPATHCNX *intersection_target_connection; // 0x194
+    NUVEC right_diversion;                            // 0x198
+    NUVEC left_diversion;                             // 0x1a4
+    u8 pad1b0[0x4];
+    NUVEC fallback_destination;     // 0x1b4
+    f32 fallback_stopping_distance; // 0x1c0
+    f32 movement_parameter;         // 0x1c4
+    u8 pad1c8[0x4];
+    AIPATHINFOTcs_97dd20 fallback_path_info; // 0x1cc
+    u8 pad1e4[0x4];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                // size 0x4
+            u8 flags_low;       // 0x1e8
+            u8 selection_flags; // 0x1e9
+            u8 route_flags;     // 0x1ea
+            u8 priority_flags;  // 0x1eb
+        };
+
+        struct {                        // size 0x4
+            u32 : 9;                    // 0x1e8:0
+            u32 circle_clockwise : 1;   // 0x1e8:9
+            u32 : 5;                    // 0x1e8:10
+            u32 antinode_clockwise : 1; // 0x1e8:15
+            u32 : 16;                   // 0x1e8:16
+        };
+    }; // 0x1e8
+
+    u32 navigation_flags; // 0x1ec
+    u8 pad1f0[0x1c];
+};
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+static i32 FUN_0097d920(AIPATH *path, NUVEC *destination, i32 *nearest_node, f32 *distance) {
+    AIPATHNODELINK *routes = path->special_routes;
+    f32 nearest = FLT_MAX;
+    i32 node = -1;
+    i32 index;
+    f32 candidate;
+
+    for (index = 0; index < path->special_route_count; ++index) {
+        candidate = ((NuVecDistSqr_fn_97dd20)NuVecDistSqr)(&path->nodes[routes[index].node_index].position, destination, NULL);
+        if (candidate < nearest) {
+            nearest = candidate;
+            node = routes[index].node_index;
+        }
+    }
+    if (node >= 0) {
+        *nearest_node = node;
+        *distance = nearest;
+        return 1;
+    }
+    return 0;
+}
+
+i32 AIMoveChooseExitNodePath(AISYS *systemTcs_97dd20, AIPACKETTcs_97dd20 *packet) {
+    AIPATHNODE *first;
+    AIPATHNODE *second;
+    f32 first_distance;
+    f32 second_distance;
+    AIPATHNODE *node;
+    AIPATHSPECIALROUTE *route;
+    i32 index;
+    f32 nearest;
+    AIPATH *selected = NULL;
+    i32 nearest_node;
+
+    first = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[0]];
+    second = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[1]];
+    first_distance = ((NuVecDistSqr_fn_97dd20)NuVecDistSqr)(&packet->owner->position, &first->position, NULL) - first->radius_squared;
+    second_distance = ((NuVecDistSqr_fn_97dd20)NuVecDistSqr)(&packet->owner->position, &second->position, NULL) - second->radius_squared;
+    node = first_distance < second_distance ? first : second;
+
+    if (node->special_route_index >= packet->path_info.path->special_route_count) {
+        return 0;
+    }
+    route =
+        &systemTcs_97dd20->path_sys->special_routes[packet->path_info.path->special_routes[node->special_route_index].special_route_index];
+    for (index = 0; index < route->path_count; ++index) {
+        if (route->paths[index] == packet->fallback_path_info.path) {
+            ((AISysCharacterSetPath_fn)((AISysCharacterSetPath_fn_97dd20)AISysCharacterSetPath))(packet, packet->fallback_path_info.path);
+            return 1;
+        }
+    }
+    nearest = FLT_MAX;
+    for (index = 0; index < route->path_count; ++index) {
+        /* PC ignores success and reuses first_distance as the output: with no nearest node it keeps the
+         * previous value (the first node distance, or the previous path's result). */
+        FUN_0097d920(route->paths[index], &packet->fallback_destination, &nearest_node, &first_distance);
+        if (first_distance < nearest) {
+            nearest = first_distance;
+            selected = route->paths[index];
+        }
+    }
+    if (selected != NULL) {
+        ((AISysCharacterSetPath_fn)((AISysCharacterSetPath_fn_97dd20)AISysCharacterSetPath))(packet, selected);
+        return 1;
+    }
+    return 0;
+}
+
+i32 AIMoveAdjustDestinationPath(AISYS *systemTcs_97dea0, AIPACKETTcs_97dea0 *packet) {
+    if (packet->path_info.path == packet->fallback_path_info.path && packet->fallback_path_info.connection != NULL) {
+        return 0;
+    }
+    saga_fn_AIMoveFindDivertNodeTcs_97dea0(systemTcs_97dea0, packet->path_info.path, packet, &packet->fallback_destination);
+    if (packet->divert_node_index < packet->path_info.path->node_count) {
+        if (saga_fn_AIMoveApplyDivertNode(packet) != 0) {
+            return 1;
+        }
+    }
+    return -1;
+}
 
 f32 FUN_0097e140(Unk6ac930 *obj, nuvec_s *a, nuvec_s *b) {
     struct {
@@ -5769,195 +6926,7 @@ void FUN_0097f610(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p, i32 chec
     self->f110 = self->f1c4;
 }
 
-static void AIRetreatFromDestinationPath(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
-    nuvec_s difference;
-    AIPATHCNX_s *connection;
-    AIPATH_s *path;
-    AIPATHCNX_s *destination_connection;
-    f32 distance;
-    f32 destination_a;
-    f32 destination_b;
-    AIPATHNODE_s *node;
-    f32 best_distance;
-    i32 direction;
-    f32 partial_distance;
-    f32 partial_distance_2;
-    i32 end_node;
-    AIPATHNODE_s *node_2;
-    i32 start;
-    i32 index;
-    AIPATHCNX_s *target;
-    u8 old_direction;
-    i32 angle;
-    i32 node_index;
-    i32 angle_2;
-
-    connection = packet->path_info.connection;
-    if (connection == 0 || packet->fallback_path_info.connection == 0 || packet->path_info.path != packet->fallback_path_info.path) {
-        return;
-    }
-    path = packet->path_info.path;
-    destination_connection = packet->fallback_path_info.connection;
-    if (connection == destination_connection) {
-        AISysCharacterSetPathCnx(packet, &object->position, connection, packet->path_info.distance < packet->fallback_path_info.distance);
-    } else {
-        best_distance = 0.0f;
-        direction = 0;
-        distance = packet->path_info.distance;
-        if (distance > 1.0f) {
-            distance = 1.0f;
-        } else if (distance < 0.0f) {
-            distance = 0.0f;
-        }
-        partial_distance = AIPathFabs(distance * connection->distance);
-        partial_distance_2 = AIPathFabs((1.0f - distance) * connection->distance);
-        destination_a = AIPathFabs(destination_connection->distance * packet->fallback_path_info.distance);
-        destination_b = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
-        if (packet->current_route != 0xff && (((u64)1 << packet->current_route) & (destination_connection->route_mask)) == 0) {
-            node = &path->nodes[destination_connection->node_indices[0]];
-            if (((u64)1 << packet->current_route) & (node->route_membership_mask & ~node->route_boundary_mask)) {
-                destination_a = FLT_MAX;
-            }
-            node = &path->nodes[destination_connection->node_indices[1]];
-            if (((u64)1 << packet->current_route) & (node->route_membership_mask & ~node->route_boundary_mask)) {
-                destination_b = FLT_MAX;
-            }
-        }
-
-        if ((packet->path_info.connection->traversal_flags[1] & 0x40000000) == 0) {
-            distance = AIPathNodeDistanceToPathNode(path, packet->path_info.connection->node_indices[0],
-                                                    destination_connection->node_indices[0], packet->current_route, 0) +
-                       partial_distance + destination_a;
-            if (distance > best_distance) {
-                best_distance = distance;
-                direction = 1;
-            }
-            distance = AIPathNodeDistanceToPathNode(packet->path_info.path, packet->path_info.connection->node_indices[0],
-                                                    packet->fallback_path_info.connection->node_indices[1], packet->current_route, 0) +
-                       partial_distance + destination_b;
-            if (distance > best_distance) {
-                best_distance = distance;
-                direction = 1;
-            }
-        }
-        if ((packet->path_info.connection->traversal_flags[0] & 0x40000000) == 0) {
-            distance = AIPathNodeDistanceToPathNode(packet->path_info.path, packet->path_info.connection->node_indices[1],
-                                                    packet->fallback_path_info.connection->node_indices[0], packet->current_route, 0) +
-                       partial_distance_2 + destination_a;
-            if (distance > best_distance) {
-                best_distance = distance;
-                direction = 0;
-            }
-            distance = AIPathNodeDistanceToPathNode(packet->path_info.path, packet->path_info.connection->node_indices[1],
-                                                    packet->fallback_path_info.connection->node_indices[1], packet->current_route, 0) +
-                       partial_distance_2 + destination_b;
-            if (distance > best_distance) {
-                direction = 0;
-            }
-        }
-        AISysCharacterSetPathCnx(packet, &object->position, packet->path_info.connection, direction);
-    }
-
-    end_node = packet->path_info.connection->node_indices[packet->path_info.direction == 0];
-    packet->goal_path_node = &path->nodes[end_node];
-    if (packet->movement_target != 0) {
-        node_index = packet->path_info.connection->node_indices[packet->path_info.direction == 0];
-        if (packet->movement_target->node_indices[0] != node_index && packet->movement_target->node_indices[1] != node_index) {
-            packet->movement_target = 0;
-        }
-    }
-    if (packet->movement_target == 0) {
-        node_index = packet->path_info.connection->node_indices[packet->path_info.direction == 0];
-        node_2 = &packet->path_info.path->nodes[node_index];
-        start = NuRandInt() % node_2->connection_count;
-        for (index = 0; index < node_2->connection_count; ++index) {
-            packet->movement_target = node_2->connections[(index + start) % node_2->connection_count];
-            target = packet->movement_target;
-            if (target != packet->path_info.connection &&
-                (packet->current_route == 0xff || (((u64)1 << packet->current_route) & (target->route_mask)) != 0 ||
-                 (((u64)1 << packet->current_route) & (node_2->route_boundary_mask)) != 0)) {
-                if (target->node_indices[0] == node_index) {
-                    direction = 0;
-                } else {
-                    direction = 1;
-                }
-                if (target->traversal_flags[direction] == 0) {
-                    break;
-                }
-            }
-            packet->movement_target = 0;
-        }
-        if (packet->movement_target == 0) {
-            old_direction = packet->path_info.direction;
-            connection = packet->path_info.connection;
-            start = connection->node_indices[old_direction];
-            node_2 = &path->nodes[start];
-            for (index = 0; index < node_2->connection_count; ++index) {
-                packet->movement_target = node_2->connections[index];
-                target = packet->movement_target;
-                if (target != connection) {
-                    if (target->node_indices[0] == start) {
-                        direction = 0;
-                    } else {
-                        direction = 1;
-                    }
-                    if (target->traversal_flags[direction] == 0) {
-                        AISysCharacterSetPathCnx(packet, &object->position, connection, old_direction == 0);
-                        connection = packet->path_info.connection;
-                        end_node = connection->node_indices[packet->path_info.direction == 0];
-                        packet->goal_path_node = &path->nodes[end_node];
-                        break;
-                    }
-                }
-                packet->movement_target = 0;
-            }
-        }
-    }
-    if (packet->movement_target != 0) {
-        if (WithinConnection(system, &packet->terrain_origin, packet->path_info.path, packet->movement_target, checks,
-                             packet->path_info.connection, packet->current_route, object->object_id, 0, object->collision_radius, 0) != 0) {
-            if (packet->movement_target->node_indices[0] == end_node) {
-                AISysCharacterSetPathCnx(packet, &object->position, packet->movement_target, 0);
-            } else {
-                AISysCharacterSetPathCnx(packet, &object->position, packet->movement_target, 1);
-            }
-            packet->goal_path_node = &path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
-            packet->movement_destination = packet->goal_path_node->position;
-            packet->movement_target = 0;
-            packet->movement_stopping_distance = 0.0f;
-            return;
-        }
-
-        packet->movement_destination =
-            packet->path_info.path->nodes[packet->movement_target->node_indices[packet->movement_target_direction == 0]].position;
-        packet->movement_stopping_distance = 0.0f;
-        if (CalculateIntersection(system, packet, object, packet->path_info.connection, packet->movement_target) == 0) {
-            return;
-        }
-        if ((packet->flags & 0x40) != 0) {
-            NuVecSub(&difference, &packet->left_diversion, &object->position);
-            angle = NuAtan2D(difference.x, difference.z);
-            NuVecSub(&difference, &packet->movement_destination, &object->position);
-            angle_2 = NuAtan2D(difference.x, difference.z);
-            if (NuAngSub(angle_2, angle) < 0) {
-                packet->movement_destination = packet->left_diversion;
-                return;
-            }
-        }
-        if ((packet->flags & 0x20) != 0) {
-            NuVecSub(&difference, &packet->right_diversion, &object->position);
-            angle = NuAtan2D(difference.x, difference.z);
-            NuVecSub(&difference, &packet->movement_destination, &object->position);
-            angle_2 = NuAtan2D(difference.x, difference.z);
-            if (NuAngSub(angle_2, angle) > 0) {
-                packet->movement_destination = packet->right_diversion;
-            }
-        }
-    } else {
-        packet->movement_destination = packet->goal_path_node->position;
-        packet->movement_stopping_distance = 0.0f;
-    }
-}
+static void AIRetreatFromDestinationPath(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 checks);
 
 void FUN_009800b0(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     NUVEC difference;

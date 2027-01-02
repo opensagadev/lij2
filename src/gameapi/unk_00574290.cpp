@@ -434,6 +434,132 @@ extern TIMER g_unk0105857c;
 i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal, nuvec_s *corrected_point, float normal_offset,
                     float *distance_out);
 
+// from saga-pc legogame/move.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+#include <float.h>
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
+typedef void (*NuVecAdd_fn)(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+struct gameobject_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+struct SUIT_INITIALIZER_RECORD;
+#define CHARACTER_CONTEXT_CLIMB 67
+#define CHARACTER_CONTEXT_TIGHTROPE 68
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0x84];
+
+    union { // size 0x30
+
+        struct {                           // size 0x30
+            NUVEC external_force;          // 0x084
+            NUVEC launch_origin;           // 0x090
+            NUVEC context_position_offset; // 0x09c
+            f32 context_animation_timer;   // 0x0a8
+            f32 unknown_770;               // 0x0ac
+            u8 unknown_774[0x4];           // 0x0b0
+        };
+
+        struct {           // size 0x30
+            NUVEC entry;   // 0x084
+            NUVEC start;   // 0x090
+            NUVEC swing;   // 0x09c
+            NUVEC landing; // 0x0a8
+        } zipup;           /* the zip-up context: the path from where the player grabbed on to the landing */
+
+        struct {                 // size 0x30
+            NUVEC basis[3];      // 0x084
+            NUVEC drop_position; // 0x0a8
+        } supercarry;            /* the super carry context: the carried blowup's offset basis and where it is put down */
+
+        struct {                // size 0x24
+            u8 pad_84[0x20];    // 0x084
+            f32 obstacle_timer; // 0x0a4
+        } push;                 /* the push context: the time left before the push may restart */
+    }; // 0x084
+
+    u8 padb4[0x32];
+    i16 context_animation; // 0xe6
+    u8 pade8[0x9];
+    i8 character_context; // 0xf1
+    u8 context_variant;   // 0xf2
+    u8 padf3[0x505];
+    struct SUIT_INITIALIZER_RECORD *suit; // 0x5f8
+    u8 pad5fc[0x18c];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x734];
+    PLAYERPACKET player; // 0x734
+    u8 padebc[0xdd4];
+    NUVEC render_offset; // 0x1c90
+} GAMEOBJECT;
+
+typedef struct SUIT_INITIALIZER_RECORD {
+    u8 pad00[0xc];
+    u16 flags; // 0xc
+    u8 pad0e[0xa];
+} SUIT_INITIALIZER_RECORD;
+
+#define SUIT_WATER 0x10
+#define SUIT_MAGNET 0x40
+extern "C" void DrawOffsetCode(GAMEOBJECT *, i32);
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+#define ACTION_JUMP 6
+extern "C" f32 MAGNETOFFSET;
+
+void DrawOffsetCode(GAMEOBJECT *object, i32 reset) {
+    NUVEC target = v000;
+    NUVEC delta;
+    f32 distance;
+    f32 step;
+
+    if (object->player.suit != NULL) {
+        if ((object->player.suit->flags & SUIT_WATER) != 0) {
+            target.y = 0.0076f;
+        } else if ((object->player.suit->flags & SUIT_MAGNET) != 0) {
+            target.y = MAGNETOFFSET;
+        }
+    }
+    if (object->player.character_context == CHARACTER_CONTEXT_TIGHTROPE && object->player.context_animation != ACTION_JUMP &&
+        object->player.context_animation != ACTION_FALL) {
+        target = object->player.context_position_offset;
+    } else if (object->player.character_context == CHARACTER_CONTEXT_CLIMB && object->player.context_variant == 5) {
+        target = object->player.context_position_offset;
+    }
+    if (reset != 0) {
+        object->render_offset = target;
+        return;
+    }
+    if (object->render_offset.x == target.x && object->render_offset.y == target.y && object->render_offset.z == target.z) {
+        return;
+    }
+    distance = NuVecDist(&target, &object->render_offset, &delta);
+    step = FRAMETIME * 0.4f;
+    if (step >= distance) {
+        object->render_offset = target;
+        return;
+    }
+    NuVecNorm(&delta, &delta);
+    NuVecScale(&delta, &delta, step);
+    ((NuVecAdd_fn)NuVecAdd)(&object->render_offset, &object->render_offset, &delta);
+}
+
 void FUN_005749e0(GameObject_s *obj, i32 check_x, i32 check_near, i32 check_far) {
     f32 dist;
     obj->flags1414 |= 0x40000000;

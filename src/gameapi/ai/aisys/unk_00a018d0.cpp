@@ -555,6 +555,229 @@ extern "C++" int lb1_fn_NuCameraClipTestSphere(nuvec_sLb1 *v, f32 r, numtx_s *m)
 extern numtx_s numtx_identity;
 extern "C++" unsigned int NuRandInt(void);
 
+// from saga-pc gameapi/aisysall.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct AIREFSCRIPT;
+struct AISCRIPT;
+struct AISTATE;
+struct nuhspecial_s;
+struct numtx_sTcs;
+f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
+
+typedef struct NUVEC4 {
+    u8 pad00[0x10];
+} NUVEC4;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+typedef struct nulistlnk_s {
+    u8 pad00[0x8];
+} NULISTLNK;
+
+typedef struct AIPATHINFO {
+    u8 pad00[0x18];
+} AIPATHINFO;
+
+typedef struct AILOCATORTcs {
+    u8 pad00[0x10];
+    NUVEC position; // 0x10
+    u8 pad1c[0x20];
+} AILOCATORTcs;
+
+typedef struct AISCRIPTPROCESS AISCRIPTPROCESS;
+
+typedef struct AISCRIPTPROCESSSTACK {
+    u8 pad00[0x14];
+} AISCRIPTPROCESSSTACK;
+
+struct AISCRIPTPROCESS {
+    u8 pad00[0xa4];
+    struct AILOCATORTcs *locator;     // 0xa4
+    struct AILOCATORSET *locator_set; // 0xa8
+    u8 padac[0x1c];
+};
+
+struct AIPACKETTcs;
+struct AISYSTcs;
+struct APIOBJECTTcs;
+struct AISCRIPTPROCESS;
+typedef struct AISYSTcs AISYSTcs;
+
+typedef struct AILOCATORSET {
+    u8 pad00[0x10];
+    i8 locator_count; // 0x10
+    u8 pad11[0x3];
+    u8 *locator_entries; // 0x14
+    u8 *assigned;        // 0x18
+} AILOCATORSET;
+
+struct AISYSTcs {
+    u8 pad00[0x24];
+    i32 locator_count;      // 0x24
+    AILOCATORTcs *locators; // 0x28
+    u8 pad2c[0x136c];
+};
+
+void AILocatorSet_CheckLocatorsStillAssigned(struct Unk6af250Obj *, struct Unk6af250Arg *);
+typedef void (*AILocatorSet_CheckLocatorsStillAssigned_fn)(AISYSTcs *, AILOCATORSET *);
+extern "C" void AILocatorSet_AssignNearestLocator(AISYSTcs *, AILOCATORSET *, struct APIOBJECTTcs *, f32, NUVEC *, NUVEC *, f32, i32);
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYSTcs *systemTcs, struct nuhspecial_s *special);
+struct NUVEC4;
+struct nuvec_s;
+extern "C" i32 saga_fn_NuCameraClipTestSphere(NUVEC *, f32, NUMTXTcs *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+typedef struct AIPACKETTcs AIPACKETTcs;
+
+struct AIPACKETTcs {
+    // size 0x20c
+
+    union { // size 0xd0
+        AISCRIPTPROCESS script_processor;
+
+        struct {                                     // size 0xd0
+            struct AISCRIPT *base_script;            // 0x000
+            struct AISCRIPT *script;                 // 0x004
+            struct AISTATE *state;                   // 0x008
+            struct nulistlnk_s *action_node;         // 0x00c
+            struct AISTATE *next_state;              // 0x010
+            f32 params[4];                           // 0x014
+            f32 script_timer;                        // 0x024
+            AISCRIPTPROCESSSTACK param_stack[2];     // 0x028
+            u8 unknown_50[0x4];                      // 0x050
+            struct AIREFSCRIPT *active_refs[4];      // 0x054
+            i32 active_ref_count;                    // 0x064
+            u8 action_data_1;                        // 0x068
+            u8 action_data_2;                        // 0x069
+            u16 action_data_6;                       // 0x06a
+            void *action_data_3;                     // 0x06c
+            f32 action_data_4;                       // 0x070
+            f32 action_data_5;                       // 0x074
+            NUVEC script_action_position;            // 0x078
+            AIPATHINFO script_destination_path_info; // 0x084
+            f32 action_timer;                        // 0x09c
+            void *area;                              // 0x0a0 (the creature's area)
+            struct AILOCATORTcs *locator;            // 0x0a4
+            struct AILOCATORSET *locator_set;        // 0x0a8
+            u8 unknown_ac[0x4];                      // 0x0ac
+            u8 creature_set;                         // 0x0b0
+            u8 unknown_0b1[0x17];                    // 0x0b1
+
+            union { // size 0x4
+                u8 unknown_0c8[4];
+                void *takeover_script_link;
+            }; // 0x0c8
+
+            AISCRIPTPROCESS *alternate_processor; // 0x0cc
+        };
+    }; // 0x000
+
+    u8 padd0[0x13c];
+};
+
+typedef struct APIOBJECTTcs {
+    u8 pad00[0xc];
+    AIPACKETTcs *ai; // 0xc
+    u8 pad10[0x54];
+    NUVEC position; // 0x64
+    u8 pad70[0x225];
+    u8 object_id; // 0x295
+    u8 pad296[0x2a];
+} APIOBJECTTcs;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" NUMTXTcs NuMtxSetIdentityTemplate;
+
+void AILocatorSet_AssignNearestLocator(AISYSTcs *systemTcs, AILOCATORSET *locator_set, APIOBJECTTcs *object, f32 max_range, NUVEC *position,
+                                       NUVEC *second_position, f32 off_screen_radius, i32 ignore_assigned) {
+    f32 nearest_distance = FLT_MAX;
+    NUVEC difference;
+    i32 nearest_index = -1;
+    i32 index;
+    if (locator_set != NULL && object != NULL && object->ai != NULL && position != NULL) {
+        if (max_range > 0.0f) {
+            nearest_distance = max_range * max_range;
+        }
+        if (ignore_assigned != 0) {
+            ((AILocatorSet_CheckLocatorsStillAssigned_fn)AILocatorSet_CheckLocatorsStillAssigned)(systemTcs, locator_set);
+        }
+        for (index = 0; index < locator_set->locator_count; ++index) {
+            AILOCATORTcs *locator;
+            f32 first_distance;
+            if (ignore_assigned != 0 && locator_set->assigned[index] != 0xff) {
+                continue;
+            }
+            locator = &systemTcs->locators[locator_set->locator_entries[index]];
+            if (off_screen_radius != 0.0f &&
+                saga_fn_NuCameraClipTestSphere(&locator->position, off_screen_radius, &NuMtxSetIdentityTemplate) == 0) {
+                continue;
+            }
+            first_distance = NuVecDistSqr(position, &locator->position, &difference);
+            if (first_distance < nearest_distance) {
+                nearest_distance = first_distance;
+                nearest_index = index;
+            }
+            if (second_position != NULL) {
+                f32 second_distance = NuVecDistSqr(second_position, &locator->position, &difference);
+                if (second_distance < nearest_distance) {
+                    nearest_distance = second_distance;
+                    nearest_index = index;
+                }
+            }
+        }
+        if (nearest_index != -1) {
+            object->ai->locator = &systemTcs->locators[locator_set->locator_entries[nearest_index]];
+            locator_set->assigned[nearest_index] = object->object_id;
+        }
+    }
+}
+
 void AILocatorSet_AssignRandomLocator(AISYS_sLb1 *obj_, AILOCATORSET_s *arg_, GameObject_s *ent_, f32 r, nuvec_sLb1 *pos, f32 radius,
                                       int flag) {
     Unk6af2e0Obj *obj = (Unk6af2e0Obj *)obj_;

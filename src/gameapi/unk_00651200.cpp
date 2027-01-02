@@ -67,11 +67,34 @@ static void FUN_008f2cc0(NUFPAR *parser, u8 *out, i32 value) {
     }
 }
 
-static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
+// from saga-pc legoapi/credits.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+typedef void *(*GameBufferAlloc_fn_8f2d70)(union variptr_u *, union variptr_u *, int);
+typedef void *(*GameBufferAlloc_fn)(VARIPTR *buf, VARIPTR *end, u32 size);
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef i32 (*NuStrLen_fn_8f2d70)(const char *text);
+i32 NuStrCpy(char *dst, const char *src);
+
+char *CreditsCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
     char *copy = NULL;
-    i32 length = NuStrLen(text);
+    i32 length = ((NuStrLen_fn_8f2d70)NuStrLen)(text);
     if (length != 0) {
-        copy = (char *)GameBufferAlloc(buf, buf_end, length + 1);
+        copy = (char *)((GameBufferAlloc_fn)((GameBufferAlloc_fn_8f2d70)GameBufferAlloc))(buffer, end, length + 1);
         NuStrCpy(copy, text);
     }
     return copy;
@@ -168,6 +191,98 @@ static void FUN_008f2e70(CreditsEntry *credit, f32 time) {
         alpha = (i32)(alpha * 0.25);
         SmartTextEx(percentage, x, 0.0f, 1.0f, 1.75f, 1.75f, 1.75f, 0, 255, 191, 0, 1.7f, 1, NULL, 0, alpha);
         TextResetState_0059ef00((TextResetView *)WORLD);
+    }
+}
+
+// from saga-pc legoapi/credits.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+typedef struct STATUSCOLLECT_s STATUSCOLLECT_s;
+
+struct STATUSCOLLECT_s {
+    // size 0x4
+    u16 completion_points;
+    u8 pad02[0x2];
+};
+
+struct STATUSCOLLECT_s;
+extern i32 COMPLETIONPOINTS;
+extern struct STATUSCOLLECT_s *Game_CompletionSave;
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+void FUN_00791410(struct TextResetView *);
+typedef void (*FUN_00791410_fn)(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
+typedef struct credit_record_s CREDIT_RECORD;
+extern i32 CreditsFlag;
+extern f32 CreditsAlpha;
+
+struct credit_record_s {
+    // size 0x18
+    char *text;
+    f32 x;        // 0x4
+    f32 y;        // 0x8
+    f32 scale;    // 0xc
+    u8 colour[4]; // 0x10
+    u8 alignment; // 0x14
+    i8 type;      // 0x15
+    u8 pad16[0x2];
+};
+
+typedef struct credit_type_s {
+    u8 pad00[0x4];
+    f32 scale; // 0x4
+    f32 width; // 0x8
+    u8 pad0c[0x4];
+    u8 colour[4]; // 0x10
+    u8 pad14[0x3];
+    i8 type; // 0x17
+} CREDIT_TYPE;
+
+extern f32 Credits_Duration;
+extern f32 CreditsSize;
+extern CREDIT_TYPE CreditType[5];
+
+void CreditsDrawList(CREDIT_RECORD *credit, f32 time) {
+    char percentage[32];
+    f32 x;
+    i32 alpha;
+    i32 points;
+    if (CreditsFlag == 0) {
+        f32 offset = time / Credits_Duration * CreditsSize;
+        while (credit->text != NULL) {
+            if (offset >= credit->y && offset <= credit->y + (f64)2.2f) {
+                alpha = (i32)(credit->colour[3] * CreditsAlpha);
+                ((FUN_00791410_fn)FUN_00791410)(credit->text, credit->x, (f32)(-1.0 - (credit->y - offset)), 1.0f, credit->scale,
+                                                credit->scale, credit->scale, credit->alignment, credit->colour[0], credit->colour[1],
+                                                credit->colour[2], CreditType[credit->type].width, 1, NULL, 0, (u32)alpha);
+            }
+            ++credit;
+        }
+    } else {
+        STATUSCOLLECT_s *completion = Game_CompletionSave;
+        points = completion != NULL ? completion->completion_points : 0;
+        sprintf(percentage, "%.1f%%", (f64)(points * 100) / COMPLETIONPOINTS);
+        x = 0.0f;
+        if (CreditsFlag == 1) {
+            x = (f32)((f64)0.1f + (x - (f64)0.1f) * CreditsAlpha);
+        } else if (CreditsFlag == 3) {
+            x = (f32)(x - (1.0 - CreditsAlpha) * (f64)0.1f);
+        }
+        alpha = (i32)((i32)(CreditsAlpha * 128.0) * 0.25);
+        ((FUN_00791410_fn)FUN_00791410)(percentage, x, 0.0f, 1.0f, 1.75f, 1.75f, 1.75f, 0, 255, 191, 0, 1.7f, 1, NULL, 0, (u32)alpha);
     }
 }
 

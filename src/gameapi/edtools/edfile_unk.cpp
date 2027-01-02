@@ -99,6 +99,33 @@ extern "C" void EdFileFillBuffer(void) {
 
 extern "C" void EdFileFlushBuffer(void);
 
+// from saga-pc gameapi/edtoolsall.cpp
+typedef int (*NuFileWrite_fn_999cb0)(int, void *, int);
+typedef i32 (*NuFileWrite_fn)(NUFILE file, const void *data, i32 size);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern char edfile_buffer[0x1000];
+extern i32 edfile_buffer_pointer;
+extern "C" i32 g_unk0109a7c4;
+extern i32 edfile_handle;
+
+extern "C" void EdFileFlushBuffer(void) {
+    if (edfile_handle != -1 && edfile_buffer_pointer != 0) {
+        switch (g_unk0109a7c4) {
+            case 0:
+                return;
+            case 1:
+                ((NuFileWrite_fn)((NuFileWrite_fn_999cb0)NuFileWrite))(edfile_handle, edfile_buffer, edfile_buffer_pointer);
+                edfile_buffer_pointer = 0;
+                break;
+        }
+    }
+}
+
 extern "C" i32 EdFileClose(void) {
     edfile_pakfile = NULL;
     if (edfile_handle == -1) {

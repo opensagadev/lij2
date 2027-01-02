@@ -2658,6 +2658,299 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set);
 
+// from saga-pc gameapi/rtl.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+struct numtx_sTcs;
+
+typedef struct NUVEC4Tcs {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    f32 w; // 0xc
+} NUVEC4Tcs;
+
+typedef struct BURN_PARAMETERSTcs {
+    u8 pad00[0x8];
+    f32 min_intensity; // 0x8
+    f32 end_angle;     // 0xc
+    f32 max_intensity; // 0x10
+    f32 intensity;     // 0x14
+    u8 pad18[0x4];
+    f32 dispersion;             // 0x1c
+    f32 fragment_glow;          // 0x20
+    f32 threshold;              // 0x24
+    i32 source_available;       // 0x28
+    f32 source_direction_x;     // 0x2c
+    f32 source_direction_y;     // 0x30
+    f32 source_direction_z;     // 0x34
+    f32 source_inner_radius;    // 0x38
+    f32 source_inner_intensity; // 0x3c
+    f32 source_outer_radius;    // 0x40
+    f32 source_outer_intensity; // 0x44
+    f32 source_falloff_power;   // 0x48
+    u8 pad4c[0x94];
+    f32 start_angle; // 0xe0
+} BURN_PARAMETERSTcs;
+
+struct NUVEC4Tcs;
+typedef struct VuVec VuVec;
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+
+struct __declspec(align(16)) VuVec : NUVEC4Tcs { // size 0x10
+
+    VuVec();
+
+    VuVec(f32 x, f32 y, f32 z, f32 w);
+
+    VuVec(const VuVec *v);
+
+    VuVec(const NUVEC4Tcs &v);
+
+    VuVec &SetPoint(const NUVEC &v);
+    VuVec &SetPoint(const NUVEC *v);
+    VuVec &Set(const VuVec &v);
+    void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
+    void NormaliseXYZ();
+    f32 LengthSq() const;
+    void Cross(const VuVec &a, const VuVec &b);
+    f32 Dot(const VuVec &other) const;
+    void Transform(VuVec *out, const struct numtx_sTcs *matrix) const;
+    VuVec &operator=(const VuVec &other);
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &operator[](i32 index);
+    f32 operator[](i32 index) const;
+    VuVec DividedBy(f32 value) const;
+    f32 DotPc(const VuVec &other) const;
+    VuVec &operator*=(f32 scale);
+    VuVec &operator/=(f32 scale);
+    VuVec &operator+=(const VuVec &other);
+    VuVec &operator-=(const VuVec &other);
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator-() const;
+    VuVec operator*(f32 scale) const;
+    VuVec operator*(i32 scale) const;
+};
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+inline VuVec::VuVec(f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(this, x, y, z, w);
+}
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+inline VuVec::VuVec() {
+}
+
+inline VuVec::VuVec(const VuVec *v) {
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    w = v->w;
+}
+
+inline VuVec::VuVec(const NUVEC4Tcs &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+}
+
+inline VuVec operator*(f32 scale, const VuVec &v) {
+    VuVec result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
+typedef struct BURN_SETTcs {
+    // size 0x564
+    BURN_PARAMETERSTcs parameters;
+    u8 pad54[0x60];
+    i32 snap_next;         // 0xb4
+    f32 normal_rate;       // 0xb8
+    f32 overshoot_rate;    // 0xbc
+    f32 overshoot_cutin;   // 0xc0
+    f32 overshoot_amount;  // 0xc4
+    f32 overbright_cap;    // 0xc8
+    f32 overdark_cap;      // 0xcc
+    BURN_OUT burnouts[32]; // 0xd0
+    i32 active_count;      // 0x550
+    i32 selected_index;    // 0x554
+    u8 pad558[0xc];
+} BURN_SETTcs;
+
+typedef void (*EdFileReadFloat_fn_9b6a10)(f32, BURN_SETTcs *);
+int edrtlBurnoutLoadSet(char *, struct BURN_SET *);
+struct VuVec;
+struct nuvec_s;
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" void saga_fn_EdFileSetReadWrongEndianess(i32 value);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" i32 saga_fn_EdFileClose(void);
+extern "C" i32 EdFileReadInt(void);
+extern "C" f32 saga_fn_EdFileReadFloat(void);
+typedef void (*EdFileReadNuVec_fn_9b6a10)(NUVEC *out);
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+i32 edrtlBurnoutLoadSet(char *filename, struct BURN_SET *set_) {
+    BURN_SETTcs *set = (BURN_SETTcs *)set_;
+    i32 i;
+    i32 max_version;
+    i32 version;
+    i32 count;
+    i32 slot;
+    max_version = 5;
+    if (!set) {
+        return 0;
+    }
+    EdFileSetMedia(1);
+    if (EdFileOpen(filename, 0)) {
+        saga_fn_EdFileSetReadWrongEndianess(1);
+        version = EdFileReadInt();
+        if (version > max_version) {
+            saga_fn_EdFileSetReadWrongEndianess(0);
+            saga_fn_EdFileClose();
+            return 0;
+        }
+        count = EdFileReadInt();
+        set->parameters.threshold = saga_fn_EdFileReadFloat();
+        set->parameters.intensity = saga_fn_EdFileReadFloat();
+        set->parameters.dispersion = saga_fn_EdFileReadFloat();
+        if (version >= 2) {
+            set->normal_rate = saga_fn_EdFileReadFloat();
+            set->overshoot_rate = saga_fn_EdFileReadFloat();
+            set->overshoot_cutin = saga_fn_EdFileReadFloat();
+            set->overshoot_amount = saga_fn_EdFileReadFloat();
+            if (version == 2) {
+                set->overshoot_amount = set->overshoot_amount - 1.0f;
+            }
+            set->overbright_cap = saga_fn_EdFileReadFloat();
+            set->overdark_cap = saga_fn_EdFileReadFloat();
+        } else {
+            set->normal_rate = 1.0f;
+            set->overshoot_rate = 4.0f;
+            set->overshoot_cutin = 0.2f;
+            set->overshoot_amount = 0.5f;
+            set->overbright_cap = 1.9f;
+            set->overdark_cap = 0.0f;
+        }
+        if (set->active_count + count > 32) {
+            count = 32 - set->active_count;
+        }
+        slot = 0;
+        for (i = 0; i < count; ++i) {
+            while (set->burnouts[slot].active && slot < 32) {
+                ++slot;
+            }
+            if (slot < 32) {
+                set->burnouts[slot].active = 1;
+                ((EdFileReadNuVec_fn_9b6a10)EdFileReadNuVec)(&set->burnouts[slot].position);
+                set->burnouts[slot].threshold = saga_fn_EdFileReadFloat();
+                set->burnouts[slot].intensity = saga_fn_EdFileReadFloat();
+                set->burnouts[slot].flare = saga_fn_EdFileReadFloat();
+                set->burnouts[slot].radius = saga_fn_EdFileReadFloat();
+                set->burnouts[slot].falloff = saga_fn_EdFileReadFloat();
+                set->active_count = set->active_count + 1;
+            }
+        }
+        if (version >= 5) {
+            set->parameters.start_angle = saga_fn_EdFileReadFloat();
+            set->parameters.min_intensity = saga_fn_EdFileReadFloat();
+            set->parameters.end_angle = saga_fn_EdFileReadFloat();
+            set->parameters.max_intensity = saga_fn_EdFileReadFloat();
+            set->parameters.fragment_glow = saga_fn_EdFileReadFloat();
+            set->parameters.source_available = EdFileReadInt();
+            set->parameters.source_direction_x = saga_fn_EdFileReadFloat();
+            set->parameters.source_direction_y = saga_fn_EdFileReadFloat();
+            set->parameters.source_direction_z = saga_fn_EdFileReadFloat();
+            set->parameters.source_inner_radius = saga_fn_EdFileReadFloat();
+            set->parameters.source_inner_intensity = saga_fn_EdFileReadFloat();
+            set->parameters.source_outer_radius = saga_fn_EdFileReadFloat();
+            set->parameters.source_outer_intensity = saga_fn_EdFileReadFloat();
+            set->parameters.source_falloff_power = saga_fn_EdFileReadFloat();
+        }
+        saga_fn_EdFileSetReadWrongEndianess(0);
+        saga_fn_EdFileClose();
+        set->selected_index = -1;
+        ((EdFileReadFloat_fn_9b6a10)EdFileReadFloat)(1.0f, set);
+        set->snap_next = 1;
+        return 1;
+    }
+    return 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
@@ -2824,87 +3117,4 @@ void FUN_009b6390(RtlUpdView *view, f32 v) {
 }
 
 // from saga-pc gameapi/rtl.cpp (edrtlBurnoutLoadSet)
-i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
-    i32 i;
-    i32 max_version;
-    i32 version;
-    i32 count;
-    i32 slot;
-    max_version = 5;
-    if (!set) {
-        return 0;
-    }
-    EdFileSetMedia(1);
-    if (EdFileOpen(filename, 0)) {
-        EdFileSetReadWrongEndianess(1);
-        version = EdFileReadInt();
-        if (version > max_version) {
-            EdFileSetReadWrongEndianess(0);
-            EdFileClose();
-            return 0;
-        }
-        count = EdFileReadInt();
-        set->parameters.threshold = EdFileReadFloat();
-        set->parameters.intensity = EdFileReadFloat();
-        set->parameters.dispersion = EdFileReadFloat();
-        if (version >= 2) {
-            set->normal_rate = EdFileReadFloat();
-            set->overshoot_rate = EdFileReadFloat();
-            set->overshoot_cutin = EdFileReadFloat();
-            set->overshoot_amount = EdFileReadFloat();
-            if (version == 2) {
-                set->overshoot_amount = set->overshoot_amount - 1.0;
-            }
-            set->overbright_cap = EdFileReadFloat();
-            set->overdark_cap = EdFileReadFloat();
-        } else {
-            set->normal_rate = 1.0f;
-            set->overshoot_rate = 4.0f;
-            set->overshoot_cutin = 0.2f;
-            set->overshoot_amount = 0.5f;
-            set->overbright_cap = 1.9f;
-            set->overdark_cap = 0.0f;
-        }
-        if (set->active_count + count > 32) {
-            count = 32 - set->active_count;
-        }
-        slot = 0;
-        for (i = 0; i < count; ++i) {
-            while (set->burnouts[slot].active && slot < 32) {
-                ++slot;
-            }
-            if (slot < 32) {
-                set->burnouts[slot].active = 1;
-                EdFileReadNuVec((nuvec_s *)&set->burnouts[slot].position);
-                set->burnouts[slot].threshold = EdFileReadFloat();
-                set->burnouts[slot].intensity = EdFileReadFloat();
-                set->burnouts[slot].flare = EdFileReadFloat();
-                set->burnouts[slot].radius = EdFileReadFloat();
-                set->burnouts[slot].falloff = EdFileReadFloat();
-                set->active_count = set->active_count + 1;
-            }
-        }
-        if (version >= 5) {
-            set->parameters.start_angle = EdFileReadFloat();
-            set->parameters.min_intensity = EdFileReadFloat();
-            set->parameters.end_angle = EdFileReadFloat();
-            set->parameters.max_intensity = EdFileReadFloat();
-            set->parameters.fragment_glow = EdFileReadFloat();
-            set->parameters.source_available = EdFileReadInt();
-            set->parameters.source_direction_x = EdFileReadFloat();
-            set->parameters.source_direction_y = EdFileReadFloat();
-            set->parameters.source_direction_z = EdFileReadFloat();
-            set->parameters.source_inner_radius = EdFileReadFloat();
-            set->parameters.source_inner_intensity = EdFileReadFloat();
-            set->parameters.source_outer_radius = EdFileReadFloat();
-            set->parameters.source_outer_intensity = EdFileReadFloat();
-            set->parameters.source_falloff_power = EdFileReadFloat();
-        }
-        EdFileSetReadWrongEndianess(0);
-        EdFileClose();
-        set->snap_next = 1;
-        set->selected_index = -1;
-        return 1;
-    }
-    return 0;
-}
+i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set);

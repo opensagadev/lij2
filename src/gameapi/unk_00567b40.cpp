@@ -185,6 +185,68 @@ i32 NuStrCpy(char *dst, const char *src);
 void NuStrCat(char *str, const char *ext);
 char *Text_GetLanguagePath(i32 language);
 
+// from saga-pc legogame/levels.cpp
+#include <new>
+struct level_data_s;
+struct nufpar_sTcs;
+
+typedef struct nufpar_sTcs {
+    u8 pad00[0x584];
+} NUFPARTcs;
+
+int NuFParGetInt(struct nufpar_s *);
+typedef i32 (*NuFParGetInt_fn)(NUFPARTcs *parser);
+float NuFParGetFloat(struct nufpar_s *);
+typedef f32 (*NuFParGetFloat_fn)(NUFPARTcs *parser);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct level_data_s {
+    u8 pad00[0x16c];
+    i16 max_gameantinodes; // 0x16c
+    u8 pad16e[0x4];
+    u8 max_torpmachines; // 0x172
+    u8 pad173[0x6];
+    u8 max_securitydoors; // 0x179
+    u8 pad17a[0xc];
+    f32 wind_speed; // 0x186
+    f32 wind_size;  // 0x18a
+    u8 pad18e[0x1a];
+} LEVELDATATcs;
+
+extern struct LEVELDATA_s *levelconfig_ldata;
+extern "C" void LC_BL_max_securitydoors(NUFPARTcs *parser);
+extern "C" void LC_BL_max_gameantinodes(NUFPARTcs *parser);
+extern "C" void LC_BL_max_torpmachines(NUFPARTcs *parser);
+extern "C" void LC_BL_wind_speed(NUFPARTcs *parser);
+extern "C" void LC_BL_wind_size(NUFPARTcs *parser);
+
+extern "C" void LC_BL_max_securitydoors(NUFPARTcs *parser) {
+    (*(LEVELDATATcs **)&levelconfig_ldata)->max_securitydoors = (u8)((NuFParGetInt_fn)NuFParGetInt)(parser);
+}
+
+extern "C" void LC_BL_max_gameantinodes(NUFPARTcs *parser) {
+    (*(LEVELDATATcs **)&levelconfig_ldata)->max_gameantinodes = (i16)((NuFParGetInt_fn)NuFParGetInt)(parser);
+}
+
+extern "C" void LC_BL_max_torpmachines(NUFPARTcs *parser) {
+    (*(LEVELDATATcs **)&levelconfig_ldata)->max_torpmachines = (u8)((NuFParGetInt_fn)NuFParGetInt)(parser);
+}
+
+extern "C" void LC_BL_wind_speed(NUFPARTcs *parser) {
+    (*(LEVELDATATcs **)&levelconfig_ldata)->wind_speed = ((NuFParGetFloat_fn)NuFParGetFloat)(parser);
+}
+
+extern "C" void LC_BL_wind_size(NUFPARTcs *parser) {
+    (*(LEVELDATATcs **)&levelconfig_ldata)->wind_size = ((NuFParGetFloat_fn)NuFParGetFloat)(parser);
+}
+
 static void DemoLevelPath(char *dst) {
     i32 flag = 0;
     if (g_unk010585c8 == flag) {

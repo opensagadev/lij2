@@ -547,6 +547,80 @@ extern i32 memcard_autosave;
 extern f32 memcard_loadmessage_delay;
 extern f32 memcard_loadresult_delay;
 
+// from saga-pc gameapi/gamemenuall.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <float.h>
+#include <stdlib.h>
+struct menu_sTcs;
+
+typedef struct menu_sTcs {
+    u8 pad00[0xa];
+    i16 selected_row; // 0xa
+    u8 pad0c[0x6];
+    i16 last_row; // 0x12
+    i16 menu;     // 0x14
+    u8 pad16[0x4e];
+    i32 confirm_pressed; // 0x64
+    i32 cancel_pressed;  // 0x68
+    u8 pad6c[0x74];
+} MENUTcs;
+
+#define MENU_SAVE_CANCEL 1016
+struct menu_s *NewMenuBatte(int, int, int);
+typedef MENUTcs *(*NewMenuBatte_fn_a98e20)(i32 menu_id, i32 remember, i32 argument);
+void BackupMenu(void);
+extern i32 MenuSFX;
+extern i32 g_unk00ed460c;
+void MenuUpdateNotEnoughSpace(struct menu_s *);
+void FUN_00a98ef0(struct menu_s *);
+void BackupMenuNoFn(void);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern i32 MenuSFX;
+void BackupMenu(void);
+void BackupMenuNoFn(void);
+
+void MenuUpdateNotEnoughSpace(struct menu_s *menu_) {
+    MENUTcs *menu = (MENUTcs *)menu_;
+    if (menu->cancel_pressed != 0) {
+        MenuSFX = g_unk00ed460c;
+        BackupMenuNoFn();
+        ((NewMenuBatte_fn_a98e20)NewMenuBatte)(MENU_SAVE_CANCEL, 1, -1);
+    }
+    if (menu->confirm_pressed != 0 && menu->selected_row == menu->last_row) {
+        MenuSFX = g_unk00ed460c;
+        BackupMenuNoFn();
+        ((NewMenuBatte_fn_a98e20)NewMenuBatte)(MENU_SAVE_CANCEL, 1, -1);
+    }
+}
+
+void FUN_00a98ef0(struct menu_s *menu_) {
+    MENUTcs *menu = (MENUTcs *)menu_;
+    if (menu->confirm_pressed != 0) {
+        MenuSFX = g_unk00ed460c;
+        BackupMenuNoFn();
+        BackupMenu();
+    }
+    if (menu->cancel_pressed != 0) {
+        MenuSFX = g_unk00ed460c;
+        BackupMenuNoFn();
+        BackupMenu();
+    }
+}
+
 void MenuUpdateLoading(MENULij1 *menu) {
     if (memcard_loadneeded != 0) {
         memcard_loadmessage_delay = 1.5f;

@@ -421,6 +421,110 @@ void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
 
 extern i32 (*g_unk00ace090)(char *);
 
+// from saga-pc legoapi/fighting.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <stdio.h>
+struct gameobject_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80
+#define APIOBJECT_CONTEXT_EVENT_DONE 0x40
+#define SABRE_PUSH 0x1
+#define SABRE_DAMAGE 0x4
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0xf8];
+
+    union { // size 0x4
+        u32 context_variant_flags;
+
+        struct {                     // size 0x4
+            u8 context_flags;        // 0x0f8
+            i8 context_variant_bits; // 0x0f9
+            u8 jump_flags;           // 0x0fa
+            u8 unknown_7bf[0x1];     // 0x0fb
+        };
+
+        struct {                          // size 0x4
+            u32 : 8;                      // 0x0f8:0
+            u32 r2q5_zapped : 1;          // 0x0f8:8 (zapped by R2-Q5 rather than another droid)
+            u32 : 1;                      // 0x0f8:9
+            u32 teleport_reverse : 1;     // 0x0f8:10 (APIOBJECT_TELEPORT_REVERSE)
+            u32 : 6;                      // 0x0f8:11
+            u32 context_invulnerable : 1; // 0x0f8:17 (APIOBJECT_CONTEXT_INVULNERABLE)
+            u32 : 14;                     // 0x0f8:18
+        };
+    }; // 0x0f8
+
+    u8 padfc[0x674];
+    u8 sabre_flags;  // 0x770
+    u8 sabre_damage; // 0x771
+    u8 pad772[0x16];
+} PLAYERPACKET;
+
+typedef struct gameobject_s {
+    u8 pad00[0x1fc];
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad200[0x564];
+    PLAYERPACKET player; // 0x764
+    u8 padeec[0x28c];
+} GAMEOBJECT;
+
+void FUN_008ca2f0(struct Unk0063a5a0View *, unsigned char);
+extern "C" void BlockSfx(struct gameobject_s *);
+int Player_HasDoubleWeaponDamage(struct GameObject_s *);
+typedef i32 (*Player_HasDoubleWeaponDamage_fn)(GAMEOBJECT *);
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+void BlockSfx(GAMEOBJECT *object);
+
+void FUN_008ca2f0(struct Unk0063a5a0View *object_, unsigned char damage_) {
+    GAMEOBJECT *object = (GAMEOBJECT *)object_;
+    i32 damage = (i32)damage_;
+    object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
+    object->player.sabre_flags |= SABRE_PUSH | SABRE_DAMAGE;
+    object->player.sabre_damage = (u8)damage;
+    if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+        ((Player_HasDoubleWeaponDamage_fn)Player_HasDoubleWeaponDamage)(object)) {
+        object->player.sabre_damage = (u8)(object->player.sabre_damage + object->player.sabre_damage);
+    }
+    BlockSfx(object);
+}
+
 void FUN_008ca350(char *obj) {
     if (g_unk00ace090 != NULL) {
         if (g_unk00ace090(obj) == 2) {

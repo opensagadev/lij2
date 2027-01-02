@@ -780,6 +780,153 @@ struct menu_s *NewMenuBatte(int, int, int);
 typedef MENULb1 *(*NewMenuBatte_fn)(i32 menu_id, i32 menu_y, i32 unused);
 extern Hub4988f0Obj *g_unk0105d5a8;
 
+// from saga-pc legogame/hub.cpp
+#include <new>
+struct WORLDINFO_sTcs;
+struct level_data_s;
+
+typedef struct HINTTcs {
+    // size 0x1c
+
+    union { // size 0xc
+
+        struct {                  // size 0xc
+            i16 id;               // 0x00
+            u8 flags;             // 0x02
+            i8 colour_index;      // 0x03
+            u32 price;            // 0x04
+            f32 display_duration; // 0x08
+        };
+    }; // 0x00
+
+    u8 pad0c[0x8];
+    u8 completed; // 0x14
+    u8 pad15[0x7];
+} HINTTcs;
+
+typedef struct gamesave_s {
+    u8 pad00[0x7c1d];
+
+    union { // size 0x1
+        u8 losttemple_trailer_watched;
+        u8 lost_temple_area_complete;
+        u8 bolt_unlocked; /* the shop's Bolt entry is unlocked */
+    }; // 0x7c1d
+
+    u8 pad7c1e[0x22e];
+} GAMESAVE;
+
+enum FADETYPE_VALUE {
+    FADE_TYPE_NONE = -1,
+    FADE_TYPE_SCREEN = 0,
+    FADE_TYPE_WIPE = 1,
+    FADE_TYPE_STILL_WIPE = 2,
+    FADE_TYPE_STILL = 3,
+};
+
+struct FADEINFO_sTcs;
+
+struct FADETYPETcs {     // size 0x4
+    FADETYPE_VALUE type; // 0x0
+};
+
+class FadeBase {
+  public:
+    FADEINFO_sTcs *info;
+
+    FadeBase() : info(NULL) {
+    }
+
+    virtual ~FadeBase() {
+    }
+
+    virtual void Init(FADEINFO_sTcs *info) = 0;
+    virtual void InitFade() = 0;
+    virtual void UpdateFade() = 0;
+    virtual void DrawFade() = 0;
+    virtual FADETYPE_VALUE GetFadeType() const = 0;
+};
+
+struct FADEINFO_sTcs {
+    u8 pad00[0x4];
+    f32 fade; // 0x4
+    u8 pad08[0x8];
+    i32 stage; // 0x10
+    u8 pad14[0x10];
+    FADETYPE_VALUE pending_type; // 0x24
+    i32 fade_started;            // 0x28
+};
+
+class FadeSystemTcs : public FADEINFO_sTcs { // size 0x2c
+  public:
+    FadeSystemTcs();
+    ~FadeSystemTcs();
+
+    void SetFadeStarted(i32 started) {
+        fade_started = started;
+    }
+
+    i32 GetFadeStarted() {
+        return fade_started;
+    }
+
+    f32 GetFade() {
+        return fade;
+    }
+
+    void SetFade(f32 value) {
+        fade = value;
+    }
+
+    FADEINFO_sTcs *GetInfo() {
+        return this;
+    }
+
+    FADETYPE_VALUE GetPendingType() {
+        return pending_type;
+    }
+
+    void Init();
+    void Update();
+    void Draw();
+    void SetStage(char stage);
+    i32 SetFade(FADETYPETcs const &type, u32 frames);
+    i32 AddFade(FadeBase *fade);
+};
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef struct FadeBase FadeBase;
+extern "C" i32 IndyUnlocked_UpdateHint(HINTTcs *);
+
+typedef struct level_data_s {
+    u8 pad00[0x130];
+} LEVELDATATcs;
+
+typedef struct WORLDINFO_sTcs {
+    u8 pad00[0x128];
+    struct level_data_s *current_level; // 0x128
+    u8 pad12c[0x5080];
+} WORLDINFO;
+
+extern struct WORLDINFO_s *WORLD;
+extern struct FadeSystem FadeSys;
+
+extern "C" i32 IndyUnlocked_UpdateHint(HINTTcs *hint) {
+    if (hint->completed == 0 && (*(WORLDINFO **)&WORLD)->current_level == (*(struct level_data_s **)&HUB_LDATA) &&
+        (*(FadeSystemTcs *)&FadeSys).fade == 0.0f && (*(GAMESAVE *)&Game).losttemple_trailer_watched != 0) {
+        hint->colour_index = 4;
+        return 1;
+    }
+    return 0;
+}
+
 void Unk_004988f0(Hub4988f0Obj *obj) {
     if (obj && obj->inner && Episode_CountOpenAreas(obj->inner->episode, -1)) {
         MakeMenuPacket();

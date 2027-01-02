@@ -547,6 +547,69 @@ struct FLOWBOXACTION_s;
 
 extern "C" {}
 
+// from saga-pc legoapi/gizflow.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+struct nufpar_sTcs;
+
+typedef struct nufpar_sTcs {
+    u8 pad00[0x910];
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+} NUFPARTcs;
+
+typedef i32 (*NuFParGetWord_fn)(NUFPARTcs *parser);
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef struct GIZFLOW_CONDITION_TYPE GIZFLOW_CONDITION_TYPE;
+
+struct GIZFLOW_CONDITION_TYPE {
+    // size 0xc
+    i32 type;
+    char *name;                // 0x4
+    void (*load)(NUFPARTcs *); // 0x8
+};
+
+void GizFlowConfigConditionType(NUFPARTcs *parser);
+void GizFlowConfigMonitorInputs(NUFPARTcs *parser);
+
+void GizFlowConfigConditionType(NUFPARTcs *parser) {
+    i32 index;
+    GIZFLOW_CONDITION_TYPE *type;
+
+    index = 0;
+    ((NuFParGetWord_fn)NuFParGetWord)(parser);
+    for (type = ((GIZFLOW_CONDITION_TYPE *)&ConditionTypes); type->type != -1 && load_conditiontype == -1; ++index, ++type) {
+        if (NuStrICmp(type->name, parser->word_buffer_ptr) == 0) {
+            load_conditiontype = index;
+            if (type->load != NULL) {
+                type->load(parser);
+            }
+        }
+    }
+}
+
+void GizFlowConfigMonitorInputs(NUFPARTcs *parser) {
+    load_flowbox->state_flags |= 0x200;
+}
+
 static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
     GIZACTIONDEFN_s *definition = gizactiondefs;
     if (definition == NULL) {

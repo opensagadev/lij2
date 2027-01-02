@@ -685,6 +685,189 @@ void *FUN_00877fe0(Unk00601460 *p, Unk00601460Mtx *out) {
     return (char *)p + 0x58c;
 }
 
+// from saga-pc legogame/grabber.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <string.h>
+typedef struct gameobject_s GAMEOBJECT;
+struct numtx_sTcs;
+
+typedef struct NUVEC4Tcs {
+    u8 pad00[0x10];
+} NUVEC4Tcs;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4Tcs rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+struct WORLDINFO_sTcs;
+struct PART;
+struct NUVEC4Tcs;
+
+typedef struct PART {
+    // size 0x220
+
+    union { // size 0x40
+        NUMTXTcs transform;
+
+        struct {                       // size 0x40
+            u8 transform_prefix[0x30]; // 0x000
+            NUVEC position;            // 0x030
+            f32 transform_m33;         // 0x03c
+        };
+    }; // 0x000
+
+    u8 pad40[0x1f4];
+
+    union { // size 0x4
+        u32 user_word;
+        struct GIZMOBLOWUP *carried_blowup; /* the blowup the grabber drops (Grabber_Drop) */
+    }; // 0x210
+
+    u8 pad238[0xc];
+} PART;
+
+struct GIZMOBLOWUP;
+struct APIDEBRISSYS;
+
+typedef struct gamecamera_s {
+    u8 pad00[0x11c];
+    NUVEC position; // 0x11c
+    u8 pad128[0x108];
+} GAMECAMERA;
+
+#define EXPLOSION_HITS_CHARACTERS 0x1
+#define EXPLOSION_HITS_BLOWUPS 0x2
+#define EXPLOSION_HITS_PARTS 0x4
+#define EXPLOSION_KILLS 0x20
+
+typedef struct EXPLOSION {
+    u8 pad00[0xc];
+    NUVEC position; // 0xc
+    u8 pad18[0x20];
+} EXPLOSION;
+
+void GameAudio_PlaySfx(int, struct nuvec_s *, int, int);
+typedef void (*GameAudio_PlaySfx_fn)(char *, NUVEC *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct APIDEBRISSYS {
+    u8 pad00[0xc];
+} APIDEBRISSYS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct GIZMOBLOWUPTYPE {
+    u8 pad00[0x58];
+    i16 particle_types[9]; // 0x58
+    u8 pad6a[0x4e];
+} GIZMOBLOWUPTYPE;
+
+typedef struct GIZMOBLOWUP {
+    // size 0x114
+
+    union { // size 0x40
+        NUMTXTcs transform;
+
+        struct {                 // size 0x40
+            u8 unknown_00[0x30]; // 0x000
+            NUVEC position;      // 0x030
+            u32 unknown_3c;      // 0x03c
+        };
+    }; // 0x000
+
+    u8 pad40[0x48];
+    GIZMOBLOWUPTYPE *type; // 0x88
+    u8 pad8c[0x6c];
+} GIZMOBLOWUP;
+
+void GameCam_Judder(struct GAMECAMERA_s *, float, int, struct nuvec_s *);
+typedef void (*GameCam_Judder_fn)(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *position);
+void GameCam_NewShake(struct GAMECAMERA_s *, float, float, float, int);
+typedef void (*GameCam_NewShake_fn)(GAMECAMERA *, f32, f32, f32);
+struct GIZMOBLOWUPTYPE;
+
+typedef struct WORLDINFO_sTcs {
+    u8 pad00[0x134];
+    struct APIDEBRISSYS *game_debris_sys; // 0x134
+    u8 pad138[0x5074];
+} WORLDINFO;
+
+extern struct WORLDINFO_s *WORLD;
+void FUN_0078ed80(f32 strength, f32 duration, i32 frames, i32 player_index);
+struct EXPLOSION *AddExplosion(struct nuvec_s *, float, float, struct GameObject_s *, int, int, int);
+typedef EXPLOSION *(*AddExplosion_fn)(NUVEC *, f32, f32, GAMEOBJECT *, i32, u32);
+extern "C" i32 saga_fn_AddGameDebris(APIDEBRISSYS *, i32, NUVEC *);
+i32 AddFiniteShotPART(i32, NUVEC *, i32);
+extern struct GAMECAMERA_s *GameCam;
+
+void PartKill_Grabber(struct PART_s *part_, i32 unused1) {
+    PART *part = (PART *)part_;
+    GIZMOBLOWUP *blowup = part->carried_blowup;
+    NUVEC *position = &part->position;
+    i32 i;
+    ((GameAudio_PlaySfx_fn)GameAudio_PlaySfx)("Explode2", position);
+    ((GameCam_Judder_fn)GameCam_Judder)((*(GAMECAMERA **)&GameCam), 0.5f, 0, position);
+    for (i = 4; i < 7; ++i) {
+        if (blowup->type->particle_types[i] != -1) {
+            saga_fn_AddGameDebris((*(WORLDINFO **)&WORLD)->game_debris_sys, blowup->type->particle_types[i], position);
+        }
+    }
+    for (i = 0; i < 2; ++i) {
+        if (blowup->type->particle_types[i] != -1) {
+            AddFiniteShotPART(blowup->type->particle_types[i], position, 1);
+        }
+    }
+    ((AddExplosion_fn)AddExplosion)(position, 0.6f, 0.3f, NULL, -1,
+                                    EXPLOSION_HITS_CHARACTERS | EXPLOSION_HITS_BLOWUPS | EXPLOSION_HITS_PARTS | EXPLOSION_KILLS);
+    ((GameCam_NewShake_fn)GameCam_NewShake)((*(GAMECAMERA **)&GameCam), 0.5f, 0.5f, 1.0f);
+    FUN_0078ed80(0.7f, 0.0f, 0, 0);
+}
+
 Unk601a40Obj *Grabber_FindControllerObj(void) {
     Unk601a40Obj *o;
     i32 i;

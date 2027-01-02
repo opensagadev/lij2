@@ -1776,6 +1776,270 @@ i32 FUN_00860c20(GameObject_s *object) {
     return -1;
 }
 
+// from saga-pc legoapi/bolts.cpp
+#include <new>
+struct GAMEPAD;
+struct PART;
+struct numtx_sTcs;
+typedef f32 (*NuVecNorm_fn_862f10)(NUVEC *out, NUVEC *input);
+struct gameobject_sTcs;
+
+typedef struct NUVEC4 {
+    // size 0x10
+
+    union { // size 0xc
+
+        struct {   // size 0xc
+            f32 x; // 0x0
+            f32 y; // 0x4
+            f32 z; // 0x8
+        };
+
+        NUVEC xyz;
+    }; // 0x0
+
+    u8 pad0c[0x4];
+} NUVEC4;
+
+typedef struct numtx_sTcs { // size 0x40
+
+    union { // size 0x40
+
+        struct {     // size 0x40
+            f32 m00; // 0x00
+            f32 m01; // 0x04
+            f32 m02; // 0x08
+            f32 m03; // 0x0c
+            f32 m10; // 0x10
+            f32 m11; // 0x14
+            f32 m12; // 0x18
+            f32 m13; // 0x1c
+            f32 m20; // 0x20
+            f32 m21; // 0x24
+            f32 m22; // 0x28
+            f32 m23; // 0x2c
+
+            union { // size 0xc
+
+                struct {     // size 0xc
+                    f32 m30; // 0x30
+                    f32 m31; // 0x34
+                    f32 m32; // 0x38
+                };
+
+                NUVEC translation;
+            }; // 0x30
+
+            f32 m33; // 0x3c
+        };
+
+        NUVEC4 rows[4];
+    }; // 0x00
+} NUMTXTcs;
+
+typedef void (*FUN_006238f0_fn_862f10)(struct numtx_s *, int *);
+typedef void (*FUN_006238f0_fn)(NUMTXTcs *, struct NUANGVEC *);
+struct NUVEC4;
+struct bolt_sTcs;
+struct BOLTTYPE_sTcs;
+#define TERSURFACE_BOLT_MIRROR 0x800
+
+typedef struct terrain_surface_s {
+    u8 pad00[0x4];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                // size 0x4
+            u32 deadly : 1;     // 0x4:0 TERSURFACE_DEADLY
+            u32 reflective : 1; // 0x4:1 TERSURFACE_REFLECTIVE
+        };
+    }; // 0x4
+
+    u8 pad08[0x4];
+} TERRAIN_SURFACE;
+
+typedef struct BOLTSYS_sTcs {
+    u8 pad00[0x4];
+    i32 count; // 0x4
+    u8 pad08[0x4];
+    void (*debris)(struct bolt_sTcs *, NUVEC *, i32, NUVEC *, i32); // 0xc
+    u8 pad10[0xc];
+    i32 (*hit_part)(struct bolt_sTcs *, struct PART *); // 0x1c
+    u8 pad20[0x4];
+} BOLTSYSTcs;
+
+extern struct BoltSysIndy *g_unk00ecb160;
+struct nuvec_s;
+struct BOLTSYS_sTcs;
+extern i32 g_unk0105d1dc;
+#define BOLT_DEFLECTED 0x10000000
+
+typedef struct bolt_sTcs {
+    // size 0x138
+    struct BOLTTYPE_sTcs *type;
+    struct gameobject_sTcs *ownerTcs; // 0x4
+    u8 pad08[0x80];
+    NUVEC position; // 0x88
+    u8 pad94[0xc];
+    NUVEC velocity; // 0xa0
+    u8 padac[0x28];
+    f32 radiusTcs;        // 0xd4
+    f32 collision_radius; // 0xd8
+    u8 paddc[0x4];
+    f32 ray_radius; // 0xe0
+    u8 pade4[0xc];
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                    // size 0x4
+            u32 : 9;                // 0x0f0:0
+            u32 single_point : 1;   // 0x0f0:9 the collision points are the position alone, not a line along the bolt
+            u32 : 2;                // 0x0f0:10
+            u32 faces_velocity : 1; // 0x0f0:12 turned along the velocity whenever it changes
+        };
+    }; // 0x0f0
+
+    u8 padf4[0x4];
+    u16 hit_flags; // 0xf8
+    u8 padfa[0x6];
+    u8 active;  // 0x100
+    u8 type_id; // 0x101
+    u8 pad102;
+    u8 index;          // 0x103
+    i8 impact_surface; // 0x104
+    u8 pad105[0x33];
+} BOLTTcs;
+
+void FUN_00862f10(struct MagicBoltIndy *, struct nuvec_s *, struct nuvec_s *, unsigned char *);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PLAYERPACKET {
+    u8 pad00[0x5e0];
+    struct GAMEPAD *pad; // 0x5e0
+    u8 pad5e4[0x1a4];
+} PLAYERPACKET;
+
+typedef struct gameobject_sTcs {
+    u8 pad00[0x14];
+    NUVEC position; // 0x14
+    NUVEC velocity; // 0x20
+    u8 pad2c[0x20];
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad50[0x6e4];
+    PLAYERPACKET player; // 0x734
+    u8 padebc[0x1160];
+    f32 collision_radius; // 0x201c
+    u8 pad2020[0xac];
+    NUVEC collision_min; // 0x20cc
+    NUVEC collision_max; // 0x20d8
+} GAMEOBJECTTcs;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct PLAYERPACKET;
+
+typedef struct BOLTTYPE_sTcs {
+    u8 pad00[0x1c];
+    f32 radiusTcs; // 0x1c
+    u8 pad20[0x1d];
+    i8 reflect_type; // 0x3d
+    u8 pad3e[0xa];
+    void (*end_callback)(struct bolt_sTcs *boltTcs); // 0x48
+    u8 pad4c[0x10];
+    u32 flags_60; // 0x5c
+    u8 pad60[0x40];
+} BOLTTYPETcs;
+
+typedef i32 (*qrand_fn_862f10)(void);
+
+extern struct nuvec_s g_unk010598c0;
+void FindAnglesXY(NUVEC *, u16 *, u16 *);
+extern struct TERRSURFACE_s TerSurface[];
+typedef struct bolt_s *(*Bolt_Add_fn_862f10)(struct BoltObj_s *, struct nuvec_s *, struct numtx_s *, int, unsigned int);
+typedef struct bolt_sTcs *(*Bolt_Add_fn)(struct gameobject_sTcs *, NUVEC *, struct numtx_sTcs *, i32, i32);
+extern "C" GAMEOBJECTTcs *player;
+extern u16 temp_yrot;
+
+static void BoltsMtxSetRotationXY(NUMTXTcs *matrix, NUANG x, NUANG y) {
+    NUANGVEC angles;
+    angles.x = x;
+    angles.y = y;
+    ((FUN_006238f0_fn)((FUN_006238f0_fn_862f10)FUN_006238f0))(matrix, &angles);
+}
+
+void FUN_00862f10(struct MagicBoltIndy *boltTcs_, struct nuvec_s *incoming_, struct nuvec_s *normal_, u8 *processed) {
+    BOLTTcs *boltTcs = (BOLTTcs *)boltTcs_;
+    NUVEC *incoming = (NUVEC *)incoming_;
+    NUVEC *normal = (NUVEC *)normal_;
+    BOLTTYPETcs *type = boltTcs->type;
+    NUVEC reflected;
+    NUVEC position;
+    NUMTXTcs matrix;
+    i32 type_id;
+    f64 offset;
+    if (type->flags_60 & 0x100000) {
+        return;
+    }
+    f32 twice_dot = (normal->x * incoming->x + normal->y * incoming->y + normal->z * incoming->z) * 2.0f;
+    reflected.x = incoming->x - normal->x * twice_dot;
+    reflected.y = incoming->y - normal->y * twice_dot;
+    reflected.z = incoming->z - normal->z * twice_dot;
+    ((NuVecNorm_fn_862f10)NuVecNorm)(&reflected, &reflected);
+    FindAnglesXY(&reflected, NULL, NULL);
+    if (boltTcs->impact_surface < 0 || boltTcs->impact_surface >= 32 ||
+        !(((TERRAIN_SURFACE *)&TerSurface)[boltTcs->impact_surface].flags & TERSURFACE_BOLT_MIRROR)) {
+        (*(i32 *)&g_unk010598c0) += (i32)((f64)((qrand_fn_862f10)qrand)() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
+        temp_yrot = (u16)(temp_yrot + (i32)((f64)((qrand_fn_862f10)qrand)() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0));
+    }
+    BoltsMtxSetRotationXY(&matrix, (*(i32 *)&g_unk010598c0), temp_yrot);
+    if (type->reflect_type < 0 || type->reflect_type >= (*(BOLTSYSTcs **)&g_unk00ecb160)->count) {
+        type_id = boltTcs->type_id;
+    } else {
+        type_id = type->reflect_type;
+    }
+    offset = (f64)1.01f * boltTcs->ray_radius;
+    position = boltTcs->position;
+    position.x = (f32)(position.x + reflected.x * offset);
+    position.y = (f32)(position.y + reflected.y * offset);
+    position.z = (f32)(position.z + reflected.z * offset);
+    g_unk0105d1dc = 1;
+    BOLTTcs *created = ((Bolt_Add_fn)((Bolt_Add_fn_862f10)Bolt_Add))(NULL, &position, &matrix, type_id, boltTcs->hit_flags);
+    if (created) {
+        created->flags |= BOLT_DEFLECTED;
+        if (processed) {
+            processed[created->index] = 1;
+        }
+    }
+}
+
 void BT_scaletime(NUFPAR *parser) {
     BT_bolttype->scaletime = NuFabs(NuFParGetFloat(parser));
 }

@@ -361,6 +361,250 @@ struct CHARACTERMODEL_s {
 
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 
+// from saga-pc legogame/game.cpp
+#include <new>
+struct WORLDINFO_sTcs_47adc0;
+struct level_data_sTcs_47adc0;
+struct area_data_sTcs_47adc0;
+extern f32 g_unk00f1053c;
+extern "C" struct level_data_sTcs_47adc0 *CREDITS_LDATA;
+struct APIDEBRISSYS;
+typedef struct STATUSPACKET_s STATUSPACKET_s;
+typedef struct STATUS_STAGE_s STATUS_STAGE_s;
+
+struct STATUSPACKET_s {
+    u8 pad00[0x14];
+    struct area_data_sTcs_47adc0 *area; // 0x14
+    u8 pad18[0x4];
+    u32 *score; // 0x1c
+    u8 pad20[0x90];
+
+    union { // size 0x4
+        u32 flags_word;
+
+        struct { // size 0x4
+
+            union { // size 0x1
+                u8 result_flags;
+
+                struct {                         // size 0x1
+                    u8 : 2;                      // 0x0b0:0
+                    u8 true_hero_complete : 1;   // 0x0b0:2
+                    u8 next_area_unlocked : 1;   // 0x0b0:3
+                    u8 new_minikit_complete : 1; // 0x0b0:4
+                    u8 bonus_winner : 1;         // 0x0b0:5
+                    u8 free_play : 1;            // 0x0b0:6
+                    u8 vehicle_area : 1;         // 0x0b0:7
+                };
+            }; // 0x0b0
+
+            union { // size 0x1
+                u8 mode_flags;
+
+                struct {                     // size 0x1
+                    u8 bonus_mode : 1;       // 0x0b1:0
+                    u8 super_bonus_mode : 1; // 0x0b1:1
+                    u8 super_story_mode : 1; // 0x0b1:2
+                    u8 saved_and_exited : 1; // 0x0b1:3
+                    u8 continue_story : 1;   // 0x0b1:4
+                    u8 : 3;                  // 0x0b1:5
+                };
+            }; // 0x0b1
+
+            u8 reserved_flags_b2[2]; // 0x0b2
+        };
+    }; // 0x0b0
+
+    u8 status_flags; // 0xb4
+    u8 padb5[0x6f];
+    struct STATUS_STAGE_s *stage; // 0x124
+    u8 pad128[0x24];
+};
+
+#define STATUSPACKET_CONTINUE_STORY 0x1000
+#define STATUS_STAGE_FADE 12
+
+struct STATUS_STAGE_s {
+    u8 pad00[0x18];
+    i32 type; // 0x18
+    u8 pad1c[0x8];
+    f32 step_time; // 0x24
+};
+
+extern "C" STATUSPACKET_s StatusPacket;
+#define MENU_SELECT_MODE 15
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct APIDEBRISSYS {
+    u8 pad00[0xc];
+} APIDEBRISSYS;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct WORLDINFO_sTcs_47adc0 {
+    u8 pad00[0x130];
+    struct level_data_sTcs_47adc0 *current_level; // 0x130
+    struct area_data_sTcs_47adc0 *area;           // 0x134
+    u8 pad138[0x44];
+    struct APIDEBRISSYS *game_debris_sys; // 0x17c
+    u8 pad180[0x502c];
+} WORLDINFOTcs_47adc0;
+
+extern struct WORLDINFO_s *WORLD;
+extern i32 VehicleArea;
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+enum AREA_FLAGSTcs_47adc0 {
+    AREAFLAG_VEHICLE_AREATcs_47adc0 = 0x1,            /* vehicle_area */
+    AREAFLAG_ENDING_AREATcs_47adc0 = 0x2,             /* ending_area */
+    AREAFLAG_BONUS_AREATcs_47adc0 = 0x4,              /* bonus_area */
+    AREAFLAG_SINGLE_BUFFERTcs_47adc0 = 0x8,           /* single_buffer */
+    AREAFLAG_MINIKITTcs_47adc0 = 0x10,                /* minikit */
+    AREAFLAG_TEST_AREATcs_47adc0 = 0x20,              /* test_area */
+    AREAFLAG_HUB_AREATcs_47adc0 = 0x40,               /* hub_area */
+    AREAFLAG_NO_CHARACTER_COLLISIONTcs_47adc0 = 0x80, /* nocharactercollision(s), no_character_collision(s) */
+    AREAFLAG_SUPER_BONUSTcs_47adc0 = 0x100,           /* the bit super_bonus_area adds to AREAFLAG_BONUS_AREATcs_47adc0 */
+    AREAFLAG_SUPER_BONUS_AREATcs_47adc0 = AREAFLAG_SUPER_BONUSTcs_47adc0 | AREAFLAG_BONUS_AREATcs_47adc0, /* super_bonus_area */
+    AREAFLAG_NOPICKUPGRAVITYTcs_47adc0 = 0x200,                                                           /* nopickupgravity */
+    AREAFLAG_OVERRIDE_THINGS_SCENETcs_47adc0 = 0x400,                                                     /* override_things_scene */
+    AREAFLAG_NO_GOLD_BRICKTcs_47adc0 = 0x800,                                                             /* no_gold_brick */
+    AREAFLAG_NO_FREEPLAYTcs_47adc0 = 0x1000,                                                              /* no_freeplay */
+    AREAFLAG_NO_COMPLETION_POINTSTcs_47adc0 = 0x2000                                                      /* no_completion_points */
+};
+
+typedef struct area_data_sTcs_47adc0 {
+    u8 pad00[0x7a];
+    u16 flags; // 0x7a
+    u8 pad7c[0x20];
+} AREA_DATATcs_47adc0;
+
+struct STATUSPACKET_s;
+struct STATUS_STAGE_s;
+
+enum LEVEL_FLAGS {
+    LEVEL_CONFIG_LOADED = 0x1,                   /* set once the level's config file has been read */
+    LEVEL_GAMEPLAY = 0x2,                        /* a playable level: AI and gizmos load (status_level clears it) */
+    LEVEL_TERRAIN = 0x8,                         /* the level has terrain (status_level clears it) */
+    LEVEL_FLAT_TERRAIN = 0x10,                   /* flat_terrain */
+    LEVEL_INTRO = 0x20,                          /* intro_level */
+    LEVEL_MIDTRO = 0x40,                         /* midtro_level, cutscene_level */
+    LEVEL_OUTRO = 0x80,                          /* outro_level */
+    LEVEL_FIX_STROBING_ANIMS = 0x100,            /* fix_strobing_anims */
+    LEVEL_TEST = 0x200,                          /* test_level */
+    LEVEL_STATUS = 0x400,                        /* status_level */
+    LEVEL_DOUBLE_SCORE = 0x800,                  /* double_score */
+    LEVEL_METAL = 0x1000,                        /* metal */
+    LEVEL_SHOW_COIN_TOTAL = 0x2000,              /* story levels of an episode: Super Story draws the coin total */
+    LEVEL_CAMERA_RAIN = 0x4000,                  /* camera_rain */
+    LEVEL_TERRAIN_RAIN = 0x8000,                 /* terrain_rain */
+    LEVEL_NEWGAME = 0x10000,                     /* newgame_level */
+    LEVEL_LOADGAME = 0x20000,                    /* loadgame_level */
+    LEVEL_IN_SPACE = 0x40000,                    /* in_space */
+    LEVEL_PICKUPS_TO_PANEL = 0x80000,            /* pickups_to_panel */
+    LEVEL_FORGET_TAKEOVERS = 0x100000,           /* forget_takeovers */
+    LEVEL_NARROW_SOCKS = 0x200000,               /* narrow_socks */
+    LEVEL_OVERRIDE_NO_PICKUP_GRAVITY = 0x400000, /* override_nopickupgravity */
+    LEVEL_HIDE_ICONS = 0x800000                  /* hidden_icons off */
+};
+
+typedef struct level_data_sTcs_47adc0 {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0xc8];
+} LEVELDATATcs_47adc0;
+
+extern struct LEVELDATA_s *TITLES_LDATA;
+typedef i32 (*qrand_fn_47adc0)(void);
+typedef struct game_message_s GAME_MESSAGE;
+extern f32 g_unk00ecda9c;
+
+struct game_message_s {
+    u8 pad00[0x7c];
+    NUVEC position_a; // 0x7c
+    u8 pad88[0xc];
+    NUVEC position; // 0x94
+    u8 pada0[0x38];
+    u32 flags; // 0xd8
+    u32 score; // 0xdc
+    u8 pade0[0x17];
+    u8 alpha; // 0xf7
+    u8 padf8;
+    u8 has_start_position; // 0xf9
+    u8 padfa[0x4];
+    u8 target_is_coin_total; // 0xfe
+    u8 padff[0x15];
+};
+
+i32 GetMenuID(void);
+struct game_message_s;
+void FUN_008eb690(int, struct nuvec_s *, int);
+typedef i32 (*FUN_008eb690_fn)(APIDEBRISSYS *, i32, NUVEC *);
+struct nuvec_s;
+extern "C" i32 selectmodemode;
+extern "C" f32 selectmodetime;
+extern "C" f32 DrawBuildUpTime;
+extern i32 CreditsFlag;
+extern f32 CreditsAlpha;
+
+void GameMsg_EndDelay_Game(GAME_MESSAGE *message) {
+    i32 random;
+    if (message->score <= 0) {
+        return;
+    }
+    if (VehicleArea != 0) {
+        DrawBuildUpTime = (f32)((f64)g_unk00ecda9c + 1.0);
+        return;
+    }
+    if (message->target_is_coin_total != 1) {
+        return;
+    }
+    ((FUN_008eb690_fn)FUN_008eb690)((*(WORLDINFOTcs_47adc0 **)&WORLD)->game_debris_sys, 0x38, &message->position_a);
+    if ((*(WORLDINFOTcs_47adc0 **)&WORLD)->area != NULL &&
+        ((*(WORLDINFOTcs_47adc0 **)&WORLD)->area->flags & AREAFLAG_SUPER_BONUSTcs_47adc0) != 0) {
+        random = ((qrand_fn_47adc0)qrand)();
+        message->position.x = (f32)((f64)random * (f64)(1.0f / 65535.0f) * (f64)0.2f - (f64)0.1f + (f64)message->position.x);
+        random = ((qrand_fn_47adc0)qrand)();
+        message->position.y = (f32)((f64)random * (f64)(1.0f / 65535.0f) * (f64)0.2f - (f64)0.1f + (f64)message->position.y);
+        random = ((qrand_fn_47adc0)qrand)();
+        message->has_start_position = 0;
+        message->position.z = (f32)((f64)random * (f64)(1.0f / 65535.0f) * (f64)0.2f - (f64)0.1f + (f64)message->position.z);
+    }
+}
+
+void BackDrop_Alpha(f32 *alpha) {
+    if ((*(WORLDINFOTcs_47adc0 **)&WORLD) != NULL) {
+        if ((*(WORLDINFOTcs_47adc0 **)&WORLD)->current_level == (*(LEVELDATATcs_47adc0 **)&TITLES_LDATA)) {
+            *alpha *= g_unk00f1053c;
+            return;
+        }
+        if ((*(WORLDINFOTcs_47adc0 **)&WORLD)->current_level == CREDITS_LDATA && CreditsFlag == 3) {
+            *alpha *= CreditsAlpha;
+            return;
+        }
+        if (((*(WORLDINFOTcs_47adc0 **)&WORLD)->current_level->flags & LEVEL_STATUS) != 0 && StatusPacket.status_flags != 0 &&
+            StatusPacket.stage->type == STATUS_STAGE_FADE && (StatusPacket.flags_word & STATUSPACKET_CONTINUE_STORY) == 0) {
+            if (StatusPacket.stage->step_time < 0.5f) {
+                *alpha = 1.0f - StatusPacket.stage->step_time * 2.0f;
+            } else {
+                *alpha = 0.0f;
+            }
+            return;
+        }
+    }
+    if (GetMenuID() == MENU_SELECT_MODE && selectmodemode == 4) {
+        if (selectmodetime < 0.5f) {
+            *alpha = 1.0f - selectmodetime * 2.0f;
+        } else {
+            *alpha = 0.0f;
+        }
+    }
+}
+
 void FUN_0047b2d0(AnimSfxObj *obj, void *position) {
     if (AnimFlags((CHARACTERMODEL_s *)obj->model, obj->anim) & 0x1000000) {
         if (position != 0) {
@@ -369,6 +613,124 @@ void FUN_0047b2d0(AnimSfxObj *obj, void *position) {
             GameAudio_PlaySfx(0x5f, (nuvec_s *)obj->position, 0, 0);
         }
     }
+}
+
+// from saga-pc legogame/game.cpp
+#include <new>
+struct APIDEBRISSYS;
+struct WORLDINFO_sTcs;
+struct gameobject_s;
+struct level_data_s;
+typedef struct STATUSCOLLECT_sTcs STATUSCOLLECT_sTcs;
+
+struct STATUSCOLLECT_sTcs {
+    u8 pad00[0x2];
+    u8 gold_bricks; // 0x2
+    u8 flags;       // 0x3
+};
+
+struct area_data_s;
+
+typedef struct gamesave_s {
+    u8 pad00[0x7c18];
+
+    union {                            // size 0x4
+        STATUSCOLLECT_sTcs completion; /* CustomiserCompletionSave points here */
+
+        struct {                        // size 0x4
+            u16 completion_points;      // 0x7c18
+            u8 gold_bricks;             // 0x7c1a
+            u8 customizer_weirdo_flags; // 0x7c1b
+        };
+    }; // 0x7c18
+
+    u8 pad7c1c[0x230];
+} GAMESAVE;
+
+extern "C" GAMESAVE Game;
+struct STATUSCOLLECT_sTcs;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct gameobject_s {
+    u8 pad00[0x5c];
+    NUVEC position; // 0x5c
+    u8 pad68[0x1070];
+} GAMEOBJECT;
+
+typedef struct WORLDINFO_sTcs {
+    u8 pad00[0x130];
+    struct level_data_s *current_level; // 0x130
+    struct area_data_s *area;           // 0x134
+    u8 pad138[0x44];
+    struct APIDEBRISSYS *game_debris_sys; // 0x17c
+    u8 pad180[0x502c];
+} WORLDINFO;
+
+extern struct WORLDINFO_s *WORLD;
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct GIZBUILDIT;
+extern "C" void *HubBuildIt;
+
+enum AREA_FLAGS {
+    AREAFLAG_VEHICLE_AREA = 0x1,                                            /* vehicle_area */
+    AREAFLAG_ENDING_AREA = 0x2,                                             /* ending_area */
+    AREAFLAG_BONUS_AREA = 0x4,                                              /* bonus_area */
+    AREAFLAG_SINGLE_BUFFER = 0x8,                                           /* single_buffer */
+    AREAFLAG_MINIKIT = 0x10,                                                /* minikit */
+    AREAFLAG_TEST_AREA = 0x20,                                              /* test_area */
+    AREAFLAG_HUB_AREA = 0x40,                                               /* hub_area */
+    AREAFLAG_NO_CHARACTER_COLLISION = 0x80,                                 /* nocharactercollision(s), no_character_collision(s) */
+    AREAFLAG_SUPER_BONUS = 0x100,                                           /* the bit super_bonus_area adds to AREAFLAG_BONUS_AREA */
+    AREAFLAG_SUPER_BONUS_AREA = AREAFLAG_SUPER_BONUS | AREAFLAG_BONUS_AREA, /* super_bonus_area */
+    AREAFLAG_NOPICKUPGRAVITY = 0x200,                                       /* nopickupgravity */
+    AREAFLAG_OVERRIDE_THINGS_SCENE = 0x400,                                 /* override_things_scene */
+    AREAFLAG_NO_GOLD_BRICK = 0x800,                                         /* no_gold_brick */
+    AREAFLAG_NO_FREEPLAY = 0x1000,                                          /* no_freeplay */
+    AREAFLAG_NO_COMPLETION_POINTS = 0x2000                                  /* no_completion_points */
+};
+
+typedef struct area_data_s {
+    u8 pad00[0x7a];
+    u16 flags; // 0x7a
+    u8 pad7c[0x20];
+} AREA_DATA;
+
+int Hub_HasAreaKey(int);
+typedef i32 (*Hub_HasAreaKey_fn)(struct GIZBUILDIT *);
+
+typedef struct level_data_s {
+    u8 pad00[0x64];
+    u32 flags; // 0x64
+    u8 pad68[0xc8];
+} LEVELDATA;
+
+typedef struct GIZBUILDIT {
+    u8 pad00[0x34];
+    NUVEC position; // 0x34
+    u8 pad40[0x2c];
+    u8 anim_object_count; // 0x6c
+    u8 pad6d[0xf];
+} GIZBUILDIT;
+
+struct nuvec_s;
+
+i32 GizBuildIt_CanStartBuildingFn_Game(GIZBUILDIT *input, GAMEOBJECT *object) {
+    if ((*(WORLDINFO **)&WORLD)->area != NULL && ((*(WORLDINFO **)&WORLD)->area->flags & AREAFLAG_HUB_AREA) != 0) {
+        if (input == HubBuildIt) {
+            if (Game.gold_bricks < 2 * input->anim_object_count) {
+                return 0;
+            }
+        } else if (Game.gold_bricks < input->anim_object_count && ((Hub_HasAreaKey_fn)Hub_HasAreaKey)(input) != 0) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 f32 Unk_0047bb90(void) {

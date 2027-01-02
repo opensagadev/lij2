@@ -542,6 +542,71 @@ struct EdSlotAt561450 {
 extern EDANIM_PARAM AnimParams[64];
 extern i32 edanim_next_param;
 
+// from saga-pc gameapi/gameliball.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <stdio.h>
+#include <float.h>
+struct NUGSCN_sTcs;
+extern "C" i32 edbri_page_on[8];
+extern "C" void edbriBridgesReset(void);
+extern "C" struct NUGSCN_sTcs *edbri_page_scene[8];
+
+typedef struct NUGSCN_sTcs {
+    u8 pad00[0x1d4];
+
+    struct {            // size 0xc
+        u8 *data;       // 0x1d4
+        u32 size;       // 0x1d8
+        u32 unknown_08; // 0x1dc
+    } ingest;           // 0x1d4
+
+    u8 pad1e0[0x2c];
+} NUGSCNTcs;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct PC_EDBRIDGE {
+    // size 0x44
+    i32 instance_id;
+    u8 pad04[0x18];
+    i8 connection_index; // 0x1c
+    u8 pad1d[0x2db];
+} PC_EDBRIDGE;
+
+extern "C" i32 edbri_bridges_used;
+extern "C" PC_EDBRIDGE edBridges[64];
+extern "C" i32 edbri_page_used[8];
+extern "C" void NuBridgeInit(void);
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" NUGSCNTcs *edbri_page_scene[8];
+
+extern "C" void edbriBridgesReset(void) {
+    i32 i;
+    NuBridgeInit();
+    for (i = 0; i < 64; ++i) {
+        edBridges[i].instance_id = -1;
+        edBridges[i].connection_index = -1;
+    }
+    for (i = 0; i < 8; ++i) {
+        edbri_page_used[i] = 0;
+        edbri_page_scene[i] = NULL;
+        edbri_page_on[i] = 0;
+    }
+    edbri_bridges_used = 0;
+}
+
 extern "C" void edanimStartPage(i32 page) {
     if (edanim_page_used[page] != 0 && ((i32 *)edanim_page_scene)[page] != 0 && edanim_page_on[page] == 0) {
         edanim_page_on[page] = 1;

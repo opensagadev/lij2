@@ -257,6 +257,213 @@ extern GameObject_s *Obj;
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/gameantinode.cpp
+#include <new>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+struct AISYS;
+struct nuhspecial_s;
+struct gameobject_s;
+
+typedef struct AIANTINODE {
+    // size 0x58
+    NUVEC position;
+    f32 radius; // 0xc
+    f32 min_y;  // 0x10
+    u8 pad14[0x4];
+    f32 max_y; // 0x18
+    u8 pad1c[0x1c];
+    i32 rotation; // 0x38
+    u8 pad3c[0x4];
+    f32 base_radius; // 0x40
+    f32 base_height; // 0x44
+    u8 pad48[0x2];
+    u8 type; // 0x4a
+    u8 pad4b[0x5];
+
+    union { // size 0x8
+
+        struct {                // size 0x8
+            u8 special_type;    // 0x50
+            u8 unknown_51[0x7]; // 0x51
+        };
+
+        i64 object_mask; /* the grabber's single-frame node: the objects it keeps away */
+
+        u32 excluded_character_types[2]; /* one bit per object id */
+    }; // 0x50
+} AIANTINODE;
+
+typedef i32 AIFINDALTERNATIVESPECIALOBJECT(AISYS *system, struct nuhspecial_s *special);
+
+typedef struct WORLDINFO_s {
+    u8 pad00[0x51ac];
+} WORLDINFO;
+
+typedef void (*GameAntinode_FindGridPosition_fn)(WORLDINFO *, NUVEC *, f32, f32, u8 *, u8 *, u8 *, u8 *);
+extern "C" void GameAntinode_Update(void *);
+struct WORLDINFO_s;
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#define APIOBJECT_FLAG_CHARACTER 0x1000
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct gameobject_s {
+    u8 pad00[0x5c];
+    NUVEC position; // 0x5c
+    u8 pad68[0x18];
+    NUVEC collision_position; // 0x80
+    u8 pad8c[0x170];
+
+    union { // size 0x4
+        u8 flags_1fc;
+        u16 flags_1fc_half;
+        u32 flags_1fc_word;
+
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        };
+
+        struct {                        // size 0x4
+            u32 flags_1fc_bit_0 : 1;    // 0x01fc:0
+            u32 flags_1fc_bit_1 : 1;    // 0x01fc:1
+            u32 flags_1fc_bits_2_6 : 5; // 0x01fc:2
+            u32 player_controlled : 1;  // 0x01fc:7
+            u32 ai_controlled : 1;      // 0x01fc:8
+        };
+    }; // 0x01fc
+
+    u8 pad200[0x8b];
+    u8 dead; // 0x28b
+    u8 pad28c[0xd70];
+    f32 collision_radius_unscaled; // 0xffc
+    u8 pad1000[0xd8];
+} GAMEOBJECT;
+
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" i32 ViewCamGetMode(void);
+extern "C" NUVEC *ViewCamGetTgt(void);
+
+typedef struct antinode_sTcs {
+    // size 0x40
+    NUVEC position;
+    f32 radius;         // 0xc
+    f32 min_y;          // 0x10
+    f32 max_y;          // 0x14
+    f32 extent_x;       // 0x18
+    f32 extent_z;       // 0x1c
+    f32 remaining_time; // 0x20
+    u32 user_data[3];   // 0x24
+    u16 angle;          // 0x30
+    u8 shape;           // 0x32
+    u8 grid_min_x;      // 0x33
+    u8 grid_min_z;      // 0x34
+    u8 grid_max_x;      // 0x35
+    u8 grid_max_z;      // 0x36
+    u8 pad37;
+    struct antinode_sTcs *next; // 0x38
+    u8 pad3c[0x4];
+} ANTINODETcs;
+
+typedef struct antinode_sys_s {
+    u8 pad00[0x4];
+    ANTINODETcs *active; // 0x4
+    u8 pad08[0x4];
+    WORLDINFO *world; // 0xc
+    u8 pad10[0x8];
+} ANTINODE_SYS;
+
+void GameAntinode_Update(void *opaque_system) {
+    ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;
+    ANTINODETcs *node;
+    ANTINODETcs *next;
+    u8 min_x;
+    u8 min_z;
+    u8 max_x;
+    u8 max_z;
+    i32 i;
+    i32 x;
+    i32 z;
+    i32 found;
+    i32 object_count;
+    GAMEOBJECT *object;
+    AIANTINODE *active;
+    f32 remaining;
+    if (!system) {
+        return;
+    }
+    memset(GameAntinodeGrid, 0, 64 * sizeof(u64));
+    object_count = HIGHGAMEOBJECT;
+    object = (*(GAMEOBJECT **)&Obj);
+    for (i = 0; i < object_count; ++i, ++object) {
+        if (!(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || object->dead) {
+            continue;
+        }
+        ((GameAntinode_FindGridPosition_fn)GameAntinode_FindGridPosition)(
+            system->world, &object->collision_position, object->collision_radius_unscaled, object->collision_radius_unscaled, &min_x,
+            &min_z, &max_x, &max_z);
+        for (x = 0; x < max_x - min_x + 1; ++x) {
+            for (z = 0; z < max_z - min_z + 1; ++z) {
+                GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
+            }
+        }
+    }
+    if (ViewCamGetMode() != 0) {
+        NUVEC *target = ViewCamGetTgt();
+        ((GameAntinode_FindGridPosition_fn)GameAntinode_FindGridPosition)(system->world, target, .1f, .1f, &min_x, &min_z, &max_x, &max_z);
+        for (x = 0; x < max_x - min_x + 1; ++x) {
+            for (z = 0; z < max_z - min_z + 1; ++z) {
+                GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
+            }
+        }
+    }
+    for (node = system->active; node; node = next) {
+        next = node->next;
+        if (node->remaining_time > 0.0f) {
+            remaining = node->remaining_time - FRAMETIME;
+            node->remaining_time = remaining;
+            if (remaining <= 0.0f) {
+                GameAntinode_UnregisterAntiNode(system, node);
+                continue;
+            }
+        }
+        found = 0;
+        for (x = 0; x < node->grid_max_x - node->grid_min_x + 1 && !found; ++x) {
+            for (z = 0; z < node->grid_max_z - node->grid_min_z + 1 && !found; ++z) {
+                if (GameAntinodeGrid[node->grid_min_x + x] & ((u64)1 << (node->grid_min_z + z))) {
+                    found = 1;
+                }
+            }
+        }
+        if (found) {
+            active = AIAntinodeCreateSingleFrame(&node->position, node->radius);
+            if (active) {
+                active->base_radius = node->extent_x;
+                active->base_height = node->extent_z;
+                active->type = node->shape;
+                active->min_y = node->min_y;
+                active->max_y = node->max_y;
+                active->rotation = node->angle;
+                active->excluded_character_types[0] = node->user_data[1];
+                active->excluded_character_types[1] = node->user_data[2];
+            }
+        }
+    }
+}
+
+// from saga-pc legoapi/gameantinode.cpp
 void GameAntiNodeData_Init(void *opaque_data, nuhspecial_s *special) {
     GAME_ANTI_NODE_DATA *data = (GAME_ANTI_NODE_DATA *)opaque_data;
     NUVEC minimum;
