@@ -25,8 +25,12 @@ typedef union variptr_u {
     char *char_ptr;
     i16 *i16_ptr;
     u8 *u8_ptr;
+    i32 *i32_ptr;
     u32 *u32_ptr;
     f32 *f32_ptr;
     struct numtx_s *mtx_ptr;
+    struct nulgtvertex_s *vertex_ptr;      // NuPrim stream vertices
+    struct nudisplaylistitem_s *dlist_ptr; // display list stream items
     unsigned int addr;
+    i32 int_addr;
 } VARIPTR;

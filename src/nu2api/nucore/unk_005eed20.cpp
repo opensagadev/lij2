@@ -123,38 +123,6 @@ static int ishexnum(char c) {
     }
 }
 
-static int hexcodetoint(char c) {
-    switch (c) {
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9':
-            return c - 0x30;
-        case 'a':
-        case 'b':
-        case 'c':
-        case 'd':
-        case 'e':
-        case 'f':
-            return c - 0x57;
-        case 'A':
-        case 'B':
-        case 'C':
-        case 'D':
-        case 'E':
-        case 'F':
-            return c - 0x37;
-        default:
-            return 0;
-    }
-}
-
 extern char *rdp_multichar_tokens;
 extern char *rdp_multichar_tokens;
 extern NuPadCurvePoint g_nuPadCurve[1];
@@ -290,42 +258,6 @@ static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
     } else if (cur_value < -deadzone) {
         *y_value = ((cur_value + deadzone) * 0x7f) / inverse;
     } else {
-        *y_value = 0;
-    }
-}
-
-static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
-    float x_normal;
-    float y_normal;
-    float deadzone_normal;
-    float magnitude;
-
-    if (UseCorrectDeadZoning) {
-        DeadZoneValueXYProper(x_value, y_value, deadzone);
-        return;
-    }
-
-    x_normal = *x_value / 127.0f;
-    y_normal = *y_value / 127.0f;
-    deadzone_normal = deadzone / 127.0f;
-
-    if (x_normal > 1.0f) {
-        x_normal = 1.0f;
-    }
-    if (x_normal < -1.0f) {
-        x_normal = -1.0f;
-    }
-    if (y_normal > 1.0f) {
-        y_normal = 1.0f;
-    }
-    if (y_normal < -1.0f) {
-        y_normal = -1.0f;
-    }
-
-    magnitude = NuFsqrt(x_normal * x_normal + y_normal * y_normal);
-
-    if (magnitude < deadzone_normal) {
-        *x_value = 0;
         *y_value = 0;
     }
 }

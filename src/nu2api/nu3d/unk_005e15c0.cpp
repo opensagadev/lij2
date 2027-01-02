@@ -91,6 +91,71 @@ static i32 EvalVars(i32 condition, i32 texture, i32 value) {
     return 0;
 }
 
+// from saga-pc nu2api/nu3d_includes.cpp
+#include <stddef.h>
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <float.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#define TEXANIM_CMP_EQ 0
+#define TEXANIM_CMP_LT 1
+#define TEXANIM_CMP_GT 2
+#define TEXANIM_CMP_LE 3
+#define TEXANIM_CMP_GE 4
+#define TEXANIM_CMP_NE 5
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+i32 TextureAnimationConditionPrivate(i32 condition, i32 texture, i32 value) {
+    switch (condition) {
+        case TEXANIM_CMP_EQ:
+            if (texture == value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_LT:
+            if (texture < value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_GT:
+            if (texture > value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_LE:
+            if (texture <= value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_GE:
+            if (texture >= value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_NE:
+            if (texture != value) {
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
+
 void pftaRet(NuParse *p) {
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xc;

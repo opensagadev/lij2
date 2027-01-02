@@ -258,6 +258,31 @@ struct SockSysBlock {
     f32 fc, f10, f14, f18;
 };
 
+// from saga-pc nu2api/socksysall.c
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <stdio.h>
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" f32 SockDistanceToLineXZ(NUVEC *point, NUVEC *line_a, NUVEC *line_b);
+
+extern "C" f32 SockRatioBetweenEdgesXZ(NUVEC *point, NUVEC *edge_a0, NUVEC *edge_a1, NUVEC *edge_b0, NUVEC *edge_b1) {
+    f32 distance_a;
+    f32 distance_b;
+
+    distance_a = SockDistanceToLineXZ(point, edge_a0, edge_a1);
+    distance_b = SockDistanceToLineXZ(point, edge_b0, edge_b1);
+    return distance_a / (distance_a + distance_b);
+}
+
 void Unk_009b7970(void) {
 }
 
@@ -342,135 +367,6 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
 i32 TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy);
 f32 FUN_0067e680(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
 extern u32 TempSLoc[2];
-
-static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *result, i32 sock_index, i32 prior_segment) {
-    NUVEC *a0 = NULL;
-    NUVEC *b0 = NULL;
-    NUVEC *c0 = NULL;
-    NUVEC *d0 = NULL;
-    NUVEC *a1 = NULL;
-    NUVEC *b1 = NULL;
-    NUVEC *c1 = NULL;
-    NUVEC *d1 = NULL;
-    i32 segment = 0;
-    i32 next = 0;
-    i32 initial_segment = 0;
-    i32 ascending_segment = 0;
-    i32 descending_segment = 0;
-    i32 direction = 0;
-    i32 exhausted_directions = 0;
-    i32 segment_count = 0;
-    SOCK *sock = NULL;
-    f32 distance_squared = 0.0f;
-    SOCKSEGMENT *segment_data = NULL;
-    i32 inside;
-    sock = &sock_sys->socks[sock_index];
-    result->sock_index = -1;
-    if (sock->valid == 0) {
-        return 0.0f;
-    }
-
-    if ((sock->flags & SOCK_FLAG_NO_CD) == 0) {
-        if (point->x < sock->min.x || point->x > sock->max.x || point->y < sock->min.y || point->y > sock->max.y ||
-            point->z < sock->min.z || point->z > sock->max.z) {
-            return 0.0f;
-        }
-    } else {
-        if (point->x < sock->min.x || point->x > sock->max.x || point->z < sock->min.z || point->z > sock->max.z) {
-            return 0.0f;
-        }
-    }
-
-    if (sock->looping != 0) {
-        segment_count = sock->length + 1;
-    } else {
-        segment_count = sock->length;
-    }
-    if (prior_segment == -1) {
-        initial_segment = segment_count / 2;
-    } else {
-        initial_segment = prior_segment;
-    }
-    ascending_segment = initial_segment + 1;
-    descending_segment = initial_segment - 1;
-    direction = 0;
-    exhausted_directions = 0;
-
-    for (;;) {
-        if (direction == 0) {
-            segment = initial_segment;
-        } else if (direction == 1) {
-            segment = ascending_segment;
-            ++ascending_segment;
-        } else {
-            segment = descending_segment;
-            --descending_segment;
-        }
-
-        if (segment >= 0 && segment < segment_count) {
-            next = segment + 1;
-            if (next == segment_count && sock->looping != 0) {
-                next = 0;
-            }
-            a0 = &sock->a->pts[segment];
-            b0 = &sock->b->pts[segment];
-            a1 = &sock->a->pts[next];
-            b1 = &sock->b->pts[next];
-            segment_data = &sock->segments[segment];
-            inside = 0;
-            if ((sock->flags & SOCK_FLAG_NO_CD) == 0) {
-                c0 = &sock->c->pts[segment];
-                d0 = &sock->d->pts[segment];
-                c1 = &sock->c->pts[next];
-                d1 = &sock->d->pts[next];
-                if (point->x >= segment_data->min.x && point->x <= segment_data->max.x && point->y >= segment_data->min.y &&
-                    point->y <= segment_data->max.y && point->z >= segment_data->min.z && point->z <= segment_data->max.z) {
-                    if (SockOnOrOutsidePlane(point, a0, &segment_data->planes[0]) &&
-                        SockOnOrOutsidePlane(point, a1, &segment_data->planes[1]) &&
-                        SockOnOrOutsidePlane(point, b1, &segment_data->planes[2]) &&
-                        SockOnOrOutsidePlane(point, c1, &segment_data->planes[3]) &&
-                        SockOnOrOutsidePlane(point, d1, &segment_data->planes[4]) &&
-                        SockOnOrOutsidePlane(point, b1, &segment_data->planes[5])) {
-                        inside = 1;
-                    }
-                }
-            } else if (point->x >= segment_data->min.x && point->x <= segment_data->max.x && point->z >= segment_data->min.z &&
-                       point->z <= segment_data->max.z) {
-                if (TriangleWindingTest(point->x, point->z, b0->x, b0->z, a0->x, a0->z) &&
-                    TriangleWindingTest(point->x, point->z, a0->x, a0->z, a1->x, a1->z) &&
-                    TriangleWindingTest(point->x, point->z, a1->x, a1->z, b1->x, b1->z) &&
-                    TriangleWindingTest(point->x, point->z, b1->x, b1->z, b0->x, b0->z)) {
-                    inside = 1;
-                }
-            }
-            if (inside != 0) {
-                result->sock_index = (i8)sock_index;
-                result->segment = (i16)segment;
-                if ((sock->flags & SOCK_FLAG_NO_CD) == 0) {
-                    result->ratio = RatioBetweenPlanes(point, a0, &segment_data->planes[0], c1, &segment_data->planes[5]);
-                } else {
-                    result->ratio = FUN_0067e680(point, b0, a0, b1, a1);
-                }
-                result->next_segment = (i16)next;
-                SockSysPointAlongMID(sock, result, &temp_sockmidpos);
-                distance_squared = NuVecDistSqr(point, &temp_sockmidpos, NULL);
-                FillSockPosition(sock_sys, result);
-                memcpy(TempSLoc, result, sizeof(TempSLoc));
-                return distance_squared;
-            }
-        } else {
-            exhausted_directions |= direction;
-        }
-        if (exhausted_directions == 3) {
-            return 1000000.0f;
-        }
-        if (direction == 1) {
-            direction = 2;
-        } else {
-            direction = 1;
-        }
-    }
-}
 
 void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
     i32 direction;
@@ -1063,6 +959,225 @@ void SockCamATSTTILTRATE(NUFPAR *parser, void *);
 void Unk_00680b10(NUFPAR *parser, void *);
 
 void Unk_00680b30(NUFPAR *, void *);
+
+// from saga-pc nu2api/socksysall.c
+typedef struct nuhspecial_sTcs nuhspecial_sTcs;
+struct nufpar_sTcs;
+struct nugspline_s;
+typedef i32 NUFILE;
+struct nufpcomjmp_sTcs;
+struct nufpcomjmpctx_s;
+
+typedef struct nufpar_sTcs { // size 0x584
+    char *file_buffer;       // 0x000
+    NUFILE file_handle;      // 0x004
+    char file_name[0x100];   // 0x008
+    char line_buffer[0x202]; // 0x108
+    char word_buffer[0x202]; // 0x30a
+    char *line_buffer_ptr;   // 0x50c
+
+    union { // size 0x4
+        char *word_buffer_ptr;
+        u16 *word_buffer_wide; // the word of a UTF-16 file
+    }; // 0x510
+
+    i32 line_buffer_size;   // 0x514
+    i32 word_buffer_size;   // 0x518
+    i32 line_number;        // 0x51c
+    i32 line_position;      // 0x520
+    i32 character_position; // 0x524
+    i32 buffer_start;       // 0x528
+    i32 buffer_end;         // 0x52c
+
+    union { // size 0x20
+        struct nufpcomjmp_sTcs *command_stack[8];
+        struct nufpcomjmpctx_s *command_stack_ctx[8];
+    }; // 0x530
+
+    union { // size 0x20
+        struct nufpcomjmp_sTcs *command_stack2[8];
+        struct nufpcomjmpctx_s *command_stack2_ctx[8];
+    }; // 0x550
+
+    i32 command_position;   // 0x570
+    i32 file_size;          // 0x574
+    u8 is_utf16;            // 0x578
+    u8 is_utf8;             // 0x579
+    u8 unknown_057a[2];     // 0x57a
+    char *separator_list;   // 0x57c
+    char *separator_tokens; // 0x580
+} NUFPARTcs;
+
+typedef struct nufpcomjmp_sTcs {         // size 0x8
+    char *keyword;                       // 0x0
+    void (*callback)(NUFPARTcs *parser); // 0x4
+} NUFPCOMJMPTcs;
+
+typedef struct nufpcomjmpctx_s {                        // size 0x8
+    char *keyword;                                      // 0x0
+    void (*callback)(NUFPARTcs *parser, void *context); // 0x4
+} NUFPCOMJMPCTX;
+
+typedef float (*NuFParGetFloat_fn_9b9460)(struct nufpar_s *);
+typedef f32 (*NuFParGetFloat_fn)(NUFPARTcs *parser);
+
+typedef struct sockrot_s { // size 0x4
+    u16 x;                 // 0x0
+    u16 y;                 // 0x2
+} SOCKROTTcs;
+
+typedef struct socksegment_s { // size 0x80
+    NUVEC min;                 // 0x00
+    NUVEC max;                 // 0x0c
+    NUVEC planes[6];           // 0x18
+    NUVEC midpoint;            // 0x60
+    NUVEC next_midpoint;       // 0x6c
+    f32 length;                // 0x78
+    f32 distance_from_start;   // 0x7c
+} SOCKSEGMENTTcs;
+
+typedef struct sock_s {          // size 0x13c
+    struct nugspline_s *cam;     // 0x000
+    struct nugspline_s *a;       // 0x004
+    struct nugspline_s *b;       // 0x008
+    struct nugspline_s *c;       // 0x00c
+    struct nugspline_s *d;       // 0x010
+    struct nugspline_s *mid;     // 0x014
+    struct nugspline_s *left;    // 0x018
+    struct nugspline_s *right;   // 0x01c
+    struct nugspline_s *look;    // 0x020
+    struct nugspline_s *lateral; // 0x024
+    struct nugspline_s *trackin; // 0x028
+    struct nugspline_s *limit;   // 0x02c
+    u16 length;                  // 0x030
+    u8 valid;                    // 0x032
+
+    union { // size 0x1
+        u8 looped;
+        u8 looping;
+    }; // 0x033
+    struct socksegment_s *segments;  // 0x034
+    struct sockrot_s *cam_rotations; // 0x038
+    struct sockrot_s *mid_rotations; // 0x03c
+    NUVEC min;                       // 0x040
+    NUVEC max;                       // 0x04c
+    NUVEC center;                    // 0x058
+    f32 extent;                      // 0x064
+    u16 flags;                       // 0x068
+    u8 unknown_6a;                   // 0x06a
+    u8 unknown_6b;                   // 0x06b
+    u8 unknown_6c;                   // 0x06c
+    u8 look_ahead_segments;          // 0x06d
+    u16 input_yaw;                   // 0x06e
+
+    union { // size 0x4
+
+        struct {           // size 0x4
+            u8 unknown_70; // 0x070
+            u8 unknown_71; // 0x071
+            u8 unknown_72; // 0x072
+            u8 unknown_73; // 0x073
+        };
+
+        f32 current_speed;
+    }; // 0x070
+
+    union { // size 0x4
+
+        struct {           // size 0x4
+            u8 unknown_74; // 0x074
+            u8 unknown_75; // 0x075
+            u8 unknown_76; // 0x076
+            u8 unknown_77; // 0x077
+        };
+
+        f32 mid_force_inner_radius;
+    }; // 0x074
+
+    union { // size 0x4
+
+        struct {           // size 0x4
+            u8 unknown_78; // 0x078
+            u8 unknown_79; // 0x079
+            u8 unknown_7a; // 0x07a
+            u8 unknown_7b; // 0x07b
+        };
+
+        f32 mid_force_outer_radius;
+    }; // 0x078
+
+    union { // size 0x4
+        f32 look_scale;
+        f32 vertical_scale;
+    }; // 0x07c
+
+    f32 look_width;                  // 0x080
+    f32 look_height;                 // 0x084
+    f32 look_ratio_xz;               // 0x088
+    f32 look_ratio_y;                // 0x08c
+    f32 camera_position_seek;        // 0x090
+    f32 camera_angle_seek;           // 0x094
+    f32 loop_length;                 // 0x098
+    f32 camera_local_x_ratio;        // 0x09c
+    f32 camera_vertical_ratio;       // 0x0a0
+    f32 camera_lateral_ratio;        // 0x0a4
+    NUVEC camera_arena_offset;       // 0x0a8
+    f32 camera_rail_offset;          // 0x0b4
+    NUVEC camera_arena_blend;        // 0x0b8
+    f32 camera_distance_to_target;   // 0x0c4
+    f32 camera_pullback_ratio;       // 0x0c8
+    f32 single_player_pullback;      // 0x0cc
+    f32 two_player_pullback;         // 0x0d0
+    f32 camera_height_above_ground;  // 0x0d4
+    f32 camera_shake;                // 0x0d8
+    u32 overlap_exclusion_mask[2];   // 0x0dc
+    char name[16];                   // 0x0e4
+    f32 overlap_blend_ratio;         // 0x0f4
+    struct nuhspecial_sTcs *objects; // 0x0f8
+    u16 object_count;                // 0x0fc
+    u8 unknown_fe;                   // 0x0fe
+    u8 unknown_ff;                   // 0x0ff
+
+    struct {            // size 0x2
+        u8 value;       // 0x100
+        i8 edge;        // 0x101
+    } blend_entries[8]; // 0x100
+
+    union { // size 0x4
+        u32 unknown_110;
+        u32 blend_count;
+    }; // 0x110
+
+    union { // size 0x28
+        u8 unknown_114[40];
+
+        struct {                             // size 0x28
+            f32 camera_character_close_lift; // 0x114
+            f32 camera_min_distance;         // 0x118
+            f32 camera_range_of_effect;      // 0x11c
+            f32 camera_tilt_angle_change;    // 0x120
+            f32 camera_tilt_angle_rate;      // 0x124
+            f32 camera_tilt_distance;        // 0x128
+            f32 camera_tilt_height;          // 0x12c
+            f32 manual_camera_max_x;         // 0x130
+            f32 manual_camera_max_y;         // 0x134
+            i32 terrain_camera_inactive;     // 0x138
+        };
+    }; // 0x114
+} SOCKTcs;
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void SockCamATSTDIST(NUFPARTcs *parser, void *context);
+
+extern "C" void SockCamATSTDIST(NUFPARTcs *parser, void *context) {
+    (*(SOCKTcs **)&(*(struct SOCK_s **)&sockpar_sock))->camera_min_distance =
+        ((NuFParGetFloat_fn)((NuFParGetFloat_fn_9b9460)NuFParGetFloat))(parser);
+}
 
 void Unk_009b9460(NUFPAR *parser, void *) {
     *(f32 *)((u8 *)sockpar_sock + 0x154) = NuFParGetFloat(parser);
@@ -1768,77 +1883,7 @@ extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused, V
     NuFParDestroy(parser);
 }
 
-f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system) {
-    NUVEC flat = *position;
-    SOCK *sock = &system->socks[resolved->sock_index];
-    f32 distance = 0.0f;
-    NUVEC *first_a;
-    NUVEC *first_b;
-    NUVEC *last_a;
-    NUVEC *last_b;
-    f32 start_distance;
-    f32 along;
-    f32 ratio;
-    f32 end_distance;
-    f32 end_along;
-    f32 length;
-    f32 end_length;
-
-    union {
-        f32 value;
-        u32 bits;
-    } magnitude, end_magnitude;
-
-    NUVEC a;
-    NUVEC b;
-    NUVEC c;
-    NUVEC d;
-    NUVEC edge0;
-    NUVEC projected0;
-    NUVEC edge1;
-    NUVEC projected1;
-    NUVEC scaled0;
-    NUVEC scaled1;
-    NUVEC temporary;
-    NUVEC end_temporary;
-    flat.y = 0.0f;
-    first_a = sock->a->pts;
-    first_b = (sock->flags & SOCK_FLAG_NO_CD) ? sock->b->pts : sock->d->pts;
-    a = *first_a;
-    b = *first_b;
-    a.y = b.y = 0.0f;
-    last_a = &sock->a->pts[sock->a->length - 1];
-    last_b = (sock->flags & SOCK_FLAG_NO_CD) ? &sock->b->pts[sock->b->length - 1] : &sock->d->pts[sock->d->length - 1];
-    c = *last_a;
-    d = *last_b;
-    c.y = d.y = 0.0f;
-    start_distance = FUN_0067e5f0(position, first_a, first_b);
-    NuVecSub(&temporary, &flat, &a);
-    length = NuVecMagVU0(&temporary);
-    magnitude.bits = *(u32 *)&length & 0x7fffffffu;
-    along = NuFsqrt(magnitude.value * magnitude.value - start_distance * start_distance);
-    NuVecSub(&edge0, &b, &a);
-    edge0.y = 0.0f;
-    ratio = along / NuVecMagVU0(&edge0);
-    scaled0.x = edge0.x * ratio;
-    scaled0.y = edge0.y * ratio;
-    scaled0.z = edge0.z * ratio;
-    NuVecAdd(&projected0, &a, &scaled0);
-    end_distance = FUN_0067e5f0(position, last_a, last_b);
-    NuVecSub(&end_temporary, &flat, &c);
-    end_length = NuVecMagVU0(&end_temporary);
-    end_magnitude.bits = *(u32 *)&end_length & 0x7fffffffu;
-    end_along = NuFsqrt(end_magnitude.value * end_magnitude.value - end_distance * end_distance);
-    NuVecSub(&edge1, &d, &c);
-    edge1.y = 0.0f;
-    ratio = end_along / NuVecMagVU0(&edge1);
-    scaled1.x = edge1.x * ratio;
-    scaled1.y = edge1.y * ratio;
-    scaled1.z = edge1.z * ratio;
-    NuVecAdd(&projected1, &c, &scaled1);
-    distance = start_distance < end_distance ? start_distance : end_distance;
-    return distance;
-}
+f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system);
 
 void Unk_009b9dc0(Unk681ca0Sock **socks, u32 index) {
     g_unk00ad39bc[0] = 0;

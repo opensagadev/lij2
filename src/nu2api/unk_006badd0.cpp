@@ -1,0 +1,362 @@
+// from saga-pc nu2api/nusound_music.cpp
+
+#include "../nu2api/nucore/common.h"
+#include <string.h>
+#include <stdarg.h>
+struct nusound_filename_info_s;
+typedef struct nufpar_s NUFPAR;
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+struct nufpcomjmpctx_s;
+
+typedef struct nufpcomjmpctx_s {
+    u8 pad00[0x8];
+} NUFPCOMJMPCTX;
+
+struct NuMusic { // size 0x1e4
+  public:
+    class Track {
+      public:
+        char *filenames[2];
+        char *ident;
+        i32 file_indexes[2];
+        u32 clazz;
+        f32 *entry_times;
+        i32 entry_count;
+        i32 entry_index;
+        f32 start_offset;
+        i32 pitch;
+        f32 duck_volume;
+        f32 duck_fade;
+        f32 attenuation;
+        u32 flags;
+        void ManageEntryTime(void);
+        void SetEntryTime(f32 time);
+    };
+
+/* NuMusic::Voice.status: the NuMusicVoiceStatusText names. */
+#define NUMUSIC_VOICE_IDLE_PENDING 0
+#define NUMUSIC_VOICE_IDLE 1
+#define NUMUSIC_VOICE_PAUSED_PENDING 2
+#define NUMUSIC_VOICE_PAUSED 3
+#define NUMUSIC_VOICE_SEEKING_PENDING 4
+#define NUMUSIC_VOICE_SEEKING 5
+#define NUMUSIC_VOICE_PLAYPENDING 6
+#define NUMUSIC_VOICE_PLAYING 7
+
+    class Voice { // size 0x34
+      public:
+        i32 stream_index; // 0x130
+        Track *tracks[2]; // 0x134
+        i32 track_sub[2]; // 0x13c
+        i32 track_index;  // 0x144
+        i32 status;       // 0x148
+        f32 gain;         // 0x14c
+        f32 volume;       // 0x150
+        f32 last_volume;  // 0x154
+        f32 fade_rate;    // 0x158
+        f32 play_time;    // 0x15c
+
+        union { // size 0x4
+
+            struct {                // size 0x4
+                u8 flags;           // 0x160
+                u8 unknown_0031[3]; // 0x161
+            };
+
+            u32 flags_word;
+        }; // 0x160
+
+        void SetStatusFn(i32 new_status, i32 tag);
+        i32 Load(Track *track, i32 subtrack);
+        i32 Cue(void);
+        i32 Play(void);
+        i32 Unload(void);
+    };
+
+    struct Album {
+        char *name;
+        Track *tracks_source;
+        i32 tracks_count;
+        Track *tracks[6];
+        Track *GetTrack(u32 class_mask);
+        i32 GetTracks(u32 class_mask, Track **out_tracks);
+        void Initialise(void);
+    };
+
+    Album *albums;                            // 0x000
+    i32 album_count;                          // 0x004
+    Track *extra_tracks;                      // 0x008
+    i32 extra_track_count;                    // 0x00c
+    f32 *indexes;                             // 0x010
+    i32 index_count;                          // 0x014
+    i32 pitch_default;                        // 0x018
+    Album *current_album;                     // 0x01c
+    Track *current_track;                     // 0x020
+    char current_path[256];                   // 0x024
+    u8 strict_mode;                           // 0x124
+    u8 unknown_125[3];                        // 0x125
+    char *string_pool_start;                  // 0x128
+    char *string_pool_end;                    // 0x12c
+    Voice voices[2];                          // 0x130
+    f32 master_volume;                        // 0x198
+    f32 fader_current;                        // 0x19c
+    f32 fader_target;                         // 0x1a0
+    f32 fader_rate;                           // 0x1a4
+    f32 duck_gain;                            // 0x1a8
+    f32 duck_current;                         // 0x1ac
+    f32 duck_rate;                            // 0x1b0
+    f32 class_volumes[6];                     // 0x1b4
+    f32 global_attenuation;                   // 0x1cc
+    i32 track_index;                          // 0x1d0
+    char *language;                           // 0x1d4
+    Album *album;                             // 0x1d8
+    struct nusound_filename_info_s *fileinfo; // 0x1dc
+    i32 file_count;                           // 0x1e0
+
+    void InitVoiceManager(void);
+    char *RemovePath(char *);
+    char *FindString(const char *);
+    char *AllocString(const char *);
+    void SubstituteString(char *src, char *dst, char *find, char *subst);
+    i32 FindOrCreateSoundFile(struct nusound_filename_info_s *, i32 *, const char *, i32, i32);
+    void BuildSoundTable(VARIPTR *, VARIPTR);
+    void InitData(const char *, VARIPTR *, VARIPTR);
+    i32 Initialise(const char *, char *, VARIPTR *, VARIPTR);
+    void ParseTrack(u32, NUFPAR *);
+    void xAlbum(NUFPAR *);
+    static void xsAlbum(NUFPAR *, void *);
+    void xAction(NUFPAR *);
+    static void xsAction(NUFPAR *, void *);
+    void xQuiet(NUFPAR *);
+    static void xsQuiet(NUFPAR *, void *);
+    void xOverlay(NUFPAR *);
+    static void xsOverlay(NUFPAR *, void *);
+    void xSignature(NUFPAR *);
+    static void xsSignature(NUFPAR *, void *);
+    void xCutscene(NUFPAR *);
+    static void xsCutscene(NUFPAR *, void *);
+    void xNoMusicC(NUFPAR *);
+    static void xsNoMusicC(NUFPAR *, void *);
+    void xGlobalAttenuation(NUFPAR *);
+    static void xsGlobalAttenuation(NUFPAR *, void *);
+    void xPath(NUFPAR *);
+    static void xsPath(NUFPAR *, void *);
+    void xStrict(NUFPAR *);
+    static void xsStrict(NUFPAR *, void *);
+    void xIdent(NUFPAR *);
+    static void xsIdent(NUFPAR *, void *);
+    void xIndex(NUFPAR *);
+    static void xsIndex(NUFPAR *, void *);
+    void xNoMusic(NUFPAR *);
+    static void xsNoMusic(NUFPAR *, void *);
+    void xNoDuck(NUFPAR *);
+    static void xsNoDuck(NUFPAR *, void *);
+    void xDuck(NUFPAR *);
+    static void xsDuck(NUFPAR *, void *);
+    void xLooping(NUFPAR *);
+    static void xsLooping(NUFPAR *, void *);
+    void xNonLooping(NUFPAR *);
+    static void xsNonLooping(NUFPAR *, void *);
+    void xAttenuation(NUFPAR *);
+    static void xsAttenuation(NUFPAR *, void *);
+    static void GlobalParseErrorFn(NUFPAR *);
+    static void TrackParseErrorFn(NUFPAR *);
+    static NUFPCOMJMPCTX top_jmp_tab[11];
+    static NUFPCOMJMPCTX track_jmp_tab[15];
+
+    void SetFader(f32 target, f32 fade_seconds);
+    void SetMasterVolume(f32 volume);
+    i32 GetAlbumHandle(const char *name);
+    i32 SetAlbum(i32 handle);
+    i32 SetAlbum(const char *name);
+    static i32 ClassToIX(u32 class_mask);
+    const char *ClassToName(u32 class_mask);
+    void SetClassVolume(u32 class_mask, f32 volume);
+    void Debug(i32 unused, i32 y);
+    void GetSoundFiles(struct nusound_filename_info_s **files, i32 *count);
+    i32 PauseTrack(u32 class_mask);
+    i32 ResumeTrack(u32 class_mask);
+    i32 SelectTrackByHandle(u32 class_mask, i32 handle);
+    i32 GetTrackHandle(u32 class_mask, const char *name);
+    i32 GetStatus(u32 class_mask, i32 *per_class_status);
+    i32 SelectTrack(u32 class_mask, const char *name);
+    Voice *FindVoiceByTrack(Track *track);
+    Voice *FindVoiceByClass(u32 class_mask);
+    Voice *FindVoiceByClassAndStatus(u32 class_mask, u32 status);
+    Voice *FindIdleVoice(void);
+    i32 StopAll(i32 mode);
+    i32 StopTrack(u32 class_mask, i32 fade);
+    i32 SetTrackEntryTimeByClass(u32 class_mask, f32 time);
+    i32 PlayTrack(u32 class_mask);
+    i32 PlayTrack(u32 class_mask, u32 unused);
+    i32 PlayTrackI(u32 class_mask, u32 prepare_only);
+    i32 CueTrack(u32 class_mask);
+    void Process(f32 delta);
+    NuMusic();
+    ~NuMusic();
+    f32 GetDuck();
+    static NuMusic *GetPlayer();
+    void NoMusic(i32 no_music);
+};
+
+extern "C" f32 PCMusicDuckOverride;
+#define NUSOUND3_TAG_END 1
+#define NUSOUND3_TAG_STREAM 2
+#define NUSOUND3_TAG_SAMPLE 3
+#define NUSOUND3_TAG_VOLUME 6
+#define NUSOUND3_TAG_START_OFFSET 10
+extern "C" i32 NuSoundPlayStereoV(i32 token, ...);
+
+void FUN_006adb90(int, int);
+typedef void (*FUN_006adb90_fn)(i32 index);
+
+extern "C" void NuSound3PauseStereoStream(i32 index);
+
+void FUN_006ad990(int, int);
+typedef i32 (*FUN_006ad990_fn)(i32 index, i32 volume);
+
+extern "C" i32 NuSound3GetStereoStreamStatus(i32 index);
+extern NuMusic *the_music_player;
+extern "C" f32 PCMusicDuckOverride;
+
+void NuMusic::Process(f32 delta) {
+    if (this == NULL || the_music_player == NULL) {
+        return;
+    }
+    if (fader_current != fader_target) {
+        if (fader_current < fader_target) {
+            fader_current = delta * fader_rate + fader_current;
+            if (fader_current >= fader_target) {
+                fader_rate = 0.0f;
+                fader_current = fader_target;
+            }
+        } else {
+            fader_current = fader_current - delta * fader_rate;
+            if (fader_current <= fader_target) {
+                fader_rate = 0.0f;
+                fader_current = fader_target;
+            }
+        }
+    }
+    duck_gain = 1.0f;
+    duck_rate = 1.0f;
+    Voice *voice = voices;
+    for (i32 index = 0; index < 2; ++index) {
+        Track *track = voice[index].tracks[voice[index].track_index];
+        if (track != NULL && voice[index].status == NUMUSIC_VOICE_PLAYING) {
+            duck_gain = MIN(duck_gain, track->duck_volume);
+            duck_rate = MAX(1.0f / track->duck_fade, duck_rate);
+        }
+    }
+    if (duck_gain < duck_current) {
+        duck_current = MAX(duck_gain, duck_current - duck_rate * delta);
+    } else if (duck_gain > duck_current) {
+        duck_current = MIN(duck_gain, duck_rate * delta + duck_current);
+    }
+    for (i32 index = 0; index < 2; ++index, ++voice) {
+        Track *current_track = voice->tracks[voice->track_index];
+        if (delta != 0.0f) {
+            i32 stream_status = NuSound3GetStereoStreamStatus(voice->stream_index * 2);
+            if (voice->status == NUMUSIC_VOICE_PLAYING && voice->fade_rate != 0.0f) {
+                voice->gain += voice->fade_rate * delta;
+                voice->gain = MAX(0.0f, MIN(1.0f, voice->gain));
+                if (voice->gain == 0.0f) {
+                    voice->fade_rate = 0.0f;
+                    if ((voice->flags & 1) != 0) {
+                        ((FUN_006adb90_fn)FUN_006adb90)(voice->stream_index * 2);
+                        if (voice->status != NUMUSIC_VOICE_IDLE_PENDING) {
+                            voice->status = NUMUSIC_VOICE_IDLE_PENDING;
+                            voice->play_time = 0.0f;
+                        }
+                        voice->flags_word &= ~1U;
+                    } else if (current_track->entry_count != 0) {
+                        i32 result =
+                            NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, voice->stream_index, NUSOUND3_TAG_SAMPLE,
+                                               current_track->file_indexes[voice->track_sub[voice->track_index]], 9, 0, NUSOUND3_TAG_VOLUME,
+                                               0, NUSOUND3_TAG_START_OFFSET, current_track->start_offset, NUSOUND3_TAG_END);
+                        voice->last_volume = 0.0f;
+                        current_track->ManageEntryTime();
+                        if (result != 0 && voice->status != NUMUSIC_VOICE_SEEKING_PENDING) {
+                            voice->status = NUMUSIC_VOICE_SEEKING_PENDING;
+                            voice->play_time = 0.0f;
+                        }
+                    } else {
+                        NuSound3PauseStereoStream(voice->stream_index * 2);
+                        if (voice->status != NUMUSIC_VOICE_PAUSED) {
+                            voice->status = NUMUSIC_VOICE_PAUSED;
+                            voice->play_time = 0.0f;
+                        }
+                    }
+                } else if (voice->gain == 1.0f) {
+                    voice->fade_rate = 0.0f;
+                }
+            }
+            switch (voice->status) {
+                case NUMUSIC_VOICE_IDLE_PENDING:
+                    if (stream_status == 0) {
+                        voice->play_time = 0.0f;
+                        voice->status = NUMUSIC_VOICE_IDLE;
+                        voice->fade_rate = 0.0f;
+                        voice->track_index = 0;
+                        voice->gain = 0.0f;
+                        voice->tracks[0] = NULL;
+                    }
+                    break;
+                case NUMUSIC_VOICE_SEEKING_PENDING:
+                    if (stream_status == 2) {
+                        voice->play_time = 0.0f;
+                        voice->status = NUMUSIC_VOICE_SEEKING;
+                    } else if (stream_status == 0 && voice->play_time > 0.25f) {
+                        voice->play_time = 0.0f;
+                        voice->status = NUMUSIC_VOICE_SEEKING;
+                    }
+                    break;
+                case NUMUSIC_VOICE_SEEKING:
+                    if (stream_status != 2) {
+                        voice->play_time = 0.0f;
+                        voice->status = NUMUSIC_VOICE_PAUSED;
+                    }
+                    break;
+                case NUMUSIC_VOICE_PLAYPENDING:
+                    if (stream_status == 1) {
+                        voice->play_time = 0.0f;
+                        voice->status = NUMUSIC_VOICE_PLAYING;
+                    }
+                    break;
+                case NUMUSIC_VOICE_PLAYING:
+                    if (stream_status == 0) {
+                        voice->play_time = 0.0f;
+                        voice->status = NUMUSIC_VOICE_PAUSED;
+                        if (voice->tracks[voice->track_index] != NULL) {
+                            ((FUN_006adb90_fn)FUN_006adb90)(voice->stream_index * 2);
+                            if (voice->tracks[voice->track_index]->clazz == 8) {
+                                voice->Unload();
+                            }
+                        }
+                    }
+                    break;
+            }
+            f32 duck = duck_current;
+            f32 class_volume = 1.0f;
+            f32 attenuation = 1.0f;
+            if (current_track != NULL) {
+                if ((current_track->flags & 1) != 0 || current_track->duck_volume != 1.0f) {
+                    duck = 1.0f;
+                }
+                class_volume = class_volumes[ClassToIX(current_track->clazz)];
+                attenuation = current_track->attenuation;
+            }
+            f32 volume = master_volume * duck * voice->gain * class_volume * fader_current * attenuation * global_attenuation;
+            voice->volume = volume;
+            if (voice->last_volume != volume) {
+                ((FUN_006ad990_fn)FUN_006ad990)(voice->stream_index * 2, (i32)((f64)volume * 16383.0));
+                voice->last_volume = voice->volume;
+            }
+        }
+        voice->play_time += delta;
+    }
+    if (PCMusicDuckOverride != 1.0f) {
+        duck_current = PCMusicDuckOverride;
+    }
+}

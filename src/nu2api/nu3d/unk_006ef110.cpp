@@ -1043,6 +1043,104 @@ void PCDebugPrintAligned(u32 colour, f32 x, f32 y, i32 align, const char *format
     NuQFntPrintV(system_qfont, format, args);
 }
 
+// from saga-pc nu2api/nuwin32/d3dApiCalls.cpp
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+typedef struct vufnt_sTcs VUFNTTcs;
+
+struct vufnt_sTcs {
+    u8 pad00[0x4c];
+};
+
+#define NUQFNT_MODE_2D 0x2
+#define NUQFNT_CS_SIXTEENTHS 1
+extern "C" void saga_fn_NuQFntPushCoordinateSystem(i32 mode);
+void NuQFntPopCoordinateSystem(void);
+float NuQFntHeight(struct vufnt_s *);
+typedef f32 (*NuQFntHeight_fn)(VUFNTTcs *font);
+void NuQFntPushPrintMode(u32 mode);
+void NuQFntPopPrintMode(void);
+void NuQFntSet(struct vufnt_s *);
+typedef void (*NuQFntSet_fn)(VUFNTTcs *font);
+void NuQFntSetPointSize(struct vufnt_s *, float, float);
+typedef void (*NuQFntSetPointSize_fn_6f46a0)(VUFNTTcs *font, f32 width, f32 height);
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+
+typedef struct PC_FRAME_STATS {
+    u8 pad00[0x4];
+    u32 scene_gobjs;       // 0x4
+    u32 scene_gobjs_drawn; // 0x8
+    u32 blank_gobjs_drawn; // 0xc
+    u32 geoms_drawn;       // 0x10
+    u8 pad14[0x10];
+    u32 opaque_geoms_drawn;      // 0x24
+    u32 trans_geoms_drawn;       // 0x28
+    u32 primitive_calls;         // 0x2c
+    u32 indexed_primitive_calls; // 0x30
+    u8 pad34[0x18];
+} PC_FRAME_STATS;
+
+extern "C" PC_FRAME_STATS PcFrameStats;
+extern "C" void PcFrameStatsReset(void);
+
+typedef struct nuapi_sTcs {
+    u8 pad00[0x20];
+    f32 fps; // 0x20
+    u8 pad24[0x18];
+    f32 frame_time; // 0x3c
+    u8 pad40[0x50];
+} NUAPITcs;
+
+extern "C" NUAPITcs g_unk010497e8;
+extern "C" void PCDebugDrawFrameStats(f32, f32);
+struct vufnt_sTcs;
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+extern "C" void PcDrawDebugTextf(u32 colour, f32 x, f32 y, i32 align, const char *format, ...);
+
+extern "C" void PCDebugDrawFrameStats(f32 x, f32 y) {
+    f32 line_height;
+    f32 fps;
+    NuQFntPushPrintMode(NUQFNT_MODE_2D);
+    saga_fn_NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
+    ((NuQFntSet_fn)NuQFntSet)((*(VUFNTTcs **)&(*(struct vufnt_s **)&system_qfont)));
+    ((NuQFntSetPointSize_fn_6f46a0)NuQFntSetPointSize)((*(VUFNTTcs **)&(*(struct vufnt_s **)&system_qfont)), 1.0f, 1.0f);
+    line_height = ((NuQFntHeight_fn)NuQFntHeight)((*(VUFNTTcs **)&(*(struct vufnt_s **)&system_qfont))) * 0.800000011920929;
+    if (g_unk010497e8.frame_time > 0.0f) {
+        fps = 1.0f / g_unk010497e8.frame_time;
+    } else {
+        fps = 0.0f;
+    }
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "FPS %3.1f", fps);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Scene Gobj drawn %d of %d", PcFrameStats.scene_gobjs_drawn, PcFrameStats.scene_gobjs);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Opaque Geoms drawn %d", PcFrameStats.opaque_geoms_drawn);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Trans Geoms drawn %d", PcFrameStats.trans_geoms_drawn);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Total 3d geoms drawn %d", PcFrameStats.geoms_drawn);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Total DIP calls %d", PcFrameStats.indexed_primitive_calls);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Total DP calls %d", PcFrameStats.primitive_calls);
+    y += line_height;
+    PcDrawDebugTextf(0x80008080, x, y, 0x10, "Blank 3d Gobjs drawn %d", PcFrameStats.blank_gobjs_drawn);
+    NuQFntPopPrintMode();
+    NuQFntPopCoordinateSystem();
+    PcFrameStatsReset();
+}
+
 void OcclusionManager::RenderStats() const {
     if (!initialized || !enabled || NuRndrDoingScreenGrab != 0) {
         return;

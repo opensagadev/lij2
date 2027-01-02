@@ -479,6 +479,38 @@ struct legacy_nugraph_s {
     f32 y_offset; // 0x158
 };
 
+// from saga-pc nu2api/numath_includes.cpp
+int NuFileOpenDF(char *, int, struct NUDATHDR *, int);
+typedef NUFILE (*NuFileOpenDF_fn_6bf100)(const char *, i32);
+void NuFileClose(NUFILE file);
+typedef struct nugraph_sTcs nugraph_sTcs;
+
+struct nugraph_sTcs {
+    u8 pad00[0x5c];
+};
+
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+#pragma pack(push, 1)
+#pragma pack(pop)
+struct nugraph_sTcs;
+int NuFileWrite(int, void *, int);
+typedef i32 (*NuFileWrite_fn)(nugraph_sTcs *graph, NUFILE file);
+
+extern "C" i32 nugraphFileSaveGraphOnly(nugraph_sTcs *graph, char *filename) {
+    i32 result = 0;
+    NUFILE file = ((NuFileOpenDF_fn_6bf100)NuFileOpenDF)(filename, 1);
+    if (file != 0) {
+        result = ((NuFileWrite_fn)NuFileWrite)(graph, file);
+        NuFileClose(file);
+    }
+    return result;
+}
+
 extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
     i32 version = 0;
     i32 i;
@@ -623,6 +655,73 @@ void FUN_006bf610(Unk589f10 *movie, char *name) {
         movie->stream->Start();
     }
 }
+
+// from saga-pc nu2api/nucore_includes.c
+typedef struct nudatfinfo_s NUDATFINFO;
+typedef struct nudfnode_s NUDFNODETcs;
+typedef struct nudathdr_s NUDATHDRTcs;
+
+typedef struct nudatopenfileinfo_s { // size 0x10
+    NUFILE dat_file;                 // 0x0
+    i32 info_idx;                    // 0x4
+    i64 position;                    // 0x8
+} NUDATOPENFILEINFOTcs;
+
+struct nudathdr_s {                     // size 0xc0
+    i32 version;                        // 0x00
+    i32 file_count;                     // 0x04
+    NUDATFINFO *file_info;              // 0x08
+    i32 tree_node_count;                // 0x0c
+    NUDFNODETcs *file_tree;             // 0x10
+    i32 leaf_names_len;                 // 0x14
+    char *leaf_names;                   // 0x18
+    u32 *hash_idxs;                     // 0x1c
+    i32 hash_count;                     // 0x20
+    i32 hashes_len;                     // 0x24
+    char *hashes;                       // 0x28
+    NUDATOPENFILEINFOTcs open_files[8]; // 0x30
+    i16 owns_allocation;                // 0xb0
+    i16 mode;                           // 0xb2
+    i32 start_lsn;                      // 0xb4
+    char *name;                         // 0xb8
+};
+
+typedef NUFILE (*NuFileOpenDF_fn_6c0c20)(const char *filepath, i32 mode, NUDATHDRTcs *header, i32 flags);
+typedef i64 (*NuFileOpenSize_fn_6c0c20)(NUFILE file);
+i64 NuFileOpenSize(i32 id);
+typedef i32 (*NuFileRead_fn_6c0c20)(NUFILE file, void *buffer, i32 size);
+i32 NuFileRead(i32 file, void *buf, i32 size);
+extern "C" void *NuFileLoad(char *);
+typedef void *(*NuAllocUntracked_fn_6c0c20)(i32 size, const char *file, i32 line);
+extern "C" void *NuAllocUntracked(u32 size);
+#pragma pack(push, 4)
+#pragma pack(pop)
+extern "C" i32 nufile_buffering_enabled;
+struct nudathdr_s;
+
+extern "C" void *NuFileLoad(char *path) {
+    i32 buffering = nufile_buffering_enabled;
+    void *data = NULL;
+    NUFILE file;
+
+    nufile_buffering_enabled = 0;
+    file = ((NuFileOpenDF_fn_6c0c20)NuFileOpenDF)(path, 0, (*(NUDATHDRTcs **)&curr_dat), 0);
+    if (file != 0) {
+        i32 size = (i32)((NuFileOpenSize_fn_6c0c20)NuFileOpenSize)(file);
+        if (size > 0) {
+            data = ((NuAllocUntracked_fn_6c0c20)NuAllocUntracked)(size, "d:\\projects\\game_saga\\nu2api.saga\\nucore\\nufile.c", 0x64b);
+            if (data != NULL) {
+                ((NuFileRead_fn_6c0c20)NuFileRead)(file, data, size);
+            }
+        }
+        NuFileClose(file);
+    }
+    nufile_buffering_enabled = buffering;
+    return data;
+}
+
+typedef i32 (*NuFileRead_fn_6c0c20)(NUFILE file, void *destination, i32 size);
+i32 NuFileRead(i32 file, void *buf, i32 size);
 
 void PC_NATIVE_DEBUG_STATE::Initialize() {
     initialised = 1;
@@ -1236,6 +1335,35 @@ typedef struct nufpar_sLb1_6ca4a0 {
 #define NUMUSIC_VOICE_PLAYING 7
 
 extern NuMusic *the_music_player;
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 2)
+#pragma pack(pop)
+extern "C" void saga_fn_NuFree(void *user_data, const char *file, i32 line);
+#pragma pack(push, 1)
+#pragma pack(pop)
+typedef void *(*NuAllocUntracked_fn_6c8c40)(i32 size, const char *file, i32 line);
+#pragma pack(push, 1)
+#pragma pack(pop)
+
+typedef struct nutexbmp_s {
+    u8 pad00[0x24];
+} NUTEXBMP;
+
+extern "C" i32 NuTexLoadBmp(const char *path, i32 mips, NUTEXBMP *bitmap);
+extern "C" NUTEXBMP *NuTexCreateBmp(const char *path);
+
+extern "C" NUTEXBMP *NuTexCreateBmp(const char *path) {
+    NUTEXBMP *bitmap = (NUTEXBMP *)((NuAllocUntracked_fn_6c8c40)NuAllocUntracked)(
+        sizeof(NUTEXBMP), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nutex_pc.cpp", 0x1e1);
+    if (!NuTexLoadBmp(path, 0, bitmap)) {
+        saga_fn_NuFree(bitmap, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nutex_pc.cpp", 0x1e5);
+        return NULL;
+    }
+    return bitmap;
+}
 
 i32 NuMusic::PlayTrackI(u32 class_mask, u32 prepare_only) {
     if (this == NULL) {

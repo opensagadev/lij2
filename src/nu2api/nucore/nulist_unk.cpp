@@ -93,3 +93,20 @@ extern "C" {
         list->head = node;
     }
 }
+
+// from saga-pc nu2api/nucore_includes.c
+#include <windows.h>
+#include <mmsystem.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <objbase.h>
+#include <oleauto.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <string.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+#pragma pack(push, 4)
+#pragma pack(pop)
